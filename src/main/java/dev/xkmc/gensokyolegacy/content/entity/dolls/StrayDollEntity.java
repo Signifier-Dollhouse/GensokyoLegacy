@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.entity.dolls;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.FollowStrayLeaderGoal;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.HoverStrollGoal;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.StrayMeleeAttackGoal;
+import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollOneShotController;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollRig;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollShieldItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -76,10 +77,9 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	 */
 	private static final byte EVENT_SHIELD_BREAK = 30;
 
-	private static final String ONE_SHOT_CONTROLLER = "one_shot";
-
 	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("DStoy_idle");
 	private static final RawAnimation FLY = RawAnimation.begin().thenLoop("DStoy_fly");
+	private static final RawAnimation WINK = RawAnimation.begin().thenLoop("DStoy_wink");
 	private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("Dstoy_attack");
 	private static final RawAnimation SLAP = RawAnimation.begin().thenPlay("Dstoy_slapattack");
 	private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("Dstoy_wrong");
@@ -362,8 +362,11 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		// the wink clip is the neutral hand pose, so it must write before the state and one-shots
+		controllers.add(new AnimationController<>(this, DollRig.WINK_CONTROLLER, 0,
+				e -> e.setAndContinue(WINK)));
 		controllers.add(new AnimationController<>(this, "main", 3, this::mainAnim));
-		controllers.add(new AnimationController<>(this, ONE_SHOT_CONTROLLER, 3,
+		controllers.add(new DollOneShotController<>(this, ATTACK,
 				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP)
 				.receiveTriggeredAnimations()
 				.triggerableAnim("attack", ATTACK)
@@ -379,11 +382,11 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	public void handleEntityEvent(byte id) {
 		if (level().isClientSide()) {
 			if (id == DollRig.EVENT_ATTACK) {
-				triggerAnim(ONE_SHOT_CONTROLLER, "attack");
+				triggerAnim(DollRig.ONE_SHOT_CONTROLLER, "attack");
 				return;
 			}
 			if (id == DollRig.EVENT_SLAP) {
-				triggerAnim(ONE_SHOT_CONTROLLER, "slap");
+				triggerAnim(DollRig.ONE_SHOT_CONTROLLER, "slap");
 				return;
 			}
 		}

@@ -160,10 +160,13 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
 ### 4.3 Rendering
 
 Use its own `geo/stray_doll.geo.json`, `animations/stray_doll.animation.json` and
-`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A state controller plays
+`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A neutral controller plays
+`DStoy_wink` to give the hand locators their +90° item pose; a state controller plays
 `DStoy_idle`/`DStoy_fly`, or `Dstoy_wrong` while stunned; a one-shot controller plays `Dstoy_attack`
-with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. It does not
-implement `DollRig` (§3).
+with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. A lance
+strike shares the plain doll's `DollOneShotController` and `SpearParticle` flash, so the shaft is
+stabilized and the flash leaves the weapon tip after the same 100 ms delay. It does not implement
+`DollRig` (§3).
 
 The pack link is a level-stage pass, not an entity layer: `StrayDollLinkRenderer` collects the loaded
 strays into a UUID map each frame and feeds every follower's leader-to-follower span to
