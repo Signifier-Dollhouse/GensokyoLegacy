@@ -1,6 +1,12 @@
 {
   "character": "gensokyolegacy:kawashiro_nitori",
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.5,
+      "salt": "nitori/buy_iron"
+    }
+  ],
   "ingredients": [
     {
       "count": 4,

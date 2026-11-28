@@ -4,6 +4,11 @@
     {
       "type": "gensokyolegacy:has_quest_completed",
       "quest": "gensokyolegacy:reimu/talisman_materials"
+    },
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.7,
+      "salt": "reimu/sell_gunpowder"
     }
   ],
   "ingredients": [

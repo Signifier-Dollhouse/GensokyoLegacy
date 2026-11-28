@@ -63,6 +63,7 @@ public class CodecRegistry {
 	public static final CdcVal<GiftReturnCondition> GIFT_RETURN = CONDITION.reg("gift_return", GiftReturnCondition.CODEC);
 	public static final CdcVal<VisitStructureCondition> VISIT_STRUCTURE = CONDITION.reg("visit_structure", VisitStructureCondition.CODEC);
 	public static final CdcVal<MissingTowerNearCondition> TOWER_NEAR = CONDITION.reg("missing_tower_near", MissingTowerNearCondition.CODEC);
+	public static final CdcVal<DailyChanceCondition> DAILY_CHANCE = CONDITION.reg("daily_chance", DailyChanceCondition.CODEC);
 
 	public static final CdcVal<KillMobRequirement> KILL_MOB_REQ = REQUIREMENT.reg("kill_mob", KillMobRequirement.CODEC);
 	public static final CdcVal<KillEnemyRequirement> KILL_ENEMY_REQ = REQUIREMENT.reg("kill_enemy", KillEnemyRequirement.CODEC);

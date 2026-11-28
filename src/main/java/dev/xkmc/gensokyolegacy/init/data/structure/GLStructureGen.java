@@ -73,7 +73,9 @@ public class GLStructureGen {
 								GLBlocks.Beds.MARISA.holder()
 						)),
 						visits(Map.of(
-								GLEntities.ALICE.get(), visit(0.20f, 2400, 3600))),
+								GLEntities.ALICE.get(), visit(0.20f, 2400, 3600),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
 						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 60, 8),
 						FOREST_HOUSES
 				),
@@ -88,7 +90,8 @@ public class GLStructureGen {
 						)),
 						visits(Map.of(
 								GLEntities.MARISA.get(), visit(0.20f, 2400, 3600),
-								GLEntities.IBUKI_SUIKA.get(), visit(0.30f, 2400, 6000))),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000),
+								GLEntities.IBUKI_SUIKA.get(), visit(0.50f, 2400, 6000))),
 						new StructFlatJigsawBuilding(6, List.of(
 								new StructFlatJigsawBuilding.Part("root", true, List.of()),
 								new StructFlatJigsawBuilding.Part("road", true, List.of()),
@@ -124,7 +127,8 @@ public class GLStructureGen {
 								GLEntities.REIMU.get(), visit(0.30f, 2400, 6000),
 								GLEntities.MARISA.get(), visit(0.30f, 2400, 6000),
 								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000),
-								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000))),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
 						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 64, 8),
 						FOREST_HOUSES
 				),
@@ -137,6 +141,10 @@ public class GLStructureGen {
 								GLEntities.ALICE,
 								CharacterConfig.forStructure(6000, 12000, 12, 30),
 								GLBlocks.Beds.ALICE.holder()
+						)),
+						visits(Map.of(
+								GLEntities.MARISA.get(), visit(0.40f, 2400, 6000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
 						)),
 						new StructFlatJigsawBuilding(6, List.of(
 								new StructFlatJigsawBuilding.Part("root", true, List.of()),
@@ -173,7 +181,9 @@ public class GLStructureGen {
 								)
 						),
 						visits(Map.of(
-								GLEntities.HOUJUU_NUE.get(), visit(0.50f, 6000, 6000))),
+								GLEntities.HOUJUU_NUE.get(), visit(0.50f, 6000, 9000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
 						new StructFlatJigsawBuilding(6, List.of(
 								new StructFlatJigsawBuilding.Part("root", true, List.of()),
 								new StructFlatJigsawBuilding.Part("gate", true, List.of()),

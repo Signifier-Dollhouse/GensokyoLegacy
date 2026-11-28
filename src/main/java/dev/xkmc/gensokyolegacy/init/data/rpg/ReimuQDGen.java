@@ -49,6 +49,8 @@ import java.util.TreeMap;
 @SuppressWarnings("SameParameterValue")
 public class ReimuQDGen extends QuestDialogData {
 
+	private static final double DAILY_CHANCE = 0.7;
+
 	private static final int BAD_OMEN_DURATION = 12000;
 	private static final int FORTUNE_DURATION = 24000;
 	private static final String FORTUNE_KEY = "fortune";
@@ -519,37 +521,47 @@ public class ReimuQDGen extends QuestDialogData {
 						item(Items.ENDER_PEARL, 2),
 						item(Items.CRYING_OBSIDIAN, 2))));
 		trade("sell_bread", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD)),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_bread", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(1, 24000),
 				List.of(item(Items.BREAD, 16))));
+		trade("sell_potato", new TradeOffer(GLEntities.REIMU.get(),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_potato", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(1, 24000),
+				List.of(item(Items.POTATO, 24))));
 		trade("sell_chicken", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD)),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_chicken", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(1, 24000),
 				List.of(item(Items.COOKED_CHICKEN, 4))));
+		trade("sell_salmon", new TradeOffer(GLEntities.REIMU.get(),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_salmon", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(1, 24000),
+				List.of(item(Items.SALMON, 4))));
 		trade("sell_string", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD)),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_string", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(4, 96000),
 				List.of(item(Items.STRING, 6))));
 		trade("sell_wool", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD)),
+				List.of(new HasQuestCompletedCondition(QUEST_LOCAL_FOOD), dailyChance("sell_wool", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(4, 96000),
 				List.of(itemTag(ItemTags.WOOL, 6))));
 		trade("sell_paper", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS)),
+				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS), dailyChance("sell_paper", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(16, 24000),
 				List.of(item(Items.PAPER, 12))));
 		trade("sell_redstone", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS)),
+				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS), dailyChance("sell_redstone", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(16, 24000),
 				List.of(item(Items.REDSTONE, 4))));
 		trade("sell_gunpowder", new TradeOffer(GLEntities.REIMU.get(),
-				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS)),
+				List.of(new HasQuestCompletedCondition(QUEST_TALISMAN_MATERIALS), dailyChance("sell_gunpowder", DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(4, 24000),
 				List.of(item(Items.GUNPOWDER, 4))));
