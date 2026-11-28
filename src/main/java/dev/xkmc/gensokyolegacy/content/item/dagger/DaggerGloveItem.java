@@ -33,9 +33,9 @@ import java.util.List;
  * thrown as a pattern instead of one at a time.
  * <p>
  * The glove owns the three decisions {@link DaggerGloveMode} leaves to it, being the same in all three
- * modes: whether the shot happens at all (homing needs a target, every mode its full dagger count, and a
- * failed check spends nothing), where the daggers come from - the holder's whole inventory - and how long
- * the shot takes to come back ({@link #cooldown}, where a {@link DaggerGloveRune} adds its price).
+ * modes: whether the shot happens at all (homing needs a target, and a shot with no dagger spends
+ * nothing), where the daggers come from - the holder's whole inventory, firing what is there - and how
+ * long the shot takes to come back ({@link #cooldown}, where a {@link DaggerGloveRune} adds its price).
  * <p>
  * All of it is server-side; the client only reports the use and swings, so the cooldown is re-checked here.
  *
@@ -124,11 +124,12 @@ public class DaggerGloveItem extends Item implements GloveTargeting {
 				return InteractionResultHolder.fail(stack);
 			}
 		}
-		if (!takeDaggers(player, mode.count())) {
+		int shots = takeDaggers(player, mode.count());
+		if (shots == 0) {
 			player.displayClientMessage(GLLang.ItemDaggerGlove.NO_DAGGER.get(), true);
 			return InteractionResultHolder.fail(stack);
 		}
-		mode.fire(sp.serverLevel(), sp, DaggerGloveMode.dagger(), getRuneId(stack), target);
+		mode.fire(sp.serverLevel(), sp, DaggerGloveMode.dagger(), getRuneId(stack), target, shots);
 		playThrowSound(level, player);
 		player.awardStat(Stats.ITEM_USED.get(this));
 		player.getCooldowns().addCooldown(this, cooldown(stack));
@@ -177,11 +178,11 @@ public class DaggerGloveItem extends Item implements GloveTargeting {
 	}
 
 	/**
-	 * Takes exactly {@code count} iron daggers from the holder's inventory - every slot, the off hand and
-	 * armour included - and reports whether the whole count was there. Partial is failure: nothing is spent
-	 * and the shot is refused rather than firing a lopsided spread.
+	 * Takes up to {@code count} iron daggers from the holder's inventory - every slot, the off hand and
+	 * armour included - and reports how many were actually taken. A short inventory spends only what it
+	 * has, so the shot fires that many daggers instead of refusing after consuming them.
 	 */
-	private static boolean takeDaggers(Player player, int count) {
+	private static int takeDaggers(Player player, int count) {
 		Inventory inventory = player.getInventory();
 		int taken = 0;
 		for (int slot = 0; slot < inventory.getContainerSize() && taken < count; slot++) {
@@ -192,7 +193,7 @@ public class DaggerGloveItem extends Item implements GloveTargeting {
 			if (stack.isEmpty()) inventory.setItem(slot, ItemStack.EMPTY);
 			taken += n;
 		}
-		return taken == count;
+		return taken;
 	}
 
 	private static void playThrowSound(Level level, Player player) {
