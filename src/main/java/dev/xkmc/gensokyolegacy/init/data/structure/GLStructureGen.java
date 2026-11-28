@@ -92,24 +92,14 @@ public class GLStructureGen {
 								GLEntities.MARISA.get(), visit(0.20f, 2400, 3600),
 								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000),
 								GLEntities.IBUKI_SUIKA.get(), visit(0.50f, 2400, 6000))),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("road", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("warehouse", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path0", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path1", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path2", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path3", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path4", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path5", false, List.of()),
-								new StructFlatJigsawBuilding.Part("stone", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree2_top", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree3", true, List.of())
-						), Map.of(), new UniformHeightCheck(5), 80, 8),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "road", "gate", "warehouse")
+								.flexible("path0", "path1", "path2", "path3", "path4", "path5")
+								.rigid("stone", "tree0", "tree1", "tree2", "tree2_top", "tree3")
+								.terrain(new UniformHeightCheck(5))
+								.maxDistanceFromCenter(80)
+								.safetyRadius(8)
+								.build(),
 						// its own set: the shrine is not part of the forest houses
 						HAKUREI_SHRINE
 				),
@@ -146,14 +136,12 @@ public class GLStructureGen {
 								GLEntities.MARISA.get(), visit(0.40f, 2400, 6000),
 								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
 						)),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("garden", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree", true, List.of()),
-								new StructFlatJigsawBuilding.Part("backyard", true, List.of())
-						), Map.of(), new UniformHeightCheck(5), 80, 8),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "gate", "garden", "path", "tree", "backyard")
+								.terrain(new UniformHeightCheck(5))
+								.maxDistanceFromCenter(80)
+								.safetyRadius(8)
+								.build(),
 						FOREST_HOUSES
 				),
 				// Myouren Temple, the barrens' only structure (assembled 89x27x97 from 29 jigsaw parts): the
@@ -184,38 +172,17 @@ public class GLStructureGen {
 								GLEntities.HOUJUU_NUE.get(), visit(0.50f, 6000, 9000),
 								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
 						)),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path", true, List.of()),
-								new StructFlatJigsawBuilding.Part("pond", true, List.of()),
-								new StructFlatJigsawBuilding.Part("bell", true, List.of()),
-								new StructFlatJigsawBuilding.Part("roof", true, List.of()),
-								new StructFlatJigsawBuilding.Part("roof_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("side_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("stair_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("stair_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_5", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_6", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_7", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_8", true, List.of())
-						), Map.of(), new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
-								Blocks.COBBLESTONE.defaultBlockState()), 96, 8),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "gate", "path", "pond", "bell", "roof", "roof_3",
+										"room_0", "room_1", "room_2", "room_3", "room_4", "side_0",
+										"stair_0", "stair_1",
+										"tree_0", "tree_1", "tree_2", "tree_3", "tree_4",
+										"wall_0", "wall_1", "wall_2", "wall_3", "wall_4", "wall_5", "wall_6", "wall_7", "wall_8")
+								.terrain(new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
+										Blocks.COBBLESTONE.defaultBlockState()))
+								.maxDistanceFromCenter(96)
+								.safetyRadius(8)
+								.build(),
 						MYOUREN_TEMPLE
 				),
 				// The barrens' fallback (template 12x8x20): it fills the candidates the temple's own fit rejected,
