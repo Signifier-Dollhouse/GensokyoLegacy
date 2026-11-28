@@ -106,10 +106,17 @@ summonable, not an item, and not associated with any player.
   follower joins immediately. A leaderless doll never crowns itself.
 - **Shield** — a shield-armed doll blocks through the vanilla pipeline: `isBlocking()` reads the
   ordinary equipment slot (not a doll loadout slot) and `hurtCurrentlyUsedShield` plays the block
-  sound. The shield has no durability, so it never wears out.
-- **Paralysis** — a strike that a shield blocks costs the doll five seconds: `blockedByShield` turns
-  on `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
-  reaches zero. The timer is saved in NBT, so a chunk reload cannot strand it in `NoAI`.
+  sound. The shield has no durability, so it never wears out. A shield-breaking attack (an axe, via
+  `canDisableShield`) breaks the guard: `blockUsingShield` plays the shield-break sound and disables
+  the shield for the same five seconds the doll is disabled, during which `isBlocking()` is false.
+- **Paralysis** — a strike that a shield blocks, or a shield-breaking attack that disables the
+  doll's own shield, costs the doll five seconds: `blockedByShield` and `blockUsingShield` turn on
+  `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
+  reaches zero. Black smoke puffs around it while the fit lasts. The timer is saved in NBT, so a
+  chunk reload cannot strand it in `NoAI`.
+- **Attack cadence** — `StrayMeleeAttackGoal` keeps vanilla's twenty-tick swing and adds a random
+  0-20 ticks after every hit that actually lands, so a pack cannot lock a target into an even
+  rhythm. A strike the target's shield fully blocks does not add the pause.
 - **Leash** — a follower only acquires or keeps a target while the target is within 24 blocks of its
   leader; moving past that clears the target. A dead or unloaded leader resolves to null, which drops
   both the follow goal and the leash, so the follower wanders and hunts independently.
