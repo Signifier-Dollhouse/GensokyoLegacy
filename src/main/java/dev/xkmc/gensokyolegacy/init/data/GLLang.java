@@ -708,6 +708,7 @@ public final class GLLang {
 		FANCY_FAN_LORE("A fine gift, and a fan that stirs the air.", 0, ChatFormatting.GRAY),
 		YUYUKO_FAN_LORE("A delicate folding fan holding an ocean's worth of presence.", 0, ChatFormatting.GRAY),
 		MINAMITSU_ANCHOR_LORE("Heavy enough to stop a ship, and it still comes back.", 0, ChatFormatting.GRAY),
+		DEVILS_SCROLL_LORE("Signed in a hand that was never quite human.", 0, ChatFormatting.GRAY),
 		NUE_TRIDENT_LORE("Holds power enough to twist what you perceive.", 0, ChatFormatting.GRAY),
 		UFO_LORE("Until it is opened, there is no telling what it holds.", 0, ChatFormatting.GRAY),
 		GIFT_BOX_LORE("What could be inside?", 0, ChatFormatting.GRAY);
@@ -1449,6 +1450,56 @@ public final class GLLang {
 		}
 	}
 
+	public enum ItemDevilScroll implements LangEntry {
+		MODE("Mode: %s", 1, ChatFormatting.GRAY),
+		MODE_PASSIVE("Passive"),
+		MODE_SUPERHUMAN("Superhuman"),
+		MODE_DEVIL("Devil"),
+		DESC_PASSIVE("Only the attributes of the hand holding it apply.", 0, ChatFormatting.GRAY),
+		DESC_SUPERHUMAN("Main hand: unstoppable melee, a permanent leap, and a dashing strike.", 0, ChatFormatting.GRAY),
+		DESC_DEVIL("Either hand: every hit calls four orange lasers.", 0, ChatFormatting.GRAY);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		ItemDevilScroll(String def) {
+			this(def, 0, null);
+		}
+
+		ItemDevilScroll(String def, int argn) {
+			this(def, argn, null);
+		}
+
+		ItemDevilScroll(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".devils_scroll." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public enum ItemTreasureTower implements LangEntry {
 		NEED_POWER("The tower needs at least %s spiritual power", 1, ChatFormatting.RED),
 		TOOLTIP("The tower flies out and fires a beam, spending a gem to turn the stone and the connected stones of its kind into that gem's ore", 0, ChatFormatting.GRAY);
@@ -1716,6 +1767,7 @@ public final class GLLang {
 				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
+				ItemDevilScroll.values(),
 				Jizo.values(), Gravestone.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());

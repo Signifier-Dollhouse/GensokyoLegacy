@@ -5,12 +5,14 @@ import dev.xkmc.gensokyolegacy.content.effect.DanmakuRetaliateEffect;
 import dev.xkmc.gensokyolegacy.content.effect.MiasmaEffect;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanCurioItem;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.l2damagetracker.contents.attack.AttackCache;
 import dev.xkmc.l2damagetracker.contents.attack.AttackListener;
 import dev.xkmc.l2damagetracker.contents.attack.DamageModifier;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +31,14 @@ public class GLAttackListener implements AttackListener {
 			}
 		}
 		var target = cache.getAttackTarget();
+		// 1.20.1's L2DamageTracker has no bypass-cooldown state, so the superhuman scroll clears
+		// the i-frames directly, the way DollMeleeBehavior does for a doll volley
+		var attack = cache.getLivingAttackEvent();
+		if (attack != null && attack.getSource().is(DamageTypes.PLAYER_ATTACK)
+				&& cache.getAttacker() instanceof Player player
+				&& DevilScrollItem.isSuperhuman(player)) {
+			target.invulnerableTime = 0;
+		}
 		boolean blocked = TalismanCurioItem.testAny(target, ctx -> ctx.paper().onAttacked(ctx, cache));
 		TalismanCurioItem.syncSpentTalismans(target);
 		if (blocked && cache.getLivingAttackEvent() != null) cache.getLivingAttackEvent().setCanceled(true);

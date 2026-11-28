@@ -15,6 +15,7 @@ import dev.xkmc.gensokyolegacy.content.entity.misc.FrozenFrog;
 import dev.xkmc.gensokyolegacy.content.entity.misc.HexBrewBottleEntity;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
@@ -130,6 +131,7 @@ public class GensokyoLegacy {
 			YuyukoFanSelectionListener.register();
 			InteriorWandSelectionListener.register();
 			AnchorSelectionListener.register();
+			DevilScrollSelectionListener.register();
 			CooldownRates.register(new LivelySource());
 
 			ProjectileDispenser.register(GLItems.FROZEN_FROG_COLD.get(), ProjectileDispenser.thrown(FrozenFrog::new));

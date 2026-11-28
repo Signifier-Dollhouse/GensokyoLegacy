@@ -131,6 +131,7 @@
 			"fancy_fan_lore": "精致的礼物，也能当扇子扇风",
 			"yuyuko_fan_lore": "容载海量气质的精致折扇",
 			"minamitsu_anchor_lore": "沉重到足以拖住一艘船，却总能自己回来",
+			"devils_scroll_lore": "蕴含有魔神之力的经书卷轴",
 			"nue_trident_lore": "蕴含着足以扭曲认知的力量",
 			"ufo_lore": "在解开前，无从得知原有的样貌",
 			"gift_box_lore": "里面是什么呢？"
@@ -315,6 +316,15 @@
 			"mode_voyage": "航行",
 			"mode_storm": "风暴",
 			"need_power": "锚至少需要 %s 点灵力"
+		},
+		"devils_scroll": {
+			"mode": "模式：%s",
+			"mode_passive": "被动",
+			"mode_superhuman": "超人",
+			"mode_devil": "魔神",
+			"desc_passive": "只生效对应手持的属性加成。",
+			"desc_superhuman": "主手：攻击无视无敌帧，获得永久跳跃提升，并可冲刺撞击。",
+			"desc_devil": "任意手：每次造成伤害都会召来四道橙色激光。"
 		},
 		"treasure_tower": {
 			"need_power": "宝塔至少需要 %s 点灵力",

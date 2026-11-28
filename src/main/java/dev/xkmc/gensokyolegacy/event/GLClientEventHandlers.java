@@ -9,6 +9,7 @@ import dev.xkmc.gensokyolegacy.content.client.party.PartyAreaRenderer;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
+import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroPrototypeDeco;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
@@ -53,6 +54,11 @@ public class GLClientEventHandlers {
 	@SubscribeEvent
 	public static void onRenderHand(RenderHandEvent event) {
 		HeadPossession.onRenderHand(event);
+	}
+
+	@SubscribeEvent
+	public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+		DevilScrollAim.lockCamera(event);
 	}
 
 	@SubscribeEvent

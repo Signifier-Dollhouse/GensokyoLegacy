@@ -1,0 +1,38 @@
+{
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "gensokyolegacy:item/tool/devils_scroll"
+    }
+  },
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "overrides": [
+    {
+      "model": "gensokyolegacy:item/devils_scroll_superhuman",
+      "predicate": {
+        "gensokyolegacy:devils_scroll_mode": 1.0
+      }
+    },
+    {
+      "model": "gensokyolegacy:item/devils_scroll_devil",
+      "predicate": {
+        "gensokyolegacy:devils_scroll_mode": 2.0
+      }
+    }
+  ],
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "gensokyolegacy:custom/devils_scroll_passive"
+    },
+    "firstperson_righthand": {
+      "parent": "gensokyolegacy:custom/devils_scroll_passive"
+    },
+    "thirdperson_lefthand": {
+      "parent": "gensokyolegacy:custom/devils_scroll_passive"
+    },
+    "thirdperson_righthand": {
+      "parent": "gensokyolegacy:custom/devils_scroll_passive"
+    }
+  }
+}
