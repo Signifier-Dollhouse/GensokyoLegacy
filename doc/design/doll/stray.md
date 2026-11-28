@@ -106,10 +106,17 @@ summonable, not an item, and not associated with any player.
   follower joins immediately. A leaderless doll never crowns itself.
 - **Shield** — a shield-armed doll blocks through the vanilla pipeline: `isBlocking()` reads the
   ordinary equipment slot (not a doll loadout slot) and `hurtCurrentlyUsedShield` plays the block
-  sound. The shield has no durability, so it never wears out.
-- **Paralysis** — a strike that a shield blocks costs the doll five seconds: `blockedByShield` turns
-  on `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
-  reaches zero. The timer is saved in NBT, so a chunk reload cannot strand it in `NoAI`.
+  sound. The shield has no durability, so it never wears out. A shield-breaking attack (an axe, via
+  `canDisableShield`) breaks the guard: `blockUsingShield` plays the shield-break sound and disables
+  the shield for the same five seconds the doll is disabled, during which `isBlocking()` is false.
+- **Paralysis** — a strike that a shield blocks, or a shield-breaking attack that disables the
+  doll's own shield, costs the doll five seconds: `blockedByShield` and `blockUsingShield` turn on
+  `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
+  reaches zero. Black smoke puffs around it while the fit lasts. The timer is saved in NBT, so a
+  chunk reload cannot strand it in `NoAI`.
+- **Attack cadence** — `StrayMeleeAttackGoal` keeps vanilla's twenty-tick swing and adds a random
+  0-20 ticks after every hit that actually lands, so a pack cannot lock a target into an even
+  rhythm. A strike the target's shield fully blocks does not add the pause.
 - **Leash** — a follower only acquires or keeps a target while the target is within 24 blocks of its
   leader; moving past that clears the target. A dead or unloaded leader resolves to null, which drops
   both the follow goal and the leash, so the follower wanders and hunts independently.
@@ -153,10 +160,13 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
 ### 4.3 Rendering
 
 Use its own `geo/stray_doll.geo.json`, `animations/stray_doll.animation.json` and
-`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A state controller plays
+`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A neutral controller plays
+`DStoy_wink` to give the hand locators their +90° item pose; a state controller plays
 `DStoy_idle`/`DStoy_fly`, or `Dstoy_wrong` while stunned; a one-shot controller plays `Dstoy_attack`
-with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. It does not
-implement `DollRig` (§3).
+with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. A lance
+strike shares the plain doll's `DollOneShotController` and `SpearParticle` flash, so the shaft is
+stabilized and the flash leaves the weapon tip after the same 100 ms delay. It does not implement
+`DollRig` (§3).
 
 The pack link is a level-stage pass, not an entity layer: `StrayDollLinkRenderer` collects the loaded
 strays into a UUID map each frame and feeds every follower's leader-to-follower span to
