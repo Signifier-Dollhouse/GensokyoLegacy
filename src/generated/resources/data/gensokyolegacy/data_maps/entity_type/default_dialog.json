@@ -30,6 +30,12 @@
       "trade": "gensokyolegacy/sakuya/chat/trade",
       "visitGreeting": "gensokyolegacy/sakuya/chat/visit_greeting"
     },
+    "gensokyolegacy:kawashiro_nitori": {
+      "greeting": "gensokyolegacy/nitori/chat/greeting",
+      "partyGreeting": "gensokyolegacy/nitori/chat/party_greeting",
+      "trade": "gensokyolegacy/nitori/chat/trade",
+      "visitGreeting": "gensokyolegacy/nitori/chat/visit_greeting"
+    },
     "gensokyolegacy:kirisame_marisa": {
       "greeting": "gensokyolegacy/marisa/chat/greeting",
       "partyGreeting": "gensokyolegacy/marisa/chat/party_greeting",

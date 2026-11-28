@@ -123,7 +123,8 @@ public class GLStructureGen {
 						visits(Map.of(
 								GLEntities.REIMU.get(), visit(0.30f, 2400, 6000),
 								GLEntities.MARISA.get(), visit(0.30f, 2400, 6000),
-								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000))),
+								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000))),
 						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 64, 8),
 						FOREST_HOUSES
 				),

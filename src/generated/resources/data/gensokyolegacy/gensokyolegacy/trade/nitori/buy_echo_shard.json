@@ -1,0 +1,18 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:echo_shard"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 4,
+    "restockTime": 24000
+  },
+  "result": {
+    "count": 3,
+    "id": "gensokyolegacy:coin"
+  }
+}

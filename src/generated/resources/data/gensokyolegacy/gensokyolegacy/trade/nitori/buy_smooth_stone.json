@@ -1,0 +1,18 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 32,
+      "item": "minecraft:smooth_stone"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 4,
+    "restockTime": 24000
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:coin"
+  }
+}

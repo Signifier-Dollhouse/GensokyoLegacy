@@ -23,6 +23,8 @@ import dev.xkmc.gensokyolegacy.content.entity.characters.minamitsu.MinamitsuEnti
 import dev.xkmc.gensokyolegacy.content.entity.characters.minamitsu.MinamitsuRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nazrin.NazrinEntity;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nazrin.NazrinRenderer;
+import dev.xkmc.gensokyolegacy.content.entity.characters.nitori.NitoriEntity;
+import dev.xkmc.gensokyolegacy.content.entity.characters.nitori.NitoriRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nue.NueEntity;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nue.NueRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.oni.SuikaEntity;
@@ -73,6 +75,7 @@ public class GLEntities {
 	public static final EntityEntry<YuyukoEntity> SAIGYOUJI_YUYUKO;
 	public static final EntityEntry<MinamitsuEntity> MINAMITSU;
 	public static final EntityEntry<NazrinEntity> NAZRIN;
+	public static final EntityEntry<NitoriEntity> KAWASHIRO_NITORI;
 	public static final EntityEntry<ByakurenEntity> HIJIRI_BYAKUREN;
 	public static final EntityEntry<NueEntity> HOUJUU_NUE;
 
@@ -104,11 +107,11 @@ public class GLEntities {
 
 		PartyTaste TASTE_CIRNO, TASTE_REIMU, TASTE_MARISA, TASTE_MORICHIKA,
 				TASTE_ALICE, TASTE_SAKUYA, TASTE_SUIKA, TASTE_YUYUKO, TASTE_MINAMITSU, TASTE_NUE,
-				TASTE_NAZRIN;
+				TASTE_NAZRIN, TASTE_NITORI;
 
 		GiftPreference GIFT_CIRNO, GIFT_REIMU, GIFT_MARISA, GIFT_MORICHIKA,
 				GIFT_ALICE, GIFT_SAKUYA, GIFT_SUIKA, GIFT_YUYUKO, GIFT_MINAMITSU, GIFT_NUE,
-				GIFT_NAZRIN, GIFT_FAIRY;
+				GIFT_NAZRIN, GIFT_NITORI, GIFT_FAIRY;
 
 		// taste
 		{
@@ -123,6 +126,7 @@ public class GLEntities {
 			TASTE_SAKUYA = new PartyTaste(100, 0, 250, 1, 200, 500, 20, 60, 160, 0.05, 0.05);
 			TASTE_MINAMITSU = new PartyTaste(100, 0, 200, 1, 100, 400, 20, 60, 160, 0.05, 0.05);
 			TASTE_NAZRIN = new PartyTaste(100, 0, 200, 1, 100, 500, 20, 60, 160, 0.05, 0.05);
+			TASTE_NITORI = new PartyTaste(100, 0, 200, 1, 100, 400, 20, 60, 160, 0.05, 0.05);
 			TASTE_NUE = new PartyTaste(100, 0, 200, 1, 100, 400, 20, 60, 160, 0.05, 0.05);
 			// they eat a lot
 			TASTE_SUIKA = new PartyTaste(10, 0, 250, 1, 500, 1000, 400, 60, 160, 0.05, 0.01);
@@ -201,6 +205,17 @@ public class GLEntities {
 					GiftType.COLLECTION, 2.0,
 					GiftType.FOOD, 2.0,
 					GiftType.TOOL, 1.5
+			));
+			// a kappa engineer takes tools, gadgets and a good lunch; a toy is beneath her
+			GIFT_NITORI = GiftPreference.of(Map.of(
+					GiftType.TOOL, 2.0,
+					GiftType.FOOD, 2.0,
+					GiftType.COLLECTION, 1.5,
+					GiftType.MAGIC, 1.5,
+					GiftType.BOOK, 1.0,
+					GiftType.DRINK, 1.0,
+					GiftType.ALCOHOL, 1.0,
+					GiftType.TOY, 0.5
 			));
 			GIFT_NUE = GiftPreference.of(Map.of(
 					GiftType.ALCOHOL, 2.0,
@@ -477,6 +492,17 @@ public class GLEntities {
 					.loot(EntityLootGen::noLoot)
 					.dataMap(GLMeta.GIFT_PREFERENCE.reg(), GIFT_NAZRIN)
 					.dataMap(GLMeta.PARTY_TASTE.reg(), TASTE_NAZRIN)
+					.tag(GLTagGen.CARRYON_BLACKLIST)
+					.register();
+
+			KAWASHIRO_NITORI = GensokyoLegacy.REGISTRATE
+					.entity("kawashiro_nitori", NitoriEntity::new, MobCategory.CREATURE)
+					.properties(e -> e.sized(0.4F, 1.8f).clientTrackingRange(10))
+					.attributes(BossYoukaiEntity::createAttributes)
+					.renderer(() -> NitoriRenderer::new)
+					.loot(EntityLootGen::noLoot)
+					.dataMap(GLMeta.GIFT_PREFERENCE.reg(), GIFT_NITORI)
+					.dataMap(GLMeta.PARTY_TASTE.reg(), TASTE_NITORI)
 					.tag(GLTagGen.CARRYON_BLACKLIST)
 					.register();
 

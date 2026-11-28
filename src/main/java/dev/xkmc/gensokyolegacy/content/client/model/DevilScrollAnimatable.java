@@ -17,7 +17,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class DevilScrollAnimatable implements GeoAnimatable {
 
 	private static final RawAnimation IDLE = RawAnimation.begin()
-			.thenLoop("animation.devils_scroll_superhuman.idle");
+			.thenLoop("idle");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, false);
 

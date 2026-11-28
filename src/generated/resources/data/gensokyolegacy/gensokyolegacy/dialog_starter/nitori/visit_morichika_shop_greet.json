@@ -1,0 +1,42 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:visit_structure",
+      "structure": "gensokyolegacy:morichika_shop"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_01",
+      "dialog_talk_02",
+      "dialog_talk_03"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "next": {
+          "animations": [
+            "dialog_talk_01",
+            "dialog_talk_02",
+            "dialog_talk_03"
+          ],
+          "options": [
+            {
+              "type": "gensokyolegacy:simple",
+              "actions": [],
+              "conditions": [],
+              "text": "gensokyolegacy/nitori/visit_morichika_shop/option/greet/end"
+            }
+          ],
+          "text": "gensokyolegacy/nitori/visit_morichika_shop/dialog/nitori/visit_morichika_shop/greet/why_ans"
+        },
+        "text": "gensokyolegacy/nitori/visit_morichika_shop/option/greet/why"
+      }
+    ],
+    "text": "gensokyolegacy/nitori/visit_morichika_shop/dialog/nitori/visit_morichika_shop/greet"
+  },
+  "text": "gensokyolegacy/nitori/visit_morichika_shop/starter/greet"
+}

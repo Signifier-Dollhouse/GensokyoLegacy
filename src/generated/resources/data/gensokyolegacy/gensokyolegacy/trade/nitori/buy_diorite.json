@@ -1,0 +1,18 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 32,
+      "item": "minecraft:diorite"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 8,
+    "restockTime": 24000
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:coin"
+  }
+}

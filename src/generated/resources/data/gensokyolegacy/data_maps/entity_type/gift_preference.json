@@ -60,6 +60,19 @@
         "TOOL": 1.5
       }
     },
+    "gensokyolegacy:kawashiro_nitori": {
+      "override": {},
+      "preference": {
+        "ALCOHOL": 1.0,
+        "BOOK": 1.0,
+        "COLLECTION": 1.5,
+        "DRINK": 1.0,
+        "FOOD": 2.0,
+        "MAGIC": 1.5,
+        "TOOL": 2.0,
+        "TOY": 0.5
+      }
+    },
     "gensokyolegacy:kirisame_marisa": {
       "override": {},
       "preference": {
