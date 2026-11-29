@@ -1,0 +1,26 @@
+package dev.xkmc.gensokyolegacy.content.item.ingredient;
+
+import dev.xkmc.gensokyolegacy.init.data.GLLang;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+import java.util.List;
+
+/**
+ * The thread a stray doll is stitched from, and the only thing that repairs a doll.
+ */
+public class MysticThreadItem extends Item {
+
+	public MysticThreadItem(Properties properties) {
+		super(properties);
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+		list.add(GLLang.ItemLores.MYSTIC_THREAD_LORE.get());
+		list.add(GLLang.ItemCommon.REPAIR_DOLL.get());
+	}
+
+}

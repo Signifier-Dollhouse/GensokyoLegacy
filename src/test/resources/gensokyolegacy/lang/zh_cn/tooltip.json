@@ -13,7 +13,8 @@
 			"blow": "右键吹出一阵风",
 			"has_ability": "持有幻想乡身份的",
 			"unknown": "???",
-			"currency": "与角色交易用的货币"
+			"currency": "与角色交易用的货币",
+			"repair_doll": "可用于修复人偶"
 		},
 		"debug": {
 			"glass_bed": "显示角色床的状态",
@@ -133,7 +134,8 @@
 			"minamitsu_anchor_lore": "沉重到足以拖住一艘船，却总能自己回来",
 			"nue_trident_lore": "蕴含着足以扭曲认知的力量",
 			"ufo_lore": "在解开前，无从得知原有的样貌",
-			"gift_box_lore": "里面是什么呢？"
+			"gift_box_lore": "里面是什么呢？",
+			"mystic_thread_lore": "缝制流浪人偶所用的丝线，曾浸染着自黑暗中浮现的世界的恶意。"
 		},
 		"gift": {
 			"type": {
@@ -247,7 +249,7 @@
 			"resync_missing": "人偶实体已消失，正在召回",
 			"resync_orphan": "已移除一只游离的人偶",
 			"resync_tampered": "已移除一只含数据的人偶",
-			"broken": "这只人偶已损坏——在铁砧中用羊毛修复它",
+			"broken": "这只人偶已损坏——在铁砧中用魔法丝线修复它",
 			"too_many": "召唤的人偶过多（上限 %s 只）"
 		},
 		"sekibanki_head": {

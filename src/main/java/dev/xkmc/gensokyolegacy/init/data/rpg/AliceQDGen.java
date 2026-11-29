@@ -254,6 +254,12 @@ public class AliceQDGen extends QuestDialogData {
 				List.of(new HasQuestCompletedCondition(QUEST_SEVEN_COLORS)),
 				new ItemStack(GLItems.MINI_SHIELD.get()),
 				new TradeRecurrence(1, 24000), List.of(item(Items.IRON_INGOT, 4), item(Items.GOLD_INGOT, 1))));
+		// She never has enough thread, and it is the one thing the stray dolls leave behind: sixteen
+		// bundles a day is what she can work through, each four strands for a coin.
+		trade("sell_mystic_thread", new TradeOffer(GLEntities.ALICE.get(),
+				List.of(new HasQuestCompletedCondition(QUEST_SEVEN_COLORS)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(GLItems.MYSTIC_THREAD.get(), 4))));
 	}
 
 	/**

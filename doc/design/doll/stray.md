@@ -151,8 +151,9 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
   required to get back to the entity builder and continue the chain. The egg lands in vanilla's
   spawn-egg tab automatically. An egg-spawned doll is a one-member group, so it starts leaderless
   and may join a nearby leader.
-- `.loot(EntityLootGen::noLoot)` — no loot table. The rolled spear or shield drops like any
-  equipment.
+- `.loot(EntityLootGen::strayDoll)` — 1-2 mystic thread, plus Looting at up to one strand per
+  level, the repair material for a doll of one's own (§10.2). The rolled spear or shield drops like
+  any equipment.
 - `.tag(GLTagGen.CARRYON_BLACKLIST)` — carriers must not pick it up.
 - Persistence: leave the vanilla mob default (a natural or egg-spawned mob can despawn when the
   player leaves). A player who wants to keep one can name it.
@@ -540,7 +541,7 @@ is already in an inconsistent state and the reconciliation pass will handle it.
 
 | constant | name | class | category | extras |
 |---|---|---|---|---|
-| `STRAY_DOLL` | `stray_doll` | `StrayDollEntity` | `MONSTER` | attributes, natural spawn, spawn egg, no loot, carry-on tag, renderer |
+| `STRAY_DOLL` | `stray_doll` | `StrayDollEntity` | `MONSTER` | attributes, natural spawn, spawn egg, mystic thread loot, carry-on tag, renderer |
 | `STRAY_GHOST` | `stray_ghost` | `StrayGhostEntity` | `CREATURE` | attributes, spawn egg, no loot, carry-on tag, renderer, `ON_GROUND` spawn placement on lit animals-spawnable ground |
 | `GHOST` | `ghost` | `GhostEntity` | `MISC` | `BaseDollEntity` attributes, no spawn egg, no loot table (MISC entities cannot have one), carry-on tag, renderer |
 
@@ -553,6 +554,8 @@ creative use now that the barrens spawn exists (§11).
 ### 10.2 `GLItems`, `GLEffects`, `GLLang`
 
 - `GLItems.BONE_FLUTE` — `BoneFluteItem`, generated item model, lang "Bone Flute", creative tab.
+- `GLItems.MYSTIC_THREAD` — plain item, generated ingredient model, lang "Mystic Thread"; the stray
+  doll's drop and the doll repair material (item.md §3).
 - `GLEffects.FOODIE` — `FoodieEffect`, beneficial, warm colour, description (§7.4).
 - `GLLang`:
   - `ItemBoneFlute` — `BIND` / `RELEASE` tooltips.
@@ -576,7 +579,7 @@ creative use now that the barrens spawn exists (§11).
 
 ### 10.4 Datagen and verification
 
-- `./gradlew runData` for item models, loot tables (`noLoot`), lang and tags; commit the generated
+- `./gradlew runData` for item models, loot tables (`strayDoll` / `noLoot`), lang and tags; commit the generated
   output.
 - `./gradlew compileJava`.
 - Manual checks: egg spawns both wild types and starts leaderless; the magical forest spawns packs of
