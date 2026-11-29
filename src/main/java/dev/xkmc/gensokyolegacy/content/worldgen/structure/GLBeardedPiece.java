@@ -76,4 +76,10 @@ public class GLBeardedPiece extends PoolElementStructurePiece implements PieceBe
 		return adjustment;
 	}
 
+	// The interface needs this name at runtime; gradle/reobf_extra.tsrg keeps FART from renaming it.
+	@Override
+	public int getGroundLevelDelta() {
+		return super.getGroundLevelDelta();
+	}
+
 }

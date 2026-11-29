@@ -216,8 +216,15 @@ jar {
     }
 }
 
+// FART renames GLBeardedPiece#getGroundLevelDelta along with PoolElementStructurePiece's SRG method, which
+// breaks the Forge PieceBeardifierModifier interface. Pin the interface name in the reobf mapping.
 reobf {
-    jarJar {}
+    jar {
+        extraMappings.from(file('gradle/reobf_extra.tsrg'))
+    }
+    jarJar {
+        extraMappings.from(file('gradle/reobf_extra.tsrg'))
+    }
 }
 
 jar.finalizedBy('reobfJar')
