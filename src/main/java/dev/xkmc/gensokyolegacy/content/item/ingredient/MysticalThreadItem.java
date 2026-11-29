@@ -11,15 +11,15 @@ import java.util.List;
 /**
  * The thread a stray doll is stitched from, and the only thing that repairs a doll.
  */
-public class MysticThreadItem extends Item {
+public class MysticalThreadItem extends Item {
 
-	public MysticThreadItem(Properties properties) {
+	public MysticalThreadItem(Properties properties) {
 		super(properties);
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-		list.add(GLLang.ItemLores.MYSTIC_THREAD_LORE.get());
+		list.add(GLLang.ItemLores.MYSTICAL_THREAD_LORE.get());
 		list.add(GLLang.ItemCommon.REPAIR_DOLL.get());
 	}
 

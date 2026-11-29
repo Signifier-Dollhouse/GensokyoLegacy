@@ -37,7 +37,7 @@ A gadget item carries no components at all, and that is not a simplification —
 - **no `DOLL_LOADOUT`**, so the shift-hover tooltip is empty and the item-level editor click (`InvClickItem.handleClick`) is a no-op — there is nothing to edit, so the click is not an empty menu either;
 - **no `DOLL_COLOR`** and no `CUSTOM_NAME`, since a gadget is never dyed and never renamed by a player.
 
-The consequence to keep in mind: a gadget that somehow dies is handed straight back as a whole item. The "broken doll in an anvil with mystic thread" loop exists for a doll because a doll is a thing the player owns and wears out; a gadget has no state to carry the damage, so it comes back whole. If a kind ever needs a wear state, it needs a real `DOLL_DATA` and a nature that says so. The Sekibanki head skips the question altogether by never being hurt (§4).
+The consequence to keep in mind: a gadget that somehow dies is handed straight back as a whole item. The "broken doll in an anvil with mystical thread" loop exists for a doll because a doll is a thing the player owns and wears out; a gadget has no state to carry the damage, so it comes back whole. If a kind ever needs a wear state, it needs a real `DOLL_DATA` and a nature that says so. The Sekibanki head skips the question altogether by never being hurt (§4).
 
 The model takes one untinted texture for the same reason — a gadget has no dye, and `DollTint` lives in the doll layer, so there is no colour to sync and no layer-1 tint index to do.
 

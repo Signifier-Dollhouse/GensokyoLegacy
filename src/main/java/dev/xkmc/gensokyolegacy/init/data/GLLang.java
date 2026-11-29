@@ -711,7 +711,7 @@ public final class GLLang {
 		NUE_TRIDENT_LORE("Holds power enough to twist what you perceive.", 0, ChatFormatting.GRAY),
 		UFO_LORE("Until it is opened, there is no telling what it holds.", 0, ChatFormatting.GRAY),
 		GIFT_BOX_LORE("What could be inside?", 0, ChatFormatting.GRAY),
-		MYSTIC_THREAD_LORE("The thread a stray doll is stitched from — steeped in the malice of a world that emerged from the dark.", 0, ChatFormatting.GRAY);
+		MYSTICAL_THREAD_LORE("The thread a stray doll is stitched from — steeped in the malice of a world that emerged from the dark.", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -1671,7 +1671,7 @@ public final class GLLang {
 		RESYNC_MISSING("Doll entity missing — restoring"),
 		RESYNC_ORPHAN("Removed a strayed doll"),
 		RESYNC_TAMPERED("Removed a tampered doll"),
-		BROKEN("This doll is broken — repair it in an anvil with mystic thread", 0, ChatFormatting.RED),
+		BROKEN("This doll is broken — repair it in an anvil with mystical thread", 0, ChatFormatting.RED),
 		TOO_MANY("Too many summoned dolls (max %s)", 1, ChatFormatting.RED);
 
 		private final String def;

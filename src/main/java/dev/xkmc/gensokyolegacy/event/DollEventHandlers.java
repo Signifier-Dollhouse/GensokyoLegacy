@@ -81,7 +81,7 @@ public class DollEventHandlers {
 	}
 
 	/**
-	 * Anvil repair for dolls: a damaged doll item plus mystic thread restores it to full health for one thread and a
+	 * Anvil repair for dolls: a damaged doll item plus mystical thread restores it to full health for one thread and a
 	 * flat level cost. Vanilla repair logic can't apply — doll health lives in the {@code DOLL_DATA} component, not the
 	 * vanilla damage value — so the output is set directly.
 	 */
@@ -90,7 +90,7 @@ public class DollEventHandlers {
 		ItemStack left = event.getLeft();
 		ItemStack right = event.getRight();
 		if (!(left.getItem() instanceof DollItem)) return;
-		if (right.isEmpty() || !right.is(GLItems.MYSTIC_THREAD.get())) return;
+		if (right.isEmpty() || !right.is(GLItems.MYSTICAL_THREAD.get())) return;
 		DollItemData data = left.get(GLItems.DOLL_DATA.get());
 		float cur = data == null ? BaseDollEntity.DEFAULT_MAX_HEALTH : data.combat().amount();
 		if (cur >= BaseDollEntity.DEFAULT_MAX_HEALTH) return;

@@ -42,7 +42,7 @@ public class EntityLootGen {
 	 */
 	public static void strayDoll(RegistrateEntityLootTables pvd, EntityType<?> type) {
 		pvd.add(type, LootTable.lootTable()
-				.withPool(LootPool.lootPool().add(getItem(GLItems.MYSTIC_THREAD.get(), 1, 2)
+				.withPool(LootPool.lootPool().add(getItem(GLItems.MYSTICAL_THREAD.get(), 1, 2)
 						.apply(lootCount(pvd, 1))))
 		);
 	}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "gensokyolegacy:item/ingredient/mystic_thread"
+    "layer0": "gensokyolegacy:item/ingredient/mystical_thread"
   }
 }
