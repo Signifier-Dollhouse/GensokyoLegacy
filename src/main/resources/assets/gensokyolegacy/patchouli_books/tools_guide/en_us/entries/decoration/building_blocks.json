@@ -81,15 +81,15 @@
     {
       "type": "patchouli:spotlight",
       "item": [
-        "gensokyolegacy:myouren_bricks",
-        "gensokyolegacy:myouren_brick_stairs",
-        "gensokyolegacy:myouren_brick_slab",
-        "gensokyolegacy:myouren_brick_vertical_slab",
-        "gensokyolegacy:myouren_fence",
-        "gensokyolegacy:myouren_flag",
-        "gensokyolegacy:flagpole",
-        "gensokyolegacy:myouren_donation_box",
-        "gensokyolegacy:locust_plaque"
+        {"item": "gensokyolegacy:myouren_bricks"},
+        {"item": "gensokyolegacy:myouren_brick_stairs"},
+        {"item": "gensokyolegacy:myouren_brick_slab"},
+        {"item": "gensokyolegacy:myouren_brick_vertical_slab"},
+        {"item": "gensokyolegacy:myouren_fence"},
+        {"item": "gensokyolegacy:myouren_flag"},
+        {"item": "gensokyolegacy:flagpole"},
+        {"item": "gensokyolegacy:myouren_donation_box"},
+        {"item": "gensokyolegacy:locust_plaque"}
       ],
       "title": "Myouren Temple Blocks",
       "text": "Building blocks for structures: stairs, slabs and vertical slabs, a donation box in the temple's style, a locust plaque, and more."

@@ -40,7 +40,8 @@ merge of 1.21.1 work into the 1.20.1 branch needs.
 5. `./gradlew compileJava`, then `./gradlew runData` once the code compiles.
 6. Run `python3 tools/export_dialogs.py` if dialogs or quests changed, and the
    `organize.ResourceOrganizer` main if zh_cn changed. Commit generated output
-   with the source change.
+   with the source change. A Patchouli `spotlight` page that lists several
+   items must use the object form in 1.20.1 — see §17 of [`api.md`](api.md).
 7. `./gradlew build` and one `runClient` before calling the merge done.
 
 ## Build notes
