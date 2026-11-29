@@ -66,7 +66,7 @@ Cloth-slot clothing and core rendering remain deferred.
 GeckoLib 4.9.3's `GeoEntityRenderer.renderRecursively` applies the bone's translation,
 pivot, rotation and scale before calling the per-bone layers. Its
 `BlockAndItemGeoLayer.renderForBone` then translates to the pivot and applies that
-rotation again. The doll overrides this method to translate to the pivot only:
+rotation again. The doll held-item layers override this method to translate to the pivot only:
 the locator rotation must appear once in the item transform.
 
 The former extra +90° X rotation in `renderStackForBone` cancelled the duplicated
@@ -92,7 +92,8 @@ The lock belongs to the doll's one-shot controller, not the shared renderer. A n
 trigger clears it, and a transitioning, stopped or different animation releases it. Only the
 right-hand lance is stabilized. The particle samples the tip and axis **after** the
 correction, so the flash and lance share the same direction, including when the
-body turns. Its 100 ms delay remains independent of this direction lock.
+body turns. Its 100 ms delay remains independent of this direction lock. The wild stray doll
+reuses the same controller and `SpearFlashRenderer`, so its lance flash follows the same rule.
 
 ## 6. Relation to the rest of the system
 

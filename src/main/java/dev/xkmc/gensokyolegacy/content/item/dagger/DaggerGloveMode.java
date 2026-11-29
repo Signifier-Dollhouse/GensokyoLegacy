@@ -22,8 +22,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The three firing patterns of the {@link DaggerGloveItem}, one per selector-wheel slot: a mode is pure
  * shape and cost - how many daggers leave the glove, along which lines, and how long the shot takes off
- * cooldown. It never decides <em>whether</em> the shot happens, the ammo and homing target checks belonging
- * to the item.
+ * cooldown. A short inventory fires fewer than the full count, so the shape is always built for the
+ * number of daggers actually spent. It never decides <em>whether</em> the shot happens, the ammo and
+ * homing target checks belonging to the item.
  * <p>
  * Every mode throws at {@link #SPEED}: homing changes a dagger's <em>direction</em>, never its speed. The
  * three shapes are written out one loop each rather than folded together, because fan and homing agree on
@@ -92,7 +93,7 @@ public enum DaggerGloveMode {
 	}
 
 	/**
-	 * How many daggers one shot of this mode spends.
+	 * How many daggers a full shot of this mode spends; a shot with fewer fires only that many.
 	 */
 	public int count() {
 		return count;
@@ -140,33 +141,48 @@ public enum DaggerGloveMode {
 	}
 
 	/**
-	 * Throws one shot of this mode, one dagger per {@link #count()} line. Every dagger is a returnable
+	 * Throws one shot of this mode, spawning one bullet per dagger taken. Every dagger is a returnable
 	 * {@link IronDaggerBulletEntity}, so the whole shot comes back to the thrower - the glove spends daggers
 	 * it gets back (dagger_glove.md §3, §4).
 	 *
 	 * @param target the entity homing daggers turn onto; non-null exactly when this mode {@link #needsTarget()}
 	 * @param rune   the glove's rune id, carried onto every dagger; null when the glove has none
+	 * @param shots  the daggers actually taken, at most {@link #count()}; a short fan grows from the middle
+	 *               outwards and a short homing volley from the innermost pair outwards
 	 */
-	public void fire(ServerLevel level, Player player, ItemStack dagger, @Nullable ResourceLocation rune, @Nullable Entity target) {
+	public void fire(ServerLevel level, Player player, ItemStack dagger, @Nullable ResourceLocation rune, @Nullable Entity target, int shots) {
 		Vec3 look = RayTraceUtil.getRayTerm(Vec3.ZERO, player.getXRot(), player.getYRot(), 1);
 		switch (this) {
 			case SINGLE -> throwDagger(level, player, dagger, rune, look, null, 0);
 			case FAN -> {
 				var orientation = DanmakuHelper.getOrientation(look);
-				int half = (count - 1) / 2;
-				for (int i = 0; i < count; i++) {
-					throwDagger(level, player, dagger, rune, orientation.rotateDegrees((i - half) * ANGLE_STEP), null, 0);
+				int fired = 0;
+				throwDagger(level, player, dagger, rune, orientation.rotateDegrees(0), null, 0);
+				fired++;
+				// a partial fan keeps its middle and grows symmetrically, so it stays aimed at the look
+				for (int step = 1; fired < shots; step++) {
+					throwDagger(level, player, dagger, rune, orientation.rotateDegrees(-step * ANGLE_STEP), null, 0);
+					fired++;
+					if (fired < shots) {
+						throwDagger(level, player, dagger, rune, orientation.rotateDegrees(step * ANGLE_STEP), null, 0);
+						fired++;
+					}
 				}
 			}
 			case HOMING -> {
 				var orientation = DanmakuHelper.getOrientation(look);
 				int perSide = count / 2;
+				int fired = 0;
 				// pair 0 is the innermost, turning first; pair 4 the outermost, turning last
-				for (int pair = 0; pair < perSide; pair++) {
+				for (int pair = 0; pair < perSide && fired < shots; pair++) {
 					double angle = HOMING_INNER + pair * ANGLE_STEP;
 					int turn = HOMING_TURN + pair * HOMING_TURN_STEP;
 					throwDagger(level, player, dagger, rune, orientation.rotateDegrees(-angle), target, turn);
-					throwDagger(level, player, dagger, rune, orientation.rotateDegrees(angle), target, turn);
+					fired++;
+					if (fired < shots) {
+						throwDagger(level, player, dagger, rune, orientation.rotateDegrees(angle), target, turn);
+						fired++;
+					}
 				}
 			}
 		}

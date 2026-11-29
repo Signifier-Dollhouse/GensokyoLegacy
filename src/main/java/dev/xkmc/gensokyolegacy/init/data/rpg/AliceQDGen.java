@@ -225,7 +225,7 @@ public class AliceQDGen extends QuestDialogData {
 						"a-materials", new SubmitItemRequirement(List.of(
 								item(Items.STRING, 8),
 								itemTag(ItemTags.WOOL, 8),
-								item(GLNaturalBlocks.BROOM_GRASS.asItem(), 8))),
+								item(GLItems.MYSTICAL_STRAW.asItem(), 8))),
 						"b-iron", rollItem(ironTable),
 						"c-dye", rollItem(dyeTable)
 				)), LootTable.lootTable()
@@ -254,6 +254,12 @@ public class AliceQDGen extends QuestDialogData {
 				List.of(new HasQuestCompletedCondition(QUEST_SEVEN_COLORS)),
 				new ItemStack(GLItems.MINI_SHIELD.get()),
 				new TradeRecurrence(1, 24000), List.of(item(Items.IRON_INGOT, 4), item(Items.GOLD_INGOT, 1))));
+		// She never has enough thread, and it is the one thing the stray dolls leave behind: sixteen
+		// bundles a day is what she can work through, each four strands for a coin.
+		trade("sell_mystical_thread", new TradeOffer(GLEntities.ALICE.get(),
+				List.of(new HasQuestCompletedCondition(QUEST_SEVEN_COLORS)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(GLItems.MYSTICAL_THREAD.get(), 4))));
 	}
 
 	/**
