@@ -261,7 +261,7 @@ public class GLEntities {
 					.properties(e -> e.sized(0.4F, 0.9F).clientTrackingRange(10))
 					.attributes(StrayDollEntity::createAttributes)
 					.tag(EntityTypeTags.FALL_DAMAGE_IMMUNE)
-					.loot(EntityLootGen::noLoot)
+					.loot(EntityLootGen::strayDoll)
 					.spawnPlacement(SpawnPlacementTypes.ON_GROUND,
 							Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MobSpawnRules::hostileGround,
 							RegisterSpawnPlacementsEvent.Operation.REPLACE)

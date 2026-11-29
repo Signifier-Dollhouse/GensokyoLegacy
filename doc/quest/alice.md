@@ -75,6 +75,7 @@ Stock = max times tradeable per refresh; Refresh = ticks until restock (20 ticks
 | `offer_doll` | 2.1 | coin ×32 | doll ×1 | 1 | 24000 |
 | `offer_doll_lance` | 2.1 | iron ingot ×8 | doll lance ×1 | 1 | 24000 |
 | `offer_mini_shield` | 2.1 | iron ingot ×4 + gold ingot ×1 | mini shield ×1 | 1 | 24000 |
+| `sell_mystical_thread` | 2.1 | mystical thread ×4 | coin ×1 | 16 | 24000 |
 | `offer_doll_glove` | 2.1 | 7 dyes ×1 each + white wool ×3 | doll glove ×1 | 1 | 168000 |
 
 `offer_doll_glove` moved here from Morichika (`morichika/offer_doll_glove`,
@@ -86,7 +87,14 @@ payment is not currency. The mini shield is a doll's shield and a player's
 uselessness: half the iron of the lance plus one gold for its trim, the same
 daily restock (item.md §10).
 
-Note that all four trades are gated on 2.1 alone, so Alice has no reputation
+`sell_mystical_thread` is the loop's other half: a stray doll drops 1-2 mystic
+thread (Looting adds up to a strand per level), the thread repairs a damaged
+doll in an anvil (one thread, item.md §3), and whatever the player does not need
+Alice buys four strands for a coin, up to sixteen bundles a day. So a doll that
+comes back beaten from a stray fight pays for its own repair and leaves a little
+change.
+
+Note that all five trades are gated on 2.1 alone, so Alice has no reputation
 tier at all: her progression is quest-shaped, and her reputation only feeds
 Marisa's `talisman_request`.
 
