@@ -153,6 +153,7 @@ public class DonationBoxBlock implements CreateBlockStateBlockMethod, DefaultSta
 		}
 		if (player instanceof ServerPlayer sp && be.insert(sp, coins)) {
 			stack.shrink(1);
+			be.playInsert(coins);
 			return ItemInteractionResult.SUCCESS;
 		}
 		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
