@@ -1,3 +1,13 @@
+1.0.8.1
+- Fix crash when visiting myouren temple
+- Fix dagger glove consuming dagger without shooting when dagger is not enough
+- Fix crash when a large part of structure is fixed at the same time
+- Reduce reimu daily quest cost
+- Stray dolls can have shield disabled by axe
+- Stray dolls will be stunned for 5 seconds when attack is blocked by shield, or shield disabled
+- Stray dolls will have longer delay after attack
+- Stray dolls will drop mystic thread, which is now the repair item for dolls
+
 1.0.8
 - add myouren temple, byakuren, nazrin, nue, minamitsu
 - add treasure basket, treasure tower, nue trident, minamitsu anchor

@@ -12,7 +12,6 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,16 +80,16 @@ public class DollEventHandlers {
 	}
 
 	/**
-	 * Anvil repair for dolls: a damaged doll item plus any wool restores it to full health for 1 wool and a flat level
-	 * cost. Vanilla repair logic can't apply — doll health lives in the {@code DOLL_DATA} component, not the vanilla
-	 * damage value — so the output is set directly.
+	 * Anvil repair for dolls: a damaged doll item plus mystical thread restores it to full health for one thread and a
+	 * flat level cost. Vanilla repair logic can't apply — doll health lives in the {@code DOLL_DATA} component, not the
+	 * vanilla damage value — so the output is set directly.
 	 */
 	@SubscribeEvent
 	public static void onAnvilRepair(AnvilUpdateEvent event) {
 		ItemStack left = event.getLeft();
 		ItemStack right = event.getRight();
 		if (!(left.getItem() instanceof DollItem)) return;
-		if (right.isEmpty() || !right.is(ItemTags.WOOL)) return;
+		if (right.isEmpty() || !right.is(GLItems.MYSTICAL_THREAD.get())) return;
 		DollItemData data = GLItems.DOLL_DATA.get(left);
 		float cur = data == null ? BaseDollEntity.DEFAULT_MAX_HEALTH : data.combat().amount();
 		if (cur >= BaseDollEntity.DEFAULT_MAX_HEALTH) return;

@@ -1,44 +1,48 @@
 package dev.xkmc.gensokyolegacy.content.entity.dolls.impl;
 
-import dev.xkmc.gensokyolegacy.content.entity.dolls.DollEntity;
 import net.minecraft.Util;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
 
 /**
  * Arms a single lance flash 100 ms after the attack triggers, consumed by the held-item render.
  * Keeps the lance axis fixed after the entry transition while the attack moves the hand.
+ * <p>
+ * The attack clip differs per rig, so it is passed in rather than read from {@link DollGeo}.
  */
-public class DollOneShotController extends AnimationController<DollEntity> {
+public class DollOneShotController<T extends GeoEntity> extends AnimationController<T> {
 
 	private static final long SPEAR_DELAY_MILLIS = 100;
 
-	private boolean attackTriggered;
+	private final RawAnimation attackAnimation;
 	private boolean spearParticleReady;
 	private long spearParticleTime;
 	@Nullable
 	private Vector3f spearDirection;
 
-	public DollOneShotController(DollEntity doll) {
-		super(doll, DollGeo.ONE_SHOT_CONTROLLER, DollGeo.ANIM_TRANSITION, doll::dollOneShotAnimController);
+	public DollOneShotController(T animatable, RawAnimation attackAnimation,
+								 AnimationStateHandler<T> handler) {
+		super(animatable, DollRig.ONE_SHOT_CONTROLLER, DollRig.ANIM_TRANSITION, handler);
+		this.attackAnimation = attackAnimation;
 	}
 
 	@Override
 	public boolean tryTriggerAnimation(String animName) {
 		if (!super.tryTriggerAnimation(animName)) return false;
 		spearDirection = null;
-		attackTriggered = DollGeo.ATTACK_TRIGGER.equals(animName);
-		spearParticleReady = attackTriggered;
+		spearParticleReady = attackAnimation.equals(triggeredAnimation);
 		spearParticleTime = Util.getMillis() + SPEAR_DELAY_MILLIS;
 		return true;
 	}
 
 	@Nullable
 	public Matrix4f stabilizeSpearPose(Matrix4f pose, Vector3f direction) {
-		if (getAnimationState() != State.RUNNING || !attackTriggered) {
+		if (getAnimationState() != State.RUNNING || !attackAnimation.equals(triggeredAnimation)) {
 			spearDirection = null;
 			return null;
 		}

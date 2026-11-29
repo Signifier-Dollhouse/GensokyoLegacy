@@ -58,6 +58,8 @@ The doll shows its remaining health over `BaseDollEntity.DEFAULT_MAX_HEALTH` (20
 - `getBarWidth`: `Math.round(13.0F * amount / DEFAULT_MAX_HEALTH)`.
 - `getBarColor`: green→red hue ramp, `Mth.hsvToRgb(frac / 3.0F, 1.0F, 1.0F)`.
 
+A damaged doll is repaired in an anvil with **mystical thread**, one thread and a flat level cost for full health (`DollEventHandlers#onAnvilRepair`). Vanilla's repair path reads the damage value, which a doll never has — its health lives in `DOLL_DATA` — so the handler writes the output stack itself. The thread is the only repair material: it is what the stray dolls are stitched from, so the same kill that damages a doll's neighbours also patches it up.
+
 ## 4. Tint
 
 - `colorOf(ItemStack)`: reads the mod's `DOLL_COLOR` component; a component-less stack → `RED` (matches `DollData.getColor()`'s fallback).

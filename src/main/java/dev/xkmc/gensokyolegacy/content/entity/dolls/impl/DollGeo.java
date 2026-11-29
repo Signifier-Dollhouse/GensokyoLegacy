@@ -54,7 +54,7 @@ public interface DollGeo extends DollRig, DollEntityImpl {
 		// overwrite shared bones
 		controllers.add(new AnimationController<>(asDoll(), WINK_CONTROLLER, 0, e -> e.setAndContinue(WINK)));
 		controllers.add(new AnimationController<>(asDoll(), ANIM_CONTROLLER, ANIM_TRANSITION, this::dollAnimController));
-		controllers.add(new DollOneShotController(asDoll())
+		controllers.add(new DollOneShotController<>(asDoll(), ATTACK, asDoll()::dollOneShotAnimController)
 				.receiveTriggeredAnimations()
 				.triggerableAnim(ATTACK_TRIGGER, ATTACK)
 				.triggerableAnim("slap", SLAP)

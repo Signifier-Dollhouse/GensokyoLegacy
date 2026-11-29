@@ -25,7 +25,7 @@ ray-trace target cache whose contract `GloveTargeting` both implement (§2d, plu
 
 `DaggerGloveMode` (ordinals 0–2, stored in the `DAGGER_GLOVE_MODE` component):
 
-| idx | Mode | Daggers | Angles (deg, from look) | Cooldown | Life |
+| idx | Mode | Daggers (max) | Angles (deg, from look) | Cooldown | Life |
 |---|---|---|---|---|---|
 | 0 | `SINGLE` | 1 | 0 | 5 | 40 |
 | 1 | `FAN` | 7 | −15 … +15, 5 apart | 10 | 40 |
@@ -33,7 +33,7 @@ ray-trace target cache whose contract `GloveTargeting` both implement (§2d, plu
 
 Single and fan fly at **speed 2**, and so does a homing dagger's aimed stage. A homing dagger's
 outbound stage is the exception: **speed = 16 / its turn tick**. Every mode spends one iron dagger
-per shot.
+per dagger thrown, up to its mode's count (§3).
 
 - `SINGLE` — the plain throw, but on the glove's own (shorter) cooldown and out of the glove's
   inventory pool rather than the held stack.
@@ -200,11 +200,14 @@ The glove spends real iron daggers out of the **holder's whole inventory** (main
 armour, and every inventory slot), not off the held stack: the glove is the weapon, the daggers are
 the ammunition.
 
-- **All upfront.** The full count for the mode (`1` / `7` / `10`) must be present *before*
-  anything fires. A partial spread is never fired — a homing volley of 4 scattered daggers at a
-  64-block target is not a mode, it is a bug. If the count falls short nothing is spent, no
-  cooldown starts, and the holder is told (`no_ammo`).
-- One `ItemStack` of 1 count is taken per dagger, so a stack of 12 supplies two homing volleys.
+- **Fire what is there.** The glove takes up to the mode's full count (`1` / `7` / `10`) and fires
+  exactly that many daggers: a short inventory is a smaller spread, not a refused shot that still
+  eats the daggers. A short fan keeps its middle dagger and grows symmetrically outwards, so it
+  stays aimed at the look vector; a short homing volley fires the innermost pairs first, and an odd
+  leftover is the next pair's first (left) dagger. Only a shot with no dagger at all spends
+  nothing, starts no cooldown, and tells the holder (`no_dagger`).
+- One `ItemStack` of 1 count is taken per dagger, so a stack of 12 supplies two full homing volleys
+  (or a full one and a short one).
 - Each dagger is handed to the bullet it spawns (§4), which is what makes the count come back.
 
 **Damage.** A thrown dagger lands for the thrower's `ATTACK_DAMAGE` at the throw, on both stages of

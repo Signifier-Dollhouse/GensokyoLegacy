@@ -36,6 +36,17 @@ public class EntityLootGen {
 		);
 	}
 
+	/**
+	 * The thread a stray doll is stitched from: the only thing worth salvaging, and the repair
+	 * material for a doll of one's own. Looting adds up to a strand per level.
+	 */
+	public static void strayDoll(RegistrateEntityLootTables pvd, EntityType<?> type) {
+		pvd.add(type, LootTable.lootTable()
+				.withPool(LootPool.lootPool().add(getItem(GLItems.MYSTICAL_THREAD.get(), 1, 2)
+						.apply(lootCount(pvd, 1))))
+		);
+	}
+
 	public static void sanae(RegistrateEntityLootTables pvd, EntityType<?> type) {
 		pvd.add(type, LootTable.lootTable()
 				.withPool(LootPool.lootPool().add(getItem(GLItems.SANAE_SPELL.get(), 1, 1))

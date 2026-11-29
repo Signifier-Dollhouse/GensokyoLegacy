@@ -1,0 +1,3 @@
+tsrg2 left right
+dev/xkmc/gensokyolegacy/content/worldgen/structure/GLBeardedPiece dev/xkmc/gensokyolegacy/content/worldgen/structure/GLBeardedPiece
+	getGroundLevelDelta ()I getGroundLevelDelta

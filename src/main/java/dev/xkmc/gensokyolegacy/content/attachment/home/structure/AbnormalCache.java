@@ -5,6 +5,9 @@ import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Main-thread only: filled from the chunk tick, drained from entity tasks and packets.
+ */
 @SerialClass
 public class AbnormalCache {
 
@@ -51,25 +54,13 @@ public class AbnormalCache {
 	}
 
 	private int[] pop(IntOpenHashSet set, int count) {
-		if (set.size() <= count) {
-			int[] all = new int[set.size()];
-			int ind = 0;
-			for (int e : set) {
-				all[ind++] = e;
-			}
-			set.clear();
-			return all;
-		} else {
-			int[] toRemove = new int[count];
-			int ind = 0;
-			for (int e : set) {
-				if (ind >= toRemove.length)
-					break;
-				toRemove[ind++] = e;
-				set.remove(e);
-			}
-			return toRemove;
+		int[] ans = new int[Math.min(count, set.size())];
+		var it = set.intIterator();
+		for (int i = 0; i < ans.length && it.hasNext(); i++) {
+			ans[i] = it.nextInt();
+			it.remove();
 		}
+		return ans;
 	}
 
 }
