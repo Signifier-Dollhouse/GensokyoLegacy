@@ -1,4 +1,5 @@
 1.0.8.1
+- Fix crash when visiting myouren temple
 - Fix dagger glove consuming dagger without shooting when dagger is not enough
 - Fix crash when a large part of structure is fixed at the same time
 - Reduce reimu daily quest cost
