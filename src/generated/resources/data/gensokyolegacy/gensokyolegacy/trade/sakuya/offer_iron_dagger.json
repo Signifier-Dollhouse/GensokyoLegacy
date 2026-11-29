@@ -1,11 +1,6 @@
 {
   "character": "gensokyolegacy:izayoi_sakuya",
-  "conditions": [
-    {
-      "type": "gensokyolegacy:visit_structure",
-      "structure": "gensokyolegacy:morichika_shop"
-    }
-  ],
+  "conditions": [],
   "ingredients": [
     {
       "count": 4,

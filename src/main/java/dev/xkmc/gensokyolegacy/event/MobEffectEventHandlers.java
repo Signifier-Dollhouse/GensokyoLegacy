@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.content.effect.DrowningEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.entity.characters.maiden.MaidenEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
@@ -48,7 +49,16 @@ public class MobEffectEventHandlers {
 		DrowningEffect.onHit(target, source);
 	}
 
-	/** Lava Affinity */
+	/** Hakurei Bless */
+	@SubscribeEvent
+	public static void onDamagePre(LivingDamageEvent.Pre event) {
+		if (event.getEntity().level().isClientSide) return;
+		HakureiBlessEffect.onDamage(event);
+	}
+
+	/**
+	 * Lava Affinity
+	 */
 	@SubscribeEvent
 	public static void immunityCheck(EntityInvulnerabilityCheckEvent event) {
 		if (LavaEffectsHelper.fireImmune(event.getEntity(), event.getSource())) {

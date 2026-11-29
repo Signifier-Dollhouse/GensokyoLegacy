@@ -31,6 +31,7 @@ public class GLDataMapGen {
 		reg.add(GLFurniture.DONATION_BOX, new DonationBoxData(GLStructureGen.HAKUREI_SHRINE, List.of(
 				effect(GLEffects.LOOTING, 1),
 				effect(GLEffects.SPIRITUAL, 1),
+				effect(GLEffects.HAKUREI_BLESS, 1),
 				effect(MobEffects.DAMAGE_RESISTANCE, 1))), false);
 		reg.add(GLFurniture.MYOUREN_DONATION_BOX, new DonationBoxData(GLStructureGen.MYOUREN_TEMPLE, List.of(
 				effect(GLEffects.SPIRITUAL, 1),
