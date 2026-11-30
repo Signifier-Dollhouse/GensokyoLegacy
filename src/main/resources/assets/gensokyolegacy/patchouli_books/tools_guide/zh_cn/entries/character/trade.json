@@ -7,8 +7,8 @@
     {
       "type": "patchouli:spotlight",
       "item": [
-        "gensokyolegacy:coin",
-        "gensokyolegacy:coin_stack"
+        {"item": "gensokyolegacy:coin"},
+        {"item": "gensokyolegacy:coin_stack"}
       ],
       "title": "铜币",
       "text": "铜币是幻想乡的货币。$(br2)角色和货架都会使用铜币——散钱不够时会拆开铜币堆；$(br2)铜币也可以当作弹幕掷出，神社的赛钱箱可以投入铜币，足够数量会回馈祝福。"

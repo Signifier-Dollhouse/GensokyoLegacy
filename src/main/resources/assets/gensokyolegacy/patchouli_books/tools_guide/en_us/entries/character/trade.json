@@ -7,8 +7,8 @@
     {
       "type": "patchouli:spotlight",
       "item": [
-        "gensokyolegacy:coin",
-        "gensokyolegacy:coin_stack"
+        {"item": "gensokyolegacy:coin"},
+        {"item": "gensokyolegacy:coin_stack"}
       ],
       "title": "Copper Coin",
       "text": "Copper coins are the money of Gensokyo.$(br2)Characters and shelves both take them — a coin stack is broken into loose coins when there are not enough.$(br2)Coins can also be thrown like danmaku, and a shrine's donation box accepts them and returns a blessing once enough have been given."

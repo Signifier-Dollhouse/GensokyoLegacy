@@ -412,3 +412,38 @@ Both libraries were ported down with the 1.21.1 package layout intact.
 - `DanmakuManager` packet factories no longer take `registryAccess()`.
 - DanmakuAPI has no mixin config and does not import `content/render` or
   `content/virtual` from FastProjectileAPI; those live in FastProjectile.
+
+## 17. Patchouli page JSON
+
+`patchouli:spotlight`'s `item` is an `Ingredient`. A single string works in both
+versions — Patchouli parses primitives itself, so `"ns:path"`, `"tag:ns:path"`,
+a `#count` suffix and NBT are all valid. An **array** is handed to vanilla
+`Ingredient.fromJson` instead, and there the versions diverge:
+
+| array element | 1.21.1 | 1.20.1 |
+|---|---|---|
+| `"ns:path"` | valid — wrapped as `{"item": ...}` | **throws** `Expected item to be a JsonObject` |
+| `{"item": ...}` / `{"tag": ...}` | valid | valid |
+
+One bare string breaks the whole book, not the page: `BookContentsBuilder#build`
+rethrows it as `RuntimeException("Error building entry <id> of book <book>")`,
+so Patchouli discards every entry of that book. The spotlight icon cycles the
+ingredient's stacks every 20 ticks, so the object form is how a page shows
+several items.
+
+The 1.21.1 tree keeps the bare-string form — do not "fix" it there, and rewrite
+it on every merge. List the offending pages with:
+
+```bash
+python3 - <<'EOF'
+import glob, json
+for f in glob.glob('src/main/resources/assets/gensokyolegacy/patchouli_books/**/*.json', recursive=True):
+    for i, p in enumerate(json.load(open(f)).get('pages', [])):
+        items = p.get('item')
+        if isinstance(items, list) and any(isinstance(e, str) for e in items):
+            print(f, i)
+EOF
+```
+
+Fixed in this branch, en_us and zh_cn: `character/trade`,
+`decoration/building_blocks`, `decoration/indoor_deco`, `nature/myouren_barrens`.

@@ -38,14 +38,14 @@
     {
       "type": "patchouli:spotlight",
       "item": [
-        "gensokyolegacy:scroll_empty",
-        "gensokyolegacy:scroll_cloud",
-        "gensokyolegacy:scroll_bishamonten",
-        "gensokyolegacy:scroll_sun",
-        "gensokyolegacy:scroll_temple",
-        "gensokyolegacy:scroll_text",
-        "gensokyolegacy:scroll_pile",
-        "gensokyolegacy:green_scroll_pile"
+        {"item": "gensokyolegacy:scroll_empty"},
+        {"item": "gensokyolegacy:scroll_cloud"},
+        {"item": "gensokyolegacy:scroll_bishamonten"},
+        {"item": "gensokyolegacy:scroll_sun"},
+        {"item": "gensokyolegacy:scroll_temple"},
+        {"item": "gensokyolegacy:scroll_text"},
+        {"item": "gensokyolegacy:scroll_pile"},
+        {"item": "gensokyolegacy:green_scroll_pile"}
       ],
       "title": "Scrolls and Scroll Piles",
       "text": "Wall-mounted decorations."
