@@ -98,6 +98,7 @@ import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
@@ -186,6 +187,7 @@ public class GLItems {
 	public static final ItemEntry<StarDanmakuItem> STAR;
 	public static final ItemEntry<ButterflyDanmakuItem> PINK_BUTTERFLY, BLUE_BUTTERFLY;
 	public static final ItemEntry<StarWandItem> STAR_WAND;
+	public static final ItemEntry<WaterPistolItem> WATER_PISTOL;
 	public static final ItemEntry<StrangeGlassesItem> STRANGE_GLASSES;
 	public static final ItemEntry<IceWingsItem> ICE_WINGS;
 	public static final ItemEntry<FairyWingsItem> FAIRY_WINGS;
@@ -228,6 +230,8 @@ public class GLItems {
 	public static final DCVal<DowserHalf> DOWSER_HALF =
 			DC.enumVal("dowser_half", EnumCodec.of(DowserHalf.class, DowserHalf.values()));
 	public static final DCVal<DCStack> UFO_CONTENT = DC.stack("ufo_content");
+	public static final DCVal<SimpleFluidContent> WATER_PISTOL_TANK =
+			DC.reg("water_pistol_tank", SimpleFluidContent.CODEC, SimpleFluidContent.STREAM_CODEC, false);
 	public static final DCVal<PartyWandData> PARTY_WAND_DATA = DC.reg("party_wand", PartyWandData.CODEC,
 			ByteBufCodecs.fromCodecWithRegistries(PartyWandData.CODEC), false);
 	public static final DCVal<StructureMirrorData> STRUCTURE_MIRROR = DC.reg("structure_mirror",
@@ -739,6 +743,11 @@ public class GLItems {
 			STAR_WAND = reg.item("star_wand", p -> new StarWandItem(p.rarity(Rarity.RARE)))
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
 					.lang("Star Wand").tab(TAB.key())
+					.register();
+
+			WATER_PISTOL = reg.item("water_pistol", p -> new WaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
+					.lang("Water Pistol").tab(TAB.key())
 					.register();
 
 			// 3D model hand-written in models/custom, so only wire up the parent here. SeparateTransformsModelBuilder
