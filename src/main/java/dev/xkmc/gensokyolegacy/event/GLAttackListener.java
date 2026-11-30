@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.init.data.DanmakuDamageTypes;
 import dev.xkmc.gensokyolegacy.content.effect.DanmakuRetaliateEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.MiasmaEffect;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
@@ -13,7 +14,6 @@ import dev.xkmc.l2damagetracker.contents.attack.AttackCache;
 import dev.xkmc.l2damagetracker.contents.attack.AttackListener;
 import dev.xkmc.l2damagetracker.contents.attack.DamageModifier;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,6 +47,7 @@ public class GLAttackListener implements AttackListener {
 	@Override
 	public void onDamage(AttackCache cache, ItemStack weapon) {
 		var target = cache.getAttackTarget();
+		HakureiBlessEffect.onDamage(cache);
 		TalismanCurioItem.iterate(target, ctx -> ctx.paper().onDamaged(ctx, cache));
 		TalismanCurioItem.syncSpentTalismans(target);
 		var source = cache.getLivingDamageEvent().getSource();

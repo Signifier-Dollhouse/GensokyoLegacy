@@ -85,6 +85,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -170,6 +171,7 @@ public class GLItems {
 	public static final ItemEntry<StarDanmakuItem> STAR;
 	public static final ItemEntry<ButterflyDanmakuItem> PINK_BUTTERFLY, BLUE_BUTTERFLY;
 	public static final ItemEntry<StarWandItem> STAR_WAND;
+	public static final ItemEntry<WaterPistolItem> WATER_PISTOL;
 	public static final ItemEntry<StrangeGlassesItem> STRANGE_GLASSES;
 	public static final ItemEntry<IceWingsItem> ICE_WINGS;
 	public static final ItemEntry<FairyWingsItem> FAIRY_WINGS;
@@ -212,6 +214,8 @@ public class GLItems {
 			DC.enumVal("dowser_half", EnumCodec.of(DowserHalf.class, DowserHalf.values()));
 	public static final DCVal<DCStack> UFO_CONTENT = DC.stack("ufo_content");
 	public static final DCVal<ResourceLocation> UFO_LOOT = DC.loc("ufo_loot");
+	public static final DCVal<FluidStack> WATER_PISTOL_TANK =
+			DC.reg("water_pistol_tank", FluidStack.CODEC, false);
 	public static final DCVal<PartyWandData> PARTY_WAND_DATA = DC.reg("party_wand", PartyWandData.CODEC, false);
 	public static final DCVal<StructureMirrorData> STRUCTURE_MIRROR = DC.reg("structure_mirror", StructureMirrorData.CODEC, false);
 	public static final DCVal<InteriorWandData> INTERIOR_WAND_DATA = DC.reg("interior_wand", InteriorWandData.CODEC, false);
@@ -442,7 +446,7 @@ public class GLItems {
 			// looting on an item, so this reads as luck at digging rather than as speed.
 			LUCKY_TEA = reg.item("lucky_tea", p -> new DrinkGiftItem(p.food(sake(
 							new MobEffectInstance(GLEffects.LOOTING.get(), 3600, 0),
-							new MobEffectInstance(GLEffects.SPIRITUAL.get(), 3600, 0)))))
+							new MobEffectInstance(GLEffects.HAKUREI_BLESS.get(), 3600, 0)))))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/gift/" + ctx.getName())))
 
 					.lang("Hakurei's Lucky Tea").register();
@@ -732,6 +736,11 @@ public class GLItems {
 			STAR_WAND = reg.item("star_wand", p -> new StarWandItem(p.rarity(Rarity.RARE)))
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
 					.lang("Star Wand").tab(TAB.key())
+					.register();
+
+			WATER_PISTOL = reg.item("water_pistol", p -> new WaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
+					.lang("Water Pistol").tab(TAB.key())
 					.register();
 
 			// 3D model hand-written in models/custom, so only wire up the parent here. SeparateTransformsModelBuilder

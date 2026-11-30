@@ -82,7 +82,14 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private static final RawAnimation WINK = RawAnimation.begin().thenLoop("DStoy_wink");
 	private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("Dstoy_attack");
 	private static final RawAnimation SLAP = RawAnimation.begin().thenPlay("Dstoy_slapattack");
-	private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("Dstoy_wrong");
+	/**
+	 * The fit enters through its own clip, then holds the loop; the two poses meet, so the hand-off
+	 * is invisible.
+	 */
+	private static final RawAnimation STUNNED =
+			RawAnimation.begin().thenPlay("Dstoy_wrong_start").thenLoop("Dstoy_wrong");
+	/** The exit clip starts on the loop's pose and ends back on the neutral one. */
+	private static final RawAnimation STUN_END = RawAnimation.begin().thenPlay("Dstoy_wrong_end");
 
 	/**
 	 * Server-side resolve cache; the leader itself and an orphaned follower stay null. Clients use
@@ -96,6 +103,12 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	/** Server-side paralysis countdown; zero while the doll is free to act. */
 	private int stunTicks;
+
+	/**
+	 * Client-side latch for the stun exit: the main controller plays {@link #STUN_END} once before
+	 * the idle or flight loop resumes.
+	 */
+	private boolean stunAnimEnding;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -374,7 +387,17 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	}
 
 	private PlayState mainAnim(AnimationState<StrayDollEntity> event) {
-		if (isStunned()) return event.setAndContinue(STUNNED);
+		if (isStunned()) {
+			stunAnimEnding = true;
+			return event.setAndContinue(STUNNED);
+		}
+		if (stunAnimEnding) {
+			AnimationController<?> controller = event.getController();
+			if (controller.getCurrentRawAnimation() == STUN_END && controller.hasAnimationFinished())
+				stunAnimEnding = false;
+			else
+				return event.setAndContinue(STUN_END);
+		}
 		return event.setAndContinue(event.isMoving() ? FLY : IDLE);
 	}
 

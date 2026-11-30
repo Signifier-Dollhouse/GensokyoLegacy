@@ -74,6 +74,10 @@ public class GLEffects {
 			() -> new SpiritualEffect(MobEffectCategory.BENEFICIAL, 0x7FDCD0),
 			"Restore 10 spiritual power per second per level to the items you carry");
 
+	public static final LegacyHolder<MobEffect> HAKUREI_BLESS = genEffect("hakurei_bless",
+			HakureiBlessEffect::new,
+			"Reduce damage taken from undead and youkai by 20%/30%/40%");
+
 	private static <T extends MobEffect> LegacyHolder<MobEffect> genEffect(String name, NonNullSupplier<T> sup, String desc) {
 		return SimpleEntry.of(GensokyoLegacy.REGISTRATE.effect(name, sup, desc).lang(MobEffect::getDescriptionId).register());
 	}

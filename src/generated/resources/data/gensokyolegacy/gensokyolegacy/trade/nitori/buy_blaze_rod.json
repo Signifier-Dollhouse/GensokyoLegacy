@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.5,
+      "salt": "nitori/buy_blaze_rod"
+    }
+  ],
+  "ingredients": [
+    {
+      "count": 3,
+      "item": "minecraft:blaze_rod"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 8,
+    "restockTime": 24000
+  },
+  "result": {
+    "Count": 1,
+    "id": "gensokyolegacy:coin"
+  }
+}

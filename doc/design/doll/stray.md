@@ -111,9 +111,9 @@ summonable, not an item, and not associated with any player.
   the shield for the same five seconds the doll is disabled, during which `isBlocking()` is false.
 - **Paralysis** — a strike that a shield blocks, or a shield-breaking attack that disables the
   doll's own shield, costs the doll five seconds: `blockedByShield` and `blockUsingShield` turn on
-  `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
-  reaches zero. Black smoke puffs around it while the fit lasts. The timer is saved in NBT, so a
-  chunk reload cannot strand it in `NoAI`.
+  `NoAI` and a synced stunned flag. The fit enters through `Dstoy_wrong_start`, holds `Dstoy_wrong`,
+  and exits through `Dstoy_wrong_end` before idle or flight resumes. Black smoke puffs around it
+  while the fit lasts. The timer is saved in NBT, so a chunk reload cannot strand it in `NoAI`.
 - **Attack cadence** — `StrayMeleeAttackGoal` keeps vanilla's twenty-tick swing and adds a random
   0-20 ticks after every hit that actually lands, so a pack cannot lock a target into an even
   rhythm. A strike the target's shield fully blocks does not add the pause.
@@ -163,7 +163,8 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
 Use its own `geo/stray_doll.geo.json`, `animations/stray_doll.animation.json` and
 `textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A neutral controller plays
 `DStoy_wink` to give the hand locators their +90° item pose; a state controller plays
-`DStoy_idle`/`DStoy_fly`, or `Dstoy_wrong` while stunned; a one-shot controller plays `Dstoy_attack`
+`DStoy_idle`/`DStoy_fly`, entering a stun through `Dstoy_wrong_start`, holding `Dstoy_wrong`, and
+leaving through `Dstoy_wrong_end`; a one-shot controller plays `Dstoy_attack`
 with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. A lance
 strike shares the plain doll's `DollOneShotController` and `SpearParticle` flash, so the shaft is
 stabilized and the flash leaves the weapon tip after the same 100 ms delay. It does not implement
@@ -584,7 +585,8 @@ creative use now that the barrens spawn exists (§11).
 - `./gradlew compileJava`.
 - Manual checks: egg spawns both wild types and starts leaderless; the magical forest spawns packs of
   three to five with one leader, and each member rolls a spear, a shield or an empty hand regardless
-  of rank; a strike blocked by a shield stuns the stray for five seconds with `Dstoy_wrong`; a
+  of rank; a strike blocked by a shield stuns the stray for five seconds, entering through
+  `Dstoy_wrong_start`, looping `Dstoy_wrong`, and leaving through `Dstoy_wrong_end`; a
   cap-shortened pair still has a leader, while a single survivor adopts a leader within 8 blocks,
   retrying after 100 ticks; followers stay near the leader, stop chasing past 24 blocks, and turn
   independent when the leader dies; hitting one alerts the pack; both wild types wander and hover

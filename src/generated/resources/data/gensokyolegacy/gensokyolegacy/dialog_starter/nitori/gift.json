@@ -1,0 +1,27 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:gift_return"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_03"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [
+          {
+            "type": "gensokyolegacy:gift_return"
+          }
+        ],
+        "conditions": [],
+        "text": "gensokyolegacy/nitori/gift/option/return/take"
+      }
+    ],
+    "text": "gensokyolegacy/nitori/gift/dialog/return"
+  },
+  "override": true
+}

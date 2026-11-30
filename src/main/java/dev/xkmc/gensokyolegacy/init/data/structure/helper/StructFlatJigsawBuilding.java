@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,10 +44,82 @@ public record StructFlatJigsawBuilding(
 		this(maxDepth, parts, spawns, terrain, maxDistanceFromCenter, safetyRadius, Role.PRIMARY);
 	}
 
+	public static Builder builder(int maxDepth) {
+		return new Builder(maxDepth);
+	}
+
 	public record Part(
 			String id, boolean rigid,
 			List<StructureProcessor> processors
 	) {
+
+	}
+
+	/**
+	 * Appends parts in call order, so the first added part stays the root and the declaration order is preserved.
+	 */
+	public static class Builder {
+
+		private final int maxDepth;
+		private final List<Part> parts = new ArrayList<>();
+		private Map<MobCategory, StructureSpawnOverride> spawns = Map.of();
+		private TerrainPredicate terrain;
+		private int maxDistanceFromCenter;
+		private int safetyRadius;
+		private Role role = Role.PRIMARY;
+
+		private Builder(int maxDepth) {
+			this.maxDepth = maxDepth;
+		}
+
+		public Builder part(String id, boolean rigid) {
+			return part(id, rigid, List.of());
+		}
+
+		public Builder part(String id, boolean rigid, List<StructureProcessor> processors) {
+			parts.add(new Part(id, rigid, processors));
+			return this;
+		}
+
+		public Builder rigid(String... ids) {
+			for (var id : ids) part(id, true);
+			return this;
+		}
+
+		public Builder flexible(String... ids) {
+			for (var id : ids) part(id, false);
+			return this;
+		}
+
+		public Builder spawns(Map<MobCategory, StructureSpawnOverride> spawns) {
+			this.spawns = spawns;
+			return this;
+		}
+
+		public Builder terrain(TerrainPredicate terrain) {
+			this.terrain = terrain;
+			return this;
+		}
+
+		public Builder maxDistanceFromCenter(int maxDistanceFromCenter) {
+			this.maxDistanceFromCenter = maxDistanceFromCenter;
+			return this;
+		}
+
+		public Builder safetyRadius(int safetyRadius) {
+			this.safetyRadius = safetyRadius;
+			return this;
+		}
+
+		public Builder role(Role role) {
+			this.role = role;
+			return this;
+		}
+
+		public StructFlatJigsawBuilding build() {
+			return new StructFlatJigsawBuilding(maxDepth, List.copyOf(parts), spawns, terrain,
+					maxDistanceFromCenter, safetyRadius, role);
+		}
 
 	}
 

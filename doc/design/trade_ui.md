@@ -81,3 +81,16 @@ while selected) and `tab_<kind>_disabled`; pagination uses `next_*` and `prev_*`
 `remaining/max`. An offer stays on the board at 0 stock, but `TradeMenu.clickMenuButton`
 rejects it before `canTrade`, on the client and again on the server, so a depleted offer
 cannot be traded even by a client that skips the local check.
+
+## Daily stock
+
+`DailyChanceCondition(salt, chance)` hides an offer unless a roll passes. `chance` is a
+fraction from 0 to 1. The roll is seeded from `level.getGameTime() / 24000` and `salt`, so
+it is fixed for the whole game day, changes at dawn, and is independent for each entry.
+`salt` is the trade's id, which keeps the roll stable across datapack reloads and lets two
+entries with the same chance disagree.
+
+Each shop declares its own `DAILY_CHANCE` constant. The three vanilla-item-for-coin sets
+use `0.2`: Morichika has nine `sell_*`, Reimu nine, Nitori twelve `buy_*`, so the expected
+number on offer on any day is thirty times one fifth, six. The condition is ANDed with the
+other gates, so a line that is still quest-locked stays hidden even when its roll passes.

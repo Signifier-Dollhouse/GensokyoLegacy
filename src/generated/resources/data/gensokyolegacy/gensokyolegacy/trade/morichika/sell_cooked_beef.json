@@ -1,6 +1,12 @@
 {
   "character": "gensokyolegacy:morichika_rinnosuke",
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.7,
+      "salt": "morichika/sell_cooked_beef"
+    }
+  ],
   "ingredients": [
     {
       "count": 3,

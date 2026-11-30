@@ -36,3 +36,6 @@ secrets.properties
 .claude
 
 out
+
+# local checkouts of the jarJar'd libraries, for reading their sources
+source/

@@ -262,7 +262,18 @@
       },
       "primaryFix": "gensokyolegacy:structure_fix/alice_house/primary",
       "rooms": [],
-      "visitors": {},
+      "visitors": {
+        "gensokyolegacy:kawashiro_nitori": {
+          "chance": 0.3,
+          "maxStay": 6000,
+          "minStay": 2400
+        },
+        "gensokyolegacy:kirisame_marisa": {
+          "chance": 0.4,
+          "maxStay": 6000,
+          "minStay": 2400
+        }
+      },
       "wouldFix": "gensokyolegacy:structure_fix/alice_house/would_fix"
     },
     "gensokyolegacy:cirno_nest": {
@@ -352,6 +363,11 @@
       ],
       "visitors": {
         "gensokyolegacy:ibuki_suika": {
+          "chance": 0.5,
+          "maxStay": 6000,
+          "minStay": 2400
+        },
+        "gensokyolegacy:kawashiro_nitori": {
           "chance": 0.3,
           "maxStay": 6000,
           "minStay": 2400
@@ -564,6 +580,11 @@
           "chance": 0.2,
           "maxStay": 3600,
           "minStay": 2400
+        },
+        "gensokyolegacy:kawashiro_nitori": {
+          "chance": 0.3,
+          "maxStay": 6000,
+          "minStay": 2400
         }
       },
       "wouldFix": "gensokyolegacy:structure_fix/marisa_house/would_fix"
@@ -628,6 +649,11 @@
           "minStay": 2400
         },
         "gensokyolegacy:izayoi_sakuya": {
+          "chance": 0.3,
+          "maxStay": 6000,
+          "minStay": 2400
+        },
+        "gensokyolegacy:kawashiro_nitori": {
           "chance": 0.3,
           "maxStay": 6000,
           "minStay": 2400
@@ -885,8 +911,13 @@
       "visitors": {
         "gensokyolegacy:houjuu_nue": {
           "chance": 0.5,
-          "maxStay": 6000,
+          "maxStay": 9000,
           "minStay": 6000
+        },
+        "gensokyolegacy:kawashiro_nitori": {
+          "chance": 0.3,
+          "maxStay": 6000,
+          "minStay": 2400
         }
       },
       "wouldFix": "gensokyolegacy:structure_fix/myouren_temple/would_fix"

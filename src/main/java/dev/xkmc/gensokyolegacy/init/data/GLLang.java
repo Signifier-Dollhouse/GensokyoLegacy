@@ -755,6 +755,7 @@ public final class GLLang {
 		GIFT_TYPE("Type: %s", 1),
 		BLOW("Right-click to blow a gust", 0, ChatFormatting.AQUA),
 		INFINITE("Never runs out", 0, ChatFormatting.AQUA),
+		WATER_TANK("Water: %s / %s mB", 2, ChatFormatting.AQUA),
 		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
 		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY);
 

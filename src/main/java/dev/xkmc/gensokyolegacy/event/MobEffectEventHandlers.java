@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.content.effect.DrowningEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.entity.characters.maiden.MaidenEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
@@ -16,6 +17,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
@@ -46,12 +48,20 @@ public class MobEffectEventHandlers {
 		DrowningEffect.onHit(target, source);
 	}
 
-	/** Lava Affinity */
+	/**
+	 * Lava Affinity
+	 */
 	@SubscribeEvent
 	public static void immunityCheck(LivingAttackEvent event) {
 		if (LavaEffectsHelper.fireImmune(event.getEntity(), event.getSource())) {
 			event.setCanceled(true);
 		}
+	}
+
+	/** Hakurei Bless */
+	@SubscribeEvent
+	public static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+		HakureiBlessEffect.onVisibility(event);
 	}
 
 	/** Koishi */

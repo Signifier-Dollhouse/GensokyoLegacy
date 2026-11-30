@@ -279,13 +279,16 @@ own reward list.
 
 **Conditions** (`CONDITION`) — `has_advancement`, `has_quest_completed`,
 `has_item`, `timer`, `self_reputation`, `other_reputation`, `any`,
-`missing_tower_near`.
+`missing_tower_near`, `daily_chance`.
 Lists are ANDed (`GatedEntry#match`); `AnyCondition` is the only way to write
 "either A or B" and nests `CodecRegistry.CONDITION.codec()` directly (safe for
 the same reason `Quest.CODEC` is — `CONDITION` is assigned before any condition
 registers its codec). `MissingTowerNearCondition(quest, radius)` reads the
 player's tower record from `IndexStorage`, so it answers for a carried or
 absent tower too (see [missing_tower.md](../design/quest/missing_tower.md)).
+`DailyChanceCondition(salt, chance)` rerolls at dawn from the game day and the
+entry's id; the shop restock lines use it so only part of the stock is on offer
+each day (see [trade_ui.md](../design/trade_ui.md#daily-stock)).
 
 **Requirements** (`REQUIREMENT`) — `submit_item`, `has_item`, `kill_mob`,
 `kill_enemy`, `roll_item`, `raid_victory`, `koishi_hat`.

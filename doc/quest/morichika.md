@@ -42,15 +42,15 @@ Stock = max times tradeable per refresh; Refresh = ticks until restock (20 ticks
 
 | Id | Gate | Pay | Get | Stock | Refresh |
 |----|------|-----|-----|-------|---------|
-| `sell_bread` | none | bread ×12 | coin ×1 | 16 | 24000 |
-| `sell_potato` | none | potato ×24 | coin ×1 | 16 | 24000 |
-| `sell_carrot` | none | carrot ×24 | coin ×1 | 16 | 24000 |
-| `sell_cooked_chicken` | none | cooked chicken ×4 | coin ×1 | 16 | 24000 |
-| `sell_cooked_porkchop` | none | cooked porkchop ×3 | coin ×1 | 16 | 24000 |
-| `sell_cooked_beef` | none | steak ×3 | coin ×1 | 16 | 24000 |
-| `sell_cooked_mutton` | none | cooked mutton ×3 | coin ×1 | 16 | 24000 |
-| `sell_wool` | none | `#minecraft:wool` ×6 | coin ×1 | 16 | 24000 |
-| `sell_leather` | none | leather ×1 | coin ×1 | 16 | 24000 |
+| `sell_bread` | daily | bread ×12 | coin ×1 | 16 | 24000 |
+| `sell_potato` | daily | potato ×24 | coin ×1 | 16 | 24000 |
+| `sell_carrot` | daily | carrot ×24 | coin ×1 | 16 | 24000 |
+| `sell_cooked_chicken` | daily | cooked chicken ×4 | coin ×1 | 16 | 24000 |
+| `sell_cooked_porkchop` | daily | cooked porkchop ×3 | coin ×1 | 16 | 24000 |
+| `sell_cooked_beef` | daily | steak ×3 | coin ×1 | 16 | 24000 |
+| `sell_cooked_mutton` | daily | cooked mutton ×3 | coin ×1 | 16 | 24000 |
+| `sell_wool` | daily | `#minecraft:wool` ×6 | coin ×1 | 16 | 24000 |
+| `sell_leather` | daily | leather ×1 | coin ×1 | 16 | 24000 |
 | `swap_emerald_to_coin_stack` | none | emerald ×8 | coin stack ×1 | 16 | 24000 |
 | `swap_coin_to_emerald` | none | coin ×1 | emerald ×1 | 16 | 24000 |
 | `offer_strange_glasses` | none | coin ×8 | strange glasses ×1 | 1 | 24000 |
@@ -63,9 +63,11 @@ Stock = max times tradeable per refresh; Refresh = ticks until restock (20 ticks
   buy everyday supplies from the player for one coin each, and two exchange
   legacy emeralds at the coin-stack rate (8 emeralds = 1 coin stack, 1 coin = 1
   emerald). Both swap directions cancel out, so the exchange is a conversion,
-  not a source of money. They have no gate because a shopkeeper buys from
-  anyone, and they are the trades a fresh player can use before any reputation
-  or quest.
+  not a source of money. A shopkeeper buys from anyone, so the nine `sell_*`
+  lines carry no reputation or quest gate — only a daily roll that keeps about
+  a fifth of them on the shelf each day (see
+  [trade_ui.md](../design/trade_ui.md#daily-stock)). The two swaps stay
+  ungated: gating a fixed-rate conversion would make the exchange unreliable.
 - `offer_guide_book` is gated on the vanilla intro advancement rather than
   anything of Rinnosuke's, so a player who never speaks to him can still pick
   the book up for one coin. It is a Patchouli book, registered via

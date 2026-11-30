@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.block.deco.cabinet.CabinetBlock;
 import dev.xkmc.gensokyolegacy.content.block.deco.cabinet.CabinetBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxBlock;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxRenderer;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxShape;
 import dev.xkmc.gensokyolegacy.content.block.deco.misc.*;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfBlock;
@@ -85,6 +86,7 @@ public class GLFurniture {
 
 			DONATION_BOX_BE = reg.blockEntity("donation_box", DonationBoxBlockEntity::new)
 					.validBlocks(DONATION_BOX, MYOUREN_DONATION_BOX)
+					.renderer(() -> DonationBoxRenderer::new)
 					.register();
 
 			SHELF = reg.block("oak_shelf", p -> DelegateBlock.newBaseBlock(p,

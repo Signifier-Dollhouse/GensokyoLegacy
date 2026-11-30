@@ -1,0 +1,41 @@
+{
+	"-slash": true,
+	"gensokyolegacy": {
+		"nitori": {
+			"chat": {
+				"greeting": "人类？吓我一跳。我是河城荷取——河童工程师，幻想乡最厉害的。",
+				"visit_greeting": "哦，是你啊。我正给霖之助看我的新发明呢——别碰，很精密的。",
+				"party_greeting": "我带了黄瓜来！怎么，河童就喜欢这个。尝尝看。",
+				"trade": "河童制造的机关，保证能用。大概。"
+			},
+			"visit_morichika_shop": {
+				"starter": {
+					"greet": "霖之助，这个可是杰作，我跟你说！"
+				},
+				"dialog": {
+					"nitori": {
+						"visit_morichika_shop": {
+							"greet": "看见这个了吗？水力灯。不用火，不用燃料——只要一条溪流和一个小巧的轮子。……你想要一个？非卖品。暂时是。",
+							"greet/why_ans": "因为它老是炸。给我一周时间，再找个大点的水桶。"
+						}
+					}
+				},
+				"option": {
+					"greet/why": "为什么？",
+					"greet/end": "那我到时候再来。"
+				}
+			},
+			"gift": {
+				"dialog": {
+					"like": "哦！你眼光真不错。我收下了——谢啦！",
+					"neutral": "给我的？唔……那我就不客气了。",
+					"dislike": "这东西我能拿来干嘛？你自己留着吧。",
+					"return": "给——这是我自己做的。别告诉别人我送人了。"
+				},
+				"option": {
+					"return/take": "真的？谢啦！"
+				}
+			}
+		}
+	}
+}

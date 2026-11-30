@@ -1,0 +1,18 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 4,
+      "item": "gensokyolegacy:coin"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 16,
+    "restockTime": 24000
+  },
+  "result": {
+    "Count": 1,
+    "id": "gensokyolegacy:kappa_bento"
+  }
+}

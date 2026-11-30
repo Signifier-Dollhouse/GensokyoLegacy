@@ -70,6 +70,7 @@ public class GLConfigGen extends ConfigDataProvider {
 				new DonationBoxData(GLStructureGen.HAKUREI_SHRINE, List.of(
 						effect(GLEffects.LOOTING.get(), 1),
 						effect(GLEffects.SPIRITUAL.get(), 1),
+						effect(GLEffects.HAKUREI_BLESS.get(), 1),
 						effect(MobEffects.DAMAGE_RESISTANCE, 1))));
 		donation.values.put(BuiltInRegistries.BLOCK.getKey(GLFurniture.MYOUREN_DONATION_BOX.get()),
 				new DonationBoxData(GLStructureGen.MYOUREN_TEMPLE, List.of(

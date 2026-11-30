@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -46,7 +48,20 @@ public class DonationBoxBlockEntity extends LocatedBlockEntity implements IDebug
 
 	public static final int CREDIT_COST = 8;
 
-	public static final BlockMethod TE = new BlockEntityBlockMethodImpl<DonationBoxBlockEntity>(GLFurniture.DONATION_BOX_BE, DonationBoxBlockEntity.class) {
+	/**
+	 * Block event id of an accepted insert; the parameter is its value in coins.
+	 */
+	public static final int EVENT_INSERT = 0;
+
+	/**
+	 * Ticks one dropped coin takes to fall from above the lid into it.
+	 */
+	public static final int DROP_DURATION = 10;
+
+	private static final int MAX_DROPS = 32;
+	private static final float DROP_SPREAD = 2.5F / 16F;
+
+	public static final BlockMethod TE = new BlockEntityBlockMethodImpl<>(GLFurniture.DONATION_BOX_BE, DonationBoxBlockEntity.class) {
 		@Override
 		public DonationBoxBlockEntity createTileEntity(BlockPos pos, BlockState state) {
 			if (state.getValue(DonationBoxBlock.PART) != DonationBoxBlock.Part.MIDDLE) return null;
@@ -54,8 +69,52 @@ public class DonationBoxBlockEntity extends LocatedBlockEntity implements IDebug
 		}
 	};
 
+	// client-side coin drops, never written to disk: one entry per accepted insert
+	private final List<CoinDrop> drops = new ArrayList<>();
+
 	public DonationBoxBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
+	}
+
+	/**
+	 * Asks the nearby clients to play the coin drop; vanilla delivers a block event to every player
+	 * within 64 blocks, so no packet of the mod's own is needed.
+	 */
+	public void playInsert(int coins) {
+		if (level == null) return;
+		level.blockEvent(getBlockPos(), getBlockState().getBlock(), EVENT_INSERT, coins);
+	}
+
+	@Override
+	public boolean triggerEvent(int id, int param) {
+		if (id != EVENT_INSERT) return super.triggerEvent(id, param);
+		// the server runs this too, but only the client keeps falling coins
+		if (level != null && level.isClientSide) addDrop(param);
+		return true;
+	}
+
+	/**
+	 * Adds one falling coin; a rapid second insert must not restart the first one, so each drop keeps
+	 * its own start tick and a small offset that keeps it from hiding the others.
+	 */
+	private void addDrop(int coins) {
+		if (level == null) return;
+		long now = level.getGameTime();
+		drops.removeIf(e -> now - e.start() >= DROP_DURATION);
+		while (drops.size() >= MAX_DROPS) drops.remove(0);
+		float angle = level.getRandom().nextFloat() * Mth.TWO_PI;
+		float radius = level.getRandom().nextFloat() * DROP_SPREAD;
+		drops.add(new CoinDrop(now, coins, Mth.cos(angle) * radius, Mth.sin(angle) * radius));
+	}
+
+	public List<CoinDrop> getDrops() {
+		return drops;
+	}
+
+	/**
+	 * One falling coin: the client tick it started, the insert's value and its offset from the centre.
+	 */
+	public record CoinDrop(long start, int coins, float offX, float offZ) {
 	}
 
 	/**

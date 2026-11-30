@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.5,
+      "salt": "nitori/buy_amethyst"
+    }
+  ],
+  "ingredients": [
+    {
+      "count": 16,
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 4,
+    "restockTime": 24000
+  },
+  "result": {
+    "Count": 1,
+    "id": "gensokyolegacy:coin"
+  }
+}
