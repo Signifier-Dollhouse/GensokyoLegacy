@@ -730,7 +730,10 @@ def requirement(ctx, key, r):
     if t == "gensokyolegacy:kill_enemy":
         return [head + ctx.t("req_kill_enemy", r["count"])] + ctx.text(r["text"], indent="      ")
     if t == "gensokyolegacy:kill_mob":
-        what = r["target"].get("type") or r["target"].get("tags")
+        target = r["target"]
+        # 1.20.1 stores an entity tag id; 1.21 stores an EntityPredicate.
+        what = "#" + plain_loc(target) if isinstance(target, str) \
+            else target.get("type") or target.get("tags")
         return [head + ctx.t("req_kill_mob", r["count"], what)] + ctx.text(r["text"], indent="      ")
     if t == "gensokyolegacy:raid_victory":
         return [head + ctx.t("req_raid", r["count"])] + ctx.text(r["text"], indent="      ")
