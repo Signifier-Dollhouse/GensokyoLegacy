@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.init.data.DanmakuDamageTypes;
 import dev.xkmc.gensokyolegacy.content.effect.DanmakuRetaliateEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.MiasmaEffect;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.BaseDollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
@@ -53,6 +54,7 @@ public class GLAttackListener implements AttackListener {
 
 	@Override
 	public void onDamage(DamageData.Defence data) {
+		HakureiBlessEffect.onDamage(data);
 		TalismanCurioItem.iterate(data.getTarget(), ctx -> ctx.paper().onDamaged(ctx, data));
 		TalismanCurioItem.syncSpentTalismans(data.getTarget());
 		if (data.getSource().is(DanmakuDamageTypes.DANMAKU) && data.getSource().getEntity() instanceof YoukaiEntity) {

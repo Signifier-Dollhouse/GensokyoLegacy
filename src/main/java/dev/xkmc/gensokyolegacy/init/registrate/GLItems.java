@@ -461,7 +461,7 @@ public class GLItems {
 			// looting on an item, so this reads as luck at digging rather than as speed.
 			LUCKY_TEA = reg.item("lucky_tea", p -> new DrinkGiftItem(p.food(sake(
 							new MobEffectInstance(GLEffects.LOOTING, 3600, 0),
-							new MobEffectInstance(GLEffects.SPIRITUAL, 3600, 0)))))
+							new MobEffectInstance(GLEffects.HAKUREI_BLESS, 3600, 0)))))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/gift/" + ctx.getName())))
 					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(4, 1000, GiftType.DRINK))
 					.lang("Hakurei's Lucky Tea").register();

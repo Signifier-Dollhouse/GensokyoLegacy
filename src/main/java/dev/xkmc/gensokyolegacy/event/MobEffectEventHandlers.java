@@ -19,6 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -49,13 +50,6 @@ public class MobEffectEventHandlers {
 		DrowningEffect.onHit(target, source);
 	}
 
-	/** Hakurei Bless */
-	@SubscribeEvent
-	public static void onDamagePre(LivingDamageEvent.Pre event) {
-		if (event.getEntity().level().isClientSide) return;
-		HakureiBlessEffect.onDamage(event);
-	}
-
 	/**
 	 * Lava Affinity
 	 */
@@ -64,6 +58,12 @@ public class MobEffectEventHandlers {
 		if (LavaEffectsHelper.fireImmune(event.getEntity(), event.getSource())) {
 			event.setInvulnerable(true);
 		}
+	}
+
+	/** Hakurei Bless */
+	@SubscribeEvent
+	public static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+		HakureiBlessEffect.onVisibility(event);
 	}
 
 	/** Koishi */
