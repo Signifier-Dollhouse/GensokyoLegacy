@@ -28,6 +28,9 @@ public class NitoriEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 	protected static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
 	protected static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+	private static final RawAnimation SHOP = RawAnimation.begin().thenLoop("shop");
+	private static final RawAnimation SHOP_START = RawAnimation.begin().thenPlay("shop_start");
+	private static final RawAnimation SHOP_END = RawAnimation.begin().thenPlay("shop_end");
 	private static final RawAnimation USE_MAINHAND = RawAnimation.begin().thenPlay("swing");
 	private static final RawAnimation GREET = RawAnimation.begin().thenPlay("hello");
 	private static final RawAnimation TALK_01 = RawAnimation.begin().thenPlay("talk_01");
@@ -55,6 +58,9 @@ public class NitoriEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 		if (isSleeping() || isPassenger()) {
 			return event.setAndContinue(SIT);
 		}
+		if (getFlag(YoukaiFlags.TRADING)) {
+			return event.setAndContinue(SHOP);
+		}
 		if (getFlag(YoukaiFlags.FLYING)) {
 			return event.setAndContinue(IDLE);
 		}
@@ -68,6 +74,8 @@ public class NitoriEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	public Optional<RawAnimation> getAnim(YoukaiAnim anim) {
 		return switch (anim) {
 			case USE_MAINHAND -> Optional.of(USE_MAINHAND);
+			case SHOP_START -> Optional.of(SHOP_START);
+			case SHOP_END -> Optional.of(SHOP_END);
 			case GREET -> Optional.of(GREET);
 			case TALK_01 -> Optional.of(TALK_01);
 			case TALK_02 -> Optional.of(TALK_02);
@@ -84,6 +92,14 @@ public class NitoriEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 			case HURT -> Optional.of(HURT);
 			default -> Optional.empty();
 		};
+	}
+
+	/**
+	 * {@code shop_start} runs 1.9167 s on top of the 5-tick fade-in, so the menu waits it out.
+	 */
+	@Override
+	public int tradeIntroTicks() {
+		return 45;
 	}
 
 	@Override

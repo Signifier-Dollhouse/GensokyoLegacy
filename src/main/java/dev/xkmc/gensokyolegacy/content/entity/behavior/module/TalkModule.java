@@ -2,7 +2,9 @@ package dev.xkmc.gensokyolegacy.content.entity.behavior.module;
 
 import dev.xkmc.gensokyolegacy.content.attachment.character.ReputationState;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.content.ui.dialog.DialogSession;
+import dev.xkmc.gensokyolegacy.content.ui.trade.TradeProvider;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import dev.xkmc.l2serial.serialization.SerialClass;
@@ -28,6 +30,12 @@ public class TalkModule extends AbstractYoukaiModule {
 	 */
 	private @Nullable DialogSession session;
 
+	/**
+	 * Ticks left before a queued trade menu opens, -1 when none is queued. Counted here rather than
+	 * scheduled because the conversation has to stay alive across the wait.
+	 */
+	private int tradeDelay = -1;
+
 	public TalkModule(YoukaiEntity self) {
 		super(ID, self);
 	}
@@ -47,7 +55,15 @@ public class TalkModule extends AbstractYoukaiModule {
 
 	@Override
 	public void tickServer() {
-		if (talkTarget == null) return;
+		if (talkTarget == null) {
+			// a save taken mid-trade would otherwise resume the shop loop forever
+			if (self.getFlag(YoukaiFlags.TRADING)) self.setFlag(YoukaiFlags.TRADING, false);
+			return;
+		}
+		if (tradeDelay > 0 && --tradeDelay == 0) {
+			tradeDelay = -1;
+			TradeProvider.open(talkTarget, self);
+		}
 		if (talkTarget.isRemoved() || !talkTarget.isAlive() || talkTarget.level() != self.level() ||
 				talkTarget.distanceTo(self) > 5 || !hasTalkUi()) {
 			stopTalking();
@@ -59,8 +75,27 @@ public class TalkModule extends AbstractYoukaiModule {
 	 * either a live dialog session, or a container menu that took over from one.
 	 */
 	private boolean hasTalkUi() {
+		if (tradeDelay >= 0) return true;
 		if (session != null) return session.player == talkTarget;
 		return talkTarget.containerMenu instanceof ITalkMenu menu && menu.getCharacter() == self;
+	}
+
+	/**
+	 * Queue the trade menu to open after {@code ticks} while the intro animation plays. Returns false
+	 * when this player is not the one talking, so the caller opens the menu at once.
+	 */
+	public boolean delayTrade(ServerPlayer player, int ticks) {
+		if (talkTarget != player) return false;
+		tradeDelay = ticks;
+		return true;
+	}
+
+	/**
+	 * Drop the dialog screen so the trade intro is visible. The queued trade keeps the conversation
+	 * alive until the menu takes over.
+	 */
+	public void closeDialog() {
+		if (session != null) session.close();
 	}
 
 	/**
@@ -82,6 +117,8 @@ public class TalkModule extends AbstractYoukaiModule {
 	}
 
 	public void stopTalking() {
+		tradeDelay = -1;
+		self.setFlag(YoukaiFlags.TRADING, false);
 		if (talkTarget == null) return;
 		var closed = session;
 		session = null;

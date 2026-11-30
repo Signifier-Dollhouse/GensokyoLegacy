@@ -32,6 +32,10 @@ public enum YoukaiAnim {
 	SKILL_04("skill_04"),
 	SKILL_05("skill_05"),
 
+	// trade animations
+	SHOP_START("shop_start"),
+	SHOP_END("shop_end"),
+
 	// dialog animations
 	GREET("dialog_greet"),
 	TALK_01("dialog_talk_01"),

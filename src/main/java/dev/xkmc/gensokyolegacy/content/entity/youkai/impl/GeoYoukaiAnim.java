@@ -38,7 +38,7 @@ public interface GeoYoukaiAnim extends GeoEntity {
 	 * Ends a one-shot that is holding its last pose. Above the {@code ANIM_EVENT_BASE + ordinal} range,
 	 * which is why it is not derived from the base, and clear of the doll rig's 66-70.
 	 */
-	byte ANIM_EVENT_STOP = 94;
+	byte ANIM_EVENT_STOP = 120;
 
 	String ANIM_CONTROLLER = "main";
 	String ONE_SHOT_CONTROLLER = "one_shot";
@@ -88,6 +88,14 @@ public interface GeoYoukaiAnim extends GeoEntity {
 	 */
 	default Optional<RawAnimation> getAnim(YoukaiAnim anim) {
 		return Optional.empty();
+	}
+
+	/**
+	 * Ticks the trade menu waits for {@link YoukaiAnim#SHOP_START} before opening, 0 to open at once. The
+	 * rig knows its own clip length; the server cannot read the client-side animation data.
+	 */
+	default int tradeIntroTicks() {
+		return 0;
 	}
 
 	/**

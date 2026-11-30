@@ -49,6 +49,11 @@ public class GLTagGen {
 
 	public static final TagKey<Item> MORICHIKA_OFFERS = item("morichika_offers");
 	/**
+	 * Gear the wrench repairs although its repair material is not an ingot.
+	 */
+	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
+
+	/**
 	 * The gifts among {@link #MORICHIKA_OFFERS}: what the gift box can contain.
 	 */
 	public static final TagKey<Item> MORICHIKA_GIFTS = item("morichika_gifts");
@@ -197,6 +202,8 @@ public class GLTagGen {
 		pvd.addTag(COOKIE_FOOD).add(Items.COOKIE);
 		pvd.addTag(COOKED_MEAT).add(Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN,
 				Items.COOKED_MUTTON, Items.COOKED_RABBIT, Items.COOKED_COD, Items.COOKED_SALMON);
+		// no mace on 1.20.1
+		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.SHIELD, Items.FISHING_ROD);
 		addTiles(pvd, TILE_VARIANTS_ITEM);
 		// the debug and spell-card items are tagged on the items themselves; everything else arrives by whole tags
 		pvd.addTag(WEBSITE_HIDDEN).addTag(DEBUG_ITEMS).addTag(SPELL_CARD);

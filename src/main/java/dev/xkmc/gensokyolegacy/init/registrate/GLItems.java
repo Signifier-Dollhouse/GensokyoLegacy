@@ -118,6 +118,7 @@ public class GLItems {
 	public static final ItemEntry<Dowser> DOWSER;
 	public static final ItemEntry<MermaidPearl> MERMAID_PEARL;
 	public static final ItemEntry<CatBell> CAT_BELL;
+	public static final ItemEntry<NitoriWrenchItem> NITORI_WRENCH;
 	public static final ItemEntry<TreasureTower> TREASURE_TOWER;
 	public static final ItemEntry<IronDaggerItem> IRON_DAGGER;
 	public static final ItemEntry<DaggerGloveItem> DAGGER_GLOVE;
@@ -558,6 +559,11 @@ public class GLItems {
 					.tag(GLTagGen.MORICHIKA_OFFERS)
 
 					.lang("Cat Bell").register();
+
+			NITORI_WRENCH = reg.item("nitori_wrench", NitoriWrenchItem::new)
+					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
+					.lang("Nitori's Wrench").tab(TAB.key())
+					.register();
 
 			TREASURE_TOWER = reg.item("treasure_tower", TreasureTower::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))

@@ -2,6 +2,8 @@ package dev.xkmc.gensokyolegacy.content.ui.trade;
 
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.TalkModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.content.rpg.core.ServerCharacterDialogManager;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.OfferKind;
@@ -135,6 +137,14 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 	@Override
 	public boolean stillValid(Player player) {
 		return character != null && character.isAlive();
+	}
+
+	@Override
+	public void removed(Player player) {
+		super.removed(player);
+		if (player.level().isClientSide() || character == null) return;
+		character.setFlag(YoukaiFlags.TRADING, false);
+		YoukaiAnim.SHOP_END.play(character);
 	}
 
 	@Override

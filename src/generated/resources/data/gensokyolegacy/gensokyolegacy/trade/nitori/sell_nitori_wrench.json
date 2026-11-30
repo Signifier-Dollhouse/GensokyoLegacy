@@ -1,0 +1,21 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 16,
+      "item": "gensokyolegacy:coin"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 1,
+    "restockTime": 24000
+  },
+  "result": {
+    "Count": 1,
+    "id": "gensokyolegacy:nitori_wrench",
+    "tag": {
+      "Damage": 0
+    }
+  }
+}
