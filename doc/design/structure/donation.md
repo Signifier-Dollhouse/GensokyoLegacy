@@ -59,3 +59,16 @@ Every payout also strips all harmful effects and applies regeneration III for
 
 `DonationBoxBlockEntity.insert()` re-resolves the home at the box position before accepting anything,
 so a box moved out of its structure stops working even though it still carries its old structure key.
+
+## Coin drop
+
+An accepted right click plays a client-side animation. `DonationBoxBlock.useItemOn` fires a block event
+through `DonationBoxBlockEntity.playInsert`, which vanilla delivers to every player within 64 blocks;
+`triggerEvent` records the client's game time and `DonationBoxRenderer` falls the coin from half a
+block above the lid down through it over ten ticks, flat and turning on its own axis. A coin stack
+insert draws the stack icon instead. Each insert appends its own entry with a small random offset
+instead of resetting a single animation, so rapid clicking drops several coins at once and none of
+them jumps back to the top. Entries expire after `DROP_DURATION` ticks and the list is capped at 32.
+The last frames sink through the lid, so the coin seems to go into the box and needs no fade. The
+block event is used instead of a mod packet because no packet has to be registered and the range
+check comes for free.
