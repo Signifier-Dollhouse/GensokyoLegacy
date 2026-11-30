@@ -46,6 +46,7 @@ public class GLBlocks {
 		MARISA(Blocks.BLACK_BED, new WesternBedShape()),
 		ALICE(Blocks.WHITE_BED, new WesternBedShape()),
 		MINAMITSU(Blocks.CYAN_BED, new FlatBedShape()),
+		MYSTIA(Blocks.PINK_BED, new FlatBedShape()),
 		NUE(Blocks.BLACK_BED, new FlatBedShape()),
 		BYAKUREN(Blocks.PURPLE_BED, new FlatBedShape()),
 		KYOUKO(Blocks.GREEN_BED, new FlatBedShape()),
