@@ -6,6 +6,8 @@ import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +26,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -69,6 +76,22 @@ public class WaterPistolItem extends DanmakuItem {
 		FluidStack next = fluid.copy();
 		next.setAmount(amount);
 		setFluid(stack, amount <= 0 ? FluidStack.EMPTY : next);
+	}
+
+	/**
+	 * Forge 1.20.1 has no item capability registry; the handler is attached per stack instead.
+	 */
+	@Override
+	public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+		return new ICapabilityProvider() {
+			private final LazyOptional<IFluidHandlerItem> handler =
+					LazyOptional.of(() -> new WaterPistolFluidHandler(stack));
+
+			@Override
+			public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+				return ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(cap, handler);
+			}
+		};
 	}
 
 	@Override
