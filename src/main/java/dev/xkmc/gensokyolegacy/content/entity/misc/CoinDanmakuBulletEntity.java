@@ -50,10 +50,12 @@ public class CoinDanmakuBulletEntity extends ItemBulletEntity {
 
 	@Override
 	public void onHitEntity(EntityHitResult pResult) {
-        if (pResult.getEntity() instanceof YoukaiEntity && !this.level().isClientSide) {
+		if (pResult.getEntity() instanceof YoukaiEntity e && !this.level().isClientSide) {
 			this.discard();
-            return;
-        }
+			if (!(e instanceof ReimuEntity))
+				dropCoin();
+			return;
+		}
 		dropCoin();
 		super.onHitEntity(pResult);
 	}
