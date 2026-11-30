@@ -82,6 +82,21 @@ while selected) and `tab_<kind>_disabled`; pagination uses `next_*` and `prev_*`
 rejects it before `canTrade`, on the client and again on the server, so a depleted offer
 cannot be traded even by a client that skips the local check.
 
+## Shop animation
+
+A rig may play a trade sequence: `shop_start` before the menu, a `shop` loop while it is open, and
+`shop_end` after it closes. Nitori is the only rig with these clips today.
+
+The menu cannot open in the same tick as the start clip and still show it, so `TradeHandle` asks the
+character's `GeoYoukaiAnim#tradeIntroTicks` how long to wait. Only Nitori answers; every other rig
+opens at once. While the countdown runs, `TalkModule` keeps the conversation alive and closes the
+dialog screen, so the player watches the intro instead of the old topic list.
+
+`shop` is the state loop, driven by the synced `TRADING` flag, not a one-shot: a player who joins
+mid-trade or reloads their resources still sees the loop. `TradeMenu.removed` clears the flag and
+triggers `shop_end`. If a save is taken while the flag is set, `TalkModule` clears it on the first
+tick with no talk target, so a reloaded entity cannot resume the shop pose with no menu.
+
 ## Daily stock
 
 `DailyChanceCondition(salt, chance)` hides an offer unless a roll passes. `chance` is a
