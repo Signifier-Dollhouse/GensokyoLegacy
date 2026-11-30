@@ -313,9 +313,10 @@ public class GiftLootGen {
 	private static List<Tier> nitori() {
 		return List.of(
 				tier(0, 50, gift(GLNaturalBlocks.STAR_FLOWER, 20)),
-				tier(50, 500, gift(GLItems.KAPPA_BENTO, 20),
+				tier(50, 200, gift(GLItems.KAPPA_BENTO, 20),
 						gift(GLItems.TENGU_SAKE, 10),
 						gift(GLItems.GHOST_SAKE, 10)),
+				tier(200, 500, gift(GLItems.NITORI_WRENCH, 10)),
 				tier(500, 0, gift(GLItems.WATER_PISTOL, 10)));
 	}
 

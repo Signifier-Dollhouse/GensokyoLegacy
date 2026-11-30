@@ -692,6 +692,7 @@ public final class GLLang {
 		DOWSER_LORE("Nazrin's dowser. Borrowed, and never returned.", 0, ChatFormatting.GRAY),
 		MERMAID_PEARL_LORE("Still wet, and still listening to something a long way down.", 0, ChatFormatting.GRAY),
 		CAT_BELL_LORE("Small, and heavier than any bell has a right to be.", 0, ChatFormatting.GRAY),
+		NITORI_WRENCH_LORE("A kappa's answer to everything that will not stay put.", 0, ChatFormatting.GRAY),
 		BROOM_LORE("It flies itself, given there is somebody left to fly.", 0, ChatFormatting.GRAY),
 		DOLL_LANCE_LORE("A polearm built to a doll's reach rather than a hand's.", 0, ChatFormatting.GRAY),
 		MINI_SHIELD_LORE("A shield built specially for a doll.", 0, ChatFormatting.GRAY),
@@ -757,7 +758,9 @@ public final class GLLang {
 		INFINITE("Never runs out", 0, ChatFormatting.AQUA),
 		WATER_TANK("Water: %s / %s mB", 2, ChatFormatting.AQUA),
 		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
-		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY);
+		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY),
+		WRENCH_REPAIR("Right-click a dropped tool or armor to repair 25% durability", 0, ChatFormatting.GRAY),
+		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;

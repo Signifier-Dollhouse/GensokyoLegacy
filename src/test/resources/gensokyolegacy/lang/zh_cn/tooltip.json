@@ -15,7 +15,9 @@
 			"has_ability": "持有幻想乡身份的",
 			"unknown": "???",
 			"currency": "与角色交易用的货币",
-			"repair_doll": "可用于修复人偶"
+			"repair_doll": "可用于修复人偶",
+			"wrench_repair": "右键地上的工具或盔甲，修复 25% 耐久",
+			"wrench_anvil": "右键损坏的铁砧，恢复一级"
 		},
 		"debug": {
 			"glass_bed": "显示角色床的状态",
@@ -122,6 +124,7 @@
 			"dowser_lore": "纳兹铃用过的寻宝工具，还留有对未探财宝的嗅觉",
 			"mermaid_pearl_lore": "始终保持着湿润，可以听到深海的声音",
 			"cat_bell_lore": "比平常的铃铛分量重得多",
+			"nitori_wrench_lore": "河童工程师对一切不肯安分的东西的最终答案",
 			"broom_lore": "魔女必备，非魔女也是",
 			"doll_lance_lore": "为人偶量身打造的长柄武器",
 			"mini_shield_lore": "专为人偶打造的重型盾牌",

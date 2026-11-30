@@ -108,6 +108,8 @@ public class NitoriQDGen extends QuestDialogData {
 
 		trade("sell_water_pistol", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.WATER_PISTOL.get()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 32));
+		trade("sell_nitori_wrench", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.NITORI_WRENCH.get()),
+				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
 	}
 
 }
