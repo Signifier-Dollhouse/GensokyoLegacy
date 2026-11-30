@@ -315,7 +315,8 @@ public class GiftLootGen {
 				tier(0, 50, gift(GLNaturalBlocks.STAR_FLOWER, 20)),
 				tier(50, 500, gift(GLItems.KAPPA_BENTO, 20),
 						gift(GLItems.TENGU_SAKE, 10),
-						gift(GLItems.GHOST_SAKE, 10)));
+						gift(GLItems.GHOST_SAKE, 10)),
+				tier(500, 0, gift(GLItems.WATER_PISTOL, 10)));
 	}
 
 	/**

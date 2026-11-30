@@ -1,7 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
-import dev.xkmc.gensokyolegacy.content.rpg.condition.SelfReputationCondition;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
@@ -106,6 +105,9 @@ public class NitoriQDGen extends QuestDialogData {
 		// Everyday engineering supplies: cheap and restocked daily, the things a builder runs out of.
 		trade("sell_kappa_bento", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.KAPPA_BENTO.get()),
 				new TradeRecurrence(16, 24000), item(GLItems.COIN.get(), 4));
+
+		trade("sell_water_pistol", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.WATER_PISTOL.get()),
+				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 32));
 	}
 
 }

@@ -45,6 +45,24 @@
         }
       ],
       "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "gensokyolegacy:appeal_consumed",
+          "max": 0,
+          "min": 500
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gensokyolegacy:water_pistol",
+          "weight": 10
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "gensokyolegacy:party_gift/kawashiro_nitori"
