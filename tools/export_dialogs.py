@@ -770,12 +770,12 @@ CODE_ONLY_SLOTS = ("USE_MAINHAND", "OUTDOOR_IDLE", "SKILL_01", "SKILL_02", "SKIL
 
 
 def collect_anims(ctx, char_id, starters, quests):
-    """{trigger: dialogs naming it} plus how many dialogs this character reaches."""
+    """{trigger: dialogs naming it}, how many dialogs this character reaches, and how many name one."""
     counts = Counter()
-    seen, total = set(), 0
+    seen, total, named = set(), 0, 0
 
     def walk(did):
-        nonlocal total
+        nonlocal total, named
         if isinstance(did, dict):
             d, key = did, did.get("text", "")
         else:
@@ -787,6 +787,8 @@ def collect_anims(ctx, char_id, starters, quests):
         if d is None:
             return
         total += 1
+        if d.get("animations"):
+            named += 1
         for trig in d.get("animations", []):
             counts[trig] += 1
         for o in d.get("options", []):
@@ -802,10 +804,10 @@ def collect_anims(ctx, char_id, starters, quests):
         for field in ("initialDialog", "followUpDialog", "completionDialog"):
             if q[field].get("next"):
                 walk(q[field]["next"])
-    return counts, total
+    return counts, total, named
 
 
-def render_anim_section(ctx, rig, counts, total):
+def render_anim_section(ctx, rig, counts, total, named):
     """The DIALOG ANIMATIONS section: every option, resolved against this rig."""
     out = []
     a = out.append
@@ -867,7 +869,6 @@ def render_anim_section(ctx, rig, counts, total):
     unused = [rig.slots[s] for s in rig.slots if s not in CODE_ONLY_SLOTS and not used(s)]
     a("  " + ctx.t("anim_unused", ", ".join(unused)) if unused
       else "  " + ctx.t("anim_all_unused"))
-    named = sum(counts.values())
     a("  " + ctx.t("anim_usage", total, named, total - named) if named
       else "  " + ctx.t("anim_usage_none", total))
     a("")
@@ -974,8 +975,8 @@ def render_character(ctx, char_id, display):
     a(rule("="))
     a("")
 
-    counts, total = collect_anims(ctx, char_id, starters, quests)
-    out.extend(render_anim_section(ctx, ctx.rig, counts, total))
+    counts, total, named = collect_anims(ctx, char_id, starters, quests)
+    out.extend(render_anim_section(ctx, ctx.rig, counts, total, named))
 
     a(ctx.t("section_greetings"))
     cfg = ctx.default_dialogs.get("gensokyolegacy:" + char_id, {})
