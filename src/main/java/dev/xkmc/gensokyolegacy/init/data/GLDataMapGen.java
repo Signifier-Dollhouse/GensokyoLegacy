@@ -20,6 +20,7 @@ public class GLDataMapGen {
 	public static void dataMapGen(RegistrateDataMapProvider pvd) {
 		GLStructureGen.dataMap(pvd);
 		donation(pvd);
+		grill(pvd);
 		pvd.builder(L2Tabs.ICON.reg())
 				.add(GLMisc.QUEST_TAB.id(), Items.BOOK, false);
 		pvd.builder(L2Tabs.ORDER.reg())
@@ -41,6 +42,14 @@ public class GLDataMapGen {
 
 	private static DonationBoxData.DonationEffect effect(Holder<MobEffect> effect, int level) {
 		return new DonationBoxData.DonationEffect(effect, level, 1);
+	}
+
+	/**
+	 * What Mystia charges for the foods she puts on a grill: {@code GrillPrice(coins, items)}. The list
+	 * is empty for now; her offers are added later.
+	 */
+	private static void grill(RegistrateDataMapProvider pvd) {
+		pvd.builder(GLMeta.MYSTIA_GRILL_PRICE.reg());
 	}
 
 }

@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.block.deco.misc.PlaqueItem;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.AlchemyHintOverlay;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileClientTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileTooltip;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOfferOverlay;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.BlackBallModel;
@@ -131,6 +132,7 @@ public class GLClient {
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("debug"), new DebugOverlay());
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("quest"), new QuestOverlay());
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("alchemy_hint"), new AlchemyHintOverlay());
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("grill_offer"), new GrillOfferOverlay());
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("doll_glove"), new DollGloveOverlay());
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, GensokyoLegacy.loc("doll_attack_status"), new DollAttackStatusOverlay());
 	}

@@ -1,5 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.grill;
 
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity.BuyResult;
+import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.l2modularblock.impl.BlockEntityBlockMethodImpl;
 import dev.xkmc.l2modularblock.mult.UseItemOnBlockMethod;
@@ -21,8 +23,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Decorative grill with three slots on the top, one food each: right-click the top with food to fill
- * the nearest empty slot, right-click with an empty main hand to take one back.
+ * Grill with three slots on the top: right-click the top with food to add one item to the slot under the
+ * cursor when it is empty or holds the same food, right-click with an empty main hand to take a slot
+ * back. Mystia can put priced stock in a slot, which is bought instead of taken.
  */
 public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMethod {
 
@@ -32,11 +35,9 @@ public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMeth
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (!isFood(stack) || !(level.getBlockEntity(pos) instanceof GrillBlockEntity be))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		int slot = be.placeTarget(slotAt(state, pos, hit));
-		// swallow the click when full, so the held food is not eaten against the grill
-		if (slot < 0) return ItemInteractionResult.SUCCESS;
-		if (!level.isClientSide) {
-			be.place(slot, stack);
+		int slot = slotAt(state, pos, hit);
+		// swallow the click when the slot cannot take the food, so it is not eaten against the grill
+		if (!level.isClientSide && be.place(slot, stack)) {
 			stack.shrink(1);
 			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.2F);
 		}
@@ -49,10 +50,18 @@ public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMeth
 			return InteractionResult.PASS;
 		int slot = be.takeTarget(slotAt(state, pos, hit));
 		if (slot < 0) return InteractionResult.PASS;
-		if (!level.isClientSide) {
-			be.give(player, slot);
-			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 0.8F);
+		if (level.isClientSide) return InteractionResult.SUCCESS;
+		var result = be.buy(player, slot);
+		if (result == BuyResult.EMPTY) return InteractionResult.PASS;
+		if (result == BuyResult.SHORT) {
+			player.displayClientMessage(GLLang.Grill.SHORT_STOCK.get(), true);
+			return InteractionResult.FAIL;
 		}
+		if (result == BuyResult.POOR) {
+			player.displayClientMessage(GLLang.Grill.NOT_ENOUGH.get(), true);
+			return InteractionResult.FAIL;
+		}
+		level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 0.8F);
 		return InteractionResult.SUCCESS;
 	}
 

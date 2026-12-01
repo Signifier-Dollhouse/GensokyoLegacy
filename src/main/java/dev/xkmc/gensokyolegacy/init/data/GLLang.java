@@ -1165,6 +1165,53 @@ public final class GLLang {
 		}
 	}
 
+	// ========== Grill ==========
+	public enum Grill implements LangEntry {
+		PRICE("Price: ¥%s for %s", 2),
+		NOT_ENOUGH("Not enough coins", 0, ChatFormatting.RED),
+		SHORT_STOCK("Not enough stock", 0, ChatFormatting.RED);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Grill(String def) {
+			this(def, 0);
+		}
+
+		Grill(String def, int argn) {
+			this(def, argn, null);
+		}
+
+		Grill(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".grill." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	// ========== Doll ==========
 
 	/**
@@ -1773,7 +1820,7 @@ public final class GLLang {
 				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
-				ItemDevilScroll.values(),
+				ItemDevilScroll.values(), Grill.values(),
 				Jizo.values(), Gravestone.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());
