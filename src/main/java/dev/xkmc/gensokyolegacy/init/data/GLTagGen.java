@@ -44,6 +44,11 @@ public class GLTagGen {
 	public static final TagKey<Item> MORICHIKA_OFFERS = item("morichika_offers");
 
 	/**
+	 * Gear the wrench repairs although its repair material is not an ingot.
+	 */
+	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
+
+	/**
 	 * The gifts among {@link #MORICHIKA_OFFERS}: what the gift box can contain.
 	 */
 	public static final TagKey<Item> MORICHIKA_GIFTS = item("morichika_gifts");
@@ -180,6 +185,7 @@ public class GLTagGen {
 		pvd.addTag(CURRENCY).add(GLItems.COIN.get(), Items.GOLD_INGOT);
 		pvd.addTag(HUGE_MUSHROOM)
 				.add(Items.MUSHROOM_STEM, Items.BROWN_MUSHROOM_BLOCK, Items.RED_MUSHROOM_BLOCK);
+		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.MACE, Items.SHIELD, Items.FISHING_ROD);
 		addTiles(pvd, TILE_VARIANTS_ITEM);
 		// the debug and spell-card items are tagged on the items themselves; everything else arrives by whole tags
 		pvd.addTag(WEBSITE_HIDDEN).addTag(DEBUG_ITEMS).addTag(SPELL_CARD);

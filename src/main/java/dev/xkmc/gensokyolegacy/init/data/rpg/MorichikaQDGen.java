@@ -19,6 +19,8 @@ import java.util.List;
 
 public class MorichikaQDGen extends QuestDialogData {
 
+	private static final double DAILY_CHANCE = 0.7;
+
 	public MorichikaQDGen() {
 		prefix("morichika/chat");
 		defaultDialog(GLEntities.MORICHIKA.get(),
@@ -60,26 +62,44 @@ public class MorichikaQDGen extends QuestDialogData {
 
 	private void trades() {
 		prefix("morichika");
-		// Restocking: the shop buys everyday supplies from the player. No gate: a shopkeeper
-		// buys from anyone, and these are the goods a fresh player can actually gather.
-		trade("sell_bread", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.BREAD, 12));
-		trade("sell_potato", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.POTATO, 24));
-		trade("sell_carrot", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.CARROT, 24));
-		trade("sell_cooked_chicken", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.COOKED_CHICKEN, 4));
-		trade("sell_cooked_porkchop", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.COOKED_PORKCHOP, 3));
-		trade("sell_cooked_beef", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.COOKED_BEEF, 3));
-		trade("sell_cooked_mutton", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.COOKED_MUTTON, 3));
-		trade("sell_wool", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), itemTag(ItemTags.WOOL, 6));
-		trade("sell_leather", GLEntities.MORICHIKA.get(), new ItemStack(GLItems.COIN.get()),
-				new TradeRecurrence(16, 24000), item(Items.LEATHER, 1));
+		// Restocking: the shop buys everyday supplies from the player. A shopkeeper buys from anyone,
+		// so the only gate is the daily roll that keeps a few lines in stock each day.
+		trade("sell_bread", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_bread", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.BREAD, 12))));
+		trade("sell_potato", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_potato", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.POTATO, 24))));
+		trade("sell_carrot", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_carrot", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.CARROT, 24))));
+		trade("sell_cooked_chicken", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_cooked_chicken", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.COOKED_CHICKEN, 4))));
+		trade("sell_cooked_porkchop", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_cooked_porkchop", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.COOKED_PORKCHOP, 3))));
+		trade("sell_cooked_beef", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_cooked_beef", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.COOKED_BEEF, 3))));
+		trade("sell_cooked_mutton", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_cooked_mutton", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.COOKED_MUTTON, 3))));
+		trade("sell_wool", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_wool", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(itemTag(ItemTags.WOOL, 6))));
+		trade("sell_leather", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(dailyChance("sell_leather", DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(16, 24000), List.of(item(Items.LEATHER, 1))));
 		// Emerald is no longer our currency, but old worlds and villagers still have it, so the
 		// shop exchanges it at the coin-stack rate. Both directions are lossless by design.
 		trade("swap_emerald_to_coin_stack", GLEntities.MORICHIKA.get(),

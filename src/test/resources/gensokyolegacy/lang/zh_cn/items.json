@@ -41,6 +41,7 @@
 		"marisa_bed": "雾雨魔理沙的床",
 		"alice_bed": "爱丽丝的床",
 		"minamitsu_bed": "村纱水蜜的床",
+		"mystia_bed": "米斯蒂亚的床",
 		"nue_bed": "封兽鵺的床",
 		"byakuren_bed": "圣白莲的床",
 		"kyouko_bed": "幽谷响子的床",
@@ -166,9 +167,9 @@
 		"scroll_empty": "空白画卷",
 		"scroll_cloud": "云纹画卷",
 		"scroll_bishamonten": "毘沙門天画卷",
-		"scroll_sun": "日纹画卷",
-		"scroll_temple": "寺纹画卷",
-		"scroll_text": "文字画卷",
+		"scroll_sun": "日轮画卷",
+		"scroll_temple": "寺影画卷",
+		"scroll_text": "文印画卷",
 		"scroll_pile": "卷轴堆",
 		"green_scroll_pile": "绿卷轴堆"
 	},
@@ -188,6 +189,7 @@
 		"fairy_ice_crystal": "妖精冰晶",
 		"fairy_dust": "妖精粉尘",
 		"mystical_straw": "魔法干草",
+		"mystical_thread": "魔法丝线",
 		"coin": "铜钱",
 		"coin_stack": "铜钱串",
 		"joon_lottery": "女苑彩票",
@@ -240,9 +242,11 @@
 		"dowser": "寻宝钗",
 		"border_umbrella": "隙间伞",
 		"star_wand": "星星魔杖",
+		"water_pistol": "水枪",
 		"iron_dagger": "铁飞刀",
 		"dagger_glove": "飞刀手套",
 		"minamitsu_anchor": "村纱水蜜的锚",
+		"devils_scroll": "魔神卷轴",
 		"anchor_wet": "村纱水蜜的锚（湿）",
 		"droplet_danmaku": "水滴弹幕",
 		"nue_trident": "鵺的三叉戟",
@@ -254,6 +258,7 @@
 		"ice_wings": "冰精翅膀",
 		"fairy_wings": "妖精翅膀",
 		"cat_bell": "猫铃铛",
+		"nitori_wrench": "河童扳手",
 		"treasure_tower": "宝塔",
 		"broom": "飞行扫帚",
 		"door_debug_wand": "门调试杖",
@@ -311,7 +316,8 @@
 					"nazrin": "纳兹琳",
 					"missing_treasure_tower": "失落的宝塔",
 					"hijiri_byakuren": "圣白莲",
-					"houjuu_nue": "封兽鵺"
+					"houjuu_nue": "封兽鵺",
+					"kawashiro_nitori": "河城荷取"
 				},
 				{
 					"entity.gensokyolegacy.*": ""

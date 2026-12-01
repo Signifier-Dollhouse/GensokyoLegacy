@@ -73,14 +73,14 @@ correct for any character added later.
 
 | Type | Neutral | Gifts | Preferences |
 |------|---------|-------|-------------|
-| `TOY` | 1.0 | `sturdy_teddy_bear` (5) | Fairies 2.0, Alice 1.5, Suika 0 |
-| `FOOD` | 1.0 | `fairy_cake` (3), `magic_candy` (2), `kappa_bento` (4) | Fairies 1.5, Reimu 1.5, Suika 1.5 |
+| `TOY` | 1.0 | `sturdy_teddy_bear` (5) | Fairies 2.0, Alice 1.5, Nitori 0.5, Suika 0 |
+| `FOOD` | 1.0 | `fairy_cake` (3), `magic_candy` (2), `kappa_bento` (4) | Fairies 1.5, Reimu 1.5, Suika 1.5, Nitori 2.0 |
 | `DRINK` | 1.0 | `lucky_tea` (4) | Reimu 2.0, Sakuya 2.0, Alice 1.5, Morichika 1.5 |
 | `ALCOHOL` | 1.0 | `tengu_sake`, `ghost_sake`, `zun_beer` (5 each) | Split out of `DRINK` so a fairy's refusal of spirits does not also refuse her tea. Suika 3.0, Reimu 2.0, Marisa 2.0, Morichika 1.5, all fairies 0 |
 | `BOOK` | 1.0 | `magic_book` (6) | Marisa 2.0, Alice 2.0, Reimu 1.5, Morichika 1.5, Suika 0, all fairies 0 |
-| `COLLECTION` | 1.0 | `fancy_fan` (5) | Reimu 1.5, Marisa 1.5, Alice 1.5, Suika 0.5, fairies 0.5 |
-| `TOOL` | 1.0 | *(none yet)* | Sakuya 1.5, Morichika 1.5, all fairies 0 |
-| `MAGIC` | 1.0 | `star_flower` (1) | Marisa 2.0, Alice 1.5, Morichika 0.5, Suika 0, all fairies 0 |
+| `COLLECTION` | 1.0 | `fancy_fan` (5) | Reimu 1.5, Marisa 1.5, Alice 1.5, Nitori 1.5, Suika 0.5, fairies 0.5 |
+| `TOOL` | 1.0 | *(none yet)* | Nitori 2.0, Sakuya 1.5, Morichika 1.5, all fairies 0 |
+| `MAGIC` | 1.0 | `star_flower` (1) | Marisa 2.0, Alice 1.5, Nitori 1.5, Morichika 0.5, Suika 0, all fairies 0 |
 | `FROG` | **0.0** | `frozen_frog_cold` / `_warm` / `_temperate` (3 each) | Cirno 3.0, other fairies 1.5, everyone else refused |
 
 Every `GIFT_*` constant in `GLEntities` restates the whole species opinion rather than naming only

@@ -106,10 +106,17 @@ summonable, not an item, and not associated with any player.
   follower joins immediately. A leaderless doll never crowns itself.
 - **Shield** — a shield-armed doll blocks through the vanilla pipeline: `isBlocking()` reads the
   ordinary equipment slot (not a doll loadout slot) and `hurtCurrentlyUsedShield` plays the block
-  sound. The shield has no durability, so it never wears out.
-- **Paralysis** — a strike that a shield blocks costs the doll five seconds: `blockedByShield` turns
-  on `NoAI` and a synced stunned flag, and the doll plays its `Dstoy_wrong` clip until the countdown
-  reaches zero. The timer is saved in NBT, so a chunk reload cannot strand it in `NoAI`.
+  sound. The shield has no durability, so it never wears out. A shield-breaking attack (an axe, via
+  `canDisableShield`) breaks the guard: `blockUsingShield` plays the shield-break sound and disables
+  the shield for the same five seconds the doll is disabled, during which `isBlocking()` is false.
+- **Paralysis** — a strike that a shield blocks, or a shield-breaking attack that disables the
+  doll's own shield, costs the doll five seconds: `blockedByShield` and `blockUsingShield` turn on
+  `NoAI` and a synced stunned flag. The fit enters through `Dstoy_wrong_start`, holds `Dstoy_wrong`,
+  and exits through `Dstoy_wrong_end` before idle or flight resumes. Black smoke puffs around it
+  while the fit lasts. The timer is saved in NBT, so a chunk reload cannot strand it in `NoAI`.
+- **Attack cadence** — `StrayMeleeAttackGoal` keeps vanilla's twenty-tick swing and adds a random
+  0-20 ticks after every hit that actually lands, so a pack cannot lock a target into an even
+  rhythm. A strike the target's shield fully blocks does not add the pause.
 - **Leash** — a follower only acquires or keeps a target while the target is within 24 blocks of its
   leader; moving past that clears the target. A dead or unloaded leader resolves to null, which drops
   both the follow goal and the leash, so the follower wanders and hunts independently.
@@ -144,8 +151,9 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
   required to get back to the entity builder and continue the chain. The egg lands in vanilla's
   spawn-egg tab automatically. An egg-spawned doll is a one-member group, so it starts leaderless
   and may join a nearby leader.
-- `.loot(EntityLootGen::noLoot)` — no loot table. The rolled spear or shield drops like any
-  equipment.
+- `.loot(EntityLootGen::strayDoll)` — 1-2 mystical thread, plus Looting at up to one strand per
+  level, the repair material for a doll of one's own (§10.2). The rolled spear or shield drops like
+  any equipment.
 - `.tag(GLTagGen.CARRYON_BLACKLIST)` — carriers must not pick it up.
 - Persistence: leave the vanilla mob default (a natural or egg-spawned mob can despawn when the
   player leaves). A player who wants to keep one can name it.
@@ -153,10 +161,14 @@ Attributes: `Monster.createMonsterAttributes()` as a convenient builder, then `M
 ### 4.3 Rendering
 
 Use its own `geo/stray_doll.geo.json`, `animations/stray_doll.animation.json` and
-`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A state controller plays
-`DStoy_idle`/`DStoy_fly`, or `Dstoy_wrong` while stunned; a one-shot controller plays `Dstoy_attack`
-with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. It does not
-implement `DollRig` (§3).
+`textures/geo/stray_doll.png` with a `StrayDollRenderer`/`StrayDollModel`. A neutral controller plays
+`DStoy_wink` to give the hand locators their +90° item pose; a state controller plays
+`DStoy_idle`/`DStoy_fly`, entering a stun through `Dstoy_wrong_start`, holding `Dstoy_wrong`, and
+leaving through `Dstoy_wrong_end`; a one-shot controller plays `Dstoy_attack`
+with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. A lance
+strike shares the plain doll's `DollOneShotController` and `SpearParticle` flash, so the shaft is
+stabilized and the flash leaves the weapon tip after the same 100 ms delay. It does not implement
+`DollRig` (§3).
 
 The pack link is a level-stage pass, not an entity layer: `StrayDollLinkRenderer` collects the loaded
 strays into a UUID map each frame and feeds every follower's leader-to-follower span to
@@ -530,7 +542,7 @@ is already in an inconsistent state and the reconciliation pass will handle it.
 
 | constant | name | class | category | extras |
 |---|---|---|---|---|
-| `STRAY_DOLL` | `stray_doll` | `StrayDollEntity` | `MONSTER` | attributes, natural spawn, spawn egg, no loot, carry-on tag, renderer |
+| `STRAY_DOLL` | `stray_doll` | `StrayDollEntity` | `MONSTER` | attributes, natural spawn, spawn egg, mystical thread loot, carry-on tag, renderer |
 | `STRAY_GHOST` | `stray_ghost` | `StrayGhostEntity` | `CREATURE` | attributes, spawn egg, no loot, carry-on tag, renderer, `ON_GROUND` spawn placement on lit animals-spawnable ground |
 | `GHOST` | `ghost` | `GhostEntity` | `MISC` | `BaseDollEntity` attributes, no spawn egg, no loot table (MISC entities cannot have one), carry-on tag, renderer |
 
@@ -543,6 +555,8 @@ creative use now that the barrens spawn exists (§11).
 ### 10.2 `GLItems`, `GLEffects`, `GLLang`
 
 - `GLItems.BONE_FLUTE` — `BoneFluteItem`, generated item model, lang "Bone Flute", creative tab.
+- `GLItems.MYSTICAL_THREAD` — plain item, generated ingredient model, lang "Mystical Thread"; the stray
+  doll's drop and the doll repair material (item.md §3).
 - `GLEffects.FOODIE` — `FoodieEffect`, beneficial, warm colour, description (§7.4).
 - `GLLang`:
   - `ItemBoneFlute` — `BIND` / `RELEASE` tooltips.
@@ -566,12 +580,13 @@ creative use now that the barrens spawn exists (§11).
 
 ### 10.4 Datagen and verification
 
-- `./gradlew runData` for item models, loot tables (`noLoot`), lang and tags; commit the generated
+- `./gradlew runData` for item models, loot tables (`strayDoll` / `noLoot`), lang and tags; commit the generated
   output.
 - `./gradlew compileJava`.
 - Manual checks: egg spawns both wild types and starts leaderless; the magical forest spawns packs of
   three to five with one leader, and each member rolls a spear, a shield or an empty hand regardless
-  of rank; a strike blocked by a shield stuns the stray for five seconds with `Dstoy_wrong`; a
+  of rank; a strike blocked by a shield stuns the stray for five seconds, entering through
+  `Dstoy_wrong_start`, looping `Dstoy_wrong`, and leaving through `Dstoy_wrong_end`; a
   cap-shortened pair still has a leader, while a single survivor adopts a leader within 8 blocks,
   retrying after 100 ticks; followers stay near the leader, stop chasing past 24 blocks, and turn
   independent when the leader dies; hitting one alerts the pack; both wild types wander and hover

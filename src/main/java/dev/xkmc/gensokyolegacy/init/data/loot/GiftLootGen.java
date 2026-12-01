@@ -95,8 +95,9 @@ public class GiftLootGen {
 		gift(pvd, "murasa_minamitsu", minamitsu());
 		gift(pvd, "nazrin", nazrin());
 		gift(pvd, "houjuu_nue", nue());
+		gift(pvd, "kawashiro_nitori", nitori());
 		returns(pvd, DEFAULT, reimu(), cirno(), marisa(), sakuya(), alice(), morichika(), suika(), yuyuko(),
-				minamitsu(), nazrin(), nue());
+				minamitsu(), nazrin(), nue(), nitori());
 	}
 
 	/**
@@ -106,7 +107,7 @@ public class GiftLootGen {
 	private static void returns(RegistrateLootTableProvider pvd, List<Tier>... ladders) {
 		String[] names = {"default", "hakurei_reimu", "cirno", "kirisame_marisa",
 				"izayoi_sakuya", "alice_margatroid", "morichika_rinnosuke", "ibuki_suika",
-				"saigyouji_yuyuko", "murasa_minamitsu", "nazrin", "houjuu_nue"};
+				"saigyouji_yuyuko", "murasa_minamitsu", "nazrin", "houjuu_nue", "kawashiro_nitori"};
 		for (int i = 0; i < ladders.length; i++) {
 			var name = names[i];
 			var table = returnTable(ladders[i]);
@@ -303,6 +304,20 @@ public class GiftLootGen {
 				tier(0, 50, gift(GLNaturalBlocks.STAR_FLOWER, 20)),
 				tier(50, 500, ufo(20)),
 				tier(500, 0, gift(GLItems.NUE_TRIDENT, 10)));
+	}
+
+	/**
+	 * A kappa parts with her mining gadget once an evening passes 500 appeal; the middle rung is the
+	 * lunch she is always happy to share, and the pearl a find from the river.
+	 */
+	private static List<Tier> nitori() {
+		return List.of(
+				tier(0, 50, gift(GLNaturalBlocks.STAR_FLOWER, 20)),
+				tier(50, 200, gift(GLItems.KAPPA_BENTO, 20),
+						gift(GLItems.TENGU_SAKE, 10),
+						gift(GLItems.GHOST_SAKE, 10)),
+				tier(200, 500, gift(GLItems.NITORI_WRENCH, 10)),
+				tier(500, 0, gift(GLItems.WATER_PISTOL, 10)));
 	}
 
 	/**

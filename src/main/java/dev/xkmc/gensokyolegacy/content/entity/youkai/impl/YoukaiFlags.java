@@ -25,5 +25,9 @@ public enum YoukaiFlags {
 	 * In {@code Activity.PLAY}. Synced because the render layer draws her default item from it on the
 	 * client, which cannot read the brain. It never touches an equipment slot.
 	 */
-	PLAYING
+	PLAYING,
+	/**
+	 * Standing at a trade menu. Synced because the shop loop is a client-side state.
+	 */
+	TRADING
 }

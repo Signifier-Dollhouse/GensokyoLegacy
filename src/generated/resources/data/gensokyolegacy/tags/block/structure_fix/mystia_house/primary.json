@@ -1,0 +1,41 @@
+{
+  "values": [
+    "minecraft:spruce_log",
+    "minecraft:stripped_spruce_log",
+    "minecraft:dark_oak_log",
+    "minecraft:stripped_dark_oak_log",
+    "minecraft:spruce_slab",
+    "minecraft:stone_slab",
+    "minecraft:cobblestone_slab",
+    "minecraft:diorite",
+    "minecraft:andesite",
+    {
+      "id": "gensokyolegacy:spruce_plank_wall",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:gray_tiles",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:gray_tiles_slab",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:gray_tiles_stairs",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:tatami_block",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:paper_window_pane",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:oak_sliding_door",
+      "required": false
+    }
+  ]
+}

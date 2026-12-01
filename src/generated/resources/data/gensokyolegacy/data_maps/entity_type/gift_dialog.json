@@ -42,6 +42,13 @@
       "returnTable": "gensokyolegacy:gift_return/izayoi_sakuya",
       "threshold": 8
     },
+    "gensokyolegacy:kawashiro_nitori": {
+      "dislike": "gensokyolegacy:nitori/gift/dislike",
+      "like": "gensokyolegacy:nitori/gift/like",
+      "neutral": "gensokyolegacy:nitori/gift/neutral",
+      "returnTable": "gensokyolegacy:gift_return/kawashiro_nitori",
+      "threshold": 10
+    },
     "gensokyolegacy:kirisame_marisa": {
       "dislike": "gensokyolegacy:marisa/gift/dislike",
       "like": "gensokyolegacy:marisa/gift/like",

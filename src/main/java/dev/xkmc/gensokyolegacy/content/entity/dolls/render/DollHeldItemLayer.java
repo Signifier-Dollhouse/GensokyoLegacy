@@ -6,16 +6,12 @@ import dev.xkmc.gensokyolegacy.content.entity.dolls.DollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollLoadout;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollSlot;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
-import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
 import software.bernie.geckolib.util.RenderUtil;
@@ -97,38 +93,13 @@ public class DollHeldItemLayer extends BlockAndItemGeoLayer<DollEntity> {
 		poseStack.scale(0.8F, 0.8F, 0.8F);
 		poseStack.translate(0.0D, 0.0D, -0.2D);
 		if (!left && stack.is(GLItems.DOLL_LANCE.get())) {
-			SpearPose spear = spearPose(poseStack, bone, stack, doll, partialTick);
-			dollRenderer.stabilizeSpearPose(doll, poseStack, spear.direction());
-			if (dollRenderer.consumeSpearParticle(doll)) {
-				spear = spearPose(poseStack, bone, stack, doll, partialTick);
-				Vec3 tip = spear.tip();
-				Vec3 direction = spear.direction();
-				doll.level().addParticle(GLParticles.SPEAR.get(), tip.x, tip.y, tip.z,
-						direction.x, direction.y, direction.z);
-			}
+			dollRenderer.renderLance(doll, poseStack, stack,
+					getTransformTypeForStack(bone, stack, doll), partialTick);
 		}
 		Minecraft.getInstance().getItemRenderer().renderStatic(doll, stack,
 				getTransformTypeForStack(bone, stack, doll), left, poseStack, itemBuffer(bufferSource),
 				doll.level(), packedLight, packedOverlay, doll.getId());
 		poseStack.popPose();
-	}
-
-	private SpearPose spearPose(PoseStack poseStack, GeoBone bone, ItemStack stack,
-							   DollEntity doll, float partialTick) {
-		poseStack.pushPose();
-		var itemRenderer = Minecraft.getInstance().getItemRenderer();
-		var model = itemRenderer.getModel(stack, doll.level(), doll, doll.getId());
-		ClientHooks.handleCameraTransforms(poseStack, model, getTransformTypeForStack(bone, stack, doll), false);
-		poseStack.translate(-0.5F, -0.5F, -0.5F);
-		Vec3 tip = dollRenderer.itemPointToWorld(doll, poseStack, new Vector3f(8F / 16, 2.5F / 16, -11F / 16),
-				partialTick);
-		Vec3 shaft = dollRenderer.itemPointToWorld(doll, poseStack, new Vector3f(8F / 16, 2.5F / 16, 17F / 16),
-				partialTick);
-		poseStack.popPose();
-		return new SpearPose(tip, tip.subtract(shaft).normalize());
-	}
-
-	private record SpearPose(Vec3 tip, Vec3 direction) {
 	}
 
 }

@@ -692,11 +692,12 @@ public final class GLLang {
 		DOWSER_LORE("Nazrin's dowser. Borrowed, and never returned.", 0, ChatFormatting.GRAY),
 		MERMAID_PEARL_LORE("Still wet, and still listening to something a long way down.", 0, ChatFormatting.GRAY),
 		CAT_BELL_LORE("Small, and heavier than any bell has a right to be.", 0, ChatFormatting.GRAY),
+		NITORI_WRENCH_LORE("A kappa's answer to everything that will not stay put.", 0, ChatFormatting.GRAY),
 		BROOM_LORE("It flies itself, given there is somebody left to fly.", 0, ChatFormatting.GRAY),
 		DOLL_LANCE_LORE("A polearm built to a doll's reach rather than a hand's.", 0, ChatFormatting.GRAY),
-		MINI_SHIELD_LORE("Too small for a hand, but a doll can still get behind it.", 0, ChatFormatting.GRAY),
+		MINI_SHIELD_LORE("A shield built specially for a doll.", 0, ChatFormatting.GRAY),
 		STAR_WAND_LORE("Throws the star, keeps the wand.", 0, ChatFormatting.GRAY),
-		IRON_DAGGER_LORE("Thrown, not dropped — it knows the way back.", 0, ChatFormatting.GRAY),
+		IRON_DAGGER_LORE("A loyal throwing knife.", 0, ChatFormatting.GRAY),
 		STRANGE_GLASSES_LORE("Someone else's idea of what counts as real.", 0, ChatFormatting.GRAY),
 		FURNACE_1_LORE("A portable magical furnace that emits heat. Can slowly smelt adjacent items when placed in inventory.", 0, ChatFormatting.GRAY),
 		FURNACE_2_LORE("A portable magical furnace with the leaks sealed. Smelts what you put in it, and rather too fast at that.", 0, ChatFormatting.GRAY),
@@ -705,12 +706,14 @@ public final class GLLang {
 		KOISHI_HAT_LORE("Taken off a third party, and it never stopped sulking about it.", 0, ChatFormatting.GRAY),
 		ICE_WINGS_LORE("Six crystals, and it is suddenly very hard to count past nine.", 0, ChatFormatting.GRAY),
 		FAIRY_WINGS_LORE("A fairy's wing, priced at half of whatever the wearer has.", 0, ChatFormatting.GRAY),
-		FANCY_FAN_LORE("Pretty enough to give away, and it blows when you wave it.", 0, ChatFormatting.GRAY),
-		YUYUKO_FAN_LORE("A fan full of ghosts, and not one of them will stay still.", 0, ChatFormatting.GRAY),
+		FANCY_FAN_LORE("A fine gift, and a fan that stirs the air.", 0, ChatFormatting.GRAY),
+		YUYUKO_FAN_LORE("A delicate folding fan holding an ocean's worth of presence.", 0, ChatFormatting.GRAY),
 		MINAMITSU_ANCHOR_LORE("Heavy enough to stop a ship, and it still comes back.", 0, ChatFormatting.GRAY),
-		NUE_TRIDENT_LORE("The one you throw is never the one you keep.", 0, ChatFormatting.GRAY),
-		UFO_LORE("Something in there is waiting to be let out.", 0, ChatFormatting.GRAY),
-		GIFT_BOX_LORE("Whatever Morichika had spare, tied up with string.", 0, ChatFormatting.GRAY);
+		DEVILS_SCROLL_LORE("Signed in a hand that was never quite human.", 0, ChatFormatting.GRAY),
+		NUE_TRIDENT_LORE("Holds power enough to twist what you perceive.", 0, ChatFormatting.GRAY),
+		UFO_LORE("Until it is opened, there is no telling what it holds.", 0, ChatFormatting.GRAY),
+		GIFT_BOX_LORE("What could be inside?", 0, ChatFormatting.GRAY),
+		MYSTICAL_THREAD_LORE("The thread a stray doll is stitched from — steeped in the malice of a world that emerged from the dark.", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -753,7 +756,11 @@ public final class GLLang {
 		GIFT_TYPE("Type: %s", 1),
 		BLOW("Right-click to blow a gust", 0, ChatFormatting.AQUA),
 		INFINITE("Never runs out", 0, ChatFormatting.AQUA),
-		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY);
+		WATER_TANK("Water: %s / %s mB", 2, ChatFormatting.AQUA),
+		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
+		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY),
+		WRENCH_REPAIR("Right-click a dropped tool or armor to repair 25% durability", 0, ChatFormatting.GRAY),
+		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -1449,9 +1456,59 @@ public final class GLLang {
 		}
 	}
 
+	public enum ItemDevilScroll implements LangEntry {
+		MODE("Mode: %s", 1, ChatFormatting.GRAY),
+		MODE_PASSIVE("Passive"),
+		MODE_SUPERHUMAN("Superhuman"),
+		MODE_DEVIL("Devil"),
+		DESC_PASSIVE("Only the attributes of the hand holding it apply.", 0, ChatFormatting.GRAY),
+		DESC_SUPERHUMAN("Main hand: unstoppable melee, a permanent leap, and a dashing strike.", 0, ChatFormatting.GRAY),
+		DESC_DEVIL("Either hand: every hit calls four orange lasers.", 0, ChatFormatting.GRAY);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		ItemDevilScroll(String def) {
+			this(def, 0, null);
+		}
+
+		ItemDevilScroll(String def, int argn) {
+			this(def, argn, null);
+		}
+
+		ItemDevilScroll(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".devils_scroll." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public enum ItemTreasureTower implements LangEntry {
 		NEED_POWER("The tower needs at least %s spiritual power", 1, ChatFormatting.RED),
-		TOOLTIP("Right-click at stone to send the tower out; it turns the stone and the stone it touches into that gem's ore", 0, ChatFormatting.GRAY);
+		TOOLTIP("The tower flies out and fires a beam, spending a gem to turn the stone and the connected stones of its kind into that gem's ore", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -1577,7 +1634,7 @@ public final class GLLang {
 	}
 
 	public enum Jizo implements LangEntry {
-		NO_XP("Jizo needs a full level of experience to draw on", 0, ChatFormatting.RED),
+		NO_XP("Jizo needs a full level of experience in exchange", 0, ChatFormatting.RED),
 		FULL("That item cannot hold any more spiritual power", 0, ChatFormatting.RED),
 		RESTORED("Jizo restored %s spiritual power", 1);
 
@@ -1669,7 +1726,7 @@ public final class GLLang {
 		RESYNC_MISSING("Doll entity missing — restoring"),
 		RESYNC_ORPHAN("Removed a strayed doll"),
 		RESYNC_TAMPERED("Removed a tampered doll"),
-		BROKEN("This doll is broken — repair it in an anvil with wool", 0, ChatFormatting.RED),
+		BROKEN("This doll is broken — repair it in an anvil with mystical thread", 0, ChatFormatting.RED),
 		TOO_MANY("Too many summoned dolls (max %s)", 1, ChatFormatting.RED);
 
 		private final String def;
@@ -1716,6 +1773,7 @@ public final class GLLang {
 				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
+				ItemDevilScroll.values(),
 				Jizo.values(), Gravestone.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());

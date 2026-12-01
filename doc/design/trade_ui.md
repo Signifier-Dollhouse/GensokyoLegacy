@@ -81,3 +81,31 @@ while selected) and `tab_<kind>_disabled`; pagination uses `next_*` and `prev_*`
 `remaining/max`. An offer stays on the board at 0 stock, but `TradeMenu.clickMenuButton`
 rejects it before `canTrade`, on the client and again on the server, so a depleted offer
 cannot be traded even by a client that skips the local check.
+
+## Shop animation
+
+A rig may play a trade sequence: `shop_start` before the menu, a `shop` loop while it is open, and
+`shop_end` after it closes. Nitori is the only rig with these clips today.
+
+The menu cannot open in the same tick as the start clip and still show it, so `TradeHandle` asks the
+character's `GeoYoukaiAnim#tradeIntroTicks` how long to wait. Only Nitori answers; every other rig
+opens at once. While the countdown runs, `TalkModule` keeps the conversation alive and closes the
+dialog screen, so the player watches the intro instead of the old topic list.
+
+`shop` is the state loop, driven by the synced `TRADING` flag, not a one-shot: a player who joins
+mid-trade or reloads their resources still sees the loop. `TradeMenu.removed` clears the flag and
+triggers `shop_end`. If a save is taken while the flag is set, `TalkModule` clears it on the first
+tick with no talk target, so a reloaded entity cannot resume the shop pose with no menu.
+
+## Daily stock
+
+`DailyChanceCondition(salt, chance)` hides an offer unless a roll passes. `chance` is a
+fraction from 0 to 1. The roll is seeded from `level.getGameTime() / 24000` and `salt`, so
+it is fixed for the whole game day, changes at dawn, and is independent for each entry.
+`salt` is the trade's id, which keeps the roll stable across datapack reloads and lets two
+entries with the same chance disagree.
+
+Each shop declares its own `DAILY_CHANCE` constant. The three vanilla-item-for-coin sets
+use `0.2`: Morichika has nine `sell_*`, Reimu nine, Nitori twelve `buy_*`, so the expected
+number on offer on any day is thirty times one fifth, six. The condition is ANDed with the
+other gates, so a line that is still quest-locked stays hidden even when its roll passes.

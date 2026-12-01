@@ -8,6 +8,7 @@ import dev.xkmc.gensokyolegacy.content.entity.foundation.IDimensionBoundEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.tool.CatBell;
+import dev.xkmc.gensokyolegacy.content.item.tool.NitoriWrenchItem;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
 import dev.xkmc.gensokyolegacy.content.rpg.trigger.KillTrigger;
@@ -17,11 +18,14 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -134,6 +138,33 @@ public class MiscEventHandlers {
 		if (event.getTarget() instanceof Cat cat && event.getItemStack().is(GLItems.CAT_BELL)) {
 			event.setCancellationResult(GLItems.CAT_BELL.get().interactLivingEntity(event.getItemStack(), event.getEntity(), cat, event.getHand()));
 			event.setCanceled(true);
+		}
+	}
+
+	/** Nitori's wrench: dropped gear */
+	@SubscribeEvent
+	public static void onWrenchItemEntity(PlayerInteractEvent.EntityInteract event) {
+		if (!(event.getItemStack().getItem() instanceof NitoriWrenchItem)) return;
+		if (!(event.getTarget() instanceof ItemEntity item)) return;
+		if (!NitoriWrenchItem.canRepair(item.getItem())) return;
+		event.setCancellationResult(InteractionResult.SUCCESS);
+		event.setCanceled(true);
+		if (event.getEntity() instanceof ServerPlayer sp) {
+			NitoriWrenchItem.repairItemEntity(sp, event.getItemStack(), item, event.getHand());
+		}
+	}
+
+	/** Nitori's wrench: broken anvils */
+	@SubscribeEvent
+	public static void onWrenchAnvil(PlayerInteractEvent.RightClickBlock event) {
+		if (!(event.getItemStack().getItem() instanceof NitoriWrenchItem)) return;
+		BlockState state = event.getLevel().getBlockState(event.getPos());
+		if (!NitoriWrenchItem.isBrokenAnvil(state)) return;
+		event.setCancellationResult(InteractionResult.SUCCESS);
+		event.setCanceled(true);
+		if (event.getEntity() instanceof ServerPlayer sp) {
+			NitoriWrenchItem.repairAnvil(sp, event.getItemStack(), (ServerLevel) event.getLevel(), event.getPos(),
+					state, event.getHand());
 		}
 	}
 

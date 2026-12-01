@@ -1,6 +1,8 @@
 package dev.xkmc.gensokyolegacy.content.entity.misc;
 
 import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
+import dev.xkmc.gensokyolegacy.content.entity.characters.maiden.ReimuEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
@@ -48,6 +50,10 @@ public class CoinDanmakuBulletEntity extends ItemBulletEntity {
 
 	@Override
 	public void onHitEntity(EntityHitResult pResult) {
+        if (pResult.getEntity() instanceof YoukaiEntity && !this.level().isClientSide) {
+			this.discard();
+            return;
+        }
 		dropCoin();
 		super.onHitEntity(pResult);
 	}

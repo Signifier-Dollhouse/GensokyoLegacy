@@ -11,12 +11,14 @@ import dev.xkmc.gensokyolegacy.content.dimension.GLDimensionGen;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNodeEvaluatorRegistry;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrewWrapper;
+import dev.xkmc.gensokyolegacy.content.item.tool.WaterPistolFluidHandler;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaSelectionListener;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.event.GLAttackListener;
@@ -128,6 +130,8 @@ public class GensokyoLegacy {
 		var hexBottles = Arrays.stream(HexBrew.values()).map(e -> e.bottle.asItem()).toArray(Item[]::new);
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new HexBrewWrapper(stack),
 				hexBottles);
+		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new WaterPistolFluidHandler(stack),
+				GLItems.WATER_PISTOL.get());
 	}
 
 	@SubscribeEvent
@@ -140,6 +144,7 @@ public class GensokyoLegacy {
 			YuyukoFanSelectionListener.register();
 			InteriorWandSelectionListener.register();
 			AnchorSelectionListener.register();
+			DevilScrollSelectionListener.register();
 			CooldownRates.register(new LivelySource());
 
 			DispenserBlock.registerProjectileBehavior(GLItems.FROZEN_FROG_COLD.get());
@@ -200,8 +205,9 @@ public class GensokyoLegacy {
 		var yuyuko = new YuyukoQDGen();
 		var minamitsu = new MinamitsuQDGen();
 		var nazrin = new NazrinQDGen();
+		var nitori = new NitoriQDGen();
 		QuestDialogData.build(REGISTRATE, reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko,
-				minamitsu, nazrin, new GiftQDGen());
+				minamitsu, nazrin, nitori, new GiftQDGen());
 
 		ReportBlocksInStructure.report();
 	}
