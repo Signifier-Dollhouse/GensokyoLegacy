@@ -141,6 +141,6 @@ public class AreaEffectRenderer {
 
 	private static void vertex(VertexConsumer consumer, float x, float y, float z, float u, float v,
 							   AreaEffectVisual vis) {
-		consumer.vertex(x, y, z).color(vis.r(), vis.g(), vis.b(), vis.a()).uv(u, v).endVertex();
+		consumer.vertex(x, y, z).uv(u, v).color(vis.r(), vis.g(), vis.b(), vis.a()).endVertex();
 	}
 }
