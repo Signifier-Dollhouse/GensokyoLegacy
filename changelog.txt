@@ -1,3 +1,4 @@
+1.0.8.2
 - nitori, wrench, water pistol
 - hakurei bless effect
 - coin no longer damage youkai entities, reimu take the coin
