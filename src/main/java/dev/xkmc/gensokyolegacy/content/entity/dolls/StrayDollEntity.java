@@ -31,11 +31,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -82,6 +79,11 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private static final RawAnimation WINK = RawAnimation.begin().thenLoop("DStoy_wink");
 	private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("Dstoy_attack");
 	private static final RawAnimation SLAP = RawAnimation.begin().thenPlay("Dstoy_slapattack");
+	/**
+	 * Guard stance held in place of idle and flight while the shield is up; a stun or a shield break
+	 * takes the controller first ({@link #isBlocking()}).
+	 */
+	private static final RawAnimation SHIELD = RawAnimation.begin().thenLoop("Dstoy_shield");
 	/**
 	 * The fit enters through its own clip, then holds the loop; the two poses meet, so the hand-off
 	 * is invisible.
@@ -148,7 +150,8 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private void rollEquipment() {
 		float roll = getRandom().nextFloat();
 		if (roll < SPEAR_CHANCE) setItemSlot(EquipmentSlot.MAINHAND, GLItems.DOLL_LANCE.asStack());
-		else if (roll < SPEAR_CHANCE + SHIELD_CHANCE) setItemSlot(EquipmentSlot.OFFHAND, GLItems.MINI_SHIELD.asStack());
+		else if (roll < SPEAR_CHANCE + SHIELD_CHANCE)
+			setItemSlot(EquipmentSlot.MAINHAND, GLItems.MINI_SHIELD.asStack());
 	}
 
 	/**
@@ -261,6 +264,10 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 		tickLeaderSearch();
 	}
 
+	private boolean hasShield() {
+		return DollShieldItem.isShield(getMainHandItem()) || DollShieldItem.isShield(getOffhandItem());
+	}
+
 	/**
 	 * The doll wears its mini shield in the vanilla off-hand slot rather than a doll loadout slot,
 	 * so the block check reads that slot directly; facing and pierce gating stay in vanilla. A
@@ -269,12 +276,12 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	@Override
 	public boolean isBlocking() {
 		if (isStunned()) return false;
-		return DollShieldItem.isShield(getOffhandItem()) || super.isBlocking();
+		return hasShield() || super.isBlocking();
 	}
 
 	@Override
 	protected void hurtCurrentlyUsedShield(float damage) {
-		if (DollShieldItem.isShield(getOffhandItem()))
+		if (hasShield())
 			playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + getRandom().nextFloat() * 0.4F);
 	}
 
@@ -301,7 +308,7 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	protected void blockUsingShield(LivingEntity attacker) {
 		super.blockUsingShield(attacker);
 		if (level().isClientSide()) return;
-		if (!DollShieldItem.isShield(getOffhandItem()) || !attacker.canDisableShield()) return;
+		if (!hasShield() || !attacker.canDisableShield()) return;
 		level().broadcastEntityEvent(this, EVENT_SHIELD_BREAK);
 		enterDisabledState();
 	}
@@ -398,6 +405,7 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 			else
 				return event.setAndContinue(STUN_END);
 		}
+		if (isBlocking()) return event.setAndContinue(SHIELD);
 		return event.setAndContinue(event.isMoving() ? FLY : IDLE);
 	}
 

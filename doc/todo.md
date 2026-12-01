@@ -1,3 +1,2 @@
 - wrench interaction needs redesign: clicking item on ground doesn't work
 - pistol model and swing anim
-- stray doll shield anim

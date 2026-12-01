@@ -1,6 +1,7 @@
 - nitori, wrench, water pistol
 - haakurei bless effect
 - coin no longer damage youkai entities, reimu take the coin
+- Stray dolls with a shield hold a guard animation while the shield is up
 
 1.0.8.1
 - Fix dagger glove consuming dagger without shooting when dagger is not enough
