@@ -1,5 +1,5 @@
 - nitori, wrench, water pistol
-- haakurei bless effect
+- hakurei bless effect
 - coin no longer damage youkai entities, reimu take the coin
 - Stray dolls with a shield hold a guard animation while the shield is up
 
