@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "gensokyolegacy:block/grill",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "gensokyolegacy:block/grill"
+    },
+    "facing=south": {
+      "model": "gensokyolegacy:block/grill",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "gensokyolegacy:block/grill",
+      "y": 270
+    }
+  }
+}
