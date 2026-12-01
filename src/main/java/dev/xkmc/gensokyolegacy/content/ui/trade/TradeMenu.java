@@ -33,7 +33,6 @@ import java.util.List;
  */
 public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalkMenu {
 
-	private static final int FILTER_ALL = 0;
 	public static final int PAGE_PREV = -1;
 	public static final int PAGE_NEXT = -2;
 	private static final int FILTER_BASE = -3;
@@ -67,7 +66,7 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 
 	private final DataSlot page;
 	private final DataSlot maxPage;
-	/** 0 = all kinds, otherwise {@code OfferKind.ordinal() + 1}. */
+	/** Selected {@code OfferKind.ordinal()}. */
 	private final DataSlot filter;
 	/** One bit per {@code OfferKind.ordinal()}, set when at least one matching offer exists. */
 	private final DataSlot available;
@@ -79,6 +78,7 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		page = addDataSlot(DataSlot.standalone());
 		maxPage = addDataSlot(DataSlot.standalone());
 		filter = addDataSlot(DataSlot.standalone());
+		filter.set(OfferKind.TRADE.ordinal());
 		available = addDataSlot(DataSlot.standalone());
 		available.set((1 << OfferKind.values().length) - 1);
 		bindPlayerInventory(player.getInventory(), 47, 157);
@@ -94,13 +94,8 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		int avail = 0;
 		for (var offer : all) avail |= bit(offer.value().kind());
 		available.set(avail);
-		OfferKind selected = getFilter();
-		if (selected != null && (avail & bit(selected)) == 0) {
-			filter.set(FILTER_ALL);
-			selected = null;
-		}
-		final OfferKind kind = selected;
-		var list = kind == null ? all : all.stream().filter(e -> e.value().kind() == kind).toList();
+		OfferKind kind = getFilter();
+		var list = all.stream().filter(e -> e.value().kind() == kind).toList();
 		maxPage.set(Math.max(1, (list.size() + 14) / 15));
 		if (page.get() >= maxPage.get()) page.set(maxPage.get() - 1);
 		for (int i = 0; i < 15; i++) {
@@ -161,9 +156,9 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		int index = FILTER_BASE - id;
 		if (index >= 0 && index < OfferKind.values().length) {
 			OfferKind kind = OfferKind.values()[index];
-			if (!isAvailable(kind)) return false;
+			if (getFilter() == kind || !isAvailable(kind)) return false;
 			if (pl instanceof ServerPlayer) {
-				filter.set(getFilter() == kind ? FILTER_ALL : kind.ordinal() + 1);
+				filter.set(kind.ordinal());
 				page.set(0);
 				refreshOffers();
 			}
@@ -202,10 +197,8 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		return maxPage.get();
 	}
 
-	public @Nullable OfferKind getFilter() {
-		int v = filter.get();
-		if (v <= FILTER_ALL || v > OfferKind.values().length) return null;
-		return OfferKind.values()[v - 1];
+	public OfferKind getFilter() {
+		return OfferKind.values()[filter.get()];
 	}
 
 	public boolean isAvailable(OfferKind kind) {

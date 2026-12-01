@@ -62,13 +62,13 @@ pay item for item.
 
 ## Filters and paging
 
-The three filter buttons are a single toggle set: at most one is active and only that kind is
-listed, none active lists everything, clicking the active button clears the filter. A kind with
-no offers is disabled, and a filter whose last offer disappears falls back to "all". Changing
-the filter resets to page 1.
+The three filter buttons select one kind at a time. The menu opens on `TRADE` (the player's
+buying page), and clicking the selected button leaves it selected. There is no combined page.
+A kind with no offers is disabled; if the selected kind has no offers, its page stays empty.
+Changing the filter resets to page 1.
 
 Filtering and paging are server-authoritative, synced to the client through
-`DataSlot`s in `TradeMenu`: `filter` (0 = all, otherwise `kind.ordinal() + 1`), `available`
+`DataSlot`s in `TradeMenu`: `filter` (`kind.ordinal()`, initially `TRADE`), `available`
 (one bit per kind), `page` and `maxPage`. Button clicks reuse `clickMenuButton` with
 `PAGE_PREV = -1`, `PAGE_NEXT = -2` and `-3 - kind.ordinal()` for the filters.
 
