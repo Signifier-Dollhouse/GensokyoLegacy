@@ -18,6 +18,9 @@
     "gensokyolegacy:morichika_bed": {
       "type": "gensokyolegacy:morichika_rinnosuke"
     },
+    "gensokyolegacy:mystia_bed": {
+      "type": "gensokyolegacy:mystia_lorelei"
+    },
     "gensokyolegacy:nazrin_bed": {
       "type": "gensokyolegacy:nazrin"
     },

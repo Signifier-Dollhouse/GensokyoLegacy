@@ -17,7 +17,7 @@ Related: [placement.md](placement.md), [cooldown.md](../item/cooldown.md).
 | azure bluet | `myouren_temple` |
 | cornflower | `morichika_shop` |
 | any tulip | `alice_house` |
-| any other flower | `character_homes` (all six homes) |
+| any other flower | `character_homes` (every home) |
 
 `start` resolves the tag on the server thread, keeps only `LocatableStructure` members that a `multi_spread` set places
 (primaries and secondaries, never the tiny tier), and schedules the ticker with

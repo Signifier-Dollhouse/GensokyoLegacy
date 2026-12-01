@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:lantern",
+    "minecraft:composter",
+    "minecraft:decorated_pot",
+    "minecraft:potted_dead_bush",
+    "gensokyolegacy:crate",
+    "gensokyolegacy:drawer_cabinet",
+    "gensokyolegacy:tea_table",
+    {
+      "id": "gensokyolegacy:spruce_large_table",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:cyan_cushion",
+      "required": false
+    }
+  ]
+}

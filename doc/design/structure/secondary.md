@@ -271,9 +271,11 @@ and links here for the change.
 
 ### Example entry
 
-One secondary in the forest houses (its own template, `magical_forest` biome tag, `set_count` over the secondary
-group), and one in the cirno / hakurei sets once their secondary assets exist. Every secondary added to
-`STRUCTURES` must also appear in the set's total if it is meant to be pickable.
+`mystia_house` (sakura forest) is the first one shipped: a flat 12x9x11 template, no jigsaw parts, in the Hakurei
+shrine's set and biome tag, with its own `StructureConfig` and `set_count = 1` - so it fills every region the shrine
+left empty. A secondary in the forest houses (its own template, `magical_forest` biome tag, `set_count` over the
+secondary group) would follow the same shape. Every secondary added to `STRUCTURES` must also appear in the set's
+total if it is meant to be pickable.
 
 ## 9. Edge cases
 
