@@ -1,3 +1,6 @@
+- wrench interaction needs redesign: clicking item on ground doesn't work
+- pistol model and swing anim
+
 Review focus:
 - create and some_assembly_required compat should be restored.
   - reference modular golems for adding create dep in gradle, and fetch SAR from curseforge with file version 7658719

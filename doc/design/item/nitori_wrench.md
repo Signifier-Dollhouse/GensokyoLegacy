@@ -3,7 +3,7 @@
 A 64-durability repair tool sold by Kawashiro Nitori. It repairs dropped gear and damaged anvils.
 
 > **Status:** implemented.
-> **Package:** `content/item/tool/NitoriWrenchItem.java`, interactions in `event/MiscEventHandlers.java`.
+> **Package:** `content/item/tool/NitoriWrenchItem.java`.
 > **Related:** no recipe; Nitori's `sell_nitori_wrench` trade is the only source.
 
 ## 1. What it repairs
@@ -40,8 +40,10 @@ tridents, maces, shields and fishing rods. Datapacks can add to it.
 * A broken anvil is consumed before the wrench: the block changes even when the wrench breaks.
 * Repairing an item entity copies the stack, changes the copy's damage and writes it back, so the
   server syncs the new damage to the client.
-* The anvil repair cancels `RightClickBlock` on both sides, which keeps the anvil menu from opening
-  on the client while the server changes the block. The item-entity repair does the same for
-  `EntityInteract`.
+* Both repairs live on the item, not in interaction events. `ItemEntity#isPickable` is false, so the
+  crosshair never targets an item and `EntityInteract` never fires; `use` therefore ray-traces for the
+  nearest repairable item entity itself, and only a block closer than that entity vetoes the repair.
+* The anvil repair runs in `onItemUseFirst` and returns success, which stops the block interaction on
+  both sides before the anvil menu opens and before `use` gets a second look at the click.
 * Only landed `ItemEntity`s are targets; items in containers, hands or the world as other entity
   types are not.
