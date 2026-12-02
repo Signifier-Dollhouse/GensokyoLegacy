@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Three stars orbit the stunned character's head, evenly spaced and facing the camera.
- * Emitted after the particle tick, a one-tick lifetime keeps exactly three stars visible.
+ * Emitted from the entity tick, so the engine ticks it once before the frame draws it, then removes it.
  */
 public class StunParticle extends TextureSheetParticle {
 
@@ -35,11 +35,6 @@ public class StunParticle extends TextureSheetParticle {
 		lifetime = 1;
 		hasPhysics = false;
 		pickSprite(sprites);
-	}
-
-	@Override
-	public void tick() {
-		remove();
 	}
 
 	@Override

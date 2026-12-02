@@ -21,16 +21,13 @@ import org.joml.Vector3f;
 public class AngryParticle extends TextureSheetParticle {
 
 	private static final int FRAME_TICKS = 3;
-	private static final int GROW_TICKS = 4;
 
 	private final YoukaiEntity owner;
-	private final int startedAt;
 	private final SpriteSet sprites;
 
-	private AngryParticle(ClientLevel level, YoukaiEntity owner, int startedAt, SpriteSet sprites) {
+	private AngryParticle(ClientLevel level, YoukaiEntity owner, SpriteSet sprites) {
 		super(level, owner.getX(), owner.getY() + owner.getBbHeight(), owner.getZ());
 		this.owner = owner;
-		this.startedAt = startedAt;
 		this.sprites = sprites;
 		quadSize = 0.16F;
 		lifetime = 1;
@@ -39,27 +36,15 @@ public class AngryParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	public void tick() {
-		remove();
-	}
-
-	@Override
 	public void render(VertexConsumer buffer, Camera camera, float partialTick) {
 		if (!owner.isAlive() || owner.isInvisible() || !owner.isAggressive()) return;
-		int age = Math.max(0, owner.tickCount - startedAt);
-		setSprite(sprites.get(age / FRAME_TICKS % 2, 1));
+		setSprite(sprites.get(owner.tickCount / FRAME_TICKS % 2, 1));
 		var rotation = headRotation(partialTick);
 		var relative = position(partialTick, rotation).subtract(camera.getPosition());
 		renderRotatedQuad(buffer, rotation, (float) relative.x, (float) relative.y,
 				(float) relative.z, partialTick);
 		renderRotatedQuad(buffer, rotation.rotateY(Mth.PI), (float) relative.x, (float) relative.y,
 				(float) relative.z, partialTick);
-	}
-
-	@Override
-	public float getQuadSize(float partialTick) {
-		float progress = Mth.clamp((owner.tickCount - startedAt + partialTick) / GROW_TICKS, 0, 1);
-		return quadSize * progress;
 	}
 
 	@Override
@@ -107,7 +92,7 @@ public class AngryParticle extends TextureSheetParticle {
 		public @Nullable Particle createParticle(AngryParticleOptions options, ClientLevel level,
 				double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
 			if (!(level.getEntity(options.entityId()) instanceof YoukaiEntity owner)) return null;
-			return new AngryParticle(level, owner, options.startedAt(), sprites);
+			return new AngryParticle(level, owner, sprites);
 		}
 	}
 

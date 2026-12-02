@@ -7,6 +7,8 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNavigationCont
 import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
 import dev.xkmc.gensokyolegacy.content.entity.foundation.SyncedDataTypes;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.*;
+import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.StunParticleOptions;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
@@ -16,6 +18,7 @@ import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import dev.xkmc.l2serial.util.Wrappers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializer;
@@ -287,12 +290,33 @@ public abstract class YoukaiEntity extends DamageClampEntity implements
 			e.tickClient();
 		}
 		crumbs();
-		if (isAlive() && isSleeping() && !isInvisible() && tickCount % 20 == 0) {
+		if (!isAlive() || isInvisible()) return;
+		if (isSleeping() && tickCount % 20 == 0) {
 			level().addParticle(GLParticles.SLEEP.get(),
 					getX() + (random.nextDouble() - 0.5) * 0.3, getY() + 0.5,
 					getZ() + (random.nextDouble() - 0.5) * 0.3,
 					(random.nextDouble() - 0.5) * 0.01, 0.02, (random.nextDouble() - 0.5) * 0.01);
 		}
+		tickOverheadParticles();
+	}
+
+	/**
+	 * The stun stars and the anger mark. Emitted here rather than from the client tick because the
+	 * particle engine ticks after the entity tick, so a one-tick lifetime still draws one frame.
+	 */
+	private void tickOverheadParticles() {
+		if (getFlag(YoukaiFlags.STUNNED)) {
+			for (int i = 0; i < 3; i++) {
+				addOverheadParticle(new StunParticleOptions(getId(), i));
+			}
+		}
+		if (isAggressive()) {
+			addOverheadParticle(new AngryParticleOptions(getId()));
+		}
+	}
+
+	private void addOverheadParticle(ParticleOptions type) {
+		level().addParticle(type, getX(), getY() + getBbHeight() + 0.3, getZ(), 0, 0, 0);
 	}
 
 	// ---------- pickup ----------

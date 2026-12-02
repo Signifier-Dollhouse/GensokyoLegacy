@@ -10,16 +10,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record AngryParticleOptions(int entityId, int startedAt) implements ParticleOptions {
+public record AngryParticleOptions(int entityId) implements ParticleOptions {
 
 	public static final MapCodec<AngryParticleOptions> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-			Codec.INT.fieldOf("entity").forGetter(AngryParticleOptions::entityId),
-			Codec.INT.fieldOf("started_at").forGetter(AngryParticleOptions::startedAt)
+			Codec.INT.fieldOf("entity").forGetter(AngryParticleOptions::entityId)
 	).apply(i, AngryParticleOptions::new));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, AngryParticleOptions> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, AngryParticleOptions::entityId,
-			ByteBufCodecs.VAR_INT, AngryParticleOptions::startedAt, AngryParticleOptions::new);
+			ByteBufCodecs.VAR_INT, AngryParticleOptions::entityId, AngryParticleOptions::new);
 
 	@Override
 	public ParticleType<?> getType() {
