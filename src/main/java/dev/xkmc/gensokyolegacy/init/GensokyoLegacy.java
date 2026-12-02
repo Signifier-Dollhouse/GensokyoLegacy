@@ -31,6 +31,7 @@ import dev.xkmc.gensokyolegacy.init.data.biome.biomes.*;
 import dev.xkmc.gensokyolegacy.init.data.loot.GLGLMProvider;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftBoxLootGen;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftLootGen;
+import dev.xkmc.gensokyolegacy.init.data.loot.JoonLotteryLootGen;
 import dev.xkmc.gensokyolegacy.init.data.rpg.*;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureLootGen;
@@ -75,7 +76,7 @@ public class GensokyoLegacy {
 	public static final String MODID = "gensokyolegacy";
 	public static final Reg REG = new Reg(MODID);
 	public static final L2Registrate REGISTRATE = new L2Registrate(MODID);
-	public static final PacketHandler HANDLER = GLPackets.create(5);
+	public static final PacketHandler HANDLER = GLPackets.create(7);
 
 	public GensokyoLegacy() {
 
@@ -174,6 +175,7 @@ public class GensokyoLegacy {
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GLStructureLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GiftLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GiftBoxLootGen::genLoot);
+		REGISTRATE.addDataGenerator(ProviderType.LOOT, JoonLotteryLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.ADVANCEMENT, GLAdvGen::genAdv);
 		REGISTRATE.addDataGenerator(ProviderType.LANG, GLLang::genLang);
 		var init = REGISTRATE.getDataGenInitializer();
@@ -184,6 +186,7 @@ public class GensokyoLegacy {
 		GLBiomeGen.init(init);
 		GLBiomeModifierGen.init(init);
 		GLStructureGen.init(init);
+		TradeSpeechGen.init(REGISTRATE);
 		new GLDamageTypes(REGISTRATE).generate();
 
 		var gen = event.getGenerator();

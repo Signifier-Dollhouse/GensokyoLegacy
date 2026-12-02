@@ -1,0 +1,15 @@
+{
+  "kind": "processing",
+  "lines": [
+    {
+      "translate": "gensokyolegacy.trade.bubble_processing_1"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_processing_2"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_processing_3"
+    }
+  ],
+  "trigger": "success"
+}

@@ -8,8 +8,12 @@ import dev.xkmc.gensokyolegacy.content.client.debug.StructureMirrorOutlineRender
 import dev.xkmc.gensokyolegacy.content.client.party.PartyAreaRenderer;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroPrototypeDeco;
+import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.StunParticleOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
@@ -34,12 +38,19 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+
 @EventBusSubscriber(value = Dist.CLIENT, modid = GensokyoLegacy.MODID)
 public class GLClientEventHandlers {
+
+	private static final Map<Integer, Integer> ANGRY_SINCE = new HashMap<>();
 
 	@SubscribeEvent
 	public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		ClientAreaEffectTracker.clear();
+		ANGRY_SINCE.clear();
 	}
 
 	/**
@@ -59,6 +70,7 @@ public class GLClientEventHandlers {
 	public static void onLevelUnload(LevelEvent.Unload event) {
 		if (event.getLevel().isClientSide()) {
 			ClientAreaEffectTracker.clear();
+			ANGRY_SINCE.clear();
 		}
 	}
 
@@ -93,6 +105,29 @@ public class GLClientEventHandlers {
 	@SubscribeEvent
 	public static void onClientTickPre(ClientTickEvent.Pre event) {
 		DowserRenderer.tickClient();
+	}
+
+	@SubscribeEvent
+	public static void onClientTickPost(ClientTickEvent.Post event) {
+		var mc = Minecraft.getInstance();
+		if (mc.level == null || mc.isPaused() || !mc.level.tickRateManager().runsNormally()) return;
+		var angryNow = new HashSet<Integer>();
+		for (var entity : mc.level.entitiesForRendering()) {
+			if (!(entity instanceof YoukaiEntity owner) || !owner.isAlive() || owner.isInvisible()) continue;
+			if (owner.getFlag(YoukaiFlags.STUNNED)) {
+				for (int i = 0; i < 3; i++) {
+					mc.level.addParticle(new StunParticleOptions(owner.getId(), i),
+							owner.getX(), owner.getY() + owner.getBbHeight() + 0.3, owner.getZ(), 0, 0, 0);
+				}
+			}
+			if (owner.isAggressive()) {
+				angryNow.add(owner.getId());
+				int startedAt = ANGRY_SINCE.computeIfAbsent(owner.getId(), id -> owner.tickCount);
+				mc.level.addParticle(new AngryParticleOptions(owner.getId(), startedAt),
+						owner.getX(), owner.getY() + owner.getBbHeight() + 0.3, owner.getZ(), 0, 0, 0);
+			}
+		}
+		ANGRY_SINCE.keySet().retainAll(angryNow);
 	}
 
 	@SubscribeEvent

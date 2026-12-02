@@ -1,0 +1,22 @@
+{
+  "gensokyolegacy": {
+    "trade": {
+      "bubble_trade_1": "这个可是很稀有的，除了你我可不卖的",
+      "bubble_trade_2": "谢谢惠顾！",
+      "bubble_trade_3": "哇你这次可捡了大便宜了，要不要再看看别的？",
+      "bubble_buying_1": "这次的货不错哦，下次再带点过来吧",
+      "bubble_buying_2": "上次那个还有没有呢？",
+      "bubble_buying_3": "不能再提高价格啦，这是最高的价格",
+      "bubble_processing_1": "材料带过来我就能帮你做",
+      "bubble_processing_2": "这个质量不错吧？你试试看看",
+      "bubble_processing_3": "我的手艺你就放心吧",
+      "bubble_money_1": "钱不够的话也没办法呢",
+      "bubble_money_2": "这里不接受赊账",
+      "bubble_money_3": "要不然下次请我吃顿饭来抵一下？",
+      "bubble_money_4": "我不是慈善家哦",
+      "bubble_materials_1": "我是没办法凭空变出来所缺少的材料的",
+      "bubble_materials_2": "你带来的这些明显不够嘛",
+      "bubble_materials_3": "材料质量是不错，但是不要为了质量而忽视了数量啊"
+    }
+  }
+}
