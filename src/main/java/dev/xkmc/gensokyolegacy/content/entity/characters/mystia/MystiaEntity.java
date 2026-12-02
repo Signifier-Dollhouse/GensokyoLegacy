@@ -137,16 +137,8 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 		};
 	}
 
-	/**
-	 * {@code work_start} runs 1.5 s on top of the 5-tick fade-in, so the menu waits it out.
-	 */
-	@Override
-	public int tradeIntroTicks() {
-		return 35;
-	}
-
 	public boolean isWorking() {
-		return getFlag(YoukaiFlags.TRADING);
+		return false;
 	}
 
 	/**
