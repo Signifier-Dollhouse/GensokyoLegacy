@@ -92,19 +92,27 @@ their appeal are added to the plan even though they are not on a grill yet: hung
 to fill therefore draws guests like a laid one, instead of leaving everyone at weight zero.
 
 The party keeps only her UUID and whether any promised food is still pending; the grills, the menu in
-her hands and the placement clock live on `PartyHelperModule`, the module she carries. `PartyAid.deploy`
-spawns her (invulnerable, persistent) near the first grill at send time and hands the module the job.
-While the module is active it holds `MEM_HELPER`, which puts her in `GLBrains.PARTY_HELPER`; her model's
-work outfit and work clip are selected from the synced `HELPING` flag. Every 40 ticks the module moves
-one promised item onto a free grill slot through `GrillBlockEntity.placeFree`, which never touches a
-priced slot, and reduces the party's `aidHunger` by that item so the scanned spread and the food still
-in her hands add up. Players may take that food like any other free dish.
+her hands, her working spot and the walk in and out live on `PartyHelperModule`, the module she carries.
+`PartyAid.deploy` first turns every grill to face away from the table, then spawns her (invulnerable,
+persistent) at the same arrival distance as a guest and hands the module the job: she works from the
+outer side of the middle grill — the one nearest the centre of the run — never on a grill. While she
+walks in the module holds `MEM_HELPER`, which puts her in `GLBrains.PARTY_HELPER` and keeps her from
+wandering off, but `HELPING` stays off so she plays the walk clip; on arrival it turns on and her model
+picks the work outfit and work clip. A walk that never closes is blinked out at a deadline, as for a
+guest. Every 40 ticks the module picks a dish at random from the ones she still carries and moves one
+item onto a free grill slot through `GrillBlockEntity.placeFree`, which never touches a priced slot, and
+reduces the party's `aidHunger` by that item so the scanned spread and the food still in her hands add
+up. Random order matters: laying the menu out in list order would put all of the staples out before any
+of the grilled dishes, so an early guest would never see the variety. Players may take that food like
+any other free dish.
 
 At party end `PartyAid.finish` has her put every remaining item on the grills at once, drop any overflow
-at the first grill or the anchor, and complete the quest when the host can be reached. If her chunk is
-unloaded at that moment the module finishes the dump and the quest when she reloads. `spreadGone` stays
-false while promised food is still pending, so an empty table mid-stocking is not read as the party
-running out.
+at the first grill or the anchor, and complete the quest when the host can be reached. She then walks to
+a far spot drawn by `PartySend.walkOut` — the same draw a summoned guest uses — and is discarded on
+arrival or after a timeout. If her chunk is unloaded at that moment the module finishes the dump, the
+quest and the walk-out when she reloads. `spreadGone` stays false while promised food is still pending,
+so an empty table mid-stocking is not read as the party running out, and `FindFoodTask` keeps the guests
+seated and waiting for her next placement instead of arming their exits.
 
 ## Pending
 

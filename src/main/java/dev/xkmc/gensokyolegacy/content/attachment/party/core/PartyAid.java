@@ -10,7 +10,9 @@ import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +23,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -126,9 +130,10 @@ public final class PartyAid {
 			refund(level, party, aid);
 			return;
 		}
-		var grill = grills.getFirst();
-		var pos = PartySend.freeSpaceNear(level, grill, 4);
-		if (pos == null) pos = grill.getCenter();
+		var anchor = party.liveAnchor();
+		faceOutward(level, anchor, grills);
+		var grill = middleGrill(grills);
+		var work = BlockPos.containing(standBeside(level, grill, outward(anchor, grill)));
 		if (!(GLEntities.MYSTIA_LORELEI.get().create(level) instanceof MystiaEntity mystia)) {
 			refund(level, party, aid);
 			return;
@@ -139,13 +144,86 @@ public final class PartyAid {
 			refund(level, party, aid);
 			return;
 		}
-		mystia.setPos(pos);
+		var arrival = PartySend.arrivalNear(level, anchor, mystia);
+		mystia.setPos(arrival != null ? arrival : work.getCenter());
 		mystia.setInvulnerable(true);
 		mystia.setPersistenceRequired();
-		module.begin(level, party.chunk(), party.liveAnchor(), party.host(), grills, aid);
+		module.begin(level, party.chunk(), anchor, party.host(), grills, aid, work);
 		level.addFreshEntity(mystia);
 		party.setHelper(mystia.getUUID());
 		party.setHelperActive(true);
+	}
+
+	/**
+	 * Turn every grill so its front points away from the table, which is how she sets up a stall.
+	 */
+	private static void faceOutward(ServerLevel level, BlockPos anchor, List<BlockPos> grills) {
+		for (var pos : grills) {
+			var state = level.getBlockState(pos);
+			if (!state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) continue;
+			var facing = outward(anchor, pos);
+			if (state.getValue(BlockStateProperties.HORIZONTAL_FACING) == facing) continue;
+			level.setBlock(pos, state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing), Block.UPDATE_ALL);
+		}
+	}
+
+	/**
+	 * The grill nearest the centre of the run, which is the one she stands behind.
+	 */
+	private static BlockPos middleGrill(List<BlockPos> grills) {
+		double x = 0, y = 0, z = 0;
+		for (var pos : grills) {
+			x += pos.getX();
+			y += pos.getY();
+			z += pos.getZ();
+		}
+		int n = grills.size();
+		x /= n;
+		y /= n;
+		z /= n;
+		var ans = grills.getFirst();
+		double best = Double.MAX_VALUE;
+		for (var pos : grills) {
+			double dx = pos.getX() - x;
+			double dy = pos.getY() - y;
+			double dz = pos.getZ() - z;
+			double d = dx * dx + dy * dy + dz * dz;
+			if (d < best) {
+				best = d;
+				ans = pos;
+			}
+		}
+		return ans;
+	}
+
+	/**
+	 * The horizontal face pointing from the anchor to a grill: the way it should face and the
+	 * side Mystia works from.
+	 */
+	private static Direction outward(BlockPos anchor, BlockPos grill) {
+		int dx = grill.getX() - anchor.getX();
+		int dz = grill.getZ() - anchor.getZ();
+		if (Math.abs(dx) >= Math.abs(dz))
+			return dx >= 0 ? Direction.EAST : Direction.WEST;
+		return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
+	}
+
+	/**
+	 * The block just outside the grill, so she works from the far side of the counter rather
+	 * than standing on it. Steps past a grill that happens to sit in the way, and never falls
+	 * back to the grill's own block.
+	 */
+	private static Vec3 standBeside(ServerLevel level, BlockPos grill, Direction outward) {
+		for (int d = 1; d <= 4; d++) {
+			var beside = grill.relative(outward, d);
+			if (PartySend.isStandable(level, beside)) return beside.getCenter();
+			if (level.getBlockState(beside).getBlock() != GLBlocks.GRILL.get()) break;
+		}
+		var pos = PartySend.freeSpaceNear(level, grill.relative(outward), 2);
+		if (pos != null) return pos;
+		pos = PartySend.freeSpaceNear(level, grill, 8);
+		if (pos != null) return pos;
+		return grill.relative(outward, 4).getCenter();
 	}
 
 	/**
@@ -156,8 +234,10 @@ public final class PartyAid {
 		if (!party.helperActive()) return;
 		var helper = findHelper(level, party);
 		if (helper != null) {
-			helper.getModule(PartyHelperModule.class).ifPresent(m -> m.finish(level));
-			helper.discard();
+			var module = helper.getModule(PartyHelperModule.class).orElse(null);
+			// she walks off on her own after the dump, like a guest, so no discard here
+			if (module != null) module.finish(level);
+			else helper.discard();
 		} else {
 			// her chunk is not loaded: advance the receipt now, the rest settles when she reloads
 			complete(level, party.host(), null);

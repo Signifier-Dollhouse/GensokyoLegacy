@@ -8,6 +8,7 @@ import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.util.RandomPos;
@@ -299,12 +301,12 @@ public class PartySend {
 	}
 
 	/**
-	 * Somewhere a guest can appear: random, within the scan distance, on the ground if there is
-	 * any, never inside the furniture. Deliberately not the guest radius — that is how far she may
-	 * wander once she is <i>at</i> the party, not how far away she appears.
+	 * Somewhere a character can appear: random, within the scan distance, on the ground if there
+	 * is any, never inside the furniture. Deliberately not the guest radius — that is how far she
+	 * may wander once she is <i>at</i> the party, not how far away she appears.
 	 */
 	@Nullable
-	private static Vec3 arrivalNear(ServerLevel level, BlockPos anchor, YoukaiEntity youkai) {
+	public static Vec3 arrivalNear(ServerLevel level, BlockPos anchor, YoukaiEntity youkai) {
 		var reach = GLModConfig.SERVER.partyScanDistance.get();
 		var random = youkai.getRandom();
 		var pos = RandomPos.generateRandomPos(youkai, () -> {
@@ -318,6 +320,44 @@ public class PartySend {
 		if (pos != null && !furniture(level, pos)) return pos;
 		// ten random spots found nothing; stand her somewhere definite rather than not at all
 		return freeSpaceNear(level, anchor, 4);
+	}
+
+	/**
+	 * How far past the guest floor a departing character is sent, as a band on top of it.
+	 */
+	private static final int WALK_OUT_SPREAD = 32;
+
+	/**
+	 * How many places are rolled before giving up on somewhere to walk off to.
+	 */
+	private static final int WALK_OUT_TRIES = 8;
+
+	/**
+	 * Somewhere far enough from the table to walk off to before a summoned character is put away.
+	 * Shared by guests and Mystia, so both leave the same way.
+	 *
+	 * @return a destination, or null when nothing that far out is walkable
+	 */
+	@Nullable
+	public static BlockPos walkOut(ServerLevel level, BlockPos table, RandomSource random) {
+		int min = GLModConfig.SERVER.partyGuestRadius.get() + 12;
+		int max = min + WALK_OUT_SPREAD;
+		for (int attempt = 0; attempt < WALK_OUT_TRIES; attempt++) {
+			var spot = new BlockPos(table.getX() + random.nextInt(-max, max + 1),
+					table.getY(), table.getZ() + random.nextInt(-max, max + 1));
+			if (!farEnough(spot, table, min)) continue;
+			var away = freeSpaceNear(level, spot, 4);
+			if (away == null) continue;
+			var dest = BlockPos.containing(away);
+			if (farEnough(dest, table, min)) return dest;
+		}
+		return null;
+	}
+
+	private static boolean farEnough(BlockPos dest, BlockPos table, int min) {
+		long dx = (long) dest.getX() - table.getX();
+		long dz = (long) dest.getZ() - table.getZ();
+		return dx * dx + dz * dz >= (long) min * min;
 	}
 
 	/**
@@ -415,13 +455,14 @@ public class PartySend {
 	}
 
 	/**
-	 * Whether this spot is party furniture. Asked separately of {@link #standable} because
-	 * it is the rule, not a consequence.
+	 * Whether this spot is party furniture, which nobody stands on. Asked separately of
+	 * {@link #standable} because it is the rule, not a consequence.
 	 */
 	private static boolean furniture(ServerLevel level, Vec3 pos) {
 		var at = BlockPos.containing(pos);
 		var state = level.getBlockState(at);
-		return state.is(GLTagGen.PARTY_SEAT) || state.is(GLTagGen.PARTY_TABLE);
+		return state.is(GLTagGen.PARTY_SEAT) || state.is(GLTagGen.PARTY_TABLE)
+				|| state.getBlock() == GLBlocks.GRILL.get();
 	}
 
 }
