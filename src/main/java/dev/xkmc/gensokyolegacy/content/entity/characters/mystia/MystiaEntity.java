@@ -129,10 +129,18 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	}
 
 	/**
-	 * Whether she is catering a party. Synced, so the renderer can pick her work outfit.
+	 * Whether she is working at her grill. Synced, because the work clip is a client-side state.
 	 */
 	public boolean isHelping() {
 		return getFlag(YoukaiFlags.HELPING);
+	}
+
+	/**
+	 * Whether she is on hired party duty, including the walk in and out. Synced, so the renderer
+	 * can keep her work outfit on for the whole job.
+	 */
+	public boolean isCatering() {
+		return getFlag(YoukaiFlags.CATERING);
 	}
 
 	@Override

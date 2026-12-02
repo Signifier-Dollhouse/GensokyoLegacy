@@ -22,11 +22,11 @@ public class MystiaModel extends DefaultedEntityGeoModel<MystiaEntity> {
 
 	/**
 	 * The work sheet is the same rig in her stall apron; purely cosmetic, and swapped with the trade
-	 * state and with the helper activity's catering outfit.
+	 * state and for the whole of her hired party duty.
 	 */
 	@Override
 	public ResourceLocation getTextureResource(MystiaEntity animatable) {
-		return animatable.isWorking() || animatable.isHelping() ? workTexture : texture;
+		return animatable.isWorking() || animatable.isCatering() ? workTexture : texture;
 	}
 
 	@Override

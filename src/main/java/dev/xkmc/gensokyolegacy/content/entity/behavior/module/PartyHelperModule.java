@@ -149,8 +149,9 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		long now = level.getGameTime();
 		this.nextAt = now;
 		this.arriveAt = now + ARRIVE_TIMEOUT;
-		// the helper activity keeps her from wandering off on the way in; she only looks like
-		// she is working once she is at the grill
+		// the helper activity keeps her from wandering off on the way in; the outfit is on for the
+		// whole job, but she only looks like she is working once she is at the grill
+		self.setFlag(YoukaiFlags.CATERING, true);
 		self.setFlag(YoukaiFlags.HELPING, false);
 		self.navCtrl.setWalking();
 		self.restrictTo(this.workPos, GLModConfig.SERVER.partyGuestRadius.get());
@@ -240,6 +241,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		PartyAid.complete(level, host, self);
 		active = false;
 		leaving = true;
+		// the outfit stays on for the walk out; only the work clip ends here
 		self.setFlag(YoukaiFlags.HELPING, false);
 		leaveAt = level.getGameTime();
 		var table = anchor;
@@ -332,6 +334,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		stopWalk();
 		BrainUtils.clearMemory(self, GLBrains.MEM_HELPER.get());
 		self.setFlag(YoukaiFlags.HELPING, false);
+		self.setFlag(YoukaiFlags.CATERING, false);
 	}
 
 }
