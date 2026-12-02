@@ -60,6 +60,10 @@ public class MystiaQDGen extends QuestDialogData {
 		buy("brown_mushroom", Items.BROWN_MUSHROOM, 8, 16);
 		buy("potato", Items.POTATO, 24, 16);
 		buy("coal", Items.COAL, 16, 16);
+
+		trade("sell_mystia_fishing_rod", GLEntities.MYSTIA_LORELEI.get(),
+				new ItemStack(GLItems.MYSTIA_FISHING_ROD.get()),
+				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
 	}
 
 	private void buy(String id, Item item, int count, int maxStock) {
