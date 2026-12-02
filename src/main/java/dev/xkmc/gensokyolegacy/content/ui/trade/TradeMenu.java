@@ -6,8 +6,11 @@ import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.content.rpg.core.ServerCharacterDialogManager;
+import dev.xkmc.gensokyolegacy.content.rpg.network.TradeFeedbackToClient;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.OfferKind;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeSpeech;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import net.minecraft.core.Holder;
@@ -23,6 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.List;
 
 /**
@@ -63,6 +67,7 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 	}
 
 	private final TradeSlot[] slots = new TradeSlot[15];
+	private final ArrayDeque<TradeFeedbackToClient> feedback = new ArrayDeque<>();
 
 	private final DataSlot page;
 	private final DataSlot maxPage;
@@ -171,18 +176,27 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		if (offerId == null) return false;
 		var offer = CodecRegistry.TRADE.get(pl.level().registryAccess(), offerId);
 		if (offer == null) return false;
-		if (GLMeta.TRADE.type().getOrCreate(pl).getRemainingTrades(pl, offer) <= 0) return false;
-		if (!offer.value().canTrade(pl)) return false;
-		if (pl.level().isClientSide()) {
-			GLMeta.TRADE.type().getOrCreate(pl).onTrade(pl, offer);
-			return true;
-		}
-		if (pl instanceof ServerPlayer sp && character != null) {
+		if (pl.level().isClientSide()) return true;
+		if (!(pl instanceof ServerPlayer sp) || character == null) return false;
+		var trades = GLMeta.TRADE.type().getOrCreate(sp);
+		var outcome = trades.getRemainingTrades(sp, offer) <= 0
+				? TradeSpeech.Trigger.OUT_OF_STOCK : offer.value().paymentFailure(sp);
+		if (outcome == null) {
 			offer.value().doTrade(sp);
 			sp.getInventory().placeItemBackInInventory(offer.value().result().copy());
-			GLMeta.TRADE.type().getOrCreate(sp).onTradeAndSync(sp, offer);
+			trades.onTradeAndSync(sp, offer);
+			outcome = TradeSpeech.Trigger.SUCCESS;
 		}
-		return true;
+		GensokyoLegacy.HANDLER.toClientPlayer(new TradeFeedbackToClient(containerId, offerId, outcome), sp);
+		return outcome == TradeSpeech.Trigger.SUCCESS;
+	}
+
+	public void addFeedback(TradeFeedbackToClient feedback) {
+		this.feedback.addLast(feedback);
+	}
+
+	public @Nullable TradeFeedbackToClient takeFeedback() {
+		return feedback.pollFirst();
 	}
 
 	private static int bit(OfferKind kind) {

@@ -4,6 +4,9 @@ The trade menu shows one character's offers as a 5x3 board of icon slots, with a
 the right. The GUI texture is `textures/gui/container/trade.png` (252x240, blitted 256x240); the
 reference art with baked-in buttons is not shipped, every button is a sprite.
 
+Trade feedback and optional hover speech are defined in [trade_speech.md](trade_speech.md).
+The board stays centred; the bubble uses only the free space on its left.
+
 ## Layout
 
 | Element | Position |
@@ -78,9 +81,9 @@ while selected) and `tab_<kind>_disabled`; pagination uses `next_*` and `prev_*`
 ## Stock
 
 `TradeAttachment` tracks the remaining trades per offer and the tooltip shows
-`remaining/max`. An offer stays on the board at 0 stock, but `TradeMenu.clickMenuButton`
-rejects it before `canTrade`, on the client and again on the server, so a depleted offer
-cannot be traded even by a client that skips the local check.
+`remaining/max`. An offer stays on the board at 0 stock. `TradeMenu.clickMenuButton`
+checks stock on the server before checking payment and reports `out_of_stock` to the client,
+which shakes that offer's icon. The client waits for server stock updates instead of predicting trades.
 
 ## Shop animation
 

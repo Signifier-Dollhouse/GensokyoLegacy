@@ -330,6 +330,22 @@ public final class GLLang {
 		FILTER_TRADE("Buy"),
 		FILTER_BUYING("Sell"),
 		FILTER_PROCESSING("Processing"),
+		BUBBLE_TRADE_1("This one's rare. I wouldn't sell it to just anyone!"),
+		BUBBLE_TRADE_2("Thanks for your patronage!"),
+		BUBBLE_TRADE_3("Wow, you're getting a bargain! Want to look at anything else?"),
+		BUBBLE_BUYING_1("These are nice goods. Bring me some more next time!"),
+		BUBBLE_BUYING_2("Have you got any more of what you brought last time?"),
+		BUBBLE_BUYING_3("I can't go any higher. That's my best price!"),
+		BUBBLE_PROCESSING_1("Bring the materials and I can make it for you."),
+		BUBBLE_PROCESSING_2("Pretty good quality, right? Give it a try!"),
+		BUBBLE_PROCESSING_3("You can count on my craftsmanship."),
+		BUBBLE_MONEY_1("There's not much I can do if you don't have enough money."),
+		BUBBLE_MONEY_2("I don't sell on credit."),
+		BUBBLE_MONEY_3("How about treating me to a meal next time to make up for it?"),
+		BUBBLE_MONEY_4("I'm not running a charity!"),
+		BUBBLE_MATERIALS_1("I can't conjure up the missing materials out of thin air."),
+		BUBBLE_MATERIALS_2("You clearly haven't brought enough."),
+		BUBBLE_MATERIALS_3("The quality is good, but don't forget about quantity!"),
 		OPTION("Trade");
 
 		private final String def;

@@ -1,0 +1,15 @@
+{
+  "kind": "trade",
+  "lines": [
+    {
+      "translate": "gensokyolegacy.trade.bubble_trade_1"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_trade_2"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_trade_3"
+    }
+  ],
+  "trigger": "success"
+}

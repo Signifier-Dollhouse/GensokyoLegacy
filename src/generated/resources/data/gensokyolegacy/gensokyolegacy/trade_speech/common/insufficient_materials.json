@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {
+      "translate": "gensokyolegacy.trade.bubble_materials_1"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_materials_2"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_materials_3"
+    }
+  ],
+  "trigger": "insufficient_materials"
+}

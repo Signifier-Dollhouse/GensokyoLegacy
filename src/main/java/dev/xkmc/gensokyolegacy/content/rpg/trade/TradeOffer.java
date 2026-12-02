@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -59,6 +60,19 @@ public record TradeOffer(
 		if (ans.test()) ans.consume();
 	}
 
+	public @Nullable TradeSpeech.Trigger paymentFailure(Player player) {
+		if (canTrade(player)) return null;
+		var currency = ingredients.stream().filter(entry -> {
+			for (var stack : entry.ingredient().getItems()) {
+				if (stack.is(GLTagGen.CURRENCY)) return true;
+			}
+			return false;
+		}).toList();
+		if (!currency.isEmpty() && !new InventoryMapper(CoinPurse.asCoins(player), currency).test())
+			return TradeSpeech.Trigger.INSUFFICIENT_MONEY;
+		return TradeSpeech.Trigger.INSUFFICIENT_MATERIALS;
+	}
+
 	/** Coins this offer charges. Other currency ingredients still pay item for item. */
 	private int coinCost() {
 		int ans = 0;
@@ -75,14 +89,17 @@ public record TradeOffer(
 
 	public static ItemStack toIcon(Holder<TradeOffer> offer) {
 		var id = offer.unwrapKey().orElseThrow().location();
-		var val = offer.value();
-		ItemStack stack = val.result().copy();
-		if (val.kind() == OfferKind.BUYING && !val.ingredients().isEmpty()) {
-			var entry = val.ingredients().getFirst();
+		return GLItems.DC_OFFER.set(toIcon(offer.value()), id);
+	}
+
+	public static ItemStack toIcon(TradeOffer offer) {
+		ItemStack stack = offer.result().copy();
+		if (offer.kind() == OfferKind.BUYING && !offer.ingredients().isEmpty()) {
+			var entry = offer.ingredients().getFirst();
 			var items = entry.ingredient().getItems();
 			if (items.length > 0) stack = items[0].copyWithCount(entry.count());
 		}
-		return GLItems.DC_OFFER.set(stack, id);
+		return stack;
 	}
 
 }
