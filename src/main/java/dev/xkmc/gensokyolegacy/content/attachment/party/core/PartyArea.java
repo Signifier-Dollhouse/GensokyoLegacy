@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.attachment.party.core;
 import dev.xkmc.gensokyolegacy.content.attachment.area.ChunkPosRange;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.ISeatableBlock;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +22,7 @@ import java.util.*;
  * @param food        every party-food block laid out for the spread, in walk order
  * @param seats       every seat block the walk reached
  * @param tables      every table block the walk reached
+ * @param grills      every grill block the walk reached among the furniture, sorted
  * @param appeal      attraction of {@link #food} counting each food once; scales {@link PartyMath#weight},
  *                    otherwise unused
  * @param fulfillment total hunger in {@link #food}; what the planner budgets and a
@@ -29,7 +31,7 @@ import java.util.*;
  * @see "doc/design/party/area.md"
  */
 public record PartyArea(BlockPos anchor, List<BlockPos> food, List<BlockPos> seats,
-						List<BlockPos> tables, int appeal, int fulfillment) {
+						List<BlockPos> tables, List<BlockPos> grills, int appeal, int fulfillment) {
 
 	/**
 	 * How far the walk reaches around each chair or table: a 9 x 3 x 9 box, centred.
@@ -37,11 +39,6 @@ public record PartyArea(BlockPos anchor, List<BlockPos> food, List<BlockPos> sea
 	private static final int POKE_X = 4;
 	private static final int POKE_Y = 1;
 	private static final int POKE_Z = 4;
-
-	/**
-	 * The six faces, for the walk itself.
-	 */
-	private static final Direction[] FACES = Direction.values();
 
 	/**
 	 * Every face but the underside, which is the separate "standing on a table" case.
@@ -65,6 +62,7 @@ public record PartyArea(BlockPos anchor, List<BlockPos> food, List<BlockPos> sea
 		var food = new ArrayList<BlockPos>();
 		var seats = new ArrayList<BlockPos>();
 		var tables = new ArrayList<BlockPos>();
+		var grills = new ArrayList<BlockPos>();
 		int appeal = 0;
 		int fulfillment = 0;
 		long reach = (long) distance * distance;
@@ -89,6 +87,12 @@ public record PartyArea(BlockPos anchor, List<BlockPos> food, List<BlockPos> sea
 				tables.add(pos);
 				furniture = true;
 			}
+			// A grill is furniture too: it need not touch the table, only stand in the same
+			// walked space, and it extends the walk so a run of grills stays one party.
+			if (state.getBlock() == GLBlocks.GRILL.get()) {
+				grills.add(pos);
+				furniture = true;
+			}
 			// Furniture is solid, so the walk stops at one; its box carries it past.
 			if (furniture) poke(queue, pos);
 			if (PartyFoodValue.isFood(level, pos, state) && isLaidOut(level, pos, state)) {
@@ -105,7 +109,21 @@ public record PartyArea(BlockPos anchor, List<BlockPos> food, List<BlockPos> sea
 				}
 			}
 		}
-		return new PartyArea(anchor.immutable(), food, seats, tables, appeal, fulfillment);
+		grills.sort(ORDER);
+		return new PartyArea(anchor.immutable(), food, seats, tables, grills, appeal, fulfillment);
+	}
+
+	private static final Comparator<BlockPos> ORDER = Comparator
+			.<BlockPos>comparingInt(BlockPos::getX)
+			.thenComparingInt(BlockPos::getY)
+			.thenComparingInt(BlockPos::getZ);
+
+	/**
+	 * The grills set out in the party, sorted. Mystia needs three of them to set up her stall;
+	 * they do not have to touch each other, only stand among the party's furniture.
+	 */
+	public List<BlockPos> grillComponent() {
+		return List.copyOf(grills);
 	}
 
 	/**

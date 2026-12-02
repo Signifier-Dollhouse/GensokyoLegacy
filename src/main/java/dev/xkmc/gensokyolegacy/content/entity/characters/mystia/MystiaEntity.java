@@ -1,9 +1,14 @@
 package dev.xkmc.gensokyolegacy.content.entity.characters.mystia;
 
+import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.TaskBoard;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.module.AbstractYoukaiModule;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyHelperModule;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.task.core.YoukaiDoNothing;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.BossYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.GeoYoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import net.minecraft.sounds.SoundEvent;
@@ -15,6 +20,8 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -49,6 +56,20 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	}
 
 	@Override
+	protected List<AbstractYoukaiModule> createModules() {
+		List<AbstractYoukaiModule> list = new ArrayList<>(super.createModules());
+		list.add(new PartyHelperModule(this));
+		return list;
+	}
+
+	@Override
+	protected void constructTaskBoard(TaskBoard board) {
+		super.constructTaskBoard(board);
+		board.addPrioritizedActivity(GLBrains.PARTY_HELPER.get(), GLBrains.MEM_HELPER.get(), 350);
+		board.addExclusive(0, new YoukaiDoNothing<>(20, 40), GLBrains.PARTY_HELPER.get());
+	}
+
+	@Override
 	public SoundEvent getDialogChatSound() {
 		return GLSounds.DIALOG_CHAT_YOUNG.get();
 	}
@@ -60,7 +81,7 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 		if (isPassenger()) {
 			return event.setAndContinue(SIT);
 		}
-		if (getFlag(YoukaiFlags.TRADING)) {
+		if (isWorking() || isHelping()) {
 			return event.setAndContinue(WORK);
 		}
 		if (getFlag(YoukaiFlags.FLYING)) {
@@ -105,6 +126,13 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 
 	public boolean isWorking() {
 		return getFlag(YoukaiFlags.TRADING);
+	}
+
+	/**
+	 * Whether she is catering a party. Synced, so the renderer can pick her work outfit.
+	 */
+	public boolean isHelping() {
+		return getFlag(YoukaiFlags.HELPING);
 	}
 
 	@Override

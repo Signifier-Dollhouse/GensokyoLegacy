@@ -31,5 +31,10 @@ public enum YoukaiFlags {
 	 */
 	TRADING,
 	/** Stun is synced because other entities' active effect maps remain on the server. */
-	STUNNED
+	STUNNED,
+    /**
+	 * Mystia is catering a party. Synced because the renderer swaps her work outfit on the client,
+	 * which cannot read the brain's {@code PARTY_HELPER} activity.
+	 */
+	HELPING
 }

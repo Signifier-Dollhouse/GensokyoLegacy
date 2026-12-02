@@ -19,6 +19,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyFood;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyTaste;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.MorichikaOfferData;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
 import dev.xkmc.gensokyolegacy.content.item.gift.GiftItemData;
 import dev.xkmc.gensokyolegacy.content.item.gift.GiftPreference;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
@@ -111,6 +112,8 @@ public class GLMeta {
 			GensokyoLegacy.REG.dataMap("gift_data", Registries.ITEM, GiftItemData.class);
 	public static final DataMapReg<Item, MorichikaOfferData> MORICHIKA_OFFER =
 			GensokyoLegacy.REG.dataMap("morichika_offer", Registries.ITEM, MorichikaOfferData.class);
+	public static final DataMapReg<Item, GrillPrice> MYSTIA_GRILL_PRICE =
+			GensokyoLegacy.REG.dataMap("mystia_grill_price", Registries.ITEM, GrillPrice.class);
 
 	public static void register() {
 		Handlers.enableVanilla(Fluid.class, BuiltInRegistries.FLUID);

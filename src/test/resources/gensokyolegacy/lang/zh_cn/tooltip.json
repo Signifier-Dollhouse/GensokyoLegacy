@@ -142,6 +142,11 @@
 			"gift_box_lore": "里面是什么呢？",
 			"mystical_thread_lore": "缝制流浪人偶所用的丝线，曾浸染着自黑暗中浮现的世界的恶意。"
 		},
+		"grill": {
+			"price": "价格：¥%s 换 %s 个",
+			"not_enough": "金币不足",
+			"short_stock": "存货不足"
+		},
 		"gift": {
 			"type": {
 				"toy": "玩具",

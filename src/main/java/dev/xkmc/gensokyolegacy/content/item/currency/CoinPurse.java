@@ -48,34 +48,42 @@ public final class CoinPurse {
 		return ans;
 	}
 
-	/** Splits whole coin stacks into loose coins until the loose coins cover {@code cost}. */
+	/**
+	 * Breaks whole coin stacks into loose coins until the loose coins cover {@code cost}.
+	 * The broken stacks' full value is handed back, so the caller spends what it needs and the
+	 * rest is change.
+	 */
 	public static void split(Player player, int cost) {
 		if (cost <= 0) return;
 		int loose = 0;
 		for (var stack : player.getInventory().items)
 			if (stack.is(GLItems.COIN)) loose += stack.getCount();
-		if (loose >= cost) return;
-		int take = (cost - loose + GLItems.COIN_STACK_VALUE - 1) / GLItems.COIN_STACK_VALUE;
-		int taken = 0;
+		int need = cost - loose;
+		if (need <= 0) return;
+		int stacks = (need + GLItems.COIN_STACK_VALUE - 1) / GLItems.COIN_STACK_VALUE;
 		for (var stack : player.getInventory().items) {
-			if (take <= 0) break;
+			if (stacks <= 0) break;
 			if (stack.is(GLItems.COIN_STACK)) {
-				int remove = Math.min(take, stack.getCount());
+				int remove = Math.min(stacks, stack.getCount());
 				stack.shrink(remove);
-				take -= remove;
-				taken += remove;
+				stacks -= remove;
+				give(player, remove * GLItems.COIN_STACK_VALUE);
 			}
 		}
-		if (taken > 0)
-			player.getInventory().placeItemBackInInventory(new ItemStack(GLItems.COIN.get(), taken * GLItems.COIN_STACK_VALUE));
 	}
 
-	/** Pays {@code cost} coins, splitting stacks as needed; the overpaid change stays as coins. */
+	/**
+	 * Pays {@code cost} coins, splitting stacks as needed; the overpaid change stays as coins.
+	 *
+	 * @return whether the whole cost was collected — never true with coins still owed
+	 */
 	public static boolean pay(Player player, int cost) {
+		if (cost <= 0) return true;
 		if (coins(player) < cost) return false;
-		split(player, cost);
+		var inventory = player.getInventory();
 		int left = cost;
-		for (var stack : player.getInventory().items) {
+		// loose coins first, so a payment never breaks a stack it does not have to
+		for (var stack : inventory.items) {
 			if (left <= 0) break;
 			if (stack.is(GLItems.COIN)) {
 				int remove = Math.min(left, stack.getCount());
@@ -83,7 +91,31 @@ public final class CoinPurse {
 				left -= remove;
 			}
 		}
-		return true;
+		// whole stacks only once the loose coins run out; the last break overpays by less than
+		// one stack, and that change is handed back here rather than looked for again
+		for (var stack : inventory.items) {
+			if (left <= 0) break;
+			if (stack.is(GLItems.COIN_STACK)) {
+				int remove = Math.min((left + GLItems.COIN_STACK_VALUE - 1) / GLItems.COIN_STACK_VALUE,
+						stack.getCount());
+				stack.shrink(remove);
+				int gained = remove * GLItems.COIN_STACK_VALUE;
+				int paid = Math.min(left, gained);
+				left -= paid;
+				give(player, gained - paid);
+			}
+		}
+		return left == 0;
+	}
+
+	/**
+	 * Hand coins to the player, dropping them when there is no room rather than voiding them.
+	 */
+	private static void give(Player player, int count) {
+		if (count <= 0) return;
+		var stack = new ItemStack(GLItems.COIN.get(), count);
+		player.getInventory().add(stack);
+		if (!stack.isEmpty()) player.drop(stack, false);
 	}
 
 }

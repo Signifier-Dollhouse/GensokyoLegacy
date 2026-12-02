@@ -54,6 +54,12 @@
       "trade": "gensokyolegacy/minamitsu/chat/trade",
       "visitGreeting": "gensokyolegacy/minamitsu/chat/visit_greeting"
     },
+    "gensokyolegacy:mystia_lorelei": {
+      "greeting": "gensokyolegacy/mystia/chat/greeting",
+      "partyGreeting": "gensokyolegacy/mystia/chat/party_greeting",
+      "trade": "gensokyolegacy/mystia/chat/trade",
+      "visitGreeting": "gensokyolegacy/mystia/chat/visit_greeting"
+    },
     "gensokyolegacy:nazrin": {
       "greeting": "gensokyolegacy/nazrin/chat/greeting",
       "partyGreeting": "gensokyolegacy/nazrin/chat/party_greeting",

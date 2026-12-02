@@ -1,0 +1,55 @@
+{
+	"-slash": true,
+	"gensokyolegacy": {
+		"mystia": {
+			"chat": {
+				"greeting": "烤八目鳗！刚出炉——呃，至少是刚离火的。",
+				"visit_greeting": "又来啦？烤架还热着呢。",
+				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……",
+				"trade": "有多的食材吗？我出好价钱收。"
+			},
+			"party_aid": {
+				"dialog": {
+					"mystia": {
+						"party_aid": {
+							"start": {
+								"dialog_1": "你想要我来掌勺？在餐桌旁摆三块烤架，我就带一整桌菜来——牛肉、羊肉、猪肉、土豆、鱼，还有几样只有我会烤的。十六枚金币，菜就免费让客人取用。",
+								"accept": {
+									"dialog_1": "成交！在餐桌旁摆三块烤架，宴会开始时我就到。别让我没地方干活。"
+								},
+								"reject": {
+									"dialog_1": "随你。八目鳗又不会跑。"
+								}
+							},
+							"follow": {
+								"dialog_1": "你在餐桌旁摆好三块烤架了吗？我得有个干活的地方。宴会开始时我会找到它们的。"
+							},
+							"complete": {
+								"dialog_1": "这一桌菜不错吧？下次需要我再过来。"
+							}
+						}
+					}
+				},
+				"option": {
+					"start": "雇佣米斯蒂娅筹备下一次宴会（16 枚金币）",
+					"start/accept": "这是 16 枚金币。",
+					"start/accept/end": "（离开）",
+					"start/accept/poor": "我身上现在没带够钱，下次再说吧。",
+					"start/reject": "现在不行。",
+					"start/reject/end": "（离开）",
+					"follow": "关于宴会的事……",
+					"follow/end": "（离开）",
+					"complete": "宴会结束了。",
+					"complete/end": "（离开）"
+				},
+				"quest": {
+					"title": "宴会帮手",
+					"desc": "雇佣米斯蒂娅在你下一次宴会上带来一桌菜并照看烤架。"
+				},
+				"requirement": {
+					"aid": "让米斯蒂娅在你下一次宴会上帮忙"
+				}
+			}
+		}
+	}
+}

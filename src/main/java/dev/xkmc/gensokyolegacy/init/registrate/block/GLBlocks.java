@@ -8,6 +8,9 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlo
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotRenderer;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotShape;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillRenderer;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateRenderer;
@@ -105,6 +108,9 @@ public class GLBlocks {
 
 	public static final BlockEntry<DelegateBlock> PLATE;
 	public static final BlockEntityEntry<PlateBlockEntity> PLATE_BE;
+
+	public static final BlockEntry<DelegateBlock> GRILL;
+	public static final BlockEntityEntry<GrillBlockEntity> GRILL_BE;
 
 	public static final BlockEntry<YoukaiBedBlock>[] BEDS;
 	public static final BlockEntityEntry<YoukaiBedBlockEntity> BE_BED;
@@ -213,6 +219,26 @@ public class GLBlocks {
 			PLATE_BE = GensokyoLegacy.REGISTRATE.blockEntity("plate", PlateBlockEntity::new)
 					.validBlock(PLATE)
 					.renderer(() -> PlateRenderer::new)
+					.register();
+
+			// 烤架：装饰，顶面三格各放一份食物
+			GRILL = GensokyoLegacy.REGISTRATE.block("grill", p -> DelegateBlock.newBaseBlock(p,
+							BlockTemplates.HORIZONTAL, new GrillBlock(), GrillBlock.BE))
+					.properties(p -> p.mapColor(MapColor.STONE).strength(3.5F)
+							.sound(SoundType.STONE).lightLevel(s -> 12))
+					.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+					.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+							pvd.models().getBuilder(ctx.getName())
+									.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/utensil/grill")))
+									.texture("top", pvd.modLoc("block/utensil/grill_top"))
+									.texture("front", pvd.modLoc("block/utensil/grill_front"))
+									.texture("side", pvd.modLoc("block/utensil/grill_side"))
+									.texture("bottom", pvd.modLoc("block/utensil/grill_bottom"))))
+					.simpleItem()
+					.register();
+			GRILL_BE = GensokyoLegacy.REGISTRATE.blockEntity("grill", GrillBlockEntity::new)
+					.validBlock(GRILL)
+					.renderer(() -> GrillRenderer::new)
 					.register();
 
 		}

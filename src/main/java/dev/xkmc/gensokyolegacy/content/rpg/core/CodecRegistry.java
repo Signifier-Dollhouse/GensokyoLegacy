@@ -48,6 +48,7 @@ public class CodecRegistry {
 	public static final CdcVal<ConditionalDialogOption> CONDITIONAL_OPTION = OPTION.reg("conditional", ConditionalDialogOption.CODEC);
 
 	public static final CdcVal<StartQuestAction> START_QUEST = ACTION.reg("start_quest", StartQuestAction.CODEC);
+	public static final CdcVal<StartQuestPaidAction> START_QUEST_PAID = ACTION.reg("start_quest_paid", StartQuestPaidAction.CODEC);
 	public static final CdcVal<CompleteQuestAction> COMPLETE_QUEST = ACTION.reg("complete_quest", CompleteQuestAction.CODEC);
 	public static final CdcVal<GiveMobEffectAction> GIVE_MOB_EFFECT = ACTION.reg("give_mob_effect", GiveMobEffectAction.CODEC);
 	public static final CdcVal<SetTimerAction> SET_TIMER = ACTION.reg("set_timer", SetTimerAction.CODEC);
@@ -57,6 +58,7 @@ public class CodecRegistry {
 	public static final CdcVal<HasAdvancementCondition> HAS_ADV = CONDITION.reg("has_advancement", HasAdvancementCondition.CODEC);
 	public static final CdcVal<HasQuestCompletedCondition> HAS_QUEST = CONDITION.reg("has_quest_completed", HasQuestCompletedCondition.CODEC);
 	public static final CdcVal<HasItemCondition> HAS_ITEM = CONDITION.reg("has_item", HasItemCondition.CODEC);
+	public static final CdcVal<HasCoinsCondition> HAS_COINS = CONDITION.reg("has_coins", HasCoinsCondition.CODEC);
 	public static final CdcVal<TimerCondition> TIMER = CONDITION.reg("timer", TimerCondition.CODEC);
 	public static final CdcVal<SelfReputationCondition> SELF_REP = CONDITION.reg("self_reputation", SelfReputationCondition.CODEC);
 	public static final CdcVal<OtherReputationCondition> OTHER_REP = CONDITION.reg("other_reputation", OtherReputationCondition.CODEC);
@@ -76,6 +78,7 @@ public class CodecRegistry {
 	public static final CdcVal<RollItemRequirement> ROLL_ITEM_REQ = REQUIREMENT.reg("roll_item", RollItemRequirement.CODEC);
 	public static final CdcVal<RaidVictoryRequirement> RAID_VICTORY_REQ = REQUIREMENT.reg("raid_victory", RaidVictoryRequirement.CODEC);
 	public static final CdcVal<MissingTowerRequirement> MISSING_TOWER_REQ = REQUIREMENT.reg("missing_tower", MissingTowerRequirement.CODEC);
+	public static final CdcVal<PartyAidRequirement> PARTY_AID_REQ = REQUIREMENT.reg("party_aid", PartyAidRequirement.CODEC);
 
 	public static final CdcVal<LootTableReward> LOOT_REWARD = REWARD.reg("loot_table", LootTableReward.CODEC);
 	public static final CdcVal<ExpReward> EXP_REWARD = REWARD.reg("exp", ExpReward.CODEC);

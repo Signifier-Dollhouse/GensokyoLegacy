@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:mystia_lorelei",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:daily_chance",
+      "chance": 0.7,
+      "salt": "mystia/buy_pork"
+    }
+  ],
+  "ingredients": [
+    {
+      "count": 3,
+      "item": "minecraft:porkchop"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 8,
+    "restockTime": 24000
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:coin"
+  }
+}
