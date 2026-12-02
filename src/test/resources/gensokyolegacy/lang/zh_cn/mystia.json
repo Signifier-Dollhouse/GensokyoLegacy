@@ -5,7 +5,8 @@
 			"chat": {
 				"greeting": "烤八目鳗！刚出炉——呃，至少是刚离火的。",
 				"visit_greeting": "又来啦？烤架还热着呢。",
-				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……"
+				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……",
+				"trade": "有多的食材吗？我出好价钱收。"
 			},
 			"party_aid": {
 				"dialog": {

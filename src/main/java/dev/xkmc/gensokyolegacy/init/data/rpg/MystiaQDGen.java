@@ -11,7 +11,13 @@ import dev.xkmc.gensokyolegacy.content.rpg.quest.QuestRecurrence;
 import dev.xkmc.gensokyolegacy.content.rpg.requirement.PartyAidRequirement;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ExpReward;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ReputationReward;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Map;
@@ -26,8 +32,11 @@ import java.util.TreeMap;
  */
 public class MystiaQDGen extends QuestDialogData {
 
+	private static final double DAILY_CHANCE = 0.7;
+
 	public MystiaQDGen() {
 		chats();
+		trades();
 		quests();
 	}
 
@@ -37,7 +46,27 @@ public class MystiaQDGen extends QuestDialogData {
 				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
 				"Back for more? The grill is still warm.",
 				"A party? I could use a night off from the stand... if the food is good.",
-				"");
+				"Got ingredients to spare? I pay good coin for them.");
+	}
+
+	private void trades() {
+		prefix("mystia");
+		// Restocking: the stand buys its own ingredients from the player, one daily roll per line.
+		buy("beef", Items.BEEF, 3, 8);
+		buy("pork", Items.PORKCHOP, 3, 8);
+		buy("mutton", Items.MUTTON, 3, 8);
+		buy("cod", Items.COD, 4, 8);
+		buy("salmon", Items.SALMON, 4, 8);
+		buy("brown_mushroom", Items.BROWN_MUSHROOM, 8, 16);
+		buy("potato", Items.POTATO, 24, 16);
+		buy("coal", Items.COAL, 16, 16);
+	}
+
+	private void buy(String id, Item item, int count, int maxStock) {
+		trade("buy_" + id, new TradeOffer(GLEntities.MYSTIA_LORELEI.get(),
+				List.of(dailyChance("buy_" + id, DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(maxStock, 24000), List.of(item(item, count))));
 	}
 
 	private void quests() {

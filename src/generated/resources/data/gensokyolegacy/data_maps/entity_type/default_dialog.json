@@ -57,7 +57,7 @@
     "gensokyolegacy:mystia_lorelei": {
       "greeting": "gensokyolegacy/mystia/chat/greeting",
       "partyGreeting": "gensokyolegacy/mystia/chat/party_greeting",
-      "trade": "",
+      "trade": "gensokyolegacy/mystia/chat/trade",
       "visitGreeting": "gensokyolegacy/mystia/chat/visit_greeting"
     },
     "gensokyolegacy:nazrin": {

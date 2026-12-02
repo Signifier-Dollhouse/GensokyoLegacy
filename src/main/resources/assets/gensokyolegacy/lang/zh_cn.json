@@ -140,6 +140,7 @@
   "gensokyolegacy/mystia/chat/greeting": "烤八目鳗！刚出炉——呃，至少是刚离火的。",
   "gensokyolegacy/mystia/chat/visit_greeting": "又来啦？烤架还热着呢。",
   "gensokyolegacy/mystia/chat/party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……",
+  "gensokyolegacy/mystia/chat/trade": "有多的食材吗？我出好价钱收。",
   "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/dialog_1": "你想要我来掌勺？在餐桌旁摆三块烤架，我就带一整桌菜来——牛肉、羊肉、猪肉、土豆、鱼，还有几样只有我会烤的。十六枚金币，菜就免费让客人取用。",
   "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/accept/dialog_1": "成交！在餐桌旁摆三块烤架，宴会开始时我就到。别让我没地方干活。",
   "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/reject/dialog_1": "随你。八目鳗又不会跑。",
