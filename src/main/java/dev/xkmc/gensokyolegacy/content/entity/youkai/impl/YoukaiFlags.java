@@ -29,5 +29,7 @@ public enum YoukaiFlags {
 	/**
 	 * Standing at a trade menu. Synced because the shop loop is a client-side state.
 	 */
-	TRADING
+	TRADING,
+	/** Stun is synced because other entities' active effect maps remain on the server. */
+	STUNNED
 }

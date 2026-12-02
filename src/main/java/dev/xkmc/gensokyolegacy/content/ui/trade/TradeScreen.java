@@ -91,6 +91,7 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 	private static final int MONEY_W = 13;
 	private static final int MONEY_H = 7;
 	private static final int SHAKE_MILLIS = 300;
+	private static final int PICKUP_TICKS = 5;
 
 	private static final OfferKind[] KINDS = OfferKind.values();
 
@@ -98,6 +99,7 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 	private Button prevButton, nextButton;
 	private final TradeSpeechBubble speechBubble = new TradeSpeechBubble();
 	private final Map<ResourceLocation, Long> shakingOffers = new HashMap<>();
+	private final Map<ResourceLocation, Integer> poppingOffers = new HashMap<>();
 
 	public TradeScreen(TradeMenu cont, Inventory plInv, Component title) {
 		super(cont, plInv, title);
@@ -151,12 +153,18 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 	private void updateFeedback() {
 		long now = Util.getMillis();
 		shakingOffers.entrySet().removeIf(entry -> now - entry.getValue() >= SHAKE_MILLIS);
+		poppingOffers.entrySet().removeIf(entry -> menu.player.tickCount >= entry.getValue());
 		var feedback = menu.takeFeedback();
 		while (feedback != null) {
 			speechBubble.showFeedback(menu, feedback.offer(), feedback.outcome());
 			if (feedback.outcome() == TradeSpeech.Trigger.SUCCESS) {
 				menu.player.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.2F);
+				shakingOffers.remove(feedback.offer());
+				var offer = CodecRegistry.TRADE.get(menu.player.level().registryAccess(), feedback.offer());
+				if (offer != null && offer.value().kind() == OfferKind.TRADE)
+					poppingOffers.put(feedback.offer(), menu.player.tickCount + PICKUP_TICKS);
 			} else {
+				poppingOffers.remove(feedback.offer());
 				shakingOffers.put(feedback.offer(), now);
 			}
 			feedback = menu.takeFeedback();
@@ -270,19 +278,34 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
 	private void renderContents(GuiGraphics g, ItemStack stack, Slot slot, @Nullable String countString) {
 		if (slot instanceof TradeSlot ts && ts.hasItem()) {
+			renderOfferIcon(g, stack, slot);
 			var offer = getBuyingOffer(ts);
 			if (offer != null) {
-				int seed = slot.x + slot.y * this.imageWidth;
-				if (slot.isFake()) {
-					g.renderFakeItem(stack, slot.x, slot.y, seed);
-				} else {
-					g.renderItem(stack, slot.x, slot.y, seed);
-				}
 				renderBuyingDecorations(g, stack, slot, offer.value().canTrade(menu.player));
-				return;
+			} else {
+				g.renderItemDecorations(font, stack, slot.x, slot.y, countString);
 			}
+			return;
 		}
 		super.renderSlotContents(g, stack, slot, countString);
+	}
+
+	private void renderOfferIcon(GuiGraphics g, ItemStack stack, Slot slot) {
+		g.pose().pushPose();
+		var until = poppingOffers.get(GLItems.DC_OFFER.get(stack));
+		if (until != null) {
+			float remaining = until - menu.player.tickCount - minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+			if (remaining > 0) {
+				float stretch = 1 + remaining / PICKUP_TICKS;
+				g.pose().translate(slot.x + 8, slot.y + 12, 0);
+				g.pose().scale(1 / stretch, (stretch + 1) / 2, 1);
+				g.pose().translate(-slot.x - 8, -slot.y - 12, 0);
+			}
+		}
+		int seed = slot.x + slot.y * imageWidth;
+		if (slot.isFake()) g.renderFakeItem(stack, slot.x, slot.y, seed);
+		else g.renderItem(stack, slot.x, slot.y, seed);
+		g.pose().popPose();
 	}
 
 	@Nullable

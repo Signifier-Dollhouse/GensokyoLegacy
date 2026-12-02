@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNavigationCont
 import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
 import dev.xkmc.gensokyolegacy.content.entity.foundation.SyncedDataTypes;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.*;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2core.base.entity.SyncedData;
@@ -278,7 +279,10 @@ public abstract class YoukaiEntity extends DamageClampEntity implements
 		super.tickEffects();
 		// vanilla calls this from baseTick on both sides; the gate is what makes tickClient
 		// mean it, matching tickServer, which is server-only through isEffectiveAi()
-		if (!level().isClientSide()) return;
+		if (!level().isClientSide()) {
+			setFlag(YoukaiFlags.STUNNED, hasEffect(GLEffects.STUN));
+			return;
+		}
 		for (var e : modules) {
 			e.tickClient();
 		}
