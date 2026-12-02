@@ -9,7 +9,8 @@ import net.minecraft.server.level.ServerLevel;
  * Draw a dish, and commit to it. Random rather than nearest, and weighted rather than uniform,
  * so a guest works her way across the spread instead of clearing the nearest plate first — and so
  * the tasty things go first. Nothing left she can reach is the end of her visit rather than
- * another draw: she settles up with a gift and goes.
+ * another draw: she settles up with a gift and goes. An empty table while Mystia is still carrying
+ * promised food is not the spread running out, so she waits in her chair for it instead.
  *
  * @see "doc/design/party/guest.md"
  */
@@ -30,6 +31,9 @@ public class FindFoodTask extends PartyTask {
 	protected void step(ServerLevel level, SmartYoukaiEntity entity, PartyContext ctx) {
 		BlockPos dish = ctx.drawDish();
 		if (dish == null) {
+			// the table is bare but the hire has not finished putting food out: stay for it
+			var party = ctx.attachment();
+			if (party != null && party.aidPending()) return;
 			// armLeave leaves the gift as well
 			ctx.armLeave();
 			return;

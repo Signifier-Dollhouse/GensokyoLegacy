@@ -189,11 +189,12 @@ public class GensokyoLegacy {
 		var minamitsu = new MinamitsuQDGen();
 		var nazrin = new NazrinQDGen();
 		var nitori = new NitoriQDGen();
+		var mystia = new MystiaQDGen();
 		var gift = new GiftQDGen();
 		QuestDialogData.build(init,
-				reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko, minamitsu, nazrin, nitori, gift);
+				reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko, minamitsu, nazrin, nitori, mystia, gift);
 		gen.addProvider(event.includeServer(), new GLConfigGen(gen,
-				reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko, minamitsu, nazrin, nitori, gift));
+				reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko, minamitsu, nazrin, nitori, mystia, gift));
 
 		gen.addProvider(event.includeServer(), new GLGLMProvider(out));
 		gen.addProvider(event.includeServer(), new GLSlotGen(out, helper, event.getLookupProvider()));

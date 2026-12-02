@@ -41,6 +41,7 @@ public class GLStructureGen {
 	public static final ResourceLocation MORICHIKA_SHOP = GensokyoLegacy.loc("morichika_shop");
 	public static final ResourceLocation ALICE_HOUSE = GensokyoLegacy.loc("alice_house");
 	public static final ResourceLocation MYOUREN_TEMPLE = GensokyoLegacy.loc("myouren_temple");
+	public static final ResourceLocation MYSTIA_HOUSE = GensokyoLegacy.loc("mystia_house");
 	public static final ResourceLocation SMALL_GRAVEYARD = GensokyoLegacy.loc("small_graveyard");
 
 	// Marisa's house and Kourindou share one structure set: every region picks one of 4 slots (FlatCheckStructure
@@ -103,6 +104,19 @@ public class GLStructureGen {
 								.safetyRadius(8)
 								.build(),
 						// its own set: the shrine is not part of the forest houses
+						HAKUREI_SHRINE
+				),
+				// Mystia's house in the sakura forest (template 12x9x11, bed at local (7,2,8)-(8,2,8)).
+				// A secondary of the shrine's set: it only fills the regions where the shrine placed nothing.
+				new StructStructure(
+						MYSTIA_HOUSE, GLBiomeGen.HAKUREI_SHRINE, 32, 24,
+						StructureConfigBuilder.mystia(),
+						List.of(new StructBed(
+								GLEntities.MYSTIA_LORELEI,
+								CharacterConfig.forStructure(6000, 12000, 12, 30),
+								GLBlocks.Beds.MYSTIA.holder()
+						)),
+						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 32, 8, Role.SECONDARY),
 						HAKUREI_SHRINE
 				),
 				// Kourindou (Morichika's shop) in the modded magical forest (template 33x18x33, bed at local

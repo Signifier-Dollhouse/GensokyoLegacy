@@ -2,11 +2,13 @@ package dev.xkmc.gensokyolegacy.init.data;
 
 import dev.xkmc.gensokyolegacy.compat.l2lib.datamap.DataMapConfigs;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.rpg.QuestDialogData;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItemDataMaps;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
@@ -78,6 +80,15 @@ public class GLConfigGen extends ConfigDataProvider {
 						effect(GLEffects.LIVELY.get(), 1),
 						effect(MobEffects.MOVEMENT_SPEED, 2))));
 		collector.add(GLMeta.DONATION_DATA.entry(), GensokyoLegacy.loc("main"), donation);
+
+		var grill = new DataMapConfigs.GrillPrices();
+		grill.values.put(BuiltInRegistries.ITEM.getKey(GLItems.GRILLED_MUSHROOM.get()),
+				new GrillPrice(1, 4));
+		grill.values.put(BuiltInRegistries.ITEM.getKey(GLItems.GRILLED_SQUID.get()),
+				new GrillPrice(1, 3));
+		grill.values.put(BuiltInRegistries.ITEM.getKey(GLItems.GRILLED_LAMPREY.get()),
+				new GrillPrice(1, 2));
+		collector.add(GLMeta.MYSTIA_GRILL_PRICE.entry(), GensokyoLegacy.loc("main"), grill);
 	}
 
 	private static DonationBoxData.DonationEffect effect(MobEffect effect, int level) {

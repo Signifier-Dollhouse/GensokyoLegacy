@@ -1,0 +1,337 @@
+package dev.xkmc.gensokyolegacy.content.entity.behavior.module;
+
+import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
+import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAttachment;
+import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartySend;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
+import dev.xkmc.gensokyolegacy.util.BrainUtils;
+import dev.xkmc.l2serial.serialization.SerialClass;
+import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Mystia's hired party work: the walk in, the spread she is carrying, the grills she stocks, and
+ * the walk out. The promise is stored on the character rather than on the party, so it survives
+ * her chunk unloading; the party only keeps the UUID and whether it is still waiting.
+ *
+ * @see "doc/design/item/grill.md"
+ */
+@SerialClass
+public class PartyHelperModule extends AbstractYoukaiModule {
+
+	private static final ResourceLocation ID = GensokyoLegacy.loc("party_helper");
+
+	/**
+	 * How long she may take to reach her grill before she is put there, as for a guest who
+	 * cannot find her chair.
+	 */
+	private static final int ARRIVE_TIMEOUT = 600;
+
+	/**
+	 * How close to the working spot counts as arrived.
+	 */
+	private static final double ARRIVE_REACH = 2;
+
+	/**
+	 * How long she may spend walking away before she is let go regardless.
+	 */
+	private static final int LEAVE_TIMEOUT = 200;
+
+	/**
+	 * Looser than the working spot: she is walking away, not picking anything up.
+	 */
+	private static final double DEPART_REACH = 2;
+
+	@SerialField
+	private boolean active;
+
+	@SerialField
+	private boolean arrived;
+
+	@SerialField
+	private boolean leaving;
+
+	@Nullable
+	@SerialField
+	private BlockPos workPos;
+
+	@Nullable
+	@SerialField
+	private BlockPos leaveDest;
+
+	@Nullable
+	@SerialField
+	private ChunkPos partyChunk;
+
+	@Nullable
+	@SerialField
+	private BlockPos anchor;
+
+	@Nullable
+	@SerialField
+	private UUID host;
+
+	@SerialField
+	private final ArrayList<BlockPos> grills = new ArrayList<>();
+
+	@SerialField
+	private final ArrayList<ItemStack> food = new ArrayList<>();
+
+	@SerialField
+	private long nextAt;
+
+	@SerialField
+	private long arriveAt;
+
+	@SerialField
+	private long leaveAt;
+
+	public PartyHelperModule(YoukaiEntity self) {
+		super(ID, self);
+	}
+
+	public boolean active() {
+		return active;
+	}
+
+	/**
+	 * Whether any promised food has not reached a grill yet.
+	 */
+	public boolean pending() {
+		for (var stack : food) {
+			if (!stack.isEmpty()) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Hunger still in her hands, which the party adds to the spread it can see.
+	 */
+	public int hunger() {
+		return PartyAid.hunger(food);
+	}
+
+	/**
+	 * Take the job: remember the party, the promised menu and where she is to work.
+	 */
+	public void begin(ServerLevel level, ChunkPos partyChunk, BlockPos anchor, @Nullable UUID host,
+					  List<BlockPos> grills, List<ItemStack> food, BlockPos workPos) {
+		this.active = true;
+		this.arrived = false;
+		this.leaving = false;
+		this.workPos = workPos.immutable();
+		this.partyChunk = partyChunk;
+		this.anchor = anchor.immutable();
+		this.host = host;
+		this.grills.clear();
+		this.grills.addAll(grills);
+		this.food.clear();
+		for (var stack : food) this.food.add(stack.copy());
+		long now = level.getGameTime();
+		this.nextAt = now;
+		this.arriveAt = now + ARRIVE_TIMEOUT;
+		// the helper activity keeps her from wandering off on the way in; she only looks like
+		// she is working once she is at the grill
+		self.setFlag(YoukaiFlags.HELPING, false);
+		self.navCtrl.setWalking();
+		self.restrictTo(this.workPos, GLModConfig.SERVER.partyGuestRadius.get());
+		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), GlobalPos.of(level.dimension(), this.workPos));
+	}
+
+	@Override
+	public void tickServer() {
+		if (!active && !leaving) return;
+		if (!(self.level() instanceof ServerLevel sl)) return;
+		if (leaving) {
+			tickLeave(sl);
+			return;
+		}
+		if (partyChunk == null) {
+			release();
+			return;
+		}
+		var party = PartyAttachment.of(sl, partyChunk);
+		if (party == null) return;
+		// the party may have ended while she was unloaded; put the rest out and walk off
+		if (!party.active()) {
+			finish(sl);
+			return;
+		}
+		BlockPos focus = arrived ? (grills.isEmpty() ? anchor : grills.get(0)) : workPos;
+		if (focus != null) {
+			BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), GlobalPos.of(sl.dimension(), focus));
+		}
+		if (!arrived) {
+			if (!walkIn(sl)) return;
+			arrived = true;
+			self.setFlag(YoukaiFlags.HELPING, true);
+		}
+		if (!pending()) return;
+		long time = sl.getGameTime();
+		if (time < nextAt) return;
+		nextAt = time + PartyAid.PLACE_INTERVAL;
+		// a random dish each time, so the first few placements already show variety
+		var live = new ArrayList<Integer>();
+		for (int i = 0; i < food.size(); i++)
+			if (!food.get(i).isEmpty()) live.add(i);
+		if (!live.isEmpty()) {
+			int start = sl.getRandom().nextInt(live.size());
+			for (int i = 0; i < live.size(); i++) {
+				var stack = food.get(live.get((start + i) % live.size()));
+				if (!placeOne(sl, grills, stack)) continue;
+				party.aidPlaced(PartyAid.serving(stack));
+				stack.shrink(1);
+				break;
+			}
+		}
+		if (!pending()) party.aidDone();
+	}
+
+	/**
+	 * Walk her to the working spot. A walk that never closes is worse than a blink, so the
+	 * deadline puts her there, as {@code PartyDirectorTask} does for a guest.
+	 *
+	 * @return whether she is there now
+	 */
+	private boolean walkIn(ServerLevel level) {
+		if (workPos == null) return true;
+		var center = Vec3.atCenterOf(workPos);
+		if (self.distanceToSqr(center) <= ARRIVE_REACH * ARRIVE_REACH) {
+			stopWalk();
+			return true;
+		}
+		if (level.getGameTime() > arriveAt) {
+			stopWalk();
+			self.teleportTo(workPos.getX() + 0.5, workPos.getY(), workPos.getZ() + 0.5);
+			return true;
+		}
+		if (BrainUtils.getMemory(self, MemoryModuleType.WALK_TARGET) == null) {
+			BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET, new WalkTarget(center, 1, 1));
+		}
+		return false;
+	}
+
+	/**
+	 * Put out everything she still carries, settle the quest, and walk off like a summoned guest.
+	 * Safe to call more than once.
+	 */
+	public void finish(ServerLevel level) {
+		if (!active) return;
+		dump(level);
+		PartyAid.complete(level, host, self);
+		active = false;
+		leaving = true;
+		self.setFlag(YoukaiFlags.HELPING, false);
+		leaveAt = level.getGameTime();
+		var table = anchor;
+		leaveDest = table == null ? null : PartySend.walkOut(level, table, self.getRandom());
+		if (leaveDest == null) {
+			release();
+			self.discard();
+			return;
+		}
+		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), GlobalPos.of(level.dimension(), leaveDest));
+		BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET,
+				new WalkTarget(Vec3.atCenterOf(leaveDest), 1, 2));
+	}
+
+	private void tickLeave(ServerLevel level) {
+		if (leaveDest == null) {
+			release();
+			self.discard();
+			return;
+		}
+		// keep the helper activity on her while she walks out, or the schedule would wander her off
+		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), GlobalPos.of(level.dimension(), leaveDest));
+		if (self.distanceToSqr(Vec3.atCenterOf(leaveDest)) <= DEPART_REACH * DEPART_REACH
+				|| level.getGameTime() - leaveAt > LEAVE_TIMEOUT) {
+			release();
+			self.discard();
+			return;
+		}
+		if (BrainUtils.getMemory(self, MemoryModuleType.WALK_TARGET) == null) {
+			BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET,
+					new WalkTarget(Vec3.atCenterOf(leaveDest), 1, 2));
+		}
+	}
+
+	@Override
+	public void onKilled() {
+		if (!active && !leaving) return;
+		if (active && self.level() instanceof ServerLevel sl) {
+			dump(sl);
+			PartyAid.complete(sl, host, self);
+		}
+		release();
+	}
+
+	private void dump(ServerLevel level) {
+		BlockPos fallback = anchor;
+		if (fallback == null && !grills.isEmpty()) fallback = grills.get(0);
+		if (fallback == null) fallback = self.blockPosition();
+		for (var stack : food) {
+			while (!stack.isEmpty()) {
+				if (placeOne(level, grills, stack)) {
+					stack.shrink(1);
+					continue;
+				}
+				Block.popResource(level, fallback, stack.copy());
+				stack.setCount(0);
+			}
+		}
+		food.clear();
+	}
+
+	private static boolean placeOne(ServerLevel level, List<BlockPos> grills, ItemStack stack) {
+		for (var pos : grills) {
+			if (!(level.getBlockEntity(pos) instanceof GrillBlockEntity be)) continue;
+			if (be.placeFree(stack)) return true;
+		}
+		return false;
+	}
+
+	private void stopWalk() {
+		BrainUtils.clearMemory(self, MemoryModuleType.WALK_TARGET);
+		BrainUtils.clearMemory(self, MemoryModuleType.LOOK_TARGET);
+		self.getNavigation().stop();
+	}
+
+	private void release() {
+		active = false;
+		arrived = false;
+		leaving = false;
+		workPos = null;
+		leaveDest = null;
+		partyChunk = null;
+		anchor = null;
+		host = null;
+		grills.clear();
+		food.clear();
+		nextAt = 0;
+		arriveAt = 0;
+		leaveAt = 0;
+		stopWalk();
+		BrainUtils.clearMemory(self, GLBrains.MEM_HELPER.get());
+		self.setFlag(YoukaiFlags.HELPING, false);
+	}
+
+}

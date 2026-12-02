@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyFood;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyTaste;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.MorichikaOfferData;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
 import dev.xkmc.gensokyolegacy.content.item.gift.GiftItemData;
 import dev.xkmc.gensokyolegacy.content.item.gift.GiftPreference;
 import dev.xkmc.gensokyolegacy.content.rpg.core.DialogConfig;
@@ -154,6 +155,18 @@ public final class DataMapConfigs {
 
 		@Override
 		public LinkedHashMap<ResourceLocation, MorichikaOfferData> values() {
+			return values;
+		}
+	}
+
+	@SerialClass
+	public static final class GrillPrices extends DataMapConfig<GrillPrice> {
+		@SerialClass.SerialField
+		@ConfigCollect(CollectType.MAP_OVERWRITE)
+		public LinkedHashMap<ResourceLocation, GrillPrice> values = new LinkedHashMap<>();
+
+		@Override
+		public LinkedHashMap<ResourceLocation, GrillPrice> values() {
 			return values;
 		}
 	}

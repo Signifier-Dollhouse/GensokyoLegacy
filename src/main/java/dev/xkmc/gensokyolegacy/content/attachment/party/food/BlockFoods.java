@@ -24,6 +24,7 @@ public final class BlockFoods {
 		PartyFoodHandler.register(new CakeFood());
 		// our own plate, so it needs no mod guard; it holds one food in a block entity
 		PartyFoodHandler.register(new GensokyoPlateFood());
+		PartyFoodHandler.register(new GrillFood());
 
 		if (loaded(FD)) {
 			PartyFoodHandler.register(new FeastFood());

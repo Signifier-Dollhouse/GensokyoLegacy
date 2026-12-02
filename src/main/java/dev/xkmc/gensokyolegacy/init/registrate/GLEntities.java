@@ -21,6 +21,8 @@ import dev.xkmc.gensokyolegacy.content.entity.characters.merchant.MorichikaEntit
 import dev.xkmc.gensokyolegacy.content.entity.characters.merchant.MorichikaRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.minamitsu.MinamitsuEntity;
 import dev.xkmc.gensokyolegacy.content.entity.characters.minamitsu.MinamitsuRenderer;
+import dev.xkmc.gensokyolegacy.content.entity.characters.mystia.MystiaEntity;
+import dev.xkmc.gensokyolegacy.content.entity.characters.mystia.MystiaRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nazrin.NazrinEntity;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nazrin.NazrinRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.nitori.NitoriEntity;
@@ -81,6 +83,7 @@ public class GLEntities {
 	public static final EntityEntry<NitoriEntity> KAWASHIRO_NITORI;
 	public static final EntityEntry<ByakurenEntity> HIJIRI_BYAKUREN;
 	public static final EntityEntry<NueEntity> HOUJUU_NUE;
+	public static final EntityEntry<MystiaEntity> MYSTIA_LORELEI;
 
 	public static final EntityEntry<PlainFairyEntity> PLAIN_FAIRY;
 
@@ -550,6 +553,15 @@ public class GLEntities {
 					.tag(GLTagGen.CARRYON_BLACKLIST)
 					.register();
 			dataMap(HOUJUU_NUE, TASTE_NUE, GIFT_NUE);
+
+			MYSTIA_LORELEI = GensokyoLegacy.REGISTRATE
+					.entity("mystia_lorelei", MystiaEntity::new, MobCategory.CREATURE)
+					.properties(e -> e.sized(0.4F, 1.8f).clientTrackingRange(10))
+					.attributes(BossYoukaiEntity::createAttributes)
+					.renderer(() -> MystiaRenderer::new)
+					.loot(EntityLootGen::mystia)
+					.tag(GLTagGen.CARRYON_BLACKLIST)
+					.register();
 		}
 
 	}
