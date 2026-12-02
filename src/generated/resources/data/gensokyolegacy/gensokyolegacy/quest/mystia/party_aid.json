@@ -108,7 +108,7 @@
     "text": "gensokyolegacy/mystia/party_aid/option/start"
   },
   "recurrence": {
-    "cooldown": 0
+    "cooldown": 200
   },
   "requirements": {
     "a-aid": {
@@ -123,10 +123,10 @@
     },
     {
       "type": "gensokyolegacy:reputation",
-      "cap_increase": 10,
-      "max_cap": 300,
-      "reputation": 10,
-      "soft_cap": 300
+      "cap_increase": 0,
+      "max_cap": 200,
+      "reputation": 30,
+      "soft_cap": 100
     }
   ],
   "title": "gensokyolegacy/mystia/party_aid/quest/title"

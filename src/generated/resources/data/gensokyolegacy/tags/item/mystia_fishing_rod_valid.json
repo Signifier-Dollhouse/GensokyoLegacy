@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:fishes",
+    {
+      "id": "youkaisfeasts:crab",
+      "required": false
+    },
+    {
+      "id": "youkaishomecoming:crab",
+      "required": false
+    }
+  ]
+}

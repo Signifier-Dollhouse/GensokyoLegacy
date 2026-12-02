@@ -1,21 +1,34 @@
 # Mystia's Fishing Rod
 
-A fishing rod sold by Mystia Lorelei. It never catches junk or treasure: every pull is a fish.
+A fishing rod sold by Mystia Lorelei. It never catches junk or treasure: every pull is a fish, and
+it bites in half the time.
 
 > **Status:** implemented.
-> **Package:** `content/item/tool/MystiaFishingRodItem.java`, catch handling in `event/FishingEventHandlers.java`.
+> **Package:** `content/item/tool/MystiaFishingRodItem.java`, catch handling in `event/FishingEventHandlers.java`,
+> wait halving in `mixin/FishingHookMixin.java`.
 > **Related:** Mystia's `sell_mystia_fishing_rod` trade is the only source.
 
 ## Catch rule
 
 Vanilla rolls `minecraft:gameplay/fishing`, a table of junk, treasure and fish. The rod rolls that
-same table again until a roll contains an item in `#minecraft:fishes`, for at most five rerolls.
-If every reroll misses, it rolls `minecraft:gameplay/fishing/fish` instead, which is all vanilla
-fish.
+same table again until a roll contains an item in `#gensokyolegacy:mystia_fishing_rod_valid`, for at
+most five rerolls. If every reroll misses, it rolls `minecraft:gameplay/fishing/fish` instead, which
+is all vanilla fish.
 
-Rerolling the full table rather than reading `fishing/fish` directly is what lets modded fish appear:
-a mod usually injects its fish into the full table with a loot modifier (Youkai's Feasts replaces
-catches with lamprey and crab that way), and those modifiers run on every reroll.
+The tag is `#minecraft:fishes` plus the crabs that Youkai's Feasts injects into the full table
+(`youkaisfeasts:crab`, and `youkaishomecoming:crab` for the older mod id); the `raw_lamprey` it
+injects is already in `#minecraft:fishes`. Rerolling the full table rather than reading `fishing/fish`
+directly is what lets those modded fish appear: their loot modifiers run on every reroll.
+
+## Bite time
+
+A cast by this rod counts its wait down faster: the hook carries an integer fast-bite factor (1 for
+this rod), set at cast time, and while `timeUntilLured` is above 20 ticks the hook loses that many
+extra ticks per tick. The long part of the wait therefore runs at roughly double speed, while the
+last 20 ticks play out normally. This is private vanilla state, so a small mixin in
+`mixin/FishingHookMixin.java` does the decrement at the head of `FishingHook#catchingFish`; because
+the factor sits on the hook, switching items mid-fish keeps the bonus and the mixin never has to
+guess from the held stack.
 
 ## Why the event cancels
 

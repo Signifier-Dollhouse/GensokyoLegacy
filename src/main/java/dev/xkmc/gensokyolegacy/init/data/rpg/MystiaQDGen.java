@@ -79,10 +79,10 @@ public class MystiaQDGen extends QuestDialogData {
 				List.of(new HasCoinsCondition(PartyAid.COST)),
 				questTitle("Party Aid"),
 				questDesc("Hire Mystia to bring a spread and work the grills at your next party."),
-				Optional.of(new QuestRecurrence(0)),
+				Optional.of(new QuestRecurrence(200)),
 				new TreeMap<>(Map.of("a-aid",
 						new PartyAidRequirement(reqText("aid", "Let Mystia help at your next party")))),
-				List.of(new ExpReward(50), new ReputationReward(10, 300, 10, 300)),
+				List.of(new ExpReward(50), new ReputationReward(30, 100, 0, 200)),
 				start(), followUp(), complete()));
 	}
 

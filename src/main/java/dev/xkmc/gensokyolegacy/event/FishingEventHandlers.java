@@ -1,12 +1,12 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +42,7 @@ public class FishingEventHandlers {
 		if (!(hook.level() instanceof ServerLevel level)) return;
 		ItemStack rod = findRod(player);
 		if (rod.isEmpty()) return;
-		if (hasFish(event.getDrops())) return;
+		if (hasValid(event.getDrops())) return;
 
 		LootParams params = new LootParams.Builder(level)
 				.withParameter(LootContextParams.ORIGIN, hook.position())
@@ -55,10 +55,10 @@ public class FishingEventHandlers {
 		var registries = level.getServer().reloadableRegistries();
 		LootTable fishing = registries.getLootTable(BuiltInLootTables.FISHING);
 		List<ItemStack> drops = List.of();
-		for (int i = 0; i < REROLLS && !hasFish(drops); i++) {
+		for (int i = 0; i < REROLLS && !hasValid(drops); i++) {
 			drops = fishing.getRandomItems(params);
 		}
-		if (!hasFish(drops)) {
+		if (!hasValid(drops)) {
 			drops = registries.getLootTable(BuiltInLootTables.FISHING_FISH).getRandomItems(params);
 		}
 
@@ -73,9 +73,9 @@ public class FishingEventHandlers {
 		return ItemStack.EMPTY;
 	}
 
-	private static boolean hasFish(List<ItemStack> drops) {
+	private static boolean hasValid(List<ItemStack> drops) {
 		for (ItemStack stack : drops) {
-			if (stack.is(ItemTags.FISHES)) return true;
+			if (stack.is(GLTagGen.MYSTIA_FISHING_ROD_VALID)) return true;
 		}
 		return false;
 	}
@@ -93,7 +93,7 @@ public class FishingEventHandlers {
 			level.addFreshEntity(entity);
 			level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5,
 					player.getZ() + 0.5, hook.getRandom().nextInt(6) + 1));
-			if (stack.is(ItemTags.FISHES)) player.awardStat(Stats.FISH_CAUGHT, 1);
+			if (stack.is(GLTagGen.MYSTIA_FISHING_ROD_VALID)) player.awardStat(Stats.FISH_CAUGHT, 1);
 		}
 	}
 
