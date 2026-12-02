@@ -16,6 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.ItemStack;
@@ -47,11 +49,6 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	private static final int ARRIVE_TIMEOUT = 600;
 
 	/**
-	 * How close to the working spot counts as arrived.
-	 */
-	private static final double ARRIVE_REACH = 2;
-
-	/**
 	 * How long she may spend walking away before she is let go regardless; the stop clip is extra.
 	 */
 	private static final int LEAVE_TIMEOUT = 200;
@@ -79,6 +76,13 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	@Nullable
 	@SerialField
 	private BlockPos workPos;
+
+	/**
+	 * The middle grill she stands at, which she faces while working.
+	 */
+	@Nullable
+	@SerialField
+	private BlockPos workGrill;
 
 	@Nullable
 	@SerialField
@@ -140,11 +144,12 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	 * Take the job: remember the party, the promised menu and where she is to work.
 	 */
 	public void begin(ServerLevel level, ChunkPos partyChunk, BlockPos anchor, @Nullable UUID host,
-					  List<BlockPos> grills, List<ItemStack> food, BlockPos workPos) {
+					  List<BlockPos> grills, List<ItemStack> food, BlockPos workPos, BlockPos workGrill) {
 		this.active = true;
 		this.arrived = false;
 		this.leaving = false;
 		this.workPos = workPos.immutable();
+		this.workGrill = workGrill.immutable();
 		this.partyChunk = partyChunk;
 		this.anchor = anchor.immutable();
 		this.host = host;
@@ -192,6 +197,8 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 			arrived = true;
 			self.setFlag(YoukaiFlags.HELPING, true);
 		}
+		holdWorkSpot();
+		faceGrill();
 		if (!pending()) return;
 		long time = sl.getGameTime();
 		if (time < nextAt) return;
@@ -221,8 +228,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	 */
 	private boolean walkIn(ServerLevel level) {
 		if (workPos == null) return true;
-		var center = Vec3.atCenterOf(workPos);
-		if (self.distanceToSqr(center) <= ARRIVE_REACH * ARRIVE_REACH) {
+		if (self.blockPosition().equals(workPos)) {
 			stopWalk();
 			return true;
 		}
@@ -232,9 +238,35 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 			return true;
 		}
 		if (BrainUtils.getMemory(self, MemoryModuleType.WALK_TARGET) == null) {
-			BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET, new WalkTarget(center, 1, 1));
+			// closeEnough 0: stopping beside the grill is not standing at it
+			BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET,
+					new WalkTarget(Vec3.atCenterOf(workPos), 1, 0));
 		}
 		return false;
+	}
+
+	/**
+	 * Keep her on the working block, so a shove cannot drift her away from the grill.
+	 */
+	private void holdWorkSpot() {
+		if (workPos == null) return;
+		var at = Vec3.atBottomCenterOf(workPos);
+		self.setDeltaMovement(Vec3.ZERO);
+		if (self.position().distanceToSqr(at) > 1e-4) self.setPos(at.x, at.y, at.z);
+	}
+
+	/**
+	 * Keep her turned to the grill she works at. The body is set directly because a look target
+	 * only turns the head; the look target is skipped while talking, so she can face the player.
+	 */
+	private void faceGrill() {
+		if (workGrill == null) return;
+		float yaw = (float) (Mth.atan2(workGrill.getZ() + 0.5 - self.getZ(),
+				workGrill.getX() + 0.5 - self.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		self.setYRot(yaw);
+		self.setYBodyRot(yaw);
+		if (self.getModule(TalkModule.class).map(TalkModule::isTalking).orElse(false)) return;
+		BrainUtils.setMemory(self, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(workGrill));
 	}
 
 	/**
@@ -270,6 +302,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), new GlobalPos(level.dimension(), leaveDest));
 		if (arrived && level.getGameTime() - leaveAt < WORK_END_TICKS) {
 			stopWalk();
+			holdWorkSpot();
 			return;
 		}
 		if (self.distanceToSqr(Vec3.atCenterOf(leaveDest)) <= DEPART_REACH * DEPART_REACH
@@ -330,6 +363,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		arrived = false;
 		leaving = false;
 		workPos = null;
+		workGrill = null;
 		leaveDest = null;
 		partyChunk = null;
 		anchor = null;

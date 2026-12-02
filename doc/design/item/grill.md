@@ -95,13 +95,16 @@ The party keeps only her UUID and whether any promised food is still pending; th
 her hands, her working spot and the walk in and out live on `PartyHelperModule`, the module she carries.
 `PartyAid.deploy` first turns every grill to face away from the table, then spawns her (invulnerable,
 persistent) at the same arrival distance as a guest and hands the module the job: she works from the
-outer side of the middle grill — the one nearest the centre of the run — never on a grill. While she
-walks in the module holds `MEM_HELPER`, which puts her in `GLBrains.PARTY_HELPER` and keeps her from
-wandering off, but `HELPING` stays off so she plays the walk clip; `CATERING` is on from the walk in,
-so her model wears the work outfit for the whole job. On arrival `HELPING` turns on, and her state
-controller enters the work sequence through `work_start`, holds `work`, and on the flag falling plays
-`work_end` once; she stands still for that clip before the walk out starts. A walk that never closes is
-blinked out at a deadline, as for a guest. Every 40 ticks the module picks a dish at random from the
+outer side of the middle grill — the one nearest the centre of the run — never on a grill, and turns
+to face it for the whole job except while talking. While she walks in the module holds `MEM_HELPER`,
+which puts her in `GLBrains.PARTY_HELPER` and keeps her from wandering off, but `HELPING` stays off so
+she plays the walk clip; `CATERING` is on from the walk in, so her model wears the work outfit for the
+whole job. On arrival `HELPING` turns on, and her state controller enters the work sequence through
+`work_start`, holds `work`, and on the flag falling plays `work_end` once; she stands still for that
+clip before the walk out starts. She counts as arrived only on the working block, so a path that stops
+one block short keeps walking rather than leaving her beside the grill, and she is held on that block
+while she works so a shove cannot drift her away; a walk that never closes is blinked out at a
+deadline, as for a guest. Every 40 ticks the module picks a dish at random from the
 ones she still carries and moves one item onto a free grill slot through `GrillBlockEntity.placeFree`,
 which never touches a priced slot, and reduces the party's `aidHunger` by that item so the scanned
 spread and the food still in her hands add up. Random order matters: laying the menu out in list order

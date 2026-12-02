@@ -148,7 +148,7 @@ public final class PartyAid {
 		mystia.setPos(arrival != null ? arrival : work.getCenter());
 		mystia.setInvulnerable(true);
 		mystia.setPersistenceRequired();
-		module.begin(level, party.chunk(), anchor, party.host(), grills, aid, work);
+		module.begin(level, party.chunk(), anchor, party.host(), grills, aid, work, grill);
 		level.addFreshEntity(mystia);
 		party.setHelper(mystia.getUUID());
 		party.setHelperActive(true);
