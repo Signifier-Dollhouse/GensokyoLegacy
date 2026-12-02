@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -35,8 +36,13 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	protected static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
 	protected static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
 	protected static final RawAnimation SLEEP = RawAnimation.begin().thenLoop("sleep");
-	private static final RawAnimation WORK = RawAnimation.begin().thenLoop("work");
-	private static final RawAnimation WORK_START = RawAnimation.begin().thenPlay("work_start");
+	/**
+	 * Enters through {@code work_start}, whose last pose is the loop's first, then holds the loop.
+	 */
+	private static final RawAnimation WORK = RawAnimation.begin().thenPlay("work_start").thenLoop("work");
+	/**
+	 * Starts on the loop's pose and ends neutral, so the hand-back to idle or walk is invisible.
+	 */
 	private static final RawAnimation WORK_END = RawAnimation.begin().thenPlay("work_end");
 	private static final RawAnimation USE_MAINHAND = RawAnimation.begin().thenPlay("swing");
 	private static final RawAnimation GREET = RawAnimation.begin().thenPlay("hello");
@@ -50,6 +56,12 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	private static final RawAnimation DECLINE = RawAnimation.begin().thenPlay("refuse");
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+	/**
+	 * Client-side latches for the work exit: {@code work} became {@code WORK_END} on the frame the
+	 * working state fell, and it stays latched until the clip finishes.
+	 */
+	private boolean wasWorking, workEnding;
 
 	public MystiaEntity(EntityType<? extends BossYoukaiEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
@@ -75,14 +87,27 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	}
 
 	public PlayState stateAnimController(AnimationState<?> event) {
+		if (isWorking() || isHelping()) {
+			workEnding = false;
+			wasWorking = true;
+			return event.setAndContinue(WORK);
+		}
+		if (wasWorking) {
+			wasWorking = false;
+			workEnding = true;
+		}
+		if (workEnding) {
+			AnimationController<?> controller = event.getController();
+			if (controller.getCurrentRawAnimation() == WORK_END && controller.hasAnimationFinished())
+				workEnding = false;
+			else
+				return event.setAndContinue(WORK_END);
+		}
 		if (isSleeping()) {
 			return event.setAndContinue(SLEEP);
 		}
 		if (isPassenger()) {
 			return event.setAndContinue(SIT);
-		}
-		if (isWorking() || isHelping()) {
-			return event.setAndContinue(WORK);
 		}
 		if (getFlag(YoukaiFlags.FLYING)) {
 			return event.setAndContinue(IDLE);
@@ -97,8 +122,6 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	public Optional<RawAnimation> getAnim(YoukaiAnim anim) {
 		return switch (anim) {
 			case USE_MAINHAND -> Optional.of(USE_MAINHAND);
-			case SHOP_START -> Optional.of(WORK_START);
-			case SHOP_END -> Optional.of(WORK_END);
 			case GREET -> Optional.of(GREET);
 			case TALK_01, TALK_04 -> Optional.of(TALK_01);
 			case TALK_02, TALK_05 -> Optional.of(TALK_02);
@@ -106,10 +129,8 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 			case THINK -> Optional.of(THINK);
 			case THINK_02 -> Optional.of(THINK_02);
 			case CONFUSED -> Optional.of(CONFUSED);
-			case AGREE -> Optional.of(AGREE);
-			case DECLINE -> Optional.of(DECLINE);
-			case LIKE -> Optional.of(AGREE);
-			case DISLIKE -> Optional.of(DECLINE);
+			case AGREE, LIKE -> Optional.of(AGREE);
+			case DECLINE, DISLIKE -> Optional.of(DECLINE);
 			case EAT -> Optional.of(EAT);
 			case HURT -> Optional.of(HURT);
 			default -> Optional.empty();
@@ -141,6 +162,13 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	 */
 	public boolean isCatering() {
 		return getFlag(YoukaiFlags.CATERING);
+	}
+
+	/**
+	 * Whether the work outfit is on: trading, on party duty, or still playing the work exit.
+	 */
+	public boolean wearsWorkOutfit() {
+		return isWorking() || isCatering() || workEnding;
 	}
 
 	@Override

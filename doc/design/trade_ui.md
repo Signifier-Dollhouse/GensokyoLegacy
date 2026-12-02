@@ -84,18 +84,21 @@ cannot be traded even by a client that skips the local check.
 
 ## Shop animation
 
-A rig may play a trade sequence: `shop_start` before the menu, a `shop` loop while it is open, and
-`shop_end` after it closes. Nitori is the only rig with these clips today.
+A rig may play a trade sequence: a start clip before the menu, a loop while it is open, and an end
+clip after it closes. Nitori triggers `shop_start` and `shop_end` as one-shots. Mystia's stall clips
+instead form a single state animation: the loop enters through `work_start`, holds `work`, and plays
+`work_end` once when the flag falls before idle or walk resumes.
 
 The menu cannot open in the same tick as the start clip and still show it, so `TradeHandle` asks the
-character's `GeoYoukaiAnim#tradeIntroTicks` how long to wait. Only Nitori answers; every other rig
+character's `GeoYoukaiAnim#tradeIntroTicks` how long to wait. Nitori and Mystia answer; every other rig
 opens at once. While the countdown runs, `TalkModule` keeps the conversation alive and closes the
 dialog screen, so the player watches the intro instead of the old topic list.
 
-`shop` is the state loop, driven by the synced `TRADING` flag, not a one-shot: a player who joins
-mid-trade or reloads their resources still sees the loop. `TradeMenu.removed` clears the flag and
-triggers `shop_end`. If a save is taken while the flag is set, `TalkModule` clears it on the first
-tick with no talk target, so a reloaded entity cannot resume the shop pose with no menu.
+The loop is driven by the synced `TRADING` flag, not a one-shot: a player who joins mid-trade or
+reloads their resources still sees it. `TradeMenu.removed` clears the flag and triggers `shop_end`;
+Mystia's state controller reads the cleared flag itself and plays `work_end`. If a save is taken while
+the flag is set, `TalkModule` clears it on the first tick with no talk target, so a reloaded entity
+cannot resume the shop pose with no menu.
 
 ## Daily stock
 

@@ -52,7 +52,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	private static final double ARRIVE_REACH = 2;
 
 	/**
-	 * How long she may spend walking away before she is let go regardless.
+	 * How long she may spend walking away before she is let go regardless; the stop clip is extra.
 	 */
 	private static final int LEAVE_TIMEOUT = 200;
 
@@ -60,6 +60,12 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	 * Looser than the working spot: she is walking away, not picking anything up.
 	 */
 	private static final double DEPART_REACH = 2;
+
+	/**
+	 * {@code work_end} runs 1.5 s; she holds still at the grill that long so the stop clip plays
+	 * before she walks off.
+	 */
+	private static final int WORK_END_TICKS = 30;
 
 	@SerialField
 	private boolean active;
@@ -252,8 +258,6 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 			return;
 		}
 		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), new GlobalPos(level.dimension(), leaveDest));
-		BrainUtils.setMemory(self, MemoryModuleType.WALK_TARGET,
-				new WalkTarget(Vec3.atCenterOf(leaveDest), 1, 2));
 	}
 
 	private void tickLeave(ServerLevel level) {
@@ -264,8 +268,12 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		}
 		// keep the helper activity on her while she walks out, or the schedule would wander her off
 		BrainUtils.setMemory(self, GLBrains.MEM_HELPER.get(), new GlobalPos(level.dimension(), leaveDest));
+		if (arrived && level.getGameTime() - leaveAt < WORK_END_TICKS) {
+			stopWalk();
+			return;
+		}
 		if (self.distanceToSqr(Vec3.atCenterOf(leaveDest)) <= DEPART_REACH * DEPART_REACH
-				|| level.getGameTime() - leaveAt > LEAVE_TIMEOUT) {
+				|| level.getGameTime() - leaveAt > LEAVE_TIMEOUT + WORK_END_TICKS) {
 			release();
 			self.discard();
 			return;

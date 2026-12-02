@@ -98,14 +98,15 @@ persistent) at the same arrival distance as a guest and hands the module the job
 outer side of the middle grill — the one nearest the centre of the run — never on a grill. While she
 walks in the module holds `MEM_HELPER`, which puts her in `GLBrains.PARTY_HELPER` and keeps her from
 wandering off, but `HELPING` stays off so she plays the walk clip; `CATERING` is on from the walk in,
-so her model wears the work outfit for the whole job. On arrival `HELPING` turns on, so she plays the
-work clip until the party ends. A walk that never closes is blinked out at a deadline, as for a guest.
-Every 40 ticks the module picks a dish at random from the ones she still carries and moves one item onto
-a free grill slot through `GrillBlockEntity.placeFree`, which never touches a priced slot, and reduces
-the party's `aidHunger` by that item so the scanned spread and the food still in her hands add up.
-Random order matters: laying the menu out in list order would put all of the staples out before any of
-the grilled dishes, so an early guest would never see the variety. Players may take that food like any
-other free dish.
+so her model wears the work outfit for the whole job. On arrival `HELPING` turns on, and her state
+controller enters the work sequence through `work_start`, holds `work`, and on the flag falling plays
+`work_end` once; she stands still for that clip before the walk out starts. A walk that never closes is
+blinked out at a deadline, as for a guest. Every 40 ticks the module picks a dish at random from the
+ones she still carries and moves one item onto a free grill slot through `GrillBlockEntity.placeFree`,
+which never touches a priced slot, and reduces the party's `aidHunger` by that item so the scanned
+spread and the food still in her hands add up. Random order matters: laying the menu out in list order
+would put all of the staples out before any of the grilled dishes, so an early guest would never see
+the variety. Players may take that food like any other free dish.
 
 At party end `PartyAid.finish` has her put every remaining item on the grills at once, drop any overflow
 at the first grill or the anchor, and complete the quest when the host can be reached. She then walks to
