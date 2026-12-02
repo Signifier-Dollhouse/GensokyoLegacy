@@ -5,7 +5,8 @@
 			"chat": {
 				"greeting": "烤八目鳗！刚出炉——呃，至少是刚离火的。",
 				"visit_greeting": "又来啦？烤架还热着呢。",
-				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……"
+				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……",
+				"trade": "有多的食材吗？我出好价钱收。"
 			},
 			"party_aid": {
 				"dialog": {
@@ -33,6 +34,7 @@
 					"start": "雇佣米斯蒂娅筹备下一次宴会（16 枚金币）",
 					"start/accept": "这是 16 枚金币。",
 					"start/accept/end": "（离开）",
+					"start/accept/poor": "我身上现在没带够钱，下次再说吧。",
 					"start/reject": "现在不行。",
 					"start/reject/end": "（离开）",
 					"follow": "关于宴会的事……",

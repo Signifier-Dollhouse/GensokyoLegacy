@@ -9,6 +9,7 @@
 		"ChunkGeneratorMultiSpreadMixin",
 		"FrogAttackablesSensorMixin",
 		"EntityMixin",
+		"FishingHookMixin",
 		"ItemAccessor",
 		"ItemCooldownsAccessor",
 		"ItemEntityMixin",

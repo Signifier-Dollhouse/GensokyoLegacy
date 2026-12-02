@@ -11,7 +11,13 @@ import dev.xkmc.gensokyolegacy.content.rpg.quest.QuestRecurrence;
 import dev.xkmc.gensokyolegacy.content.rpg.requirement.PartyAidRequirement;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ExpReward;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ReputationReward;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Map;
@@ -26,8 +32,11 @@ import java.util.TreeMap;
  */
 public class MystiaQDGen extends QuestDialogData {
 
+	private static final double DAILY_CHANCE = 0.7;
+
 	public MystiaQDGen() {
 		chats();
+		trades();
 		quests();
 	}
 
@@ -37,19 +46,43 @@ public class MystiaQDGen extends QuestDialogData {
 				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
 				"Back for more? The grill is still warm.",
 				"A party? I could use a night off from the stand... if the food is good.",
-				"");
+				"Got ingredients to spare? I pay good coin for them.");
+	}
+
+	private void trades() {
+		prefix("mystia");
+		// Restocking: the stand buys its own ingredients from the player, one daily roll per line.
+		buy("beef", Items.BEEF, 3, 8);
+		buy("pork", Items.PORKCHOP, 3, 8);
+		buy("mutton", Items.MUTTON, 3, 8);
+		buy("cod", Items.COD, 4, 8);
+		buy("salmon", Items.SALMON, 4, 8);
+		buy("brown_mushroom", Items.BROWN_MUSHROOM, 8, 16);
+		buy("potato", Items.POTATO, 24, 16);
+		buy("coal", Items.COAL, 16, 16);
+
+		trade("sell_mystia_fishing_rod", GLEntities.MYSTIA_LORELEI.get(),
+				new ItemStack(GLItems.MYSTIA_FISHING_ROD.get()),
+				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
+	}
+
+	private void buy(String id, Item item, int count, int maxStock) {
+		trade("buy_" + id, new TradeOffer(GLEntities.MYSTIA_LORELEI.get(),
+				List.of(dailyChance("buy_" + id, DAILY_CHANCE)),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(maxStock, 24000), List.of(item(item, count))));
 	}
 
 	private void quests() {
 		prefix("mystia/party_aid");
 		quest("mystia/party_aid", new Quest(GLEntities.MYSTIA_LORELEI.get(),
-				List.of(new HasCoinsCondition(PartyAid.COST)),
+				List.of(),
 				questTitle("Party Aid"),
 				questDesc("Hire Mystia to bring a spread and work the grills at your next party."),
-				Optional.of(new QuestRecurrence(0)),
+				Optional.of(new QuestRecurrence(200)),
 				new TreeMap<>(Map.of("a-aid",
 						new PartyAidRequirement(reqText("aid", "Let Mystia help at your next party")))),
-				List.of(new ExpReward(50), new ReputationReward(10, 300, 10, 300)),
+				List.of(new ExpReward(50), new ReputationReward(30, 100, 0, 200)),
 				start(), followUp(), complete()));
 	}
 
@@ -62,10 +95,17 @@ public class MystiaQDGen extends QuestDialogData {
 								dialog("start/reject/dialog_1",
 										"Suit yourself. The lampreys aren't going anywhere.",
 										List.of(), option("start/reject/end", "(Leave)"))),
-						option("start/accept", "Here's 16 coins.", new StartQuestPaidAction(PartyAid.COST),
-								dialog("start/accept/dialog_1",
+						new SimpleDialogOption(
+								List.of(new HasCoinsCondition(PartyAid.COST)),
+								optionText("start/accept", "Here's 16 coins."),
+								List.of(new StartQuestPaidAction(PartyAid.COST)),
+								Optional.of(dialog("start/accept/dialog_1",
 										"Pleasure doing business! Three grills by the table, and I'll be there when the party starts. Don't leave me with nowhere to work.",
-										AGREE_ANIMS, option("start/accept/end", "(Leave)")))));
+										AGREE_ANIMS, option("start/accept/end", "(Leave)")))),
+						new SimpleDialogOption(
+								List.of(new HasCoinsCondition(PartyAid.COST, true)),
+								optionText("start/accept/poor", "I don't have enough cash on me right now, maybe next time."),
+								List.of(), Optional.empty())));
 	}
 
 	private SimpleDialogOption followUp() {

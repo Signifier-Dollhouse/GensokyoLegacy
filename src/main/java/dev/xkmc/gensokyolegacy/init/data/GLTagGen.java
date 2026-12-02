@@ -54,6 +54,12 @@ public class GLTagGen {
 	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
 
 	/**
+	 * Catches the night sparrow's rod keeps. Plain fish plus the crabs Youkai's Feasts injects into the
+	 * fishing table, which are not in {@link ItemTags#FISHES}.
+	 */
+	public static final TagKey<Item> MYSTIA_FISHING_ROD_VALID = item("mystia_fishing_rod_valid");
+
+	/**
 	 * The gifts among {@link #MORICHIKA_OFFERS}: what the gift box can contain.
 	 */
 	public static final TagKey<Item> MORICHIKA_GIFTS = item("morichika_gifts");
@@ -204,6 +210,9 @@ public class GLTagGen {
 				Items.COOKED_MUTTON, Items.COOKED_RABBIT, Items.COOKED_COD, Items.COOKED_SALMON);
 		// no mace on 1.20.1
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.SHIELD, Items.FISHING_ROD);
+		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
+				.addOptional(new ResourceLocation("youkaisfeasts", "crab"))
+				.addOptional(new ResourceLocation("youkaishomecoming", "crab"));
 		addTiles(pvd, TILE_VARIANTS_ITEM);
 		// the debug and spell-card items are tagged on the items themselves; everything else arrives by whole tags
 		pvd.addTag(WEBSITE_HIDDEN).addTag(DEBUG_ITEMS).addTag(SPELL_CARD);

@@ -39,6 +39,8 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -66,6 +68,22 @@ public class GLClient {
 			ItemProperties.register(GLItems.MINAMITSU_ANCHOR.get(), GensokyoLegacy.loc("anchor_display"), AnchorItem::displayPredicate);
 			ItemProperties.register(GLItems.DEVILS_SCROLL.get(), GensokyoLegacy.loc("devils_scroll_mode"), DevilScrollItem::displayPredicate);
 			ItemProperties.register(GLItems.DOWSER.get(), GensokyoLegacy.loc("dowser_half"), Dowser::halfPredicate);
+			ItemProperties.register(GLItems.MYSTIA_FISHING_ROD.get(), GensokyoLegacy.loc("cast"),
+					(stack, level, entity, seed) -> {
+						if (entity == null) return 0;
+						boolean main = entity.getMainHandItem() == stack;
+						boolean off = entity.getOffhandItem() == stack;
+						if (entity.getMainHandItem().getItem() instanceof FishingRodItem) off = false;
+						return (main || off) && entity instanceof Player player && player.fishing != null ? 1 : 0;
+					});
+			ItemProperties.register(GLItems.MYSTIA_FISHING_ROD.get(), GensokyoLegacy.loc("cast"),
+					(stack, level, entity, seed) -> {
+						if (entity == null) return 0;
+						boolean main = entity.getMainHandItem() == stack;
+						boolean off = entity.getOffhandItem() == stack;
+						if (entity.getMainHandItem().getItem() instanceof FishingRodItem) off = false;
+						return (main || off) && entity instanceof Player player && player.fishing != null ? 1 : 0;
+					});
 			ItemProperties.register(GLItems.YUYUKO_FAN.get(), GensokyoLegacy.loc("yuyuko_fan_mode"), YuyukoFanItem::modePredicate);
 			ItemProperties.register(GLItems.YUYUKO_FAN.get(), GensokyoLegacy.loc("yuyuko_fan_display"), YuyukoFanItem::displayPredicate);
 			ItemProperties.register(GLDecoBlocks.LOCUST_PLAQUE.asItem(), PlaqueItem.ALTERNATE_MODEL,
