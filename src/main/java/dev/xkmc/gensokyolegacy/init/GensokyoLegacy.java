@@ -204,8 +204,9 @@ public class GensokyoLegacy {
 		var minamitsu = new MinamitsuQDGen();
 		var nazrin = new NazrinQDGen();
 		var nitori = new NitoriQDGen();
+		var mystia = new MystiaQDGen();
 		QuestDialogData.build(REGISTRATE, reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko,
-				minamitsu, nazrin, nitori, new GiftQDGen());
+				minamitsu, nazrin, nitori, mystia, new GiftQDGen());
 
 		ReportBlocksInStructure.report();
 	}

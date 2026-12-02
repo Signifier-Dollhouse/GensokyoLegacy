@@ -118,6 +118,7 @@ public class PartyTicker {
 		// outside her chunk looks like a corpse; they come off via onKilled or completeLeave (state.md §1.1).
 		// refresh what the guests draw from before anyone asks: a stale list means no second course
 		party.refresh(level, level.getGameTime());
+		// Mystia stocks the grills from her own module, so the party only watches for the finish
 		// one arrival a second — this 1 Hz pass is the clock, so no timer of its own is needed
 		PartySend.admitNext(level, party);
 		// admitted() matters: allSeated is vacuously true with no guests, and an empty
@@ -135,6 +136,7 @@ public class PartyTicker {
 		}
 		if (!finished(level, party)) return;
 		// everyone has walked off, or nobody was ever seated
+		PartyAid.finish(level, party);
 		party.reset();
 		unregister(level, party.chunk() == null ? pos : party.chunk());
 	}

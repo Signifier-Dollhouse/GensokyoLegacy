@@ -1,12 +1,13 @@
-# Grill — Mystia's Priced Stock
+# Grill — Mystia's Stock and Party Food
 
 The grill holds three food stacks on its top face. A player can fill any free slot for free; Mystia can
-fill a slot as *stock*, which is bought instead of taken.
+fill a slot as *stock*, which is bought instead of taken. It is also a party food container, but only
+the free slots count: a priced slot is a shop shelf, not a dish on the table.
 
 ## Price data map
 
 `data_maps/item/mystia_grill_price.json`, registered as `GLMeta.MYSTIA_GRILL_PRICE`, keyed by item.
-The shipped list is empty for now; entries later take this shape:
+Entries take this shape:
 
 ```json
 "minecraft:cooked_beef": { "coins": 8, "items": 1 },
@@ -20,7 +21,15 @@ The shipped list is empty for now; entries later take this shape:
 | `8 / 1` | 8 coins for 1 item |
 | `1 / 3` | 1 coin for 3 items |
 
-An item with no entry is not sold by Mystia.
+An item with no entry is not sold by Mystia. The shipped list holds her own menu:
+
+| item | coins | items |
+| --- | --- | --- |
+| `grilled_mushroom` | 1 | 4 |
+| `grilled_squid` | 1 | 3 |
+| `grilled_lamprey` | 1 | 2 |
+
+The three grilled foods have no recipe; she is the only source.
 
 ## Placement and payment
 
@@ -54,7 +63,50 @@ next to the item name, then `gensokyolegacy.grill.price`, the coins and the amou
 entity's `stacks`, `prices` and `offerItems` are `@SerialField`s, so the client mirror has them without
 a packet of its own.
 
+## The grill as party food
+
+`GrillFood` is a `ContainerFoodHandler`. It reports one entry per item id among the **free** slots
+(`prices[i] <= 0`), with `serves` set to the total count of that item across free slots, and it consumes
+one free item per serving. A priced slot is invisible to the party: the planner neither counts it nor
+lets a guest take it for free.
+
+Grills are furniture, so the same walk that finds tables and seats finds them: a grill within the
+furniture box of any table, seat or grill is in the party, and it extends the walk in turn, so a run
+of grills stays one party. They need not touch the table, and one across the room is out. Every grill
+the walk reaches is appended to the spread and counted like any other container, and
+`PartyArea.grillComponent()` returns them sorted. Mystia needs three of them to set up her stall;
+they do not have to touch each other.
+
+## Mystia's party aid
+
+Mystia never joins a party as a guest — `PartySend.plan` skips her type before the taste check. She
+can instead be **hired** through her quest (`mystia/party_aid`). The quest costs 16 coins, taken by
+`StartQuestPaidAction` only when the quest actually starts, and its `started` flag is the receipt. The
+`PartyAidRequirement` keeps the quest open until the party she worked at ends; `PartyAid` advances it
+then, so the completion dialog can only finish it afterwards.
+
+At send time, `PartyAid.offer` turns the hire into nine stacks of four: cooked beef, mutton, pork,
+baked potato, cod, salmon, grilled lamprey, grilled mushroom and grilled squid. Both their hunger and
+their appeal are added to the plan even though they are not on a grill yet: hunger to
+`PartySend.Plan.capacity()`, appeal once per distinct dish as if laid out. A bare table she was hired
+to fill therefore draws guests like a laid one, instead of leaving everyone at weight zero.
+
+The party keeps only her UUID and whether any promised food is still pending; the grills, the menu in
+her hands and the placement clock live on `PartyHelperModule`, the module she carries. `PartyAid.deploy`
+spawns her (invulnerable, persistent) near the first grill at send time and hands the module the job.
+While the module is active it holds `MEM_HELPER`, which puts her in `GLBrains.PARTY_HELPER`; her model's
+work outfit and work clip are selected from the synced `HELPING` flag. Every 40 ticks the module moves
+one promised item onto a free grill slot through `GrillBlockEntity.placeFree`, which never touches a
+priced slot, and reduces the party's `aidHunger` by that item so the scanned spread and the food still
+in her hands add up. Players may take that food like any other free dish.
+
+At party end `PartyAid.finish` has her put every remaining item on the grills at once, drop any overflow
+at the first grill or the anchor, and complete the quest when the host can be reached. If her chunk is
+unloaded at that moment the module finishes the dump and the quest when she reloads. `spreadGone` stays
+false while promised food is still pending, so an empty table mid-stocking is not read as the party
+running out.
+
 ## Pending
 
-Mystia's AI that picks a priced item and calls `placeOffer` is not implemented yet; the data map and
-block API are in place for it.
+Mystia's shop AI that picks a priced item and calls `placeOffer` is not implemented yet; the data map
+and block API are in place for it. Only the party aid's free placement is wired up.

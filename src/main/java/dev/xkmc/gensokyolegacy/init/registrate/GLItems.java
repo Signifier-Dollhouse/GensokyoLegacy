@@ -154,6 +154,7 @@ public class GLItems {
 	public static final ItemEntry<Item> FAIRY_CAKE;
 	public static final ItemEntry<MagicBookItem> MAGIC_BOOK;
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
+	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
 	public static final ItemEntry<DebugGlasses> DEBUG_GLASSES;
@@ -396,6 +397,20 @@ public class GLItems {
 					.properties(p -> p.stacksTo(16))
 					.lang("Invitation Letter").register();
 
+		}
+
+		// grilled foods
+		{
+			// Mystia's own menu: no recipe, she stocks them on a grill for coins.
+			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(food(6, 0.6f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Grilled Mushroom").register();
+			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(food(6, 0.6f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Grilled Squid").register();
+			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(food(8, 0.8f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Grilled Lamprey").register();
 		}
 
 		// gifts
@@ -1002,6 +1017,10 @@ public class GLItems {
 	 */
 	private static FoodProperties gourd(MobEffectInstance... effects) {
 		return sake(false, effects);
+	}
+
+	private static FoodProperties food(int nutrition, float saturation) {
+		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
 	}
 
 	private static FoodProperties sake(boolean leavesBottle, MobEffectInstance... effects) {

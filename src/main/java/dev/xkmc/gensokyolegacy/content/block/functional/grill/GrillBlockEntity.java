@@ -79,6 +79,17 @@ public class GrillBlockEntity extends BaseBlockEntity implements BlockContainer 
 	}
 
 	/**
+	 * Put one free item in the first slot that will take it. Used by Mystia's party aid, which must
+	 * never overwrite her priced stock.
+	 */
+	public boolean placeFree(ItemStack stack) {
+		for (int i = 0; i < SLOTS; i++) {
+			if (place(i, stack)) return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Put Mystia's stock in a slot. An occupied slot is left alone. Only {@link #buy} can take it back.
 	 *
 	 * @return whether the offer was placed

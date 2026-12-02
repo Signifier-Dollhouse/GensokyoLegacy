@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.party.item;
 
+import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartySend;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
@@ -20,6 +21,11 @@ public class PartyMessage {
 	 * Tell the player what happened, and why not if it did not happen.
 	 */
 	public static void report(ServerPlayer sp, PartySend.Outcome outcome) {
+		// a hired Mystia who found nowhere to work is told before the refusal, because "nobody
+		// came" is the symptom and the missing grills are the cause
+		var area = outcome.area();
+		if (area != null && PartyAid.hired(sp) && area.grillComponent().size() < 3)
+			sp.sendSystemMessage(GLLang.Party.AID_NO_GRILL.get());
 		if (outcome.ok()) {
 			sp.sendSystemMessage(GLLang.Party.SENT.get(outcome.plan().roster().size()));
 			return;

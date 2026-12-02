@@ -209,6 +209,8 @@ Two things about it are not obvious.
 
 **A container decides its own layout.** `isPutOut` is not the shared furniture test, because the rule genuinely differs by block (see below). One rule for all containers would have to be the loosest of them, which would put cutting boards on the floor into the spread.
 
+**A container can price part of its contents.** `GrillFood` is the one case where the same block holds both free food and Mystia's stock: a slot with `prices[i] > 0` is a shop shelf, so it is neither counted nor served, while free slots are ordinary party food. See `item/grill.md`.
+
 Everything downstream of this is why `PartyFoodValue` now takes a `Level` and a `BlockPos` everywhere instead of just a `BlockState`. There is one set of methods rather than two parallel ones, and the cost is that the common case carries two arguments it does not use. The answers are a **snapshot, not a transaction**: reading the serves and then consuming is two looks at the world, so two guests converging on one dish can both read it present and the second finds nothing there. The consequence is bounded — a guest occasionally eats one dish less than she banked — and closing it properly would mean holding a reservation across ticks, which is a far larger change than the window is worth.
 
 ## 5. `FoodResultCache` — resolving it once

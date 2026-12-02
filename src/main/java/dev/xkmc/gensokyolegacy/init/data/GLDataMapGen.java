@@ -2,8 +2,10 @@ package dev.xkmc.gensokyolegacy.init.data;
 
 import com.tterrag.registrate.providers.RegistrateDataMapProvider;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
@@ -45,11 +47,13 @@ public class GLDataMapGen {
 	}
 
 	/**
-	 * What Mystia charges for the foods she puts on a grill: {@code GrillPrice(coins, items)}. The list
-	 * is empty for now; her offers are added later.
+	 * What Mystia charges for the foods she puts on a grill: {@code GrillPrice(coins, items)}.
 	 */
 	private static void grill(RegistrateDataMapProvider pvd) {
-		pvd.builder(GLMeta.MYSTIA_GRILL_PRICE.reg());
+		var reg = pvd.builder(GLMeta.MYSTIA_GRILL_PRICE.reg());
+		reg.add(GLItems.GRILLED_MUSHROOM, new GrillPrice(1, 4), false);
+		reg.add(GLItems.GRILLED_SQUID, new GrillPrice(1, 3), false);
+		reg.add(GLItems.GRILLED_LAMPREY, new GrillPrice(1, 2), false);
 	}
 
 }

@@ -109,7 +109,8 @@ public final class GLLang {
 		TAB("Active Quests"),
 		CHARACTER("For %s", 1),
 		ITEM_SUBMIT_PASS("All criteria are met", 0, ChatFormatting.GREEN),
-		ITEM_SUBMIT_FAIL("Some criteria are not met or used overlapped items");
+		ITEM_SUBMIT_FAIL("Some criteria are not met or used overlapped items"),
+		NEED_COINS("You need %s coins", 1, ChatFormatting.RED);
 
 		private final String def;
 		private final int argn;
@@ -283,7 +284,9 @@ public final class GLLang {
 		INFO_SERVED("Served %s of %s hunger", 2),
 		INFO_APPEAL("Appeal served: %s", 1),
 		INFO_GUESTS("Guests present: %s", 1),
-		LETTER_HINT("Right-click a table to send it out");
+		LETTER_HINT("Right-click a table to send it out"),
+		AID_NO_GRILL("Mystia was hired, but three grills are not set out near this party"),
+		AID_DONE("Mystia has finished helping at the party");
 
 		private final String def;
 		private final int argn;
@@ -515,7 +518,7 @@ public final class GLLang {
 		PARTY_WAND_TOTAL_HUNGER("hunger total: %s", 1),
 		PARTY_WAND_ATTRACTION("attraction: %s", 1),
 		PARTY_WAND_PARTY("Party simulated at (%s, %s, %s)", 3),
-		PARTY_WAND_COUNTS("tables: %s   seats: %s   food: %s", 3),
+		PARTY_WAND_COUNTS("tables: %s   seats: %s   food: %s   grills: %s", 4),
 		PARTY_WAND_TOTALS("hunger: %s   appeal: %s", 2),
 		PARTY_WAND_NOBODY("Nobody would come"),
 		PARTY_WAND_GUEST("  %s", 1),

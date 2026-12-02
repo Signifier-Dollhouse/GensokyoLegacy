@@ -1,0 +1,85 @@
+package dev.xkmc.gensokyolegacy.init.data.rpg;
+
+import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
+import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
+import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestPaidAction;
+import dev.xkmc.gensokyolegacy.content.rpg.condition.HasCoinsCondition;
+import dev.xkmc.gensokyolegacy.content.rpg.dialog.Dialog;
+import dev.xkmc.gensokyolegacy.content.rpg.dialog.SimpleDialogOption;
+import dev.xkmc.gensokyolegacy.content.rpg.quest.Quest;
+import dev.xkmc.gensokyolegacy.content.rpg.quest.QuestRecurrence;
+import dev.xkmc.gensokyolegacy.content.rpg.requirement.PartyAidRequirement;
+import dev.xkmc.gensokyolegacy.content.rpg.reward.ExpReward;
+import dev.xkmc.gensokyolegacy.content.rpg.reward.ReputationReward;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/**
+ * Mystia: the night sparrow's grill stand and her paid party aid. The quest's started flag is the
+ * receipt for the coins; the actual work happens when the next party finds three grills.
+ *
+ * @see "doc/design/item/grill.md"
+ */
+public class MystiaQDGen extends QuestDialogData {
+
+	public MystiaQDGen() {
+		chats();
+		quests();
+	}
+
+	private void chats() {
+		prefix("mystia/chat");
+		defaultDialog(GLEntities.MYSTIA_LORELEI.get(),
+				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
+				"Back for more? The grill is still warm.",
+				"A party? I could use a night off from the stand... if the food is good.",
+				"");
+	}
+
+	private void quests() {
+		prefix("mystia/party_aid");
+		quest("mystia/party_aid", new Quest(GLEntities.MYSTIA_LORELEI.get(),
+				List.of(new HasCoinsCondition(PartyAid.COST)),
+				questTitle("Party Aid"),
+				questDesc("Hire Mystia to bring a spread and work the grills at your next party."),
+				Optional.of(new QuestRecurrence(0)),
+				new TreeMap<>(Map.of("a-aid",
+						new PartyAidRequirement(reqText("aid", "Let Mystia help at your next party")))),
+				List.of(new ExpReward(50), new ReputationReward(10, 300, 10, 300)),
+				start(), followUp(), complete()));
+	}
+
+	private SimpleDialogOption start() {
+		return option("start", "Hire Mystia for the next party (16 coins)",
+				dialog("start/dialog_1",
+						"You want me to cater? Set out three grills near the table, and I'll bring a full spread — beef, mutton, pork, potatoes, fish, and a few things only I know how to grill. Sixteen coins, and the food is free for your guests to take.",
+						THINK_ANIMS,
+						option("start/reject", "Not right now.",
+								dialog("start/reject/dialog_1",
+										"Suit yourself. The lampreys aren't going anywhere.",
+										List.of(), option("start/reject/end", "(Leave)"))),
+						option("start/accept", "Here's 16 coins.", new StartQuestPaidAction(PartyAid.COST),
+								dialog("start/accept/dialog_1",
+										"Pleasure doing business! Three grills by the table, and I'll be there when the party starts. Don't leave me with nowhere to work.",
+										AGREE_ANIMS, option("start/accept/end", "(Leave)")))));
+	}
+
+	private SimpleDialogOption followUp() {
+		return option("follow", "About the party...",
+				dialog("follow/dialog_1",
+						"Have you set out three grills near the table? I need somewhere to work. I'll find them when the party starts.",
+						THINK_ANIMS, option("follow/end", "(Leave)")));
+	}
+
+	private SimpleDialogOption complete() {
+		return option("complete", "The party's over.",
+				dialog("complete/dialog_1",
+						"That was a good spread, wasn't it? Come back when you need me again.",
+						AGREE_ANIMS, option("complete/end", "(Leave)", new CompleteQuestAction())));
+	}
+
+}

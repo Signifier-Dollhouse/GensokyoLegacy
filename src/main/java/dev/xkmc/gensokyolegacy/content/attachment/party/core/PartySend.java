@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.module.VisitModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,20 +39,24 @@ public class PartySend {
 	/**
 	 * A whole send attempt, reusable by preview, which wants the plan without the effects.
 	 */
-	public record Plan(PartyArea area, List<PartyPlanner.Candidate> pool, List<EntityType<?>> roster) {
+	public record Plan(PartyArea area, List<PartyPlanner.Candidate> pool, List<EntityType<?>> roster,
+					   List<BlockPos> grills, List<ItemStack> aid) {
 
 		/**
 		 * The spread's attraction, each food counted once. Scales weights; is not the budget.
+		 * Mystia's promise counts here too, or a bare table she was hired to fill would still
+		 * draw nobody.
 		 */
 		public int appeal() {
-			return area.appeal();
+			return area.appeal() + PartyAid.appeal(aid);
 		}
 
 		/**
-		 * How much the spread can actually feed — the budget the planner spent.
+		 * How much the spread can actually feed — the budget the planner spent. Mystia's promised
+		 * food is included: the guests drawn at send must expect the food she has not laid out yet.
 		 */
 		public int capacity() {
-			return area.fulfillment();
+			return area.fulfillment() + PartyAid.hunger(aid);
 		}
 
 		public int seats() {
@@ -90,28 +95,39 @@ public class PartySend {
 	public static Outcome plan(ServerLevel level, ServerPlayer sp, BlockPos anchor,
 							   ToIntFunction<EntityType<?>> reputation) {
 		var area = PartyArea.scan(level, anchor, GLModConfig.SERVER.partyScanDistance.get());
-		if (area.food().isEmpty()) return new Outcome(area, null, Refusal.NO_FOOD, null);
+		var grills = area.grillComponent();
+		var aid = PartyAid.offer(sp, grills);
+		// a hired Mystia brings enough food for a party even when the table itself is bare
+		if (area.food().isEmpty() && aid.isEmpty()) return new Outcome(area, null, Refusal.NO_FOOD, null);
 		// chairs are a hard requirement: no seats, no party
 		if (area.seats().isEmpty()) return new Outcome(area, null, Refusal.NO_SEATS, null);
-		var touched = PartyArea.touchedChunks(area.food());
+		var claimed = new ArrayList<BlockPos>(area.food());
+		claimed.addAll(grills);
+		if (claimed.isEmpty()) claimed.add(anchor);
+		var touched = PartyArea.touchedChunks(claimed);
 		if (touched != null && PartyAttachment.existing(level, touched) != null)
 			return new Outcome(area, null, Refusal.PARTY_EXISTS, null);
 
+		int appeal = area.appeal() + PartyAid.appeal(aid);
 		var pool = new ArrayList<PartyPlanner.Candidate>();
 		for (var type : BuiltInRegistries.ENTITY_TYPE) {
+			// Mystia is either the host's hired helper or a resident at her own stand, never a guest
+			if (type == GLEntities.MYSTIA_LORELEI.get()) continue;
 			var taste = PartyTaste.of(level.registryAccess(), type);
 			if (taste == null) continue;
 			int rep = reputation.applyAsInt(type);
 			pool.add(new PartyPlanner.Candidate(type,
-					PartyMath.weight(taste, area.appeal(), rep), taste.fulfillment(), rep));
+					PartyMath.weight(taste, appeal, rep), taste.fulfillment(), rep));
 		}
-		var roster = PartyPlanner.select(pool, area.fulfillment(), area.seats().size(),
-				drawOf(PartyArea.center(area.food())));
+		int capacity = area.fulfillment() + PartyAid.hunger(aid);
+		BlockPos center = PartyArea.center(area.food());
+		if (center == null) center = anchor;
+		var roster = PartyPlanner.select(pool, capacity, area.seats().size(), drawOf(center));
 		if (roster.isEmpty()) {
 			return new Outcome(area, null, Refusal.NOBODY_CAME,
-					PartyPlanner.nearestMiss(pool, area.fulfillment(), roster));
+					PartyPlanner.nearestMiss(pool, capacity, roster));
 		}
-		return new Outcome(area, new Plan(area, pool, roster), null, null);
+		return new Outcome(area, new Plan(area, pool, roster, grills, aid), null, null);
 	}
 
 	/**
@@ -159,7 +175,7 @@ public class PartySend {
 
 		var plan = outcome.plan();
 		var center = PartyArea.center(plan.area().food());
-		if (center == null) return new Outcome(plan.area(), null, Refusal.NO_FOOD, null);
+		if (center == null) center = anchor;
 
 		// guests are told which chunk owns the party: the food centre, not the anchor table
 		var partyChunk = new ChunkPos(center);
@@ -167,10 +183,12 @@ public class PartySend {
 		if (party == null || party.active()) return new Outcome(plan.area(), null, Refusal.PARTY_EXISTS, null);
 		// a send opens a party, it does not fill a table: the roster is frozen here and
 		// admitted from the ticker, one a second
+		var aidHunger = PartyAid.hunger(plan.aid());
 		party.start(level.getChunkAt(center), level.getGameTime(), sp.getUUID(), anchor,
-				plan.roster(), plan.capacity(),
-				plan.area().food(), plan.area().seats());
+				plan.roster(), plan.capacity(), plan.area().food(), plan.area().seats(),
+				aidHunger, !plan.aid().isEmpty());
 		PartyTicker.register(level, partyChunk);
+		PartyAid.deploy(level, party, plan.grills(), plan.aid());
 
 		level.playSound(null, anchor, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.4F);
 		if (!sp.getAbilities().instabuild) letter.shrink(1);
@@ -251,6 +269,7 @@ public class PartySend {
 	 * mid-banquet should watch a table wind down, not vanish.
 	 */
 	public static void close(ServerLevel level, PartyAttachment party) {
+		PartyAid.finish(level, party);
 		party.close();
 		for (var youkai : PartyTicker.guests(level, party)) {
 			youkai.getModule(PartyModule.class).ifPresent(PartyModule::beginLeave);
