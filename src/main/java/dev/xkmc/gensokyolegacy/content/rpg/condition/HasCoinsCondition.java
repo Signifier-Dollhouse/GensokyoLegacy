@@ -12,11 +12,16 @@ import net.minecraft.server.level.ServerPlayer;
  * Gates content on what the player can actually pay: loose coins plus coin stacks. Used to hide a
  * paid offer until it is affordable, while the action that takes the money checks again.
  */
-public record HasCoinsCondition(int coins) implements QuestCondition<HasCoinsCondition> {
+public record HasCoinsCondition(int coins, boolean invert) implements QuestCondition<HasCoinsCondition> {
 
 	public static final MapCodec<HasCoinsCondition> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-			Codec.INT.optionalFieldOf("coins", 1).forGetter(HasCoinsCondition::coins)
+			Codec.INT.optionalFieldOf("coins", 1).forGetter(HasCoinsCondition::coins),
+			Codec.BOOL.optionalFieldOf("invert", false).forGetter(HasCoinsCondition::invert)
 	).apply(i, HasCoinsCondition::new));
+
+	public HasCoinsCondition(int coins) {
+		this(coins, false);
+	}
 
 	@Override
 	public MapCodec<HasCoinsCondition> codec() {
@@ -25,7 +30,7 @@ public record HasCoinsCondition(int coins) implements QuestCondition<HasCoinsCon
 
 	@Override
 	public boolean test(ServerPlayer pl, YoukaiEntity ch) {
-		return CoinPurse.coins(pl) >= coins;
+		return (CoinPurse.coins(pl) >= coins) != invert;
 	}
 
 }

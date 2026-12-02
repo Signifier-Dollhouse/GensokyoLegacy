@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.GeoYoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.ActionContext;
 import dev.xkmc.gensokyolegacy.content.rpg.dialog.Dialog;
+import dev.xkmc.gensokyolegacy.content.rpg.dialog.DialogOption;
 import dev.xkmc.gensokyolegacy.content.rpg.handle.ClientHandle;
 import dev.xkmc.gensokyolegacy.content.rpg.handle.IDialogHandle;
 import dev.xkmc.gensokyolegacy.content.rpg.network.SimpleDialogToClient;
@@ -35,6 +36,8 @@ public class SimpleDialogSession extends DialogSession {
 
 	private Holder<Dialog> dialog;
 
+	private List<DialogOption<?>> visible = List.of();
+
 	private SimpleDialogSession(ServerPlayer sp, YoukaiEntity ch, IDialogHandle handle, Holder<Dialog> dialog) {
 		super(sp, ch);
 		this.handle = handle;
@@ -43,29 +46,29 @@ public class SimpleDialogSession extends DialogSession {
 
 	@Override
 	protected void sync() {
+		visible = visibleOptions();
 		GensokyoLegacy.HANDLER.toClientPlayer(new SimpleDialogToClient(id, character.getId(),
 				dialog.value().text(), ClientHandle.questId(handle.getQuest()),
-				new ArrayList<>(visibleOptions())), player);
+				new ArrayList<>(visible.stream().map(DialogOption::text).toList())), player);
 	}
 
 	/**
-	 * The lang keys of the options this player passes the conditions of, in display order. The client
-	 * draws its list from exactly this, so a click index names the same option on both sides.
+	 * The options this player passes the conditions of, in display order. The client draws its list
+	 * from exactly this, so a click index names the same option on both sides.
 	 */
-	private List<String> visibleOptions() {
+	private List<DialogOption<?>> visibleOptions() {
 		var options = dialog.value().options();
-		List<String> ans = new ArrayList<>(options.size());
+		List<DialogOption<?>> ans = new ArrayList<>(options.size());
 		for (var e : options) {
-			if (e.match(player, character)) ans.add(e.text());
+			if (e.match(player, character)) ans.add(e);
 		}
 		return ans;
 	}
 
 	@Override
 	public void click(int index) {
-		var options = dialog.value().options();
-		if (index < 0 || index >= options.size()) return;
-		var option = options.get(index);
+		if (index < 0 || index >= visible.size()) return;
+		var option = visible.get(index);
 		// the client only ever shows what was unlocked when this state was
 		// sent, but conditions can lapse before the click gets here
 		if (!option.match(player, character)) return;

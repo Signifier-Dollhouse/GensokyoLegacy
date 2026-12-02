@@ -24,12 +24,7 @@
     },
     "text": "gensokyolegacy/mystia/party_aid/option/complete"
   },
-  "conditions": [
-    {
-      "type": "gensokyolegacy:has_coins",
-      "coins": 16
-    }
-  ],
+  "conditions": [],
   "description": "gensokyolegacy/mystia/party_aid/quest/desc",
   "followUpDialog": {
     "type": "gensokyolegacy:simple",
@@ -85,7 +80,12 @@
               "coins": 16
             }
           ],
-          "conditions": [],
+          "conditions": [
+            {
+              "type": "gensokyolegacy:has_coins",
+              "coins": 16
+            }
+          ],
           "next": {
             "animations": [
               "dialog_agree"
@@ -101,6 +101,18 @@
             "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/accept/dialog_1"
           },
           "text": "gensokyolegacy/mystia/party_aid/option/start/accept"
+        },
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [
+            {
+              "type": "gensokyolegacy:has_coins",
+              "coins": 16,
+              "invert": true
+            }
+          ],
+          "text": "gensokyolegacy/mystia/party_aid/option/start/accept/poor"
         }
       ],
       "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/dialog_1"

@@ -76,7 +76,7 @@ public class MystiaQDGen extends QuestDialogData {
 	private void quests() {
 		prefix("mystia/party_aid");
 		quest("mystia/party_aid", new Quest(GLEntities.MYSTIA_LORELEI.get(),
-				List.of(new HasCoinsCondition(PartyAid.COST)),
+				List.of(),
 				questTitle("Party Aid"),
 				questDesc("Hire Mystia to bring a spread and work the grills at your next party."),
 				Optional.of(new QuestRecurrence(200)),
@@ -95,10 +95,17 @@ public class MystiaQDGen extends QuestDialogData {
 								dialog("start/reject/dialog_1",
 										"Suit yourself. The lampreys aren't going anywhere.",
 										List.of(), option("start/reject/end", "(Leave)"))),
-						option("start/accept", "Here's 16 coins.", new StartQuestPaidAction(PartyAid.COST),
-								dialog("start/accept/dialog_1",
+						new SimpleDialogOption(
+								List.of(new HasCoinsCondition(PartyAid.COST)),
+								optionText("start/accept", "Here's 16 coins."),
+								List.of(new StartQuestPaidAction(PartyAid.COST)),
+								Optional.of(dialog("start/accept/dialog_1",
 										"Pleasure doing business! Three grills by the table, and I'll be there when the party starts. Don't leave me with nowhere to work.",
-										AGREE_ANIMS, option("start/accept/end", "(Leave)")))));
+										AGREE_ANIMS, option("start/accept/end", "(Leave)")))),
+						new SimpleDialogOption(
+								List.of(new HasCoinsCondition(PartyAid.COST, true)),
+								optionText("start/accept/poor", "I don't have enough cash on me right now, maybe next time."),
+								List.of(), Optional.empty())));
 	}
 
 	private SimpleDialogOption followUp() {

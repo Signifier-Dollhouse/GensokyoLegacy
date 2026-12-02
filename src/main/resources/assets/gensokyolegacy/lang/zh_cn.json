@@ -149,6 +149,7 @@
   "gensokyolegacy/mystia/party_aid/option/start": "雇佣米斯蒂娅筹备下一次宴会（16 枚金币）",
   "gensokyolegacy/mystia/party_aid/option/start/accept": "这是 16 枚金币。",
   "gensokyolegacy/mystia/party_aid/option/start/accept/end": "（离开）",
+  "gensokyolegacy/mystia/party_aid/option/start/accept/poor": "我身上现在没带够钱，下次再说吧。",
   "gensokyolegacy/mystia/party_aid/option/start/reject": "现在不行。",
   "gensokyolegacy/mystia/party_aid/option/start/reject/end": "（离开）",
   "gensokyolegacy/mystia/party_aid/option/follow": "关于宴会的事……",

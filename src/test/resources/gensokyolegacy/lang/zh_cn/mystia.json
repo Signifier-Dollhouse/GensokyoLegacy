@@ -34,6 +34,7 @@
 					"start": "雇佣米斯蒂娅筹备下一次宴会（16 枚金币）",
 					"start/accept": "这是 16 枚金币。",
 					"start/accept/end": "（离开）",
+					"start/accept/poor": "我身上现在没带够钱，下次再说吧。",
 					"start/reject": "现在不行。",
 					"start/reject/end": "（离开）",
 					"follow": "关于宴会的事……",

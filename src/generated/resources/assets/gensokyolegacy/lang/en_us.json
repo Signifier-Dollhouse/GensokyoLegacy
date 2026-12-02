@@ -1432,6 +1432,7 @@
   "gensokyolegacy/mystia/party_aid/option/start": "Hire Mystia for the next party (16 coins)",
   "gensokyolegacy/mystia/party_aid/option/start/accept": "Here's 16 coins.",
   "gensokyolegacy/mystia/party_aid/option/start/accept/end": "(Leave)",
+  "gensokyolegacy/mystia/party_aid/option/start/accept/poor": "I don't have enough cash on me right now, maybe next time.",
   "gensokyolegacy/mystia/party_aid/option/start/reject": "Not right now.",
   "gensokyolegacy/mystia/party_aid/option/start/reject/end": "(Leave)",
   "gensokyolegacy/mystia/party_aid/quest/desc": "Hire Mystia to bring a spread and work the grills at your next party.",
