@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/enter_mystia_house",
+  "parent": "gensokyolegacy:main/obtain_mystia_fishing_rod",
   "criteria": {
     "0": {
       "conditions": {
@@ -15,7 +15,7 @@
     "frame": "goal",
     "icon": {
       "count": 1,
-      "id": "gensokyolegacy:grilled_lamprey"
+      "id": "gensokyolegacy:grill"
     },
     "title": {
       "translate": "advancements.gensokyolegacy.main.party_with_mystia.title"

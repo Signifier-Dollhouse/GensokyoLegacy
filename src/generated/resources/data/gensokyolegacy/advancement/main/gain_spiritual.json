@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/obtain_spiritual_tool",
+  "parent": "gensokyolegacy:main/jizo_restore",
   "criteria": {
     "0": {
       "conditions": {
