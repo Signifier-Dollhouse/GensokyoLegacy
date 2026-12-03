@@ -67,7 +67,11 @@ GeckoLib 4.9.3's `GeoEntityRenderer.renderRecursively` applies the bone's transl
 pivot, rotation and scale before calling the per-bone layers. Its
 `BlockAndItemGeoLayer.renderForBone` then translates to the pivot and applies that
 rotation again. The doll held-item layers override this method to translate to the pivot only:
-the locator rotation must appear once in the item transform.
+the locator rotation must appear once in the item transform. Both overrides must also re-fetch the
+model's buffer from the `MultiBufferSource` before returning: rendering the item leaves another
+render type as the current batch, so every bone visited afterwards would be written to a batch that
+has already been flushed. GeckoLib 4.4.9's base method does this itself; a copied override that
+drops the line loses the skirt and legs of both rigs.
 
 The former extra +90° X rotation in `renderStackForBone` cancelled the duplicated
 locator rotation in the neutral pose (`toy_wink` authors +90°, baked as −90°).
