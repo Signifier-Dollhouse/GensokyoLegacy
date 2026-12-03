@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.misc.anchor;
 
 import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorThrow;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -205,6 +206,8 @@ public class AnchorHookEntity extends ThrowableProjectile implements ItemSupplie
 			}
 			case DESTROY_CHARGED -> {
 				destroyImpact(position());
+				if (target instanceof LivingEntity le)
+					StunEffect.apply(le, StunEffect.STUN_CHARGED_TICKS);
 				toReturn();
 			}
 			case GRAB -> {
@@ -416,6 +419,7 @@ public class AnchorHookEntity extends ThrowableProjectile implements ItemSupplie
 		if (!(target instanceof LivingEntity le)) return;
 		if (!IDanmakuEntity.canHurt(owner, le)) return;
 		DamageSource source = damageSources().thrown(this, owner);
+		StunEffect.apply(le, StunEffect.STUN_TICKS);
 		if (le.hurt(source, damage)) {
 			Vec3 dir = le.position().subtract(position());
 			if (dir.lengthSqr() > 1e-6) {

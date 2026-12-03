@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.misc.anchor;
 
 import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorThrow;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
@@ -96,6 +97,8 @@ public class AnchorBulletEntity extends ItemBulletEntity {
 	@Override
 	public void onHitEntity(EntityHitResult result) {
 		if (level().isClientSide) return;
+		if (result.getEntity() instanceof LivingEntity le)
+			StunEffect.apply(le, StunEffect.STUN_TICKS);
 		AnchorStorm.smashAt(level(), result.getEntity().position());
 		AnchorStorm.impact(this, getOwner(), damage);
 		markErased(false);

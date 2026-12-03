@@ -102,7 +102,6 @@ public class AnchorItem extends SpiritualDanmakuItem {
 	 */
 	public static void melee(ServerPlayer sp, Entity target) {
 		AnchorStorm.melee(sp, target.position(), MELEE_RADIUS);
-		if (target instanceof LivingEntity le) StunEffect.apply(le, StunEffect.STUN_TICKS);
 	}
 
 	/**

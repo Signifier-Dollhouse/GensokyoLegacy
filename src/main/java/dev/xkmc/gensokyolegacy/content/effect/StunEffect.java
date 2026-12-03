@@ -1,7 +1,5 @@
 package dev.xkmc.gensokyolegacy.content.effect;
 
-import dev.xkmc.gensokyolegacy.content.entity.misc.anchor.AnchorBulletEntity;
-import dev.xkmc.gensokyolegacy.content.entity.misc.anchor.AnchorHookEntity;
 import dev.xkmc.gensokyolegacy.content.particle.StunParticleOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
@@ -9,7 +7,6 @@ import dev.xkmc.l2core.base.effects.api.ClientRenderEffect;
 import dev.xkmc.l2core.base.effects.api.DelayedEntityRender;
 import dev.xkmc.l2core.base.effects.api.FirstPlayerRenderEffect;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,7 +27,7 @@ import java.util.function.Consumer;
 public class StunEffect extends MobEffect implements ClientRenderEffect, FirstPlayerRenderEffect {
 
 	public static final int STUN_TICKS = 20;
-	private static final int STUN_CHARGED_TICKS = 40;
+	public static final int STUN_CHARGED_TICKS = 40;
 	private static final int STAR_COUNT = 3;
 	private static final Map<LivingEntity, Integer> LAST_STAR_TICK = new WeakHashMap<>();
 
@@ -63,23 +60,6 @@ public class StunEffect extends MobEffect implements ClientRenderEffect, FirstPl
 			entity.level().addParticle(new StunParticleOptions(entity.getId(), i),
 					entity.getX(), entity.getY() + entity.getBbHeight() + 0.3, entity.getZ(),
 					0, 0, 0);
-		}
-	}
-
-	/**
-	 * The plain anchor stuns for one second and the charged throw for two; the water anchor and
-	 * the anchor's own melee stun for one.
-	 */
-	public static void onHit(LivingEntity target, DamageSource source) {
-		if (source.getDirectEntity() instanceof AnchorHookEntity hook) {
-			switch (hook.throwType()) {
-				case DESTROY -> apply(target, STUN_TICKS);
-				case DESTROY_CHARGED -> apply(target, STUN_CHARGED_TICKS);
-				default -> {
-				}
-			}
-		} else if (source.getDirectEntity() instanceof AnchorBulletEntity) {
-			apply(target, STUN_TICKS);
 		}
 	}
 
