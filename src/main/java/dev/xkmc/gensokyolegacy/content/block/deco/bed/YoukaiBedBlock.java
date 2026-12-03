@@ -112,5 +112,21 @@ public class YoukaiBedBlock extends DelegateEntityBlockImpl {
 		return Mth.getSeed(blockpos.getX(), pos.getY(), blockpos.getZ());
 	}
 
+	/**
+	 * Forge's default only accepts {@code BedBlock}; without this the sleeper check fails and
+	 * the renderer gets {@code Direction.UP}, losing both the bed yaw and GeckoLib's bed shift.
+	 */
+	@Override
+	public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, Entity sleeper) {
+		return true;
+	}
+
+	/**
+	 * This bed has no {@code OCCUPIED} property, so the Forge default would throw.
+	 */
+	@Override
+	public void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+	}
+
 }
 
