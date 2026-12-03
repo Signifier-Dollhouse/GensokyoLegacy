@@ -1,3 +1,13 @@
 {
-  "processors": []
+  "processors": [
+    {
+      "map": {
+        "minecraft:barrel": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/myouren_temple/barrel"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
 }

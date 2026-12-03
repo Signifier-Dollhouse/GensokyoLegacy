@@ -1,3 +1,17 @@
 {
-  "processors": []
+  "processors": [
+    {
+      "map": {
+        "gensokyolegacy:door_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/shou/cabinet"
+        },
+        "gensokyolegacy:drawer_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/shou/cabinet"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
 }

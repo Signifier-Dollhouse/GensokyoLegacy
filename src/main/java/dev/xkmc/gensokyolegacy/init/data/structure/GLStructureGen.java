@@ -59,7 +59,8 @@ public class GLStructureGen {
 								CharacterConfig.forStructure(6000, 12000, 12, 30),
 								GLBlocks.Beds.CIRNO.holder()
 						)),
-						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 32, 8),
+						new StructFlatBuilding(GLStructureLootGen.loot(CIRNO_NEST), Map.of(),
+								new UniformHeightCheck(5), 32, 8),
 						// its own set: the nest is in the snowy biomes and shares
 						// no region with the magical forest houses
 						CIRNO_NEST
@@ -77,7 +78,8 @@ public class GLStructureGen {
 								GLEntities.ALICE.get(), visit(0.20f, 2400, 3600),
 								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
 						)),
-						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 60, 8),
+						new StructFlatBuilding(GLStructureLootGen.loot(MARISA_HOUSE), Map.of(),
+								new UniformHeightCheck(5), 60, 8),
 						FOREST_HOUSES
 				),
 				// Hakurei shrine jigsaw in the modded sakura forest (root 19x14x19, bed at local (5,2,12)-(5,2,13))
@@ -97,6 +99,7 @@ public class GLStructureGen {
 								.rigid("root", "road", "gate", "warehouse")
 								.flexible("path0", "path1", "path2", "path3", "path4", "path5")
 								.rigid("stone", "tree0", "tree1", "tree2", "tree2_top", "tree3")
+								.processors(part -> GLStructureLootGen.lootPart(HAKUREI_SHRINE, part))
 								.terrain(new UniformHeightCheck(5))
 								.maxDistanceFromCenter(80)
 								.safetyRadius(8)
@@ -114,7 +117,8 @@ public class GLStructureGen {
 								CharacterConfig.forStructure(6000, 12000, 12, 30),
 								GLBlocks.Beds.MYSTIA.holder()
 						)),
-						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 32, 8, Role.SECONDARY),
+						new StructFlatBuilding(GLStructureLootGen.loot(MYSTIA_HOUSE), Map.of(),
+								new UniformHeightCheck(5), 32, 8, Role.SECONDARY),
 						HAKUREI_SHRINE
 				),
 				// Kourindou (Morichika's shop) in the modded magical forest (template 33x18x33, bed at local
@@ -133,7 +137,8 @@ public class GLStructureGen {
 								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000),
 								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
 						)),
-						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 64, 8),
+						new StructFlatBuilding(GLStructureLootGen.loot(MORICHIKA_SHOP), Map.of(),
+								new UniformHeightCheck(5), 64, 8),
 						FOREST_HOUSES
 				),
 				// Alice's house in the magical forest (root 29x23x18, bed at (12,6,6)-(12,6,7)). Five jigsaw parts
@@ -152,6 +157,7 @@ public class GLStructureGen {
 						)),
 						StructFlatJigsawBuilding.builder(6)
 								.rigid("root", "gate", "garden", "path", "tree", "backyard")
+								.processors(part -> GLStructureLootGen.lootPart(ALICE_HOUSE, part))
 								.terrain(new UniformHeightCheck(5))
 								.maxDistanceFromCenter(80)
 								.safetyRadius(8)
@@ -192,6 +198,7 @@ public class GLStructureGen {
 										"stair_0", "stair_1",
 										"tree_0", "tree_1", "tree_2", "tree_3", "tree_4",
 										"wall_0", "wall_1", "wall_2", "wall_3", "wall_4", "wall_5", "wall_6", "wall_7", "wall_8")
+								.processors(part -> GLStructureLootGen.lootPart(MYOUREN_TEMPLE, part))
 								.terrain(new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
 										Blocks.COBBLESTONE.defaultBlockState()))
 								.maxDistanceFromCenter(96)

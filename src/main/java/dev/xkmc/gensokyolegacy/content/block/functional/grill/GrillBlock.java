@@ -8,6 +8,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import dev.xkmc.l2modularblock.impl.BlockEntityBlockMethodImpl;
+import dev.xkmc.l2modularblock.mult.AnimateTickBlockMethod;
 import dev.xkmc.l2modularblock.mult.CreateBlockStateBlockMethod;
 import dev.xkmc.l2modularblock.mult.DefaultStateBlockMethod;
 import dev.xkmc.l2modularblock.mult.UseItemOnBlockMethod;
@@ -18,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,7 +40,7 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
  * cursor when it is empty or holds the same food, right-click with an empty main hand to take a slot
  * back. Mystia can put priced stock in a slot, which is bought instead of taken.
  */
-public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMethod, CreateBlockStateBlockMethod, DefaultStateBlockMethod {
+public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMethod, AnimateTickBlockMethod, CreateBlockStateBlockMethod, DefaultStateBlockMethod {
 
 	public static final BlockMethod BE = new BlockEntityBlockMethodImpl<>(GLBlocks.GRILL_BE, GrillBlockEntity.class);
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -84,6 +87,17 @@ public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMeth
 		BlockState state = level.getBlockState(pos);
 		if (!state.is(GLBlocks.GRILL.get()) || state.getValue(LIT) == lit) return;
 		level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
+	}
+
+	/**
+	 * A lit grill smokes like a campfire. The particle source is the block above, so the smoke starts on
+	 * the top face instead of inside the full cube.
+	 */
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+		if (!state.getValue(LIT) || random.nextFloat() >= 0.11F) return;
+		for (int i = 0; i < random.nextInt(2) + 2; i++)
+			CampfireBlock.makeParticles(level, pos.above(), false, false);
 	}
 
 	@Override

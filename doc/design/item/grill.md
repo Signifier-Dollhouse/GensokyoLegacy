@@ -58,7 +58,9 @@ stack both read as items resting on the grill.
 
 A grill carries `lit`, false by default. A lit grill swaps its top face to
 `block/utensil/grill_top_on` and emits light 12; an unlit grill is dark. The `grill` and `grill_on`
-block models are selected per facing and lit value in the generated blockstate.
+block models are selected per facing and lit value in the generated blockstate. `animateTick` also
+lets a lit grill smoke like a campfire (`CampfireBlock.makeParticles` from the block above, so the
+smoke starts on the top face), and an unlit grill is silent.
 
 Mystia's hire is what lights them. `PartyHelperModule.begin` lights every grill of the party when she
 is deployed, the same moment `CATERING` turns on. `finish` turns them off as she starts her walk out,

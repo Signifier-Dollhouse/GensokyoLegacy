@@ -1,3 +1,21 @@
 {
-  "processors": []
+  "processors": [
+    {
+      "map": {
+        "gensokyolegacy:door_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/marisa/cabinet"
+        },
+        "minecraft:barrel": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/marisa/barrel"
+        },
+        "minecraft:chest": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/marisa/chest"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
 }
