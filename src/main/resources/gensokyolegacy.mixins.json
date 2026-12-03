@@ -6,6 +6,7 @@
 	"mixins": [
 		"BrainAccessor",
 		"ChunkGeneratorMultiSpreadMixin",
+		"CreeperMixin",
 		"FrogAttackablesSensorMixin",
 		"EntityMixin",
 		"FishingHookMixin",
@@ -14,6 +15,7 @@
 		"ItemCooldownsAccessor",
 		"LivingEntityJumpingAccessor",
 		"LivingEntityMixin",
+		"MobMixin",
 		"NaturalSpawnerSealingMixin",
 		"PlayerMixin",
 		"ServerLevelSealingMixin",
