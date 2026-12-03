@@ -1,0 +1,30 @@
+{
+  "parent": "gensokyolegacy:main/enter_mystia_house",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "aid": true
+      },
+      "trigger": "gensokyolegacy:party_start"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.gensokyolegacy.main.party_with_mystia.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "gensokyolegacy:grilled_lamprey"
+    },
+    "title": {
+      "translate": "advancements.gensokyolegacy.main.party_with_mystia.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

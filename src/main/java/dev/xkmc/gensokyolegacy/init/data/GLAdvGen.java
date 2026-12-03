@@ -3,6 +3,9 @@ package dev.xkmc.gensokyolegacy.init.data;
 import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.trigger.FeedCharacterTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.JoonLotteryTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.PartyAppealTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.PartyStartTrigger;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.biome.biomes.GapBiomeGen;
 import dev.xkmc.gensokyolegacy.init.data.biome.biomes.MagicalForestBiomeGen;
@@ -57,6 +60,7 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_CENTIPICKAXE = GensokyoLegacy.loc("main/obtain_centipickaxe");
 	public static final ResourceLocation OBTAIN_DOWSER = GensokyoLegacy.loc("main/obtain_dowser");
 	public static final ResourceLocation OBTAIN_MERMAID_PEARL = GensokyoLegacy.loc("main/obtain_mermaid_pearl");
+	public static final ResourceLocation JOON_LOTTERY_WIN = GensokyoLegacy.loc("main/joon_lottery_win");
 	public static final ResourceLocation OBTAIN_SEALING_POT = GensokyoLegacy.loc("main/obtain_sealing_pot");
 	public static final ResourceLocation OBTAIN_GAP_PORTAL = GensokyoLegacy.loc("main/obtain_gap_portal");
 	public static final ResourceLocation OBTAIN_BORDER_UMBRELLA = GensokyoLegacy.loc("main/obtain_border_umbrella");
@@ -80,6 +84,11 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_SPIRITUAL_TOOL = GensokyoLegacy.loc("main/obtain_spiritual_tool");
 	public static final ResourceLocation JIZO_RESTORE = GensokyoLegacy.loc("main/jizo_restore");
 	public static final ResourceLocation GAIN_SPIRITUAL = GensokyoLegacy.loc("main/gain_spiritual");
+
+	public static final ResourceLocation PARTY = GensokyoLegacy.loc("main/party");
+	public static final ResourceLocation GRAND_BANQUET = GensokyoLegacy.loc("main/grand_banquet");
+	public static final ResourceLocation NEVER_ENDING_FESTIVAL = GensokyoLegacy.loc("main/never_ending_festival");
+	public static final ResourceLocation PARTY_WITH_MYSTIA = GensokyoLegacy.loc("main/party_with_mystia");
 
 	/**
 	 * The criterion both feed advancements share, built off the entity type rather than the food: the dish is always
@@ -146,6 +155,12 @@ public class GLAdvGen {
 						CriterionBuilder.item(GLItems.MYSTIA_FISHING_ROD.get()),
 						"Night Sparrow's Fishing Rod", "Obtain a Night Sparrow's Fishing Rod")
 				.type(AdvancementType.TASK, false, false, false);
+		// Hangs beside the fishing rod: hiring her is what her own house visit unlocks, not the rod.
+		mystiaHouse.create("party_with_mystia", GLItems.GRILLED_LAMPREY.get(),
+						CriterionBuilder.one(PartyStartTrigger.TriggerInstance.started(
+								GLCriteriaTriggers.PARTY_START, null, true)),
+						"Catered Party", "Start a party with Mystia's help")
+				.type(AdvancementType.GOAL, true, true, false);
 		var morichika = root.create("enter_morichika_shop", GLItems.COIN.get(),
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.Builder.inStructure(resolve(pvd, "morichika_shop")))),
@@ -222,6 +237,23 @@ public class GLAdvGen {
 						anyItem(GLItems.ICE_WINGS.asItem(), GLItems.FAIRY_WINGS.asItem()),
 						"Wings", "Obtain a pair of wings")
 				.type(AdvancementType.TASK, false, false, false);
+		// The party chain is its own branch: the letter is the entry point, and the two bigger
+		// feats hang off the first party rather than off any one house.
+		var party = root.create("party", GLItems.INVITATION_LETTER.get(),
+						CriterionBuilder.one(PartyStartTrigger.TriggerInstance.started(
+								GLCriteriaTriggers.PARTY_START, null, null)),
+						"Small Gathering", "Start a party")
+				.type(AdvancementType.TASK, true, true, false);
+		var banquet = party.create("grand_banquet", GLItems.GRILLED_LAMPREY.get(),
+						CriterionBuilder.one(PartyStartTrigger.TriggerInstance.started(
+								GLCriteriaTriggers.PARTY_START, MinMaxBounds.Ints.atLeast(8), null)),
+						"Grand Banquet", "Start a party of 8 or more characters")
+				.type(AdvancementType.GOAL, true, true, false);
+		banquet.create("never_ending_festival", Items.CAKE,
+						CriterionBuilder.one(PartyAppealTrigger.TriggerInstance.served(
+								GLCriteriaTriggers.PARTY_APPEAL, MinMaxBounds.Ints.atLeast(10000))),
+						"Never-Ending Festival", "Have 10000 appeal consumed in a single party")
+				.type(AdvancementType.CHALLENGE, true, true, false);
 		// The ghost chain starts at the grave: the offering is what brings a stray into the world,
 		// and the flute is the next step that keeps it.
 		var gravestone = root.create("gravestone_summon", GLFurniture.GRAVESTONE.asItem(),
@@ -294,7 +326,12 @@ public class GLAdvGen {
 				.create("obtain_mermaid_pearl", GLItems.MERMAID_PEARL.get(),
 						CriterionBuilder.item(GLItems.MERMAID_PEARL.get()),
 						"Mermaid's Pearl", "Obtain a Mermaid's Pearl")
-				.type(AdvancementType.TASK, false, false, false);
+				.type(AdvancementType.TASK, false, false, false)
+				.create("joon_lottery_win", GLItems.COIN.get(),
+						CriterionBuilder.one(JoonLotteryTrigger.TriggerInstance.won(
+								GLCriteriaTriggers.JOON_LOTTERY_WIN, MinMaxBounds.Ints.atLeast(64))),
+						"Jackpot!", "Win 64 coins from Joon's lottery")
+				.type(AdvancementType.CHALLENGE, true, true, true);
 		morichika.create("obtain_iron_dagger", GLItems.IRON_DAGGER.get(),
 						CriterionBuilder.item(GLItems.IRON_DAGGER.get()),
 						"Iron Dagger", "Obtain an Iron Dagger")

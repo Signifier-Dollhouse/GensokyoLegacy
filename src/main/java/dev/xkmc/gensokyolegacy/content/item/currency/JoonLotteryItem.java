@@ -1,8 +1,11 @@
 package dev.xkmc.gensokyolegacy.content.item.currency;
 
 import dev.xkmc.gensokyolegacy.init.data.loot.JoonLotteryLootGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLCriteriaTriggers;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,6 +37,9 @@ public class JoonLotteryItem extends Item {
 				.getLootTable(table).getRandomItems(params);
 		if (items.isEmpty()) return InteractionResultHolder.pass(stack);
 		ItemStack reward = items.getFirst();
+		if (player instanceof ServerPlayer sp && reward.is(GLItems.COIN.get())) {
+			GLCriteriaTriggers.JOON_LOTTERY_WIN.get().trigger(sp, reward.getCount());
+		}
 		if (stack.getCount() == 1) return InteractionResultHolder.success(reward);
 		stack.shrink(1);
 		player.getInventory().placeItemBackInInventory(reward);
