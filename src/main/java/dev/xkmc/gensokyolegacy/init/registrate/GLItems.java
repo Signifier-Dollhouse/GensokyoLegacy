@@ -26,15 +26,7 @@ import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveMode;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveModel;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugGlasses;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugWand;
-import dev.xkmc.gensokyolegacy.content.item.debug.DoorDebugItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandData;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandMode;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorData;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorStick;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureWand;
+import dev.xkmc.gensokyolegacy.content.item.debug.*;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollMode;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollModel;
@@ -420,14 +412,22 @@ public class GLItems {
 		// grilled foods
 		{
 			// Mystia's own menu: no recipe, she stocks them on a grill for coins.
-			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(food(6, 0.6f))))
+			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).alwaysEdible().build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(3, 1000, GiftType.FOOD))
 					.lang("Grilled Mushroom").register();
-			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(food(6, 0.6f))))
+			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).alwaysEdible()
+									.effect(() -> new MobEffectInstance(MobEffects.WATER_BREATHING, 400), 1).build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(4, 1000, GiftType.FOOD))
 					.lang("Grilled Squid").register();
-			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(food(8, 0.8f))))
+			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).alwaysEdible()
+									.effect(() -> new MobEffectInstance(MobEffects.NIGHT_VISION, 1200), 1).build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(5, 1000, GiftType.FOOD))
 					.lang("Grilled Lamprey").register();
 		}
 
