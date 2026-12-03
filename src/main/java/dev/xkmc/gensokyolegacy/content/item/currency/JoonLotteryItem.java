@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.currency;
 
+import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.data.loot.JoonLotteryLootGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLCriteriaTriggers;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
@@ -27,7 +28,8 @@ public class JoonLotteryItem extends Item {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!(level instanceof ServerLevel server)) return InteractionResultHolder.success(stack);
-		boolean lucky = player.hasEffect(GLEffects.LOOTING) || player.getAttributeValue(Attributes.LUCK) >= 3;
+		boolean lucky = player.hasEffect(GLEffects.LOOTING)
+				|| player.getAttributeValue(Attributes.LUCK) >= GLModConfig.SERVER.joonLotteryLuckThreshold.get();
 		var table = lucky ? JoonLotteryLootGen.JOON_LOTTERY_LOOT_LUCKY : JoonLotteryLootGen.JOON_LOTTERY_LOOT;
 		var params = new LootParams.Builder(server)
 				.withParameter(LootContextParams.ORIGIN, player.position())

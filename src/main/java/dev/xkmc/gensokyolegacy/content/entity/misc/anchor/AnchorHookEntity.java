@@ -396,7 +396,7 @@ public class AnchorHookEntity extends ThrowableProjectile implements ItemSupplie
 		target.fallDistance = 0;
 	}
 
-	private LivingEntity grabbedTarget() {
+	private @Nullable LivingEntity grabbedTarget() {
 		if (grabbed != null && grabbed.isAlive()) return grabbed;
 		if (grabbedId == null) return null;
 		if (level() instanceof ServerLevel sl && sl.getEntity(grabbedId) instanceof LivingEntity le) {

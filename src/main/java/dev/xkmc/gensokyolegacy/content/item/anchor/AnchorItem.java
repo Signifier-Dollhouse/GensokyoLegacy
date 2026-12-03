@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.item.anchor;
 import dev.xkmc.danmakuapi.api.GrazeHelper;
 import dev.xkmc.danmakuapi.content.spell.item.SpellContainer;
 import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.entity.misc.anchor.AnchorBulletEntity;
 import dev.xkmc.gensokyolegacy.content.entity.misc.anchor.AnchorHookEntity;
 import dev.xkmc.gensokyolegacy.content.entity.misc.anchor.AnchorStorm;
@@ -101,6 +102,7 @@ public class AnchorItem extends SpiritualDanmakuItem {
 	 */
 	public static void melee(ServerPlayer sp, Entity target) {
 		AnchorStorm.melee(sp, target.position(), MELEE_RADIUS);
+		if (target instanceof LivingEntity le) StunEffect.apply(le, StunEffect.STUN_TICKS);
 	}
 
 	/**
@@ -236,7 +238,7 @@ public class AnchorItem extends SpiritualDanmakuItem {
 	 * @param scale  the charged throw's damage multiplier on the thrower's attack damage
 	 */
 	public static boolean throwAnchors(ServerPlayer sp, InteractionHand hand, AnchorThrow type,
-			int radius, float scale) {
+									   int radius, float scale) {
 		ItemStack stack = sp.getItemInHand(hand);
 		if (!(stack.getItem() instanceof AnchorItem item)) return false;
 		if (isLinked(stack)) return false;

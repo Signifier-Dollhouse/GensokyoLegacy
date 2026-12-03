@@ -89,7 +89,7 @@ public class AnchorBulletEntity extends ItemBulletEntity {
 	protected void onHitBlock(BlockHitResult result) {
 		if (level().isClientSide) return;
 		AnchorStorm.smash(level(), result.getBlockPos());
-		AnchorStorm.impact(this, getOwner());
+		AnchorStorm.impact(this, getOwner(), damage);
 		markErased(false);
 	}
 
@@ -97,7 +97,7 @@ public class AnchorBulletEntity extends ItemBulletEntity {
 	public void onHitEntity(EntityHitResult result) {
 		if (level().isClientSide) return;
 		AnchorStorm.smashAt(level(), result.getEntity().position());
-		AnchorStorm.impact(this, getOwner());
+		AnchorStorm.impact(this, getOwner(), damage);
 		markErased(false);
 	}
 
