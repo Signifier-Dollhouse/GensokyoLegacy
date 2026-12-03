@@ -9,6 +9,7 @@ import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import dev.xkmc.l2modularblock.impl.BlockEntityBlockMethodImpl;
 import dev.xkmc.l2modularblock.mult.CreateBlockStateBlockMethod;
+import dev.xkmc.l2modularblock.mult.DefaultStateBlockMethod;
 import dev.xkmc.l2modularblock.mult.UseItemOnBlockMethod;
 import dev.xkmc.l2modularblock.mult.UseWithoutItemBlockMethod;
 import dev.xkmc.l2modularblock.type.BlockMethod;
@@ -36,7 +37,7 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
  * cursor when it is empty or holds the same food, right-click with an empty main hand to take a slot
  * back. Mystia can put priced stock in a slot, which is bought instead of taken.
  */
-public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMethod, CreateBlockStateBlockMethod {
+public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMethod, CreateBlockStateBlockMethod, DefaultStateBlockMethod {
 
 	public static final BlockMethod BE = new BlockEntityBlockMethodImpl<>(GLBlocks.GRILL_BE, GrillBlockEntity.class);
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -64,6 +65,11 @@ public class GrillBlock implements UseItemOnBlockMethod, UseWithoutItemBlockMeth
 					.with(LIT, true)
 					.modelForState().modelFile(on).rotationY(yRot).addModel();
 		}
+	}
+
+	@Override
+	public BlockState getDefaultState(BlockState blockState) {
+		return blockState.setValue(LIT, false);
 	}
 
 	@Override
