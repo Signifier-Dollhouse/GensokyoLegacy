@@ -159,6 +159,7 @@ public class GLItems {
 	public static final ItemEntry<Item> FAIRY_CAKE;
 	public static final ItemEntry<MagicBookItem> MAGIC_BOOK;
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
+	public static final ItemEntry<Item> LAMPREY;
 	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
@@ -407,6 +408,13 @@ public class GLItems {
 					.properties(p -> p.stacksTo(16))
 					.lang("Invitation Letter").register();
 
+		}
+
+		// fish
+		{
+			LAMPREY = reg.item("lamprey", p -> new Item(p.food(food(2, 0.3f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Lamprey").register();
 		}
 
 		// grilled foods

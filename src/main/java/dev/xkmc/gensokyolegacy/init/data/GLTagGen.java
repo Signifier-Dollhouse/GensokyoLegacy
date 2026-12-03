@@ -58,6 +58,18 @@ public class GLTagGen {
 	public static final TagKey<Item> MYSTIA_FISHING_ROD_VALID = item("mystia_fishing_rod_valid");
 
 	/**
+	 * Raw lamprey Mystia buys: ours plus Youkai's Feasts' and the older Youkai's Homecoming's.
+	 */
+	public static final TagKey<Item> LAMPREY = item("lamprey");
+
+	private static final TagKey<Item> RAW_EEL = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("c", "foods/raw_eel"));
+	private static final TagKey<Item> FORGE_RAW_EEL = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("forge", "raw_fishes/eel"));
+	private static final TagKey<Item> DIET_PROTEINS = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("diet", "proteins"));
+
+	/**
 	 * The gifts among {@link #MORICHIKA_OFFERS}: what the gift box can contain.
 	 */
 	public static final TagKey<Item> MORICHIKA_GIFTS = item("morichika_gifts");
@@ -198,6 +210,13 @@ public class GLTagGen {
 		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "crab"))
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "crab"));
+		pvd.addTag(ItemTags.FISHES).add(GLItems.LAMPREY.get());
+		pvd.addTag(RAW_EEL).add(GLItems.LAMPREY.get());
+		pvd.addTag(FORGE_RAW_EEL).add(GLItems.LAMPREY.get());
+		pvd.addTag(DIET_PROTEINS).add(GLItems.LAMPREY.get());
+		pvd.addTag(LAMPREY).add(GLItems.LAMPREY.get())
+				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "raw_lamprey"))
+				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "raw_lamprey"));
 		addTiles(pvd, TILE_VARIANTS_ITEM);
 		// the debug and spell-card items are tagged on the items themselves; everything else arrives by whole tags
 		pvd.addTag(WEBSITE_HIDDEN).addTag(DEBUG_ITEMS).addTag(SPELL_CARD);

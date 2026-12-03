@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
+import com.mojang.serialization.MapCodec;
 import com.tterrag.registrate.util.entry.MenuEntry;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.AppealConsumedCondition;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketMenu;
@@ -10,6 +11,7 @@ import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroScreen;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketMenu;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketScreen;
+import dev.xkmc.gensokyolegacy.content.loot.ReplaceItemModifier;
 import dev.xkmc.gensokyolegacy.content.ui.quest.QuestTab;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeMenu;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeScreen;
@@ -23,6 +25,8 @@ import dev.xkmc.l2tabs.tabs.inventory.InvTabData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public class GLMisc {
 
@@ -32,6 +36,14 @@ public class GLMisc {
 	 */
 	public static final Val<LootItemConditionType> APPEAL_CONSUMED =
 			LIC.reg("appeal_consumed", () -> new LootItemConditionType(AppealConsumedCondition.CODEC));
+
+	private static final SR<MapCodec<? extends IGlobalLootModifier>> GLM =
+			SR.of(GensokyoLegacy.REG, NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS);
+	/**
+	 * {@code gensokyolegacy:replace_item}, the fishing table's lamprey entry.
+	 */
+	public static final Val<MapCodec<ReplaceItemModifier>> REPLACE_ITEM =
+			GLM.reg("replace_item", () -> ReplaceItemModifier.CODEC);
 
 	public static final MenuEntry<TradeMenu> TRADE = GensokyoLegacy.REGISTRATE.menu("trade",
 			TradeMenu::fromNetwork, () -> TradeScreen::new).register();
