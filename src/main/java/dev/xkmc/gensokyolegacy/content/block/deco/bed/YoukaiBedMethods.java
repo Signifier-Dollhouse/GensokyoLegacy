@@ -15,10 +15,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 
 import javax.annotation.Nullable;
 
-record YoukaiBedMethods() implements FallOnBlockMethod,
+record YoukaiBedMethods() implements FallOnBlockMethod, PathFindBlockMethod,
 		ShapeUpdateBlockMethod, SetPlacedByBlockMethod, CreateBlockStateBlockMethod,
 		DefaultStateBlockMethod, PlacementBlockMethod {
 
@@ -67,6 +68,11 @@ record YoukaiBedMethods() implements FallOnBlockMethod,
 	@Override
 	public boolean fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float v) {
 		return true;
+	}
+
+	@Override
+	public @Nullable Boolean isPathfindable(BlockState state, PathComputationType type) {
+		return false;
 	}
 
 }

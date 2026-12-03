@@ -256,6 +256,11 @@ NeoForge config screen.
 - `ItemInteractionResult` → `InteractionResult`; Forge `ToolAction` replaces
   `ItemAbility`; `isPathfindable` takes 4 arguments; `playerWillDestroy`
   returns `void`.
+- A modular bed must override `isBed` (Forge's default only accepts
+  `BedBlock`, so `getBedOrientation` and `checkBedExists` fail) and no-op
+  `setBedOccupied` (the default writes `BedBlock.OCCUPIED`, absent from the
+  modular state). Non-pathfindable beds use `PathFindBlockMethod` returning
+  `false`.
 
 ## 10. Legacy-targeted libraries
 
