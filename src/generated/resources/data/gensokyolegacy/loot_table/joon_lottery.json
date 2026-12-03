@@ -14,7 +14,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 2
+          "weight": 10
         },
         {
           "type": "minecraft:item",
@@ -26,7 +26,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 8
+          "weight": 20
         },
         {
           "type": "minecraft:item",
@@ -38,7 +38,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 15
+          "weight": 40
         },
         {
           "type": "minecraft:item",
@@ -50,7 +50,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 20
+          "weight": 80
         },
         {
           "type": "minecraft:item",
@@ -62,7 +62,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 30
+          "weight": 350
         },
         {
           "type": "minecraft:item",
@@ -74,7 +74,7 @@
             }
           ],
           "name": "gensokyolegacy:coin",
-          "weight": 25
+          "weight": 500
         }
       ],
       "rolls": 1.0

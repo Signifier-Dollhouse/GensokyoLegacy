@@ -60,6 +60,7 @@ import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
 import dev.xkmc.gensokyolegacy.content.spell.item.*;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.data.loot.GiftBoxLootGen;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
@@ -71,9 +72,7 @@ import dev.xkmc.l2core.util.DCStack;
 import dev.xkmc.l2itemselector.init.data.L2ISTagGen;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -88,7 +87,6 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.SeededContainerLoot;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
@@ -111,9 +109,6 @@ public class GLItems {
 	public static final ItemEntry<CoinItem> COIN;
 	public static final ItemEntry<CoinStackItem> COIN_STACK;
 	public static final ItemEntry<JoonLotteryItem> JOON_LOTTERY;
-	public static final int COIN_STACK_VALUE = 8;
-	public static final ResourceKey<LootTable> JOON_LOTTERY_LOOT =
-			ResourceKey.create(Registries.LOOT_TABLE, GensokyoLegacy.loc("joon_lottery"));
 
 	public static final ItemEntry<Item> HAKUREI_GOHEI;
 
@@ -142,9 +137,6 @@ public class GLItems {
 	public static final ItemEntry<NueTridentItem> NUE_TRIDENT;
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
-
-	public static final ResourceKey<LootTable> GIFT_BOX_LOOT =
-			ResourceKey.create(Registries.LOOT_TABLE, GensokyoLegacy.loc("gift_box"));
 
 	public static final ItemEntry<DrinkGiftItem> TENGU_SAKE, GHOST_SAKE, LUCKY_TEA, ZUN_BEER, GOLDEN_LOTUS_TEA;
 	public static final ItemEntry<GourdItem> IBUKI_GOURD;
@@ -357,7 +349,7 @@ public class GLItems {
 			JOON_LOTTERY = reg.item("joon_lottery", JoonLotteryItem::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/currency/" + ctx.getName())))
 					.tag(GLTagGen.MORICHIKA_OFFERS)
-					.dataMap(GLMeta.MORICHIKA_OFFER.reg(), new MorichikaOfferData(3, 3, 1, 1))
+					.dataMap(GLMeta.MORICHIKA_OFFER.reg(), new MorichikaOfferData(3, 3, 64, 64))
 					.lang("Joon's Lottery Ticket").register();
 		}
 
@@ -560,7 +552,7 @@ public class GLItems {
 
 			// the box rolls its loot table on opening; a zero seed means a fresh roll each time
 			GIFT_BOX = reg.item("gift_box", p -> new GiftBoxItem(p.stacksTo(16).rarity(Rarity.UNCOMMON)
-							.component(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(GIFT_BOX_LOOT, 0L))))
+							.component(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(GiftBoxLootGen.GIFT_BOX_LOOT, 0L))))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/gift/" + ctx.getName())))
 					.lang("Gift Box").register();
 		}

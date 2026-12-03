@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.storage;
 
+import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -115,20 +116,20 @@ public class PendingItemStorage extends BaseSavedData<PendingItemStorage> {
 
 	private static int takeEarnings(ServerPlayer player, int earning) {
 		int left = earning;
-		int stacks = left / GLItems.COIN_STACK_VALUE;
+		int stacks = left / CoinStackItem.COIN_STACK_VALUE;
 		while (stacks > 0) {
 			int n = Math.min(stacks, 64);
 			var give = new ItemStack(GLItems.COIN_STACK.get(), n);
 			player.getInventory().add(give);
 			int delta = n - give.getCount();
 			if (delta <= 0) break;
-			left -= delta * GLItems.COIN_STACK_VALUE;
+			left -= delta * CoinStackItem.COIN_STACK_VALUE;
 			stacks -= n;
 		}
-		if (stacks <= 0 && left % GLItems.COIN_STACK_VALUE > 0) {
-			var give = new ItemStack(GLItems.COIN.get(), left % GLItems.COIN_STACK_VALUE);
+		if (stacks <= 0 && left % CoinStackItem.COIN_STACK_VALUE > 0) {
+			var give = new ItemStack(GLItems.COIN.get(), left % CoinStackItem.COIN_STACK_VALUE);
 			player.getInventory().add(give);
-			left -= left % GLItems.COIN_STACK_VALUE - give.getCount();
+			left -= left % CoinStackItem.COIN_STACK_VALUE - give.getCount();
 		}
 		return left;
 	}

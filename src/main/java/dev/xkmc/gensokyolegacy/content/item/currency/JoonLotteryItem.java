@@ -1,9 +1,11 @@
 package dev.xkmc.gensokyolegacy.content.item.currency;
 
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.data.loot.JoonLotteryLootGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,12 +24,14 @@ public class JoonLotteryItem extends Item {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!(level instanceof ServerLevel server)) return InteractionResultHolder.success(stack);
+		boolean lucky = player.hasEffect(GLEffects.LOOTING) || player.getAttributeValue(Attributes.LUCK) >= 3;
+		var table = lucky ? JoonLotteryLootGen.JOON_LOTTERY_LOOT_LUCKY : JoonLotteryLootGen.JOON_LOTTERY_LOOT;
 		var params = new LootParams.Builder(server)
 				.withParameter(LootContextParams.ORIGIN, player.position())
 				.withParameter(LootContextParams.THIS_ENTITY, player)
 				.create(LootContextParamSets.GIFT);
 		var items = server.getServer().reloadableRegistries()
-				.getLootTable(GLItems.JOON_LOTTERY_LOOT).getRandomItems(params);
+				.getLootTable(table).getRandomItems(params);
 		if (items.isEmpty()) return InteractionResultHolder.pass(stack);
 		ItemStack reward = items.getFirst();
 		if (stack.getCount() == 1) return InteractionResultHolder.success(reward);
