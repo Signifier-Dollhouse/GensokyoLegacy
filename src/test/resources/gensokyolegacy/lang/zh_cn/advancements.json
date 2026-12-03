@@ -14,6 +14,14 @@
 					"title": "雾雨之家",
 					"description": "进入魔法森林中的魔理沙之家"
 				},
+				"enter_mystia_house": {
+					"title": "米斯蒂亚的家",
+					"description": "拜访樱花森林中米斯蒂亚的家"
+				},
+				"obtain_mystia_fishing_rod": {
+					"title": "夜雀钓竿",
+					"description": "获得夜雀钓竿"
+				},
 				"enter_morichika_shop": {
 					"title": "香霖堂",
 					"description": "进入魔法森林中的香霖堂"
@@ -78,6 +86,14 @@
 					"title": "迷你八卦炉【修复】",
 					"description": "让魔理沙修复你的迷你八卦炉"
 				},
+				"obtain_nitori_wrench": {
+					"title": "河童扳手",
+					"description": "获得河童扳手"
+				},
+				"obtain_water_pistol": {
+					"title": "水枪",
+					"description": "获得一把水枪"
+				},
 				"obtain_strange_glasses": {
 					"title": "奇怪的眼镜",
 					"description": "获得奇怪的眼镜"
@@ -97,6 +113,26 @@
 				"obtain_mermaid_pearl": {
 					"title": "人鱼珍珠",
 					"description": "获得人鱼珍珠"
+				},
+				"joon_lottery_win": {
+					"title": "中头奖啦！",
+					"description": "从女苑彩票中赢得64枚硬币"
+				},
+				"party": {
+					"title": "小小聚会",
+					"description": "举办一场聚会"
+				},
+				"grand_banquet": {
+					"title": "盛大宴会",
+					"description": "举办一场有8位以上角色参加的聚会"
+				},
+				"never_ending_festival": {
+					"title": "永无止境的宴会",
+					"description": "在单场聚会中消耗10000点吸引力"
+				},
+				"party_with_mystia": {
+					"title": "米斯蒂娅的宴席",
+					"description": "在米斯蒂娅的帮助下举办一场聚会"
 				},
 				"obtain_iron_dagger": {
 					"title": "铁匕首",

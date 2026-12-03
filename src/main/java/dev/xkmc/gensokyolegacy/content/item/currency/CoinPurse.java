@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Coin arithmetic shared by the shelf and the trade menu: a coin stack is worth
- * {@link GLItems#COIN_STACK_VALUE} coins and is split only when loose coins cannot cover a cost.
+ * {@link CoinStackItem#COIN_STACK_VALUE} coins and is split only when loose coins cannot cover a cost.
  */
 public final class CoinPurse {
 
@@ -22,7 +22,7 @@ public final class CoinPurse {
 		int ans = 0;
 		for (var stack : player.getInventory().items) {
 			if (stack.is(GLItems.COIN)) ans += stack.getCount();
-			else if (stack.is(GLItems.COIN_STACK)) ans += stack.getCount() * GLItems.COIN_STACK_VALUE;
+			else if (stack.is(GLItems.COIN_STACK)) ans += stack.getCount() * CoinStackItem.COIN_STACK_VALUE;
 		}
 		return ans;
 	}
@@ -31,7 +31,7 @@ public final class CoinPurse {
 	public static int money(Player player) {
 		int ans = 0;
 		for (var stack : player.getInventory().items) {
-			if (stack.is(GLItems.COIN_STACK)) ans += stack.getCount() * GLItems.COIN_STACK_VALUE;
+			if (stack.is(GLItems.COIN_STACK)) ans += stack.getCount() * CoinStackItem.COIN_STACK_VALUE;
 			else if (stack.is(GLTagGen.CURRENCY)) ans += stack.getCount();
 		}
 		return ans;
@@ -42,7 +42,7 @@ public final class CoinPurse {
 		List<ItemStack> ans = new ArrayList<>();
 		for (var stack : player.getInventory().items) {
 			if (stack.is(GLItems.COIN_STACK))
-				ans.add(new ItemStack(GLItems.COIN.get(), stack.getCount() * GLItems.COIN_STACK_VALUE));
+				ans.add(new ItemStack(GLItems.COIN.get(), stack.getCount() * CoinStackItem.COIN_STACK_VALUE));
 			else ans.add(stack);
 		}
 		return ans;
@@ -60,14 +60,14 @@ public final class CoinPurse {
 			if (stack.is(GLItems.COIN)) loose += stack.getCount();
 		int need = cost - loose;
 		if (need <= 0) return;
-		int stacks = (need + GLItems.COIN_STACK_VALUE - 1) / GLItems.COIN_STACK_VALUE;
+		int stacks = (need + CoinStackItem.COIN_STACK_VALUE - 1) / CoinStackItem.COIN_STACK_VALUE;
 		for (var stack : player.getInventory().items) {
 			if (stacks <= 0) break;
 			if (stack.is(GLItems.COIN_STACK)) {
 				int remove = Math.min(stacks, stack.getCount());
 				stack.shrink(remove);
 				stacks -= remove;
-				give(player, remove * GLItems.COIN_STACK_VALUE);
+				give(player, remove * CoinStackItem.COIN_STACK_VALUE);
 			}
 		}
 	}
@@ -96,10 +96,10 @@ public final class CoinPurse {
 		for (var stack : inventory.items) {
 			if (left <= 0) break;
 			if (stack.is(GLItems.COIN_STACK)) {
-				int remove = Math.min((left + GLItems.COIN_STACK_VALUE - 1) / GLItems.COIN_STACK_VALUE,
+				int remove = Math.min((left + CoinStackItem.COIN_STACK_VALUE - 1) / CoinStackItem.COIN_STACK_VALUE,
 						stack.getCount());
 				stack.shrink(remove);
-				int gained = remove * GLItems.COIN_STACK_VALUE;
+				int gained = remove * CoinStackItem.COIN_STACK_VALUE;
 				int paid = Math.min(left, gained);
 				left -= paid;
 				give(player, gained - paid);

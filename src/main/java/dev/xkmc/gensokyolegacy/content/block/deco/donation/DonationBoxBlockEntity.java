@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.index.StructureKey;
 import dev.xkmc.gensokyolegacy.content.block.base.IDebugInfoBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.base.LocatedBlockEntity;
 import dev.xkmc.gensokyolegacy.content.client.debug.BlockInfoToClient;
+import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -118,11 +119,11 @@ public class DonationBoxBlockEntity extends LocatedBlockEntity implements IDebug
 	}
 
 	/**
-	 * Coins in one item: a plain coin is one, a coin stack is {@link GLItems#COIN_STACK_VALUE}.
+	 * Coins in one item: a plain coin is one, a coin stack is {@link CoinStackItem#COIN_STACK_VALUE}.
 	 */
 	public static int coinsOf(ItemStack stack) {
 		if (stack.is(GLItems.COIN)) return 1;
-		if (stack.is(GLItems.COIN_STACK)) return GLItems.COIN_STACK_VALUE;
+		if (stack.is(GLItems.COIN_STACK)) return CoinStackItem.COIN_STACK_VALUE;
 		return 0;
 	}
 

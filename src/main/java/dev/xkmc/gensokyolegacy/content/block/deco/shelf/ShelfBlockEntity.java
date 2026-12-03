@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.block.deco.shelf;
 
 import dev.xkmc.gensokyolegacy.content.attachment.storage.PendingItemStorage;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinPurse;
+import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2core.base.tile.BaseBlockEntity;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
@@ -61,7 +62,7 @@ public class ShelfBlockEntity extends BaseBlockEntity {
 			}
 			if (held.is(GLItems.COIN_STACK)) {
 				if (!level.isClientSide()) {
-					cost = held.getCount() * GLItems.COIN_STACK_VALUE;
+					cost = held.getCount() * CoinStackItem.COIN_STACK_VALUE;
 					notifyTile();
 				}
 				return true;
@@ -98,8 +99,8 @@ public class ShelfBlockEntity extends BaseBlockEntity {
 	 */
 	public boolean withdraw(Player player) {
 		if (earning <= 0) return false;
-		int stacks = earning / GLItems.COIN_STACK_VALUE;
-		int rest = earning % GLItems.COIN_STACK_VALUE;
+		int stacks = earning / CoinStackItem.COIN_STACK_VALUE;
+		int rest = earning % CoinStackItem.COIN_STACK_VALUE;
 		earning = 0;
 		while (stacks > 0) {
 			int n = Math.min(stacks, 64);
@@ -151,8 +152,8 @@ public class ShelfBlockEntity extends BaseBlockEntity {
 	}
 
 	private void dropEarnings(ServerLevel level, BlockPos pos) {
-		int stacks = earning / GLItems.COIN_STACK_VALUE;
-		int rest = earning % GLItems.COIN_STACK_VALUE;
+		int stacks = earning / CoinStackItem.COIN_STACK_VALUE;
+		int rest = earning % CoinStackItem.COIN_STACK_VALUE;
 		while (stacks > 0) {
 			int n = Math.min(stacks, 64);
 			stacks -= n;

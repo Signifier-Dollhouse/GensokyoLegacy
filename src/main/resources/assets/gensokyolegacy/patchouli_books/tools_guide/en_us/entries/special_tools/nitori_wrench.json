@@ -1,0 +1,19 @@
+{
+  "name": "Nitori's Wrench",
+  "icon": "gensokyolegacy:nitori_wrench",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_nitori_wrench",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:nitori_wrench",
+      "title": "Kappa Engineering",
+      "text": "A 64-durability repair tool. Right-click a dropped tool or piece of armor to restore 25% of its maximum durability; each repair costs one durability. It works on any gear whose repair material includes an ingot, plus tridents, maces, shields and fishing rods."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Anvils too$()$(br)Right-click a chipped anvil to turn it back into a normal anvil, or a damaged one back into a chipped one, at 8 durability each."
+    }
+  ]
+}

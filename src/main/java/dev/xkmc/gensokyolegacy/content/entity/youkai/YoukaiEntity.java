@@ -8,8 +8,6 @@ import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
 import dev.xkmc.gensokyolegacy.content.entity.foundation.SyncedDataTypes;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.*;
 import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
-import dev.xkmc.gensokyolegacy.content.particle.StunParticleOptions;
-import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2core.base.entity.SyncedData;
@@ -282,10 +280,7 @@ public abstract class YoukaiEntity extends DamageClampEntity implements
 		super.tickEffects();
 		// vanilla calls this from baseTick on both sides; the gate is what makes tickClient
 		// mean it, matching tickServer, which is server-only through isEffectiveAi()
-		if (!level().isClientSide()) {
-			setFlag(YoukaiFlags.STUNNED, hasEffect(GLEffects.STUN));
-			return;
-		}
+		if (!level().isClientSide()) return;
 		for (var e : modules) {
 			e.tickClient();
 		}
@@ -301,15 +296,10 @@ public abstract class YoukaiEntity extends DamageClampEntity implements
 	}
 
 	/**
-	 * The stun stars and the anger mark. Emitted here rather than from the client tick because the
-	 * particle engine ticks after the entity tick, so a one-tick lifetime still draws one frame.
+	 * The anger mark. Emitted here rather than from the client tick because the particle engine
+	 * ticks after the entity tick, so a one-tick lifetime still draws one frame.
 	 */
 	private void tickOverheadParticles() {
-		if (getFlag(YoukaiFlags.STUNNED)) {
-			for (int i = 0; i < 3; i++) {
-				addOverheadParticle(new StunParticleOptions(getId(), i));
-			}
-		}
 		if (isAggressive()) {
 			addOverheadParticle(new AngryParticleOptions(getId()));
 		}

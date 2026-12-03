@@ -1,8 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -11,23 +9,24 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Three stars orbit the stunned character's head, evenly spaced and facing the camera.
- * Emitted from the entity tick, so the engine ticks it once before the frame draws it, then removes it.
+ * Emitted by {@code StunEffect}'s render hook, so the engine ticks it once before the frame draws it, then removes it.
  */
 public class StunParticle extends TextureSheetParticle {
 
 	private static final double TURN_PER_TICK = Math.PI * 2 / 40;
 	private static final double PHASE_STEP = Math.PI * 2 / 3;
 
-	private final YoukaiEntity owner;
+	private final LivingEntity owner;
 	private final int index;
 
-	private StunParticle(ClientLevel level, YoukaiEntity owner, int index, SpriteSet sprites) {
+	private StunParticle(ClientLevel level, LivingEntity owner, int index, SpriteSet sprites) {
 		super(level, owner.getX(), owner.getY() + owner.getBbHeight() + 0.3, owner.getZ());
 		this.owner = owner;
 		this.index = index;
@@ -39,7 +38,7 @@ public class StunParticle extends TextureSheetParticle {
 
 	@Override
 	public void render(VertexConsumer buffer, Camera camera, float partialTick) {
-		if (!owner.isAlive() || owner.isInvisible() || !owner.getFlag(YoukaiFlags.STUNNED)) return;
+		if (!owner.isAlive() || owner.isInvisible()) return;
 		var relative = position(partialTick).subtract(camera.getPosition());
 		renderRotatedQuad(buffer, camera.rotation(), (float) relative.x, (float) relative.y,
 				(float) relative.z, partialTick);
@@ -79,7 +78,7 @@ public class StunParticle extends TextureSheetParticle {
 		@Override
 		public @Nullable Particle createParticle(StunParticleOptions options, ClientLevel level,
 				double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-			if (!(level.getEntity(options.entityId()) instanceof YoukaiEntity owner)) return null;
+			if (!(level.getEntity(options.entityId()) instanceof LivingEntity owner)) return null;
 			return new StunParticle(level, owner, options.index(), sprites);
 		}
 	}

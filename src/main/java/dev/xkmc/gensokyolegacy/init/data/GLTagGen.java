@@ -4,14 +4,17 @@ import com.tterrag.registrate.providers.RegistrateItemTagsProvider;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
+import dev.xkmc.l2core.init.L2TagGen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -53,6 +56,18 @@ public class GLTagGen {
 	 * fishing table, which are not in {@link ItemTags#FISHES}.
 	 */
 	public static final TagKey<Item> MYSTIA_FISHING_ROD_VALID = item("mystia_fishing_rod_valid");
+
+	/**
+	 * Raw lamprey Mystia buys: ours plus Youkai's Feasts' and the older Youkai's Homecoming's.
+	 */
+	public static final TagKey<Item> LAMPREY = item("lamprey");
+
+	private static final TagKey<Item> RAW_EEL = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("c", "foods/raw_eel"));
+	private static final TagKey<Item> FORGE_RAW_EEL = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("forge", "raw_fishes/eel"));
+	private static final TagKey<Item> DIET_PROTEINS = TagKey.create(Registries.ITEM,
+			ResourceLocation.fromNamespaceAndPath("diet", "proteins"));
 
 	/**
 	 * The gifts among {@link #MORICHIKA_OFFERS}: what the gift box can contain.
@@ -195,6 +210,13 @@ public class GLTagGen {
 		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "crab"))
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "crab"));
+		pvd.addTag(ItemTags.FISHES).add(GLItems.LAMPREY.get());
+		pvd.addTag(RAW_EEL).add(GLItems.LAMPREY.get());
+		pvd.addTag(FORGE_RAW_EEL).add(GLItems.LAMPREY.get());
+		pvd.addTag(DIET_PROTEINS).add(GLItems.LAMPREY.get());
+		pvd.addTag(LAMPREY).add(GLItems.LAMPREY.get())
+				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "raw_lamprey"))
+				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "raw_lamprey"));
 		addTiles(pvd, TILE_VARIANTS_ITEM);
 		// the debug and spell-card items are tagged on the items themselves; everything else arrives by whole tags
 		pvd.addTag(WEBSITE_HIDDEN).addTag(DEBUG_ITEMS).addTag(SPELL_CARD);
@@ -213,6 +235,10 @@ public class GLTagGen {
 		pvd.addTag(YOUKAI_IGNORE).add(EntityType.ENDER_DRAGON);
 
 		pvd.addTag(UMBRELLA_CAPTURE_BLACKLIST).addTag(Tags.EntityTypes.BOSSES).add(EntityType.WARDEN);
+	}
+
+	public static void onEffectTagGen(RegistrateTagsProvider.IntrinsicImpl<MobEffect> pvd) {
+		pvd.addTag(L2TagGen.TRACKED_EFFECTS).add(GLEffects.STUN.get());
 	}
 
 	public static TagKey<Item> item(String id) {

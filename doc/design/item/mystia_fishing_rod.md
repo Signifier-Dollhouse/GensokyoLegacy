@@ -17,8 +17,12 @@ is all vanilla fish.
 
 The tag is `#minecraft:fishes` plus the crabs that Youkai's Feasts injects into the full table
 (`youkaisfeasts:crab`, and `youkaishomecoming:crab` for the older mod id); the `raw_lamprey` it
-injects is already in `#minecraft:fishes`. Rerolling the full table rather than reading `fishing/fish`
-directly is what lets those modded fish appear: their loot modifiers run on every reroll.
+injects is already in `#minecraft:fishes`, and so is our own `lamprey`. Rerolling the full table
+rather than reading `fishing/fish` directly is what lets those modded fish appear: their loot
+modifiers run on every reroll.
+
+Our `lamprey` is injected by its own modifier only when Youkai's Feasts and Youkai's Homecoming are
+absent; see `lamprey.md`.
 
 ## Bite time
 
