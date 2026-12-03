@@ -11,6 +11,7 @@ import dev.xkmc.gensokyolegacy.content.rpg.reward.ExpReward;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.LootTableReward;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ReputationReward;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeSpeech;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.compat.l2lib.DatapackReg;
 import dev.xkmc.gensokyolegacy.compat.l2lib.CdcVal;
@@ -25,6 +26,7 @@ public class CodecRegistry {
 		public static final ResourceKey<Registry<DialogStarter>> STARTER = ResourceKey.createRegistryKey(GensokyoLegacy.loc("dialog_starter"));
 		public static final ResourceKey<Registry<Quest>> QUEST = ResourceKey.createRegistryKey(GensokyoLegacy.loc("quest"));
 		public static final ResourceKey<Registry<TradeOffer>> TRADE = ResourceKey.createRegistryKey(GensokyoLegacy.loc("trade"));
+		public static final ResourceKey<Registry<TradeSpeech>> TRADE_SPEECH = ResourceKey.createRegistryKey(GensokyoLegacy.loc("trade_speech"));
 
 	}
 
@@ -38,6 +40,7 @@ public class CodecRegistry {
 	public static final DatapackReg<DialogStarter> STARTER = GensokyoLegacy.REG.dataReg("dialog_starter", DialogStarter.CODEC);
 	public static final DatapackReg<Quest> QUEST = GensokyoLegacy.REG.dataReg("quest", Quest.CODEC);
 	public static final DatapackReg<TradeOffer> TRADE = GensokyoLegacy.REG.dataReg("trade", TradeOffer.CODEC);
+	public static final DatapackReg<TradeSpeech> TRADE_SPEECH = GensokyoLegacy.REG.dataReg("trade_speech", TradeSpeech.CODEC);
 
 	public static final CdcVal<SimpleDialogOption> SIMPLE_OPTION = OPTION.reg("simple", SimpleDialogOption.CODEC);
 	public static final CdcVal<GroupDialogOption> GROUP_OPTION = OPTION.reg("group", GroupDialogOption.CODEC);

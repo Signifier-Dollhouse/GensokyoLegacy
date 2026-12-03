@@ -20,6 +20,7 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
+import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveMode;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveModel;
@@ -102,7 +103,9 @@ public class GLItems {
 
 	public static final ItemEntry<CoinItem> COIN;
 	public static final ItemEntry<CoinStackItem> COIN_STACK;
+	public static final ItemEntry<JoonLotteryItem> JOON_LOTTERY;
 	public static final int COIN_STACK_VALUE = 8;
+	public static final ResourceLocation JOON_LOTTERY_LOOT = GensokyoLegacy.loc("joon_lottery");
 
 	public static final ItemEntry<Item> HAKUREI_GOHEI;
 
@@ -338,6 +341,10 @@ public class GLItems {
 			COIN_STACK = reg.item("coin_stack", CoinStackItem::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/currency/" + ctx.getName())))
 					.lang("Coin Stack").register();
+			JOON_LOTTERY = reg.item("joon_lottery", JoonLotteryItem::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/currency/" + ctx.getName())))
+					.tag(GLTagGen.MORICHIKA_OFFERS)
+					.lang("Joon's Lottery Ticket").register();
 		}
 
 		// ingredients
@@ -632,6 +639,7 @@ public class GLItems {
 			GLItemDataMaps.add(GHOST_DANGO, new GiftItemData(10, 1000, GiftType.FOOD), null);
 			GLItemDataMaps.add(GHOST_SAKE, new GiftItemData(5, 1000, GiftType.ALCOHOL), new MorichikaOfferData(5, 10, 3, 6));
 			GLItemDataMaps.add(GOLDEN_LOTUS_TEA, new GiftItemData(4, 1000, GiftType.DRINK), null);
+			GLItemDataMaps.add(JOON_LOTTERY, null, new MorichikaOfferData(3, 3, 1, 1));
 			GLItemDataMaps.add(KAPPA_BENTO, new GiftItemData(4, 1000, GiftType.FOOD), null);
 			GLItemDataMaps.add(LUCKY_TEA, new GiftItemData(4, 1000, GiftType.DRINK), null);
 			GLItemDataMaps.add(MAGIC_BOOK, new GiftItemData(6, 1000, GiftType.BOOK), new MorichikaOfferData(12, 24, 1, 1));

@@ -5,6 +5,7 @@ import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.content.rpg.core.IngredientEntry;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.OfferKind;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeSpeech;
 import dev.xkmc.gensokyolegacy.content.ui.util.SpriteButton;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
@@ -13,20 +14,29 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.util.GuiSprites;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.ItemDecoratorHandler;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -81,11 +91,16 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 	private static final int MONEY_Y = 76;
 	private static final int MONEY_W = 13;
 	private static final int MONEY_H = 7;
+	private static final int SHAKE_MILLIS = 300;
+	private static final int PICKUP_TICKS = 5;
 
 	private static final OfferKind[] KINDS = OfferKind.values();
 
 	private final SpriteButton[] filterButtons = new SpriteButton[KINDS.length];
 	private Button prevButton, nextButton;
+	private final TradeSpeechBubble speechBubble = new TradeSpeechBubble();
+	private final Map<ResourceLocation, Long> shakingOffers = new HashMap<>();
+	private final Map<ResourceLocation, Integer> poppingOffers = new HashMap<>();
 
 	public TradeScreen(TradeMenu cont, Inventory plInv, Component title) {
 		super(cont, plInv, title);
@@ -127,8 +142,34 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float pt) {
+		updateFeedback();
 		super.render(g, mx, my, pt);
+		ResourceLocation hoveredOffer = null;
+		if (menu.getCarried().isEmpty() && hoveredSlot instanceof TradeSlot ts && ts.hasItem())
+			hoveredOffer = GLItems.DC_OFFER.get(ts.getItem());
+		speechBubble.render(g, font, menu, hoveredOffer, leftPos, topPos, height);
 		renderTooltip(g, mx, my);
+	}
+
+	private void updateFeedback() {
+		long now = Util.getMillis();
+		shakingOffers.entrySet().removeIf(entry -> now - entry.getValue() >= SHAKE_MILLIS);
+		poppingOffers.entrySet().removeIf(entry -> menu.player.tickCount >= entry.getValue());
+		var feedback = menu.takeFeedback();
+		while (feedback != null) {
+			speechBubble.showFeedback(menu, feedback.offer(), feedback.outcome());
+			if (feedback.outcome() == TradeSpeech.Trigger.SUCCESS) {
+				menu.player.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.2F);
+				shakingOffers.remove(feedback.offer());
+				var offer = CodecRegistry.TRADE.get(menu.player.level().registryAccess(), feedback.offer());
+				if (offer != null && offer.value().kind() == OfferKind.TRADE)
+					poppingOffers.put(feedback.offer(), menu.player.tickCount + PICKUP_TICKS);
+			} else {
+				poppingOffers.remove(feedback.offer());
+				shakingOffers.put(feedback.offer(), now);
+			}
+			feedback = menu.takeFeedback();
+		}
 	}
 
 	@Override
@@ -160,11 +201,6 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 			int x = ts.x - 6;
 			int y = ts.y + 17;
 			GuiSprites.blit(g, tag(kind), x, y, 27, 12);
-			if (kind == OfferKind.BUYING && ts.getItem().getCount() != 1) {
-				String s = String.valueOf(ts.getItem().getCount());
-				g.drawString(font, s, ts.x + 19 - 2 - font.width(s), ts.y + 6 + 3,
-						offer.value().canTrade(menu.player) ? 0x55FF55 : 0xFF5555, true);
-			}
 			var price = price(offer.value());
 			if (price.isEmpty()) continue;
 			var text = Component.literal("¥" + price.getCount());
@@ -223,6 +259,86 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 			return;
 		}
 		super.slotClicked(slot, slotId, mouseButton, clickType);
+	}
+
+	/**
+	 * Draws a trade slot in place of the vanilla slot, which private {@code renderSlot} cannot override.
+	 */
+	public void renderTradeSlot(GuiGraphics g, Slot slot) {
+		ItemStack stack = slot.getItem();
+		g.pose().pushPose();
+		g.pose().translate(0.0F, 0.0F, 100.0F);
+		if (!stack.isEmpty()) {
+			var started = shakingOffers.get(GLItems.DC_OFFER.get(stack));
+			if (started != null) {
+				float progress = (Util.getMillis() - started) / (float) SHAKE_MILLIS;
+				if (progress >= 0 && progress < 1)
+					g.pose().translate(Math.sin(progress * Math.PI * 6) * 1.5 * (1 - progress), 0, 0);
+			}
+			renderOfferIcon(g, stack, slot);
+			var offer = getBuyingOffer(slot);
+			if (offer != null) {
+				renderBuyingDecorations(g, stack, slot, offer.value().canTrade(menu.player));
+			} else {
+				g.renderItemDecorations(font, stack, slot.x, slot.y);
+			}
+		}
+		g.pose().popPose();
+	}
+
+	private void renderOfferIcon(GuiGraphics g, ItemStack stack, Slot slot) {
+		g.pose().pushPose();
+		var until = poppingOffers.get(GLItems.DC_OFFER.get(stack));
+		if (until != null) {
+			int remaining = until - menu.player.tickCount;
+			if (remaining > 0) {
+				float stretch = 1 + remaining / (float) PICKUP_TICKS;
+				g.pose().translate(slot.x + 8, slot.y + 12, 0);
+				g.pose().scale(1 / stretch, (stretch + 1) / 2, 1);
+				g.pose().translate(-slot.x - 8, -slot.y - 12, 0);
+			}
+		}
+		int seed = slot.x + slot.y * imageWidth;
+		g.renderItem(stack, slot.x, slot.y, seed);
+		g.pose().popPose();
+	}
+
+	@Nullable
+	private Holder<TradeOffer> getBuyingOffer(Slot slot) {
+		var offerId = GLItems.DC_OFFER.get(slot.getItem());
+		if (offerId == null) return null;
+		var offer = CodecRegistry.TRADE.get(menu.player.level().registryAccess(), offerId);
+		if (offer == null || offer.value().kind() != OfferKind.BUYING) return null;
+		return offer;
+	}
+
+	private void renderBuyingDecorations(GuiGraphics g, ItemStack stack, Slot slot, boolean enough) {
+		int x = slot.x, y = slot.y;
+		g.pose().pushPose();
+		if (stack.getCount() != 1) {
+			String s = String.valueOf(stack.getCount());
+			g.pose().translate(0.0F, 0.0F, 200.0F);
+			g.drawString(font, s, x + 19 - 2 - font.width(s), y + 6 + 3,
+					enough ? 0x55FF55 : 0xFF5555, true);
+		}
+		if (stack.isBarVisible()) {
+			int l = stack.getBarWidth();
+			int i = stack.getBarColor();
+			int j = x + 2;
+			int k = y + 13;
+			g.fill(RenderType.guiOverlay(), j, k, j + 13, k + 2, -16777216);
+			g.fill(RenderType.guiOverlay(), j, k, j + l, k + 1, i | 0xFF000000);
+		}
+		LocalPlayer localplayer = this.minecraft.player;
+		float f = localplayer == null ? 0.0F :
+				localplayer.getCooldowns().getCooldownPercent(stack.getItem(), minecraft.getFrameTime());
+		if (f > 0.0F) {
+			int i1 = y + Mth.floor(16.0F * (1.0F - f));
+			int j1 = i1 + Mth.ceil(16.0F * f);
+			g.fill(RenderType.guiOverlay(), x, i1, x + 16, j1, Integer.MAX_VALUE);
+		}
+		g.pose().popPose();
+		ItemDecoratorHandler.of(stack).render(g, font, stack, x, y);
 	}
 
 	protected boolean click(int btn) {

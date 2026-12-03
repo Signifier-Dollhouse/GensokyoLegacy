@@ -66,6 +66,7 @@ public class GLPackets {
 				.toClient(QuestStatusToClient.class)
 				.toClient(QuestLootToClient.class)
 				.toClient(TradeStatusToClient.class)
+				.toClient(TradeFeedbackToClient.class)
 				.toClient(FirstDialogToClient.class)
 				.toClient(SimpleDialogToClient.class)
 				.toClient(DialogCloseToClient.class)

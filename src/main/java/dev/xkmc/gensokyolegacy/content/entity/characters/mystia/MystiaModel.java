@@ -22,11 +22,11 @@ public class MystiaModel extends HeadBoneGeoModel<MystiaEntity> {
 
 	/**
 	 * The work sheet is the same rig in her stall apron; purely cosmetic, and swapped with the trade
-	 * state and with the helper activity's catering outfit.
+	 * state, the whole of her hired party duty, and the work exit.
 	 */
 	@Override
 	public ResourceLocation getTextureResource(MystiaEntity animatable) {
-		return animatable.isWorking() || animatable.isHelping() ? workTexture : texture;
+		return animatable.wearsWorkOutfit() ? workTexture : texture;
 	}
 
 	@Override

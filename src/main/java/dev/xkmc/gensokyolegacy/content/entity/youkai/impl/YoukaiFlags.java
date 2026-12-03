@@ -30,9 +30,16 @@ public enum YoukaiFlags {
 	 * Standing at a trade menu. Synced because the shop loop is a client-side state.
 	 */
 	TRADING,
+	/** Stun is synced because other entities' active effect maps remain on the server. */
+	STUNNED,
 	/**
-	 * Mystia is catering a party. Synced because the renderer swaps her work outfit on the client,
-	 * which cannot read the brain's {@code PARTY_HELPER} activity.
+	 * Mystia is working at her grill. Synced because the work clip is a client-side state.
 	 */
-	HELPING
+	HELPING,
+	/**
+	 * Mystia is on hired party duty, from the walk in to the walk out. Synced because the renderer
+	 * keeps her work outfit on for the whole job, and the client cannot read the brain's
+	 * {@code PARTY_HELPER} activity.
+	 */
+	CATERING
 }
