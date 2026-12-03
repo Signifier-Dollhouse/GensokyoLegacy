@@ -8,7 +8,6 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.VisitModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
-import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.util.BrainUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -546,7 +545,8 @@ public class PartyContext {
 	private BlockPos pickDestination() {
 		var table = party.table();
 		if (table == null) return null;
-		if (party.origin() == PartyModule.Origin.SUMMONED) return walkOut(table);
+		if (party.origin() == PartyModule.Origin.SUMMONED)
+			return PartySend.walkOut(level, table, entity.getRandom());
 		var key = party.originKey();
 		if (key == null || !level.dimension().equals(key.getDim())) return null;
 		// a visit whose window has closed: she is leaving the party, not going home from
@@ -560,33 +560,4 @@ public class PartyContext {
 		return center == null ? key.pos() : center;
 	}
 
-	/**
-	 * Somewhere a summoned guest walks off to before she is put away — far, because that is how
-	 * far the host sees her go. Checked twice, on the roll and on the ground found for it: a
-	 * search outward from a too-close roll can return a neighbouring block.
-	 *
-	 * @return somewhere to walk to, or null when nothing that far out is walkable
-	 */
-	@Nullable
-	private BlockPos walkOut(BlockPos table) {
-		int min = GLModConfig.SERVER.partyGuestRadius.get() + 12;
-		int max = min + PartyTasks.WALK_OUT_SPREAD;
-		var random = entity.getRandom();
-		for (int attempt = 0; attempt < PartyTasks.WALK_OUT_TRIES; attempt++) {
-			var spot = new BlockPos(table.getX() + random.nextInt(-max, max + 1),
-					table.getY(), table.getZ() + random.nextInt(-max, max + 1));
-			if (!farEnough(spot, table, min)) continue;
-			var away = PartySend.freeSpaceNear(level, spot, 4);
-			if (away == null) continue;
-			var dest = BlockPos.containing(away);
-			if (farEnough(dest, table, min)) return dest;
-		}
-		return null;
-	}
-
-	private static boolean farEnough(BlockPos dest, BlockPos table, int min) {
-		long dx = (long) dest.getX() - table.getX();
-		long dz = (long) dest.getZ() - table.getZ();
-		return dx * dx + dz * dz >= (long) min * min;
-	}
 }

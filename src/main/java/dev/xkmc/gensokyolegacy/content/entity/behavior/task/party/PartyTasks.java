@@ -82,16 +82,6 @@ public final class PartyTasks {
 	public static final int LEAVE_TIMEOUT = 200;
 
 	/**
-	 * How far past the guest floor a departing guest is sent, as a band on top of it.
-	 */
-	public static final int WALK_OUT_SPREAD = 32;
-
-	/**
-	 * How many places are rolled before giving up on somewhere to walk off to.
-	 */
-	public static final int WALK_OUT_TRIES = 8;
-
-	/**
 	 * Looser than a dish or a chair: she is walking away, not picking anything up.
 	 */
 	public static final double DEPART_REACH = 2;

@@ -2,10 +2,15 @@ package dev.xkmc.gensokyolegacy.content.ui.trade;
 
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.TalkModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.content.rpg.core.ServerCharacterDialogManager;
+import dev.xkmc.gensokyolegacy.content.rpg.network.TradeFeedbackToClient;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.OfferKind;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
+import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeSpeech;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import net.minecraft.core.Holder;
@@ -21,6 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.List;
 
 /**
@@ -31,7 +37,6 @@ import java.util.List;
  */
 public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalkMenu {
 
-	private static final int FILTER_ALL = 0;
 	public static final int PAGE_PREV = -1;
 	public static final int PAGE_NEXT = -2;
 	private static final int FILTER_BASE = -3;
@@ -62,10 +67,11 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 	}
 
 	private final TradeSlot[] slots = new TradeSlot[15];
+	private final ArrayDeque<TradeFeedbackToClient> feedback = new ArrayDeque<>();
 
 	private final DataSlot page;
 	private final DataSlot maxPage;
-	/** 0 = all kinds, otherwise {@code OfferKind.ordinal() + 1}. */
+	/** Selected {@code OfferKind.ordinal()}. */
 	private final DataSlot filter;
 	/** One bit per {@code OfferKind.ordinal()}, set when at least one matching offer exists. */
 	private final DataSlot available;
@@ -77,6 +83,7 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		page = addDataSlot(DataSlot.standalone());
 		maxPage = addDataSlot(DataSlot.standalone());
 		filter = addDataSlot(DataSlot.standalone());
+		filter.set(OfferKind.TRADE.ordinal());
 		available = addDataSlot(DataSlot.standalone());
 		available.set((1 << OfferKind.values().length) - 1);
 		bindPlayerInventory(player.getInventory(), 47, 157);
@@ -92,13 +99,8 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		int avail = 0;
 		for (var offer : all) avail |= bit(offer.value().kind());
 		available.set(avail);
-		OfferKind selected = getFilter();
-		if (selected != null && (avail & bit(selected)) == 0) {
-			filter.set(FILTER_ALL);
-			selected = null;
-		}
-		final OfferKind kind = selected;
-		var list = kind == null ? all : all.stream().filter(e -> e.value().kind() == kind).toList();
+		OfferKind kind = getFilter();
+		var list = all.stream().filter(e -> e.value().kind() == kind).toList();
 		maxPage.set(Math.max(1, (list.size() + 14) / 15));
 		if (page.get() >= maxPage.get()) page.set(maxPage.get() - 1);
 		for (int i = 0; i < 15; i++) {
@@ -138,6 +140,14 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 	}
 
 	@Override
+	public void removed(Player player) {
+		super.removed(player);
+		if (player.level().isClientSide() || character == null) return;
+		character.setFlag(YoukaiFlags.TRADING, false);
+		YoukaiAnim.SHOP_END.play(character);
+	}
+
+	@Override
 	public boolean clickMenuButton(Player pl, int id) {
 		if (id == PAGE_PREV || id == PAGE_NEXT) {
 			int target = page.get() + (id == PAGE_PREV ? -1 : 1);
@@ -151,9 +161,9 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		int index = FILTER_BASE - id;
 		if (index >= 0 && index < OfferKind.values().length) {
 			OfferKind kind = OfferKind.values()[index];
-			if (!isAvailable(kind)) return false;
+			if (getFilter() == kind || !isAvailable(kind)) return false;
 			if (pl instanceof ServerPlayer) {
-				filter.set(getFilter() == kind ? FILTER_ALL : kind.ordinal() + 1);
+				filter.set(kind.ordinal());
 				page.set(0);
 				refreshOffers();
 			}
@@ -166,18 +176,27 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		if (offerId == null) return false;
 		var offer = CodecRegistry.TRADE.get(pl.level().registryAccess(), offerId);
 		if (offer == null) return false;
-		if (GLMeta.TRADE.type().getOrCreate(pl).getRemainingTrades(pl, offer) <= 0) return false;
-		if (!offer.value().canTrade(pl)) return false;
-		if (pl.level().isClientSide()) {
-			GLMeta.TRADE.type().getOrCreate(pl).onTrade(pl, offer);
-			return true;
-		}
-		if (pl instanceof ServerPlayer sp && character != null) {
+		if (pl.level().isClientSide()) return true;
+		if (!(pl instanceof ServerPlayer sp) || character == null) return false;
+		var trades = GLMeta.TRADE.type().getOrCreate(sp);
+		var outcome = trades.getRemainingTrades(sp, offer) <= 0
+				? TradeSpeech.Trigger.OUT_OF_STOCK : offer.value().paymentFailure(sp);
+		if (outcome == null) {
 			offer.value().doTrade(sp);
 			sp.getInventory().placeItemBackInInventory(offer.value().result().copy());
-			GLMeta.TRADE.type().getOrCreate(sp).onTradeAndSync(sp, offer);
+			trades.onTradeAndSync(sp, offer);
+			outcome = TradeSpeech.Trigger.SUCCESS;
 		}
-		return true;
+		GensokyoLegacy.HANDLER.toClientPlayer(new TradeFeedbackToClient(containerId, offerId, outcome), sp);
+		return outcome == TradeSpeech.Trigger.SUCCESS;
+	}
+
+	public void addFeedback(TradeFeedbackToClient feedback) {
+		this.feedback.addLast(feedback);
+	}
+
+	public @Nullable TradeFeedbackToClient takeFeedback() {
+		return feedback.pollFirst();
 	}
 
 	private static int bit(OfferKind kind) {
@@ -192,10 +211,8 @@ public class TradeMenu extends AbstractContainerMenu implements TalkModule.ITalk
 		return maxPage.get();
 	}
 
-	public @Nullable OfferKind getFilter() {
-		int v = filter.get();
-		if (v <= FILTER_ALL || v > OfferKind.values().length) return null;
-		return OfferKind.values()[v - 1];
+	public OfferKind getFilter() {
+		return OfferKind.values()[filter.get()];
 	}
 
 	public boolean isAvailable(OfferKind kind) {

@@ -99,6 +99,12 @@ public class GiftQDGen extends QuestDialogData {
 				"I don't collect this sort of thing. You'd better keep it for yourself.",
 				"Here — I dug this up on the way. It's yours.",
 				"Thanks. I'll take it.");
+		pair("nitori", GLEntities.KAWASHIRO_NITORI.get(), leave, talk03, 10,
+				"Oh! You actually have good taste. I'll take it — thanks!",
+				"For me? Huh. Well, I won't say no.",
+				"What am I supposed to do with this? You keep it.",
+				"Here — I made this myself. Don't tell anyone I gave it away.",
+				"Really? Thanks!");
 	}
 
 	/**

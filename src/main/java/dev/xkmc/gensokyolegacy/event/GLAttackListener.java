@@ -2,10 +2,12 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.init.data.DanmakuDamageTypes;
 import dev.xkmc.gensokyolegacy.content.effect.DanmakuRetaliateEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.MiasmaEffect;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.BaseDollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanCurioItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
@@ -40,6 +42,11 @@ public class GLAttackListener implements AttackListener {
 
 	@Override
 	public void onCreateSource(CreateSourceEvent event) {
+		if (event.getOriginal().equals(DamageTypes.PLAYER_ATTACK)
+				&& event.getAttacker() instanceof Player player
+				&& DevilScrollItem.isSuperhuman(player)) {
+			event.enable(DefaultDamageState.BYPASS_COOLDOWN);
+		}
 		if (!(event.getDirect() instanceof BaseDollEntity)) return;
 		if (!event.getOriginal().equals(DamageTypes.MOB_ATTACK)) return;
 		event.enable(DefaultDamageState.BYPASS_COOLDOWN);
@@ -47,6 +54,7 @@ public class GLAttackListener implements AttackListener {
 
 	@Override
 	public void onDamage(DamageData.Defence data) {
+		HakureiBlessEffect.onDamage(data);
 		TalismanCurioItem.iterate(data.getTarget(), ctx -> ctx.paper().onDamaged(ctx, data));
 		TalismanCurioItem.syncSpentTalismans(data.getTarget());
 		if (data.getSource().is(DanmakuDamageTypes.DANMAKU) && data.getSource().getEntity() instanceof YoukaiEntity) {

@@ -8,6 +8,7 @@
 		"ChunkGeneratorMultiSpreadMixin",
 		"FrogAttackablesSensorMixin",
 		"EntityMixin",
+		"FishingHookMixin",
 		"ILivingEntityExtensionMixin",
 		"ItemAccessor",
 		"ItemCooldownsAccessor",

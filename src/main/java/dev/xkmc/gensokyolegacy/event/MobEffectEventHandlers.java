@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.content.effect.DrowningEffect;
+import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.entity.characters.maiden.MaidenEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
@@ -18,6 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -48,12 +50,20 @@ public class MobEffectEventHandlers {
 		DrowningEffect.onHit(target, source);
 	}
 
-	/** Lava Affinity */
+	/**
+	 * Lava Affinity
+	 */
 	@SubscribeEvent
 	public static void immunityCheck(EntityInvulnerabilityCheckEvent event) {
 		if (LavaEffectsHelper.fireImmune(event.getEntity(), event.getSource())) {
 			event.setInvulnerable(true);
 		}
+	}
+
+	/** Hakurei Bless */
+	@SubscribeEvent
+	public static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+		HakureiBlessEffect.onVisibility(event);
 	}
 
 	/** Koishi */

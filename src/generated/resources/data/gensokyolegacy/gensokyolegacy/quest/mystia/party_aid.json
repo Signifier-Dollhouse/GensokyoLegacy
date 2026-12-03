@@ -1,0 +1,145 @@
+{
+  "character": "gensokyolegacy:mystia_lorelei",
+  "completionDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_agree"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [
+            {
+              "type": "gensokyolegacy:complete_quest"
+            }
+          ],
+          "conditions": [],
+          "text": "gensokyolegacy/mystia/party_aid/option/complete/end"
+        }
+      ],
+      "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/complete/dialog_1"
+    },
+    "text": "gensokyolegacy/mystia/party_aid/option/complete"
+  },
+  "conditions": [],
+  "description": "gensokyolegacy/mystia/party_aid/quest/desc",
+  "followUpDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_think"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [],
+          "text": "gensokyolegacy/mystia/party_aid/option/follow/end"
+        }
+      ],
+      "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/follow/dialog_1"
+    },
+    "text": "gensokyolegacy/mystia/party_aid/option/follow"
+  },
+  "initialDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_think"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [],
+          "next": {
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/mystia/party_aid/option/start/reject/end"
+              }
+            ],
+            "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/reject/dialog_1"
+          },
+          "text": "gensokyolegacy/mystia/party_aid/option/start/reject"
+        },
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [
+            {
+              "type": "gensokyolegacy:start_quest_paid",
+              "coins": 16
+            }
+          ],
+          "conditions": [
+            {
+              "type": "gensokyolegacy:has_coins",
+              "coins": 16
+            }
+          ],
+          "next": {
+            "animations": [
+              "dialog_agree"
+            ],
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/mystia/party_aid/option/start/accept/end"
+              }
+            ],
+            "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/accept/dialog_1"
+          },
+          "text": "gensokyolegacy/mystia/party_aid/option/start/accept"
+        },
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [
+            {
+              "type": "gensokyolegacy:has_coins",
+              "coins": 16,
+              "invert": true
+            }
+          ],
+          "text": "gensokyolegacy/mystia/party_aid/option/start/accept/poor"
+        }
+      ],
+      "text": "gensokyolegacy/mystia/party_aid/dialog/mystia/party_aid/start/dialog_1"
+    },
+    "text": "gensokyolegacy/mystia/party_aid/option/start"
+  },
+  "recurrence": {
+    "cooldown": 200
+  },
+  "requirements": {
+    "a-aid": {
+      "type": "gensokyolegacy:party_aid",
+      "text": "gensokyolegacy/mystia/party_aid/requirement/aid"
+    }
+  },
+  "rewards": [
+    {
+      "type": "gensokyolegacy:exp",
+      "point": 50
+    },
+    {
+      "type": "gensokyolegacy:reputation",
+      "cap_increase": 0,
+      "max_cap": 200,
+      "reputation": 30,
+      "soft_cap": 100
+    }
+  ],
+  "title": "gensokyolegacy/mystia/party_aid/quest/title"
+}

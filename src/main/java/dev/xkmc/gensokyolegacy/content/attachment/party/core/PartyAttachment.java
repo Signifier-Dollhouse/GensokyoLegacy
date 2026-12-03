@@ -137,6 +137,30 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	@SerialField
 	private long sparkAt = 0;
 
+	/**
+	 * Hunger Mystia promised but has not put on a grill yet. Counts towards the budget while it
+	 * waits, so the guests drawn at send are fed by food that is not physically there yet.
+	 */
+	@SerialField
+	private int aidHunger;
+
+	/**
+	 * Whether promised food has not reached a grill yet. Held here rather than on the helper so an
+	 * unloaded Mystia does not make the party read an empty table as the spread being gone.
+	 */
+	@SerialField
+	private boolean aidPending;
+
+	/**
+	 * Mystia herself, while she is working this party.
+	 */
+	@Nullable
+	@SerialField
+	private UUID helper;
+
+	@SerialField
+	private boolean helperActive;
+
 	// Not a SerialField, so null in a freshly deserialized attachment. Every lookup goes
 	// through the helpers below, which rebind it.
 	@Nullable
@@ -309,7 +333,7 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 * empty scan is a party in the moment between the last slice and the second course.
 	 */
 	public boolean spreadGone() {
-		return emptyScans >= 2;
+		return emptyScans >= 2 && !aidPending;
 	}
 
 	/**
@@ -335,6 +359,66 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		dirty();
 	}
 
+	@Nullable
+	public UUID helper() {
+		return helper;
+	}
+
+	public void setHelper(@Nullable UUID helper) {
+		this.helper = helper;
+		dirty();
+	}
+
+	/**
+	 * Whether Mystia is working this party. Cleared once she has dumped the leftovers.
+	 */
+	public boolean helperActive() {
+		return helperActive;
+	}
+
+	public void setHelperActive(boolean active) {
+		if (helperActive != active) {
+			helperActive = active;
+			dirty();
+		}
+	}
+
+	/**
+	 * Hunger still in Mystia's hands, which the spread's budget counts even though it is not on a
+	 * grill yet. Kept here so the figure survives her chunk unloading.
+	 */
+	public int aidHunger() {
+		return aidHunger;
+	}
+
+	/**
+	 * Whether any promised food has not reached a grill yet. The party must not read an empty table
+	 * as the spread being gone while Mystia is still carrying it.
+	 */
+	public boolean aidPending() {
+		return aidPending;
+	}
+
+	/**
+	 * One promised item reached a grill: move its hunger out of her hands and into the scanned spread.
+	 */
+	public void aidPlaced(int hunger) {
+		if (hunger <= 0) return;
+		aidHunger = Math.max(0, aidHunger - hunger);
+		dirty();
+	}
+
+	/**
+	 * Everything promised is either on a grill or has been dumped, so the spread may now be read as gone.
+	 */
+	public void aidDone() {
+		if (aidPending || aidHunger != 0) {
+			aidPending = false;
+			aidHunger = 0;
+			dirty();
+		}
+	}
+
 	/**
 	 * Bring the cached lists up to date from one walk of the party region. Server only: the sweep
 	 * reads block entities and eats block states.
@@ -357,6 +441,8 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		// the budget now tracks the same region the roster was drawn against
 		var budget = 0;
 		for (var pos : food) budget += PartyFoodValue.totalHunger(level, pos, level.getBlockState(pos));
+		// promised but not yet placed food is still part of what the guests were drawn against
+		budget += aidHunger;
 		if (budget != hungerBudget) changed = true;
 		hungerBudget = budget;
 
@@ -387,7 +473,7 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 */
 	public void start(LevelChunk chunk, long gameTime, UUID host, BlockPos anchor,
 					  List<EntityType<?>> roster, int hunger) {
-		start(chunk, gameTime, host, anchor, roster, hunger, List.of(), List.of());
+		start(chunk, gameTime, host, anchor, roster, hunger, List.of(), List.of(), 0, false);
 	}
 
 	/**
@@ -396,6 +482,17 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 */
 	public void start(LevelChunk chunk, long gameTime, UUID host, BlockPos anchor,
 					  List<EntityType<?>> roster, int hunger, List<BlockPos> food, List<BlockPos> seats) {
+		start(chunk, gameTime, host, anchor, roster, hunger, food, seats, 0, false);
+	}
+
+	/**
+	 * Freeze the roster, open the party, and seed the caches from the send's walk rather than
+	 * sweeping again: the food and chairs the party runs on are the ones its plan counted.
+	 * {@code aidHunger} is promised but not yet placed, and counts towards the budget.
+	 */
+	public void start(LevelChunk chunk, long gameTime, UUID host, BlockPos anchor,
+					  List<EntityType<?>> roster, int hunger, List<BlockPos> food, List<BlockPos> seats,
+					  int aidHunger, boolean aidPending) {
 		this.owner = chunk;
 		this.host = host;
 		this.anchor = anchor.immutable();
@@ -418,6 +515,10 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		this.food.addAll(food);
 		this.seats.clear();
 		this.seats.addAll(seats);
+		this.aidHunger = Math.max(0, aidHunger);
+		this.aidPending = aidPending;
+		this.helper = null;
+		this.helperActive = aidPending;
 		layoutVersion++;
 		dirty();
 	}
@@ -485,6 +586,10 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		guests.clear();
 		food.clear();
 		seats.clear();
+		aidHunger = 0;
+		aidPending = false;
+		helper = null;
+		helperActive = false;
 		claims.clear();
 		admitted = 0;
 		emptyScans = 0;
@@ -512,8 +617,14 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 */
 	@Nullable
 	public static PartyAttachment of(ServerLevel level, ChunkPos pos) {
-		LevelChunk chunk = level.getChunkSource().getChunk(pos.x, pos.z, false);
-		if (chunk == null) return null;
+		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+		return chunk == null ? null : of(chunk);
+	}
+
+	/**
+	 * This chunk's party; for callers already holding the chunk, e.g. the off-thread chunk load event.
+	 */
+	public static PartyAttachment of(LevelChunk chunk) {
 		var party = GLMeta.PARTY.type().getOrCreate(chunk);
 		party.owner = chunk;
 		return party;

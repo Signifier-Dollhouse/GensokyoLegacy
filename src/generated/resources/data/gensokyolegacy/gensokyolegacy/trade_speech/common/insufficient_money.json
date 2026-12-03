@@ -1,0 +1,17 @@
+{
+  "lines": [
+    {
+      "translate": "gensokyolegacy.trade.bubble_money_1"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_money_2"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_money_3"
+    },
+    {
+      "translate": "gensokyolegacy.trade.bubble_money_4"
+    }
+  ],
+  "trigger": "insufficient_money"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "河童扳手",
+  "icon": "gensokyolegacy:nitori_wrench",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_nitori_wrench",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:nitori_wrench",
+      "title": "河童的工程学",
+      "text": "一把耐久 64 的修理工具。右键点击掉落在地上的工具或盔甲，可恢复其最大耐久的 25%，每次修理消耗 1 点耐久。凡是修理材料中包含锭的装备，以及三叉戟、重锤、盾牌和钓竿，都可以修理。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)铁砧也能修$()$(br)右键点击开裂的铁砧可将其恢复为普通铁砧，右键点击损坏的铁砧可恢复为开裂的铁砧，每次消耗 8 点耐久。"
+    }
+  ]
+}

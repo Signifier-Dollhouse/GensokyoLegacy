@@ -78,6 +78,19 @@
       "repGain": 0.05,
       "weight": 100
     },
+    "gensokyolegacy:kawashiro_nitori": {
+      "fulfillment": 20,
+      "fullSeat": 160,
+      "hungrySeat": 60,
+      "leaveChance": 0.05,
+      "maxAppeal": 400,
+      "maxReputation": 200,
+      "minAppeal": 100,
+      "minReputation": 0,
+      "repBonus": 1.0,
+      "repGain": 0.05,
+      "weight": 100
+    },
     "gensokyolegacy:kirisame_marisa": {
       "fulfillment": 20,
       "fullSeat": 160,

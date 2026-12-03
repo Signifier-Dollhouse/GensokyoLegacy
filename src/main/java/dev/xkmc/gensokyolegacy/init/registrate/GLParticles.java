@@ -1,11 +1,16 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
+import dev.xkmc.gensokyolegacy.content.particle.AngryParticle;
+import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.BlackSmokeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.ButterflyTrailParticle;
 import dev.xkmc.gensokyolegacy.content.particle.FallingLeafParticle;
 import dev.xkmc.gensokyolegacy.content.particle.KnifeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.MiasmaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.SleepParticle;
 import dev.xkmc.gensokyolegacy.content.particle.SpearParticle;
+import dev.xkmc.gensokyolegacy.content.particle.StunParticle;
+import dev.xkmc.gensokyolegacy.content.particle.StunParticleOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate.ParticleSupplier;
 import dev.xkmc.l2core.init.reg.simple.Val;
@@ -13,9 +18,21 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 public class GLParticles {
 
+	public static final Val<AngryParticleOptions.Type> ANGRY = GensokyoLegacy.REGISTRATE.particle("angry",
+			AngryParticleOptions.Type::new,
+			() -> ParticleSupplier.spriteSet(() -> AngryParticle.Provider::new));
+
+	public static final Val<StunParticleOptions.Type> STUN = GensokyoLegacy.REGISTRATE.particle("stun",
+			StunParticleOptions.Type::new,
+			() -> ParticleSupplier.spriteSet(() -> StunParticle.Provider::new));
+
 	public static final Val<SimpleParticleType> SLEEP = GensokyoLegacy.REGISTRATE.particle("sleep",
 			() -> new SimpleParticleType(false),
 			() -> ParticleSupplier.spriteSet(() -> SleepParticle.Provider::new));
+
+	public static final Val<SimpleParticleType> BLACK_SMOKE = GensokyoLegacy.REGISTRATE.particle("black_smoke",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> BlackSmokeParticle.Provider::new));
 
 	public static final Val<SimpleParticleType> MIASMA = GensokyoLegacy.REGISTRATE.particle("miasma",
 			() -> new SimpleParticleType(false),

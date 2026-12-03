@@ -1,0 +1,16 @@
+{
+  "values": {
+    "gensokyolegacy:grilled_lamprey": {
+      "coins": 1,
+      "items": 2
+    },
+    "gensokyolegacy:grilled_mushroom": {
+      "coins": 1,
+      "items": 4
+    },
+    "gensokyolegacy:grilled_squid": {
+      "coins": 1,
+      "items": 3
+    }
+  }
+}

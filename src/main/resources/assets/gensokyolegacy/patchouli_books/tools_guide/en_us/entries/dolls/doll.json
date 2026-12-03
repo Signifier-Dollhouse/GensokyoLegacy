@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Every doll keeps its own health, name, dye color, and combat equipment, with the item's durability bar showing its health. Right-click the doll in your inventory to open its loadout; if a doll reaches zero health it breaks and cannot be summoned again until you repair it in an anvil with wool."
+      "text": "Every doll keeps its own health, name, dye color, and combat equipment, with the item's durability bar showing its health. Right-click the doll in your inventory to open its loadout; if a doll reaches zero health it breaks and cannot be summoned again until you repair it in an anvil with mystical thread."
     }
   ]
 }

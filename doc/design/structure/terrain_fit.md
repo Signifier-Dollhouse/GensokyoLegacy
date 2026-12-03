@@ -243,15 +243,15 @@ Consequences for the design:
 
 | structure | predicate |
 |---|---|
-| `cirno_nest`, `marisa_house`, `morichika_shop`, `hakurei_shrine`, `alice_house` | `new UniformHeightCheck(5)` |
+| `cirno_nest`, `marisa_house`, `morichika_shop`, `hakurei_shrine`, `alice_house`, `mystia_house` | `new UniformHeightCheck(5)` |
 | `myouren_temple` | `new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4, Blocks.COBBLESTONE.defaultBlockState())` |
 
-`runData` rewrites the six `worldgen/structure/*.json`: `height_tolerance` moves inside `terrain`, and
+`runData` rewrites the seven `worldgen/structure/*.json`: `height_tolerance` moves inside `terrain`, and
 `myouren_temple` gains the `terrain` object with its `anchor` (`height_tolerance` equals its default, so it
 is not written out; `fill` is cobblestone, not the default, so it is). `StructFlatJigsawBuilding` writes
 `terrain_adaptation: none`
 when the rule reports `needsBeardifier()`; the codec omits a `none` value, so Myouren's JSON has no
-`terrain_adaptation` field while the other five keep `beard_thin`. The generated files must be committed
+`terrain_adaptation` field while the other six keep `beard_thin`. The generated files must be committed
 with the code.
 
 ## 8. Decisions

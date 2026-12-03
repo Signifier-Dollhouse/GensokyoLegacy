@@ -85,17 +85,21 @@ Stock = max times tradeable per refresh; Refresh = ticks until restock (20 ticks
 
 | Id | Gate | Pay (item) | Get | Stock | Refresh |
 |----|------|-----------|-----|-------|---------|
-| `sell_bread` | 1.1 | bread ×16 | coin | 1 | 24000 |
-| `sell_chicken` | 1.1 | cooked chicken ×4 | coin | 1 | 24000 |
-| `sell_string` | 1.1 | string ×6 | coin | 4 | 96000 |
-| `sell_wool` | 1.1 | `#minecraft:wool` ×6 | coin | 4 | 96000 |
-| `sell_paper` | 2.2 | paper ×12 | coin | 16 | 24000 |
-| `sell_redstone` | 2.2 | redstone ×4 | coin | 16 | 24000 |
-| `sell_gunpowder` | 2.2 | gunpowder ×4 | coin | 4 | 24000 |
+| `sell_bread` | 1.1 + daily | bread ×16 | coin | 1 | 24000 |
+| `sell_potato` | 1.1 + daily | potato ×24 | coin | 1 | 24000 |
+| `sell_chicken` | 1.1 + daily | cooked chicken ×4 | coin | 1 | 24000 |
+| `sell_salmon` | 1.1 + daily | salmon ×4 | coin | 1 | 24000 |
+| `sell_string` | 1.1 + daily | string ×6 | coin | 4 | 96000 |
+| `sell_wool` | 1.1 + daily | `#minecraft:wool` ×6 | coin | 4 | 96000 |
+| `sell_paper` | 2.2 + daily | paper ×12 | coin | 16 | 24000 |
+| `sell_redstone` | 2.2 + daily | redstone ×4 | coin | 16 | 24000 |
+| `sell_gunpowder` | 2.2 + daily | gunpowder ×4 | coin | 4 | 24000 |
 
-The paper / redstone / gunpowder restock is what makes 2.2 self-funding: the
-quest's own inputs are also the shop's inputs, so completing it opens a supply
-loop rather than a one-off errand.
+"Daily" is the daily roll described in
+[trade_ui.md](../design/trade_ui.md#daily-stock), not a quest: each line is on
+the shelf about one day in five. The paper / redstone / gunpowder restock is
+what makes 2.2 self-funding: the quest's own inputs are also the shop's inputs,
+so completing it opens a supply loop rather than a one-off errand.
 
 ### Offering (player buys, quest or reputation gated)
 

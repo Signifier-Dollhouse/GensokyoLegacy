@@ -10,10 +10,14 @@
 			"gift_favor": "好感值: %s",
 			"gift_type": "类型: %s",
 			"infinite": "取之不尽",
+			"water_tank": "水量：%s / %s mB",
 			"blow": "右键吹出一阵风",
 			"has_ability": "持有幻想乡身份的",
 			"unknown": "???",
-			"currency": "与角色交易用的货币"
+			"currency": "与角色交易用的货币",
+			"repair_doll": "可用于修复人偶",
+			"wrench_repair": "右键地上的工具或盔甲，修复 25% 耐久",
+			"wrench_anvil": "右键损坏的铁砧，恢复一级"
 		},
 		"debug": {
 			"glass_bed": "显示角色床的状态",
@@ -120,20 +124,28 @@
 			"dowser_lore": "纳兹铃用过的寻宝工具，还留有对未探财宝的嗅觉",
 			"mermaid_pearl_lore": "始终保持着湿润，可以听到深海的声音",
 			"cat_bell_lore": "比平常的铃铛分量重得多",
+			"nitori_wrench_lore": "河童工程师对一切不肯安分的东西的最终答案",
 			"broom_lore": "魔女必备，非魔女也是",
 			"doll_lance_lore": "为人偶量身打造的长柄武器",
-			"mini_shield_lore": "人类的臂膀举不动，但人偶仍能躲在它后面",
+			"mini_shield_lore": "专为人偶打造的重型盾牌",
 			"star_wand_lore": "挥手掷星辰",
-			"iron_dagger_lore": "永远掷出未扔过的那把",
+			"iron_dagger_lore": "十分忠诚的飞刀",
 			"strange_glasses_lore": "所见即为真实",
 			"ice_wings_lore": "冰一样的力量，以及冰一样的聪慧",
 			"fairy_wings_lore": "妖精般轻盈，也如妖精般柔弱",
-			"fancy_fan_lore": "漂亮到足以送人，而挥动时还会吹起一阵风",
-			"yuyuko_fan_lore": "扇中盛满了幽灵，却没有一个肯安分下来",
+			"fancy_fan_lore": "精致的礼物，也能当扇子扇风",
+			"yuyuko_fan_lore": "容载海量气质的精致折扇",
 			"minamitsu_anchor_lore": "沉重到足以拖住一艘船，却总能自己回来",
-			"nue_trident_lore": "掷出去的那把，永远不是你留下的那把",
-			"ufo_lore": "里面有什么东西，正等着被放出来",
-			"gift_box_lore": "森近霖之助随手打包的存货"
+			"devils_scroll_lore": "蕴含有魔神之力的经书卷轴",
+			"nue_trident_lore": "蕴含着足以扭曲认知的力量",
+			"ufo_lore": "在解开前，无从得知原有的样貌",
+			"gift_box_lore": "里面是什么呢？",
+			"mystical_thread_lore": "缝制流浪人偶所用的丝线，曾浸染着自黑暗中浮现的世界的恶意。"
+		},
+		"grill": {
+			"price": "价格：¥%s 换 %s 个",
+			"not_enough": "金币不足",
+			"short_stock": "存货不足"
 		},
 		"gift": {
 			"type": {
@@ -247,7 +259,7 @@
 			"resync_missing": "人偶实体已消失，正在召回",
 			"resync_orphan": "已移除一只游离的人偶",
 			"resync_tampered": "已移除一只含数据的人偶",
-			"broken": "这只人偶已损坏——在铁砧中用羊毛修复它",
+			"broken": "这只人偶已损坏——在铁砧中用魔法丝线修复它",
 			"too_many": "召唤的人偶过多（上限 %s 只）"
 		},
 		"sekibanki_head": {
@@ -293,7 +305,7 @@
 			"release": "右键自己的幽灵将其放归"
 		},
 		"jizo": {
-			"no_xp": "地藏需要一整级经验才肯收取",
+			"no_xp": "地藏需要一整级经验来交换",
 			"full": "该物品的灵力已满",
 			"restored": "地藏恢复了 %s 点灵力"
 		},
@@ -316,9 +328,18 @@
 			"mode_storm": "风暴",
 			"need_power": "锚至少需要 %s 点灵力"
 		},
+		"devils_scroll": {
+			"mode": "模式：%s",
+			"mode_passive": "被动",
+			"mode_superhuman": "超人",
+			"mode_devil": "魔神",
+			"desc_passive": "只生效对应手持的属性加成。",
+			"desc_superhuman": "主手：攻击无视无敌帧，获得永久跳跃提升，并可冲刺撞击。",
+			"desc_devil": "任意手：每次造成伤害都会召来四道橙色激光。"
+		},
 		"treasure_tower": {
 			"need_power": "宝塔至少需要 %s 点灵力",
-			"tooltip": "右键瞄准石头，宝塔会飞出发射光束，将石头及与其相连的同类石头变为该宝石的矿石"
+			"tooltip": "宝塔会飞出发射光束，消耗宝石将石头及与其相连的同类石头变为该宝石的矿石"
 		},
 		"ufo": {
 			"contains": "内含：%s",

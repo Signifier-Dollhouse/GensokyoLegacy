@@ -2,10 +2,13 @@ package dev.xkmc.gensokyolegacy.content.entity.dolls;
 
 import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.FollowStrayLeaderGoal;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.HoverStrollGoal;
+import dev.xkmc.gensokyolegacy.content.entity.dolls.goals.StrayMeleeAttackGoal;
+import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollOneShotController;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollRig;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollShieldItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -18,7 +21,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -29,11 +31,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -67,14 +66,32 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	 * A strike blocked by a shield leaves the doll convulsing for five seconds.
 	 */
 	private static final int STUN_TICKS = 100;
+	private static final int STUN_SMOKE_INTERVAL = 2;
+	private static final int STUN_SMOKE_COUNT = 2;
 
-	private static final String ONE_SHOT_CONTROLLER = "one_shot";
+	/**
+	 * Vanilla's shield-break entity event: the client plays {@code SHIELD_BREAK} for it.
+	 */
+	private static final byte EVENT_SHIELD_BREAK = 30;
 
 	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("DStoy_idle");
 	private static final RawAnimation FLY = RawAnimation.begin().thenLoop("DStoy_fly");
+	private static final RawAnimation WINK = RawAnimation.begin().thenLoop("DStoy_wink");
 	private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("Dstoy_attack");
 	private static final RawAnimation SLAP = RawAnimation.begin().thenPlay("Dstoy_slapattack");
-	private static final RawAnimation STUNNED = RawAnimation.begin().thenLoop("Dstoy_wrong");
+	/**
+	 * Guard stance held in place of idle and flight while the shield is up; a stun or a shield break
+	 * takes the controller first ({@link #isBlocking()}).
+	 */
+	private static final RawAnimation SHIELD = RawAnimation.begin().thenLoop("Dstoy_shield");
+	/**
+	 * The fit enters through its own clip, then holds the loop; the two poses meet, so the hand-off
+	 * is invisible.
+	 */
+	private static final RawAnimation STUNNED =
+			RawAnimation.begin().thenPlay("Dstoy_wrong_start").thenLoop("Dstoy_wrong");
+	/** The exit clip starts on the loop's pose and ends back on the neutral one. */
+	private static final RawAnimation STUN_END = RawAnimation.begin().thenPlay("Dstoy_wrong_end");
 
 	/**
 	 * Server-side resolve cache; the leader itself and an orphaned follower stay null. Clients use
@@ -88,6 +105,12 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	/** Server-side paralysis countdown; zero while the doll is free to act. */
 	private int stunTicks;
+
+	/**
+	 * Client-side latch for the stun exit: the main controller plays {@link #STUN_END} once before
+	 * the idle or flight loop resumes.
+	 */
+	private boolean stunAnimEnding;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -127,7 +150,8 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private void rollEquipment() {
 		float roll = getRandom().nextFloat();
 		if (roll < SPEAR_CHANCE) setItemSlot(EquipmentSlot.MAINHAND, GLItems.DOLL_LANCE.asStack());
-		else if (roll < SPEAR_CHANCE + SHIELD_CHANCE) setItemSlot(EquipmentSlot.OFFHAND, GLItems.MINI_SHIELD.asStack());
+		else if (roll < SPEAR_CHANCE + SHIELD_CHANCE)
+			setItemSlot(EquipmentSlot.MAINHAND, GLItems.MINI_SHIELD.asStack());
 	}
 
 	/**
@@ -217,7 +241,7 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	@Override
 	protected void registerGoals() {
-		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
+		goalSelector.addGoal(1, new StrayMeleeAttackGoal(this));
 		goalSelector.addGoal(2, new FollowStrayLeaderGoal(this));
 		goalSelector.addGoal(3, new HoverStrollGoal(this, 1.0));
 		goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -230,25 +254,34 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide()) return;
+		if (level().isClientSide()) {
+			tickStunSmoke();
+			return;
+		}
 		if (stunTicks > 0 && --stunTicks == 0) recoverFromStun();
 		LivingEntity target = getTarget();
 		if (target != null && !targetAllowedByLeader(target)) setTarget(null);
 		tickLeaderSearch();
 	}
 
+	private boolean hasShield() {
+		return DollShieldItem.isShield(getMainHandItem()) || DollShieldItem.isShield(getOffhandItem());
+	}
+
 	/**
 	 * The doll wears its mini shield in the vanilla off-hand slot rather than a doll loadout slot,
-	 * so the block check reads that slot directly; facing and pierce gating stay in vanilla.
+	 * so the block check reads that slot directly; facing and pierce gating stay in vanilla. A
+	 * disabled doll cannot raise the shield again until it recovers.
 	 */
 	@Override
 	public boolean isBlocking() {
-		return DollShieldItem.isShield(getOffhandItem()) || super.isBlocking();
+		if (isStunned()) return false;
+		return hasShield() || super.isBlocking();
 	}
 
 	@Override
 	protected void hurtCurrentlyUsedShield(float damage) {
-		if (DollShieldItem.isShield(getOffhandItem()))
+		if (hasShield())
 			playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + getRandom().nextFloat() * 0.4F);
 	}
 
@@ -264,6 +297,23 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	protected void blockedByShield(LivingEntity defender) {
 		super.blockedByShield(defender);
 		if (level().isClientSide()) return;
+		enterDisabledState();
+	}
+
+	/**
+	 * An axe strike breaks the doll's guard: the mini shield goes down for the same five seconds the
+	 * doll is disabled, so the next hit lands.
+	 */
+	@Override
+	protected void blockUsingShield(LivingEntity attacker) {
+		super.blockUsingShield(attacker);
+		if (level().isClientSide()) return;
+		if (!hasShield() || !attacker.canDisableShield()) return;
+		level().broadcastEntityEvent(this, EVENT_SHIELD_BREAK);
+		enterDisabledState();
+	}
+
+	private void enterDisabledState() {
 		stunTicks = STUN_TICKS;
 		entityData.set(DATA_STUNNED, true);
 		setNoAi(true);
@@ -282,6 +332,23 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private void recoverFromStun() {
 		entityData.set(DATA_STUNNED, false);
 		setNoAi(false);
+	}
+
+	/**
+	 * Client-side: a black puff around the body for as long as the fit lasts.
+	 */
+	private void tickStunSmoke() {
+		if (!isStunned() || tickCount % STUN_SMOKE_INTERVAL != 0) return;
+		var random = getRandom();
+		for (int i = 0; i < STUN_SMOKE_COUNT; i++) {
+			double x = getX() + (random.nextDouble() - 0.5) * getBbWidth();
+			double y = getY() + random.nextDouble() * getBbHeight();
+			double z = getZ() + (random.nextDouble() - 0.5) * getBbWidth();
+			level().addParticle(GLParticles.BLACK_SMOKE.get(), x, y, z,
+					(random.nextDouble() - 0.5) * 0.01,
+					0.02 + random.nextDouble() * 0.02,
+					(random.nextDouble() - 0.5) * 0.01);
+		}
 	}
 
 	@Override
@@ -315,8 +382,11 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		// the wink clip is the neutral hand pose, so it must write before the state and one-shots
+		controllers.add(new AnimationController<>(this, DollRig.WINK_CONTROLLER, 0,
+				e -> e.setAndContinue(WINK)));
 		controllers.add(new AnimationController<>(this, "main", 3, this::mainAnim));
-		controllers.add(new AnimationController<>(this, ONE_SHOT_CONTROLLER, 3,
+		controllers.add(new DollOneShotController<>(this, ATTACK,
 				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP)
 				.receiveTriggeredAnimations()
 				.triggerableAnim("attack", ATTACK)
@@ -324,7 +394,18 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	}
 
 	private PlayState mainAnim(AnimationState<StrayDollEntity> event) {
-		if (isStunned()) return event.setAndContinue(STUNNED);
+		if (isStunned()) {
+			stunAnimEnding = true;
+			return event.setAndContinue(STUNNED);
+		}
+		if (stunAnimEnding) {
+			AnimationController<?> controller = event.getController();
+			if (controller.getCurrentRawAnimation() == STUN_END && controller.hasAnimationFinished())
+				stunAnimEnding = false;
+			else
+				return event.setAndContinue(STUN_END);
+		}
+		if (isBlocking()) return event.setAndContinue(SHIELD);
 		return event.setAndContinue(event.isMoving() ? FLY : IDLE);
 	}
 
@@ -332,11 +413,11 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	public void handleEntityEvent(byte id) {
 		if (level().isClientSide()) {
 			if (id == DollRig.EVENT_ATTACK) {
-				triggerAnim(ONE_SHOT_CONTROLLER, "attack");
+				triggerAnim(DollRig.ONE_SHOT_CONTROLLER, "attack");
 				return;
 			}
 			if (id == DollRig.EVENT_SLAP) {
-				triggerAnim(ONE_SHOT_CONTROLLER, "slap");
+				triggerAnim(DollRig.ONE_SHOT_CONTROLLER, "slap");
 				return;
 			}
 		}

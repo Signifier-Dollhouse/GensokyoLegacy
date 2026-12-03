@@ -1,0 +1,15 @@
+{
+  "name": "夜雀钓竿",
+  "icon": "gensokyolegacy:mystia_fishing_rod",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_mystia_fishing_rod",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:mystia_fishing_rod",
+      "title": "只钓鱼的竿",
+      "text": "一把只钓鱼的钓竿。每次收竿都只会钓到鱼——绝不会钓上垃圾或宝藏。能更快吸引鱼上钩。"
+    }
+  ]
+}

@@ -306,6 +306,14 @@ public class QuestDialogData {
 	}
 
 	/**
+	 * A daily roll keyed to this entry's id, independent per entry. The chance is the character's own,
+	 * so each shop tunes its own stock.
+	 */
+	protected DailyChanceCondition dailyChance(String id, double chance) {
+		return new DailyChanceCondition(prefix + "/" + id, chance);
+	}
+
+	/**
 	 * Content that only makes sense in the character's own home: the greeting
 	 * chats, and trades that need her equipment or her shelves.
 	 */

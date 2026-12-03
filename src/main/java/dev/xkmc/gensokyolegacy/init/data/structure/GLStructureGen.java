@@ -39,6 +39,7 @@ public class GLStructureGen {
 	public static final ResourceLocation MORICHIKA_SHOP = GensokyoLegacy.loc("morichika_shop");
 	public static final ResourceLocation ALICE_HOUSE = GensokyoLegacy.loc("alice_house");
 	public static final ResourceLocation MYOUREN_TEMPLE = GensokyoLegacy.loc("myouren_temple");
+	public static final ResourceLocation MYSTIA_HOUSE = GensokyoLegacy.loc("mystia_house");
 	public static final ResourceLocation SMALL_GRAVEYARD = GensokyoLegacy.loc("small_graveyard");
 
 	// Marisa's house and Kourindou share one structure set: every region picks one of 4 slots (FlatCheckStructure
@@ -73,7 +74,9 @@ public class GLStructureGen {
 								GLBlocks.Beds.MARISA.holder()
 						)),
 						visits(Map.of(
-								GLEntities.ALICE.get(), visit(0.20f, 2400, 3600))),
+								GLEntities.ALICE.get(), visit(0.20f, 2400, 3600),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
 						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 60, 8),
 						FOREST_HOUSES
 				),
@@ -88,26 +91,30 @@ public class GLStructureGen {
 						)),
 						visits(Map.of(
 								GLEntities.MARISA.get(), visit(0.20f, 2400, 3600),
-								GLEntities.IBUKI_SUIKA.get(), visit(0.30f, 2400, 6000))),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("road", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("warehouse", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path0", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path1", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path2", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path3", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path4", false, List.of()),
-								new StructFlatJigsawBuilding.Part("path5", false, List.of()),
-								new StructFlatJigsawBuilding.Part("stone", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree2_top", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree3", true, List.of())
-						), Map.of(), new UniformHeightCheck(5), 80, 8),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000),
+								GLEntities.IBUKI_SUIKA.get(), visit(0.50f, 2400, 6000))),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "road", "gate", "warehouse")
+								.flexible("path0", "path1", "path2", "path3", "path4", "path5")
+								.rigid("stone", "tree0", "tree1", "tree2", "tree2_top", "tree3")
+								.terrain(new UniformHeightCheck(5))
+								.maxDistanceFromCenter(80)
+								.safetyRadius(8)
+								.build(),
 						// its own set: the shrine is not part of the forest houses
+						HAKUREI_SHRINE
+				),
+				// Mystia's house in the sakura forest (template 12x9x11, bed at local (7,2,8)-(8,2,8)).
+				// A secondary of the shrine's set: it only fills the regions where the shrine placed nothing.
+				new StructStructure(
+						MYSTIA_HOUSE, GLBiomeGen.HAKUREI_SHRINE, 32, 24,
+						StructureConfigBuilder.mystia(),
+						List.of(new StructBed(
+								GLEntities.MYSTIA_LORELEI,
+								CharacterConfig.forStructure(6000, 12000, 12, 30),
+								GLBlocks.Beds.MYSTIA.holder()
+						)),
+						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 32, 8, Role.SECONDARY),
 						HAKUREI_SHRINE
 				),
 				// Kourindou (Morichika's shop) in the modded magical forest (template 33x18x33, bed at local
@@ -123,7 +130,9 @@ public class GLStructureGen {
 						visits(Map.of(
 								GLEntities.REIMU.get(), visit(0.30f, 2400, 6000),
 								GLEntities.MARISA.get(), visit(0.30f, 2400, 6000),
-								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000))),
+								GLEntities.IZAYOI_SAKUYA.get(), visit(0.30f, 2400, 6000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
 						new StructFlatBuilding(List.of(), Map.of(), new UniformHeightCheck(5), 64, 8),
 						FOREST_HOUSES
 				),
@@ -137,14 +146,16 @@ public class GLStructureGen {
 								CharacterConfig.forStructure(6000, 12000, 12, 30),
 								GLBlocks.Beds.ALICE.holder()
 						)),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("garden", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree", true, List.of()),
-								new StructFlatJigsawBuilding.Part("backyard", true, List.of())
-						), Map.of(), new UniformHeightCheck(5), 80, 8),
+						visits(Map.of(
+								GLEntities.MARISA.get(), visit(0.40f, 2400, 6000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "gate", "garden", "path", "tree", "backyard")
+								.terrain(new UniformHeightCheck(5))
+								.maxDistanceFromCenter(80)
+								.safetyRadius(8)
+								.build(),
 						FOREST_HOUSES
 				),
 				// Myouren Temple, the barrens' only structure (assembled 89x27x97 from 29 jigsaw parts): the
@@ -172,39 +183,20 @@ public class GLStructureGen {
 								)
 						),
 						visits(Map.of(
-								GLEntities.HOUJUU_NUE.get(), visit(0.50f, 6000, 6000))),
-						new StructFlatJigsawBuilding(6, List.of(
-								new StructFlatJigsawBuilding.Part("root", true, List.of()),
-								new StructFlatJigsawBuilding.Part("gate", true, List.of()),
-								new StructFlatJigsawBuilding.Part("path", true, List.of()),
-								new StructFlatJigsawBuilding.Part("pond", true, List.of()),
-								new StructFlatJigsawBuilding.Part("bell", true, List.of()),
-								new StructFlatJigsawBuilding.Part("roof", true, List.of()),
-								new StructFlatJigsawBuilding.Part("roof_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("room_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("side_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("stair_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("stair_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("tree_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_0", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_1", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_2", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_3", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_4", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_5", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_6", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_7", true, List.of()),
-								new StructFlatJigsawBuilding.Part("wall_8", true, List.of())
-						), Map.of(), new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
-								Blocks.COBBLESTONE.defaultBlockState()), 96, 8),
+								GLEntities.HOUJUU_NUE.get(), visit(0.50f, 6000, 9000),
+								GLEntities.KAWASHIRO_NITORI.get(), visit(0.30f, 2400, 6000)
+						)),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root", "gate", "path", "pond", "bell", "roof", "roof_3",
+										"room_0", "room_1", "room_2", "room_3", "room_4", "side_0",
+										"stair_0", "stair_1",
+										"tree_0", "tree_1", "tree_2", "tree_3", "tree_4",
+										"wall_0", "wall_1", "wall_2", "wall_3", "wall_4", "wall_5", "wall_6", "wall_7", "wall_8")
+								.terrain(new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
+										Blocks.COBBLESTONE.defaultBlockState()))
+								.maxDistanceFromCenter(96)
+								.safetyRadius(8)
+								.build(),
 						MYOUREN_TEMPLE
 				),
 				// The barrens' fallback (template 12x8x20): it fills the candidates the temple's own fit rejected,
