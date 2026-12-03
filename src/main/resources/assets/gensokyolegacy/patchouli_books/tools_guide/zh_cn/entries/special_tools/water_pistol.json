@@ -1,0 +1,15 @@
+{
+  "name": "水枪",
+  "icon": "gensokyolegacy:water_pistol",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_water_pistol",
+  "sortnum": 24,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:water_pistol",
+      "title": "水之弹幕",
+      "text": "一把可以重复使用的水弹幕武器。水箱容量为 1000 mB，每发消耗 10 mB，装满可射击 100 次；对准水源右键即可重新装满。"
+    }
+  ]
+}

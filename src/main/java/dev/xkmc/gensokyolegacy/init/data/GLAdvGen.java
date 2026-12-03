@@ -44,6 +44,7 @@ public class GLAdvGen {
 	public static final ResourceLocation ENTER_MORICHIKA_SHOP = GensokyoLegacy.loc("main/enter_morichika_shop");
 	public static final ResourceLocation ENTER_ALICE_HOUSE = GensokyoLegacy.loc("main/enter_alice_house");
 	public static final ResourceLocation ENTER_MYOUREN_TEMPLE = GensokyoLegacy.loc("main/enter_myouren_temple");
+	public static final ResourceLocation ENTER_MYSTIA_HOUSE = GensokyoLegacy.loc("main/enter_mystia_house");
 
 	public static final ResourceLocation ALCHEMY = GensokyoLegacy.loc("main/alchemy");
 	public static final ResourceLocation OBTAIN_DOLL_GLOVE = GensokyoLegacy.loc("main/obtain_doll_glove");
@@ -69,6 +70,9 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_ANCHOR = GensokyoLegacy.loc("main/obtain_anchor");
 	public static final ResourceLocation OBTAIN_TREASURE_TOWER = GensokyoLegacy.loc("main/obtain_treasure_tower");
 	public static final ResourceLocation OBTAIN_NUE_TRIDENT = GensokyoLegacy.loc("main/obtain_nue_trident");
+	public static final ResourceLocation OBTAIN_NITORI_WRENCH = GensokyoLegacy.loc("main/obtain_nitori_wrench");
+	public static final ResourceLocation OBTAIN_WATER_PISTOL = GensokyoLegacy.loc("main/obtain_water_pistol");
+	public static final ResourceLocation OBTAIN_MYSTIA_FISHING_ROD = GensokyoLegacy.loc("main/obtain_mystia_fishing_rod");
 
 	public static final ResourceLocation GRAVESTONE_SUMMON = GensokyoLegacy.loc("main/gravestone_summon");
 	public static final ResourceLocation BIND_GHOST = GensokyoLegacy.loc("main/bind_ghost");
@@ -134,10 +138,26 @@ public class GLAdvGen {
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.Builder.inStructure(resolve(pvd, "marisa_house")))),
 				"Kirisame House", "Enter Marisa's house in the Magical Forest");
+		var mystiaHouse = root.create("enter_mystia_house", GLItems.GRILLED_LAMPREY.get(),
+				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
+						LocationPredicate.Builder.inStructure(resolve(pvd, "mystia_house")))),
+				"Mystia's House", "Visit Mystia's house in the Sakura Forest");
+		mystiaHouse.create("obtain_mystia_fishing_rod", GLItems.MYSTIA_FISHING_ROD.get(),
+						CriterionBuilder.item(GLItems.MYSTIA_FISHING_ROD.get()),
+						"Night Sparrow's Fishing Rod", "Obtain a Night Sparrow's Fishing Rod")
+				.type(AdvancementType.TASK, false, false, false);
 		var morichika = root.create("enter_morichika_shop", GLItems.COIN.get(),
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.Builder.inStructure(resolve(pvd, "morichika_shop")))),
 				"Kourindou", "Enter Morichika's shop in the Magical Forest");
+		var wrench = morichika.create("obtain_nitori_wrench", GLItems.NITORI_WRENCH.get(),
+						CriterionBuilder.item(GLItems.NITORI_WRENCH.get()),
+						"Nitori's Wrench", "Obtain Nitori's Wrench")
+				.type(AdvancementType.TASK, false, false, false);
+		wrench.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
+						CriterionBuilder.item(GLItems.WATER_PISTOL.get()),
+						"Water Pistol", "Obtain a Water Pistol")
+				.type(AdvancementType.TASK, false, false, false);
 		// Hidden until unlocked: the page it gates explains the straw hat Morichika sells, so
 		// the frog that receives it is the right place to reveal the hat behind the trade.
 		morichika.create("suwako_hat", GLItems.SUWAKO_HAT.get(),
@@ -245,11 +265,11 @@ public class GLAdvGen {
 				.type(AdvancementType.TASK, false, false, false);
 		// The repaired copy hangs off the prototype rather than continuing the
 		// Morichika chain: it comes from Marisa's bench, not from his shelf.
-		var miniHakkero = morichika.create("obtain_mini_hakkero", GLItems.MINI_HAKKERO_PROTOTYPE.get(),
+		morichika.create("obtain_mini_hakkero", GLItems.MINI_HAKKERO_PROTOTYPE.get(),
 						CriterionBuilder.item(GLItems.MINI_HAKKERO_PROTOTYPE.get()),
 						"Mini Hakkero", "Obtain a Mini Hakkero Prototype")
-				.type(AdvancementType.TASK, false, false, false);
-		miniHakkero.create("obtain_mini_hakkero_repaired", GLItems.MINI_HAKKERO.get(),
+				.type(AdvancementType.TASK, false, false, false)
+				.create("obtain_mini_hakkero_repaired", GLItems.MINI_HAKKERO.get(),
 						CriterionBuilder.item(GLItems.MINI_HAKKERO.get()),
 						"Mini Hakkero [Repaired]", "Have Marisa repair your Mini Hakkero")
 				.type(AdvancementType.TASK, false, false, false);
@@ -285,24 +305,24 @@ public class GLAdvGen {
 				.type(AdvancementType.TASK, false, false, false);
 		// The temple's own chain: the basket is Nazrin's loot, the anchor is Minamitsu's, and the
 		// tower and trident follow from what the two of them keep in the temple.
-		var myouren = root.create("enter_myouren_temple", GLFurniture.MYOUREN_DONATION_BOX.asItem(),
+		root.create("enter_myouren_temple", GLFurniture.MYOUREN_DONATION_BOX.asItem(),
 						CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 								LocationPredicate.Builder.inStructure(resolve(pvd, "myouren_temple")))),
 						"Myouren Temple", "Enter the Myouren Temple")
-				.type(AdvancementType.TASK, false, false, false);
-		var treasureBasket = myouren.create("obtain_treasure_basket", GLBlocks.TREASURE_BASKET.asItem(),
+				.type(AdvancementType.TASK, false, false, false)
+				.create("obtain_treasure_basket", GLBlocks.TREASURE_BASKET.asItem(),
 						CriterionBuilder.item(GLBlocks.TREASURE_BASKET.asItem()),
 						"Treasure Basket", "Obtain a Treasure Basket")
-				.type(AdvancementType.TASK, true, true, false);
-		var anchor = treasureBasket.create("obtain_anchor", GLItems.MINAMITSU_ANCHOR.get(),
+				.type(AdvancementType.TASK, true, true, false)
+				.create("obtain_anchor", GLItems.MINAMITSU_ANCHOR.get(),
 						CriterionBuilder.item(GLItems.MINAMITSU_ANCHOR.get()),
 						"Minamitsu's Anchor", "Obtain Minamitsu's Anchor")
-				.type(AdvancementType.TASK, true, true, false);
-		var treasureTower = anchor.create("obtain_treasure_tower", GLItems.TREASURE_TOWER.get(),
+				.type(AdvancementType.TASK, true, true, false)
+				.create("obtain_treasure_tower", GLItems.TREASURE_TOWER.get(),
 						CriterionBuilder.item(GLItems.TREASURE_TOWER.get()),
 						"Treasure Tower", "Obtain a Treasure Tower")
-				.type(AdvancementType.TASK, true, true, false);
-		treasureTower.create("obtain_nue_trident", GLItems.NUE_TRIDENT.get(),
+				.type(AdvancementType.TASK, true, true, false)
+				.create("obtain_nue_trident", GLItems.NUE_TRIDENT.get(),
 						CriterionBuilder.item(GLItems.NUE_TRIDENT.get()),
 						"Nue's Trident", "Obtain Nue's Trident")
 				.type(AdvancementType.TASK, true, true, false);

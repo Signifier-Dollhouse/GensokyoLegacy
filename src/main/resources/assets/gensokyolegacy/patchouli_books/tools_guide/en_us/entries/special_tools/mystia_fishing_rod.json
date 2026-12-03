@@ -1,0 +1,15 @@
+{
+  "name": "Night Sparrow's Fishing Rod",
+  "icon": "gensokyolegacy:mystia_fishing_rod",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_mystia_fishing_rod",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:mystia_fishing_rod",
+      "title": "Only Fish",
+      "text": "A fishing rod that only catches fish. Every catch is a fish — never junk or treasure. It also makes fish bite sooner."
+    }
+  ]
+}

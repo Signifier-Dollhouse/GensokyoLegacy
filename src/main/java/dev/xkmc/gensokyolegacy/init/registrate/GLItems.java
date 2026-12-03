@@ -622,7 +622,7 @@ public class GLItems {
 					.register();
 
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
-							p -> new MystiaFishingRodItem(p.durability(64)))
+							p -> new MystiaFishingRodItem(p.durability(256)))
 					.model((ctx, pvd) -> {
 						var base = pvd.withExistingParent("item/" + ctx.getName(), "item/handheld_rod")
 								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName()));
