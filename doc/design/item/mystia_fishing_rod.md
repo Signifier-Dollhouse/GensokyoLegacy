@@ -34,6 +34,13 @@ last 20 ticks play out normally. This is private vanilla state, so a small mixin
 the factor sits on the hook, switching items mid-fish keeps the bonus and the mixin never has to
 guess from the held stack.
 
+## Reel-in note
+
+Retrieving with the rod in hand plays a note block pling at the hook: `NOTE_BLOCK_HARP` plus a
+`ParticleTypes.NOTE` whose colour matches, both drawn from a random note 0–24 so the pitch changes
+every retrieve. The mixin fires at the return of `FishingHook#retrieve`, server-side, and only while
+the retrieving stack is this rod.
+
 ## Why the event cancels
 
 `ItemFishedEvent#getDrops` is a copy of the list vanilla will spawn, not the list itself, so clearing

@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.entity.behavior.module;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartySend;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
@@ -157,6 +158,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		this.grills.addAll(grills);
 		this.food.clear();
 		for (var stack : food) this.food.add(stack.copy());
+		setLit(level, this.grills, true);
 		long now = level.getGameTime();
 		this.nextAt = now;
 		this.arriveAt = now + ARRIVE_TIMEOUT;
@@ -275,6 +277,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	 */
 	public void finish(ServerLevel level) {
 		if (!active) return;
+		setLit(level, grills, false);
 		dump(level);
 		PartyAid.complete(level, host, self);
 		active = false;
@@ -352,6 +355,10 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 		return false;
 	}
 
+	private static void setLit(ServerLevel level, List<BlockPos> grills, boolean lit) {
+		for (var pos : grills) GrillBlock.setLit(level, pos, lit);
+	}
+
 	private void stopWalk() {
 		BrainUtils.clearMemory(self, MemoryModuleType.WALK_TARGET);
 		BrainUtils.clearMemory(self, MemoryModuleType.LOOK_TARGET);
@@ -359,6 +366,7 @@ public class PartyHelperModule extends AbstractYoukaiModule {
 	}
 
 	private void release() {
+		if (self.level() instanceof ServerLevel sl) setLit(sl, grills, false);
 		active = false;
 		arrived = false;
 		leaving = false;
