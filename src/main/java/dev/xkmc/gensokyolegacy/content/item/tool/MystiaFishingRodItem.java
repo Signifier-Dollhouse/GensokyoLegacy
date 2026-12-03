@@ -1,5 +1,9 @@
 package dev.xkmc.gensokyolegacy.content.item.tool;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -8,6 +12,8 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A fishing rod that only ever pulls up fish, and bites in half the time.
@@ -39,6 +45,19 @@ public class MystiaFishingRodItem extends FishingRodItem {
 	 */
 	public static int fastBiteTicks(FishingHook hook) {
 		return hook.getPersistentData().getInt(FAST_BITE);
+	}
+
+	/**
+	 * A random note block pling at the hook when the reel is pulled in.
+	 */
+	public static void playRetrieve(Level level, Vec3 pos) {
+		int note = level.getRandom().nextInt(25);
+		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.NOTE_BLOCK_HARP.value(),
+				SoundSource.PLAYERS, 1.0F, NoteBlock.getPitchFromNote(note));
+		if (level instanceof ServerLevel server) {
+			// the note particle reads its colour from the x speed, as the note block does
+			server.sendParticles(ParticleTypes.NOTE, pos.x, pos.y, pos.z, 0, note / 24.0, 0.0, 0.0, 1.0);
+		}
 	}
 
 }

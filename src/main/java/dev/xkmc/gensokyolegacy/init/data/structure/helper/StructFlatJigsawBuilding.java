@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Flat-check structure with multiple jigsaw pools. Registers one template pool per part at
@@ -62,6 +63,7 @@ public record StructFlatJigsawBuilding(
 
 		private final int maxDepth;
 		private final List<Part> parts = new ArrayList<>();
+		private final List<Function<String, List<StructureProcessor>>> processorFactories = new ArrayList<>();
 		private Map<MobCategory, StructureSpawnOverride> spawns = Map.of();
 		private TerrainPredicate terrain;
 		private int maxDistanceFromCenter;
@@ -91,6 +93,14 @@ public record StructFlatJigsawBuilding(
 			return this;
 		}
 
+		/**
+		 * Adds the processors the factory returns for each part, after the part's own processors.
+		 */
+		public Builder processors(Function<String, List<StructureProcessor>> factory) {
+			this.processorFactories.add(factory);
+			return this;
+		}
+
 		public Builder spawns(Map<MobCategory, StructureSpawnOverride> spawns) {
 			this.spawns = spawns;
 			return this;
@@ -117,7 +127,13 @@ public record StructFlatJigsawBuilding(
 		}
 
 		public StructFlatJigsawBuilding build() {
-			return new StructFlatJigsawBuilding(maxDepth, List.copyOf(parts), spawns, terrain,
+			var all = parts.stream().map(e -> {
+				var list = new ArrayList<>(e.processors());
+				for (var factory : processorFactories)
+					list.addAll(factory.apply(e.id()));
+				return new Part(e.id(), e.rigid(), List.copyOf(list));
+			}).toList();
+			return new StructFlatJigsawBuilding(maxDepth, all, spawns, terrain,
 					maxDistanceFromCenter, safetyRadius, role);
 		}
 

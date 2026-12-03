@@ -39,6 +39,10 @@ public class GLModConfig {
 		public final ForgeConfigSpec.DoubleValue danmakuHealOnHitTarget;
 
 		public final ForgeConfigSpec.BooleanValue anchorStormDanmaku;
+		public final ForgeConfigSpec.DoubleValue anchorStormRadius;
+		public final ForgeConfigSpec.DoubleValue anchorStunChance;
+
+		public final ForgeConfigSpec.IntValue joonLotteryLuckThreshold;
 
 		public final ForgeConfigSpec.DoubleValue morichikaReplaceChance;
 
@@ -144,6 +148,17 @@ public class GLModConfig {
 			{
 				anchorStormDanmaku = builder.text("Whether a storm anchor sheds trail danmaku and bursts on impact")
 						.define("anchorStormDanmaku", true);
+				anchorStormRadius = builder.text("Radius in blocks of the storm anchor's area damage on impact")
+						.defineInRange("anchorStormRadius", 6.0, 0, 64);
+				anchorStunChance = builder.text("Chance for each entity hit by anchor area damage to be stunned")
+						.defineInRange("anchorStunChance", 0.3, 0, 1);
+			}
+			builder.pop();
+
+			builder.push("joon_lottery", "Joon Lottery");
+			{
+				joonLotteryLuckThreshold = builder.text("Luck attribute value at which a Joon lottery draw uses the lucky loot table")
+						.defineInRange("joonLotteryLuckThreshold", 3, 0, 100);
 			}
 			builder.pop();
 

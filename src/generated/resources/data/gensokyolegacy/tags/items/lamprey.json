@@ -1,0 +1,13 @@
+{
+  "values": [
+    "gensokyolegacy:lamprey",
+    {
+      "id": "youkaisfeasts:raw_lamprey",
+      "required": false
+    },
+    {
+      "id": "youkaishomecoming:raw_lamprey",
+      "required": false
+    }
+  ]
+}

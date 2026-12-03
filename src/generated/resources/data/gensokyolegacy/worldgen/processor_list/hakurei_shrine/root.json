@@ -1,3 +1,25 @@
 {
-  "processors": []
+  "processors": [
+    {
+      "map": {
+        "gensokyolegacy:door_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/reimu/cabinet"
+        },
+        "gensokyolegacy:drawer_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/reimu/cabinet"
+        },
+        "minecraft:barrel": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/reimu/barrel"
+        },
+        "minecraft:chest": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/reimu/chest"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
 }

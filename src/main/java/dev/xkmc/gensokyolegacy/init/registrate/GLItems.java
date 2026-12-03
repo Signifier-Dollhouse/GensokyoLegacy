@@ -24,15 +24,7 @@ import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveMode;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveModel;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugGlasses;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugWand;
-import dev.xkmc.gensokyolegacy.content.item.debug.DoorDebugItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandData;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandMode;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorData;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorStick;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureWand;
+import dev.xkmc.gensokyolegacy.content.item.debug.*;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollMode;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollModel;
@@ -104,8 +96,8 @@ public class GLItems {
 	public static final ItemEntry<CoinItem> COIN;
 	public static final ItemEntry<CoinStackItem> COIN_STACK;
 	public static final ItemEntry<JoonLotteryItem> JOON_LOTTERY;
-	public static final int COIN_STACK_VALUE = 8;
 	public static final ResourceLocation JOON_LOTTERY_LOOT = GensokyoLegacy.loc("joon_lottery");
+	public static final ResourceLocation JOON_LOTTERY_LOOT_LUCKY = GensokyoLegacy.loc("joon_lottery_lucky");
 
 	public static final ItemEntry<Item> HAKUREI_GOHEI;
 
@@ -142,6 +134,7 @@ public class GLItems {
 	public static final ItemEntry<Item> FAIRY_CAKE;
 	public static final ItemEntry<MagicBookItem> MAGIC_BOOK;
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
+	public static final ItemEntry<Item> LAMPREY;
 	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
@@ -391,18 +384,33 @@ public class GLItems {
 
 		}
 
+		// fish
+		{
+			LAMPREY = reg.item("lamprey", p -> new Item(p.food(food(2, 0.3f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Lamprey").register();
+		}
+
 		// grilled foods
 		{
 			// Mystia's own menu: no recipe, she stocks them on a grill for coins.
-			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(food(6, 0.6f))))
+			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).alwaysEat().build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
 					.lang("Grilled Mushroom").register();
-			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(food(6, 0.6f))))
+			GLItemDataMaps.add(GRILLED_MUSHROOM, new GiftItemData(3, 1000, GiftType.FOOD), null);
+			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).alwaysEat()
+									.effect(() -> new MobEffectInstance(MobEffects.WATER_BREATHING, 400), 1).build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
 					.lang("Grilled Squid").register();
-			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(food(8, 0.8f))))
+			GLItemDataMaps.add(GRILLED_SQUID, new GiftItemData(4, 1000, GiftType.FOOD), null);
+			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(8).saturationMod(0.8f).alwaysEat()
+									.effect(() -> new MobEffectInstance(MobEffects.NIGHT_VISION, 1200), 1).build())))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
 					.lang("Grilled Lamprey").register();
+			GLItemDataMaps.add(GRILLED_LAMPREY, new GiftItemData(5, 1000, GiftType.FOOD), null);
 		}
 
 		// gifts
@@ -589,7 +597,7 @@ public class GLItems {
 					.register();
 
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
-							p -> new MystiaFishingRodItem(p.durability(64)))
+							p -> new MystiaFishingRodItem(p.durability(256)))
 					.model((ctx, pvd) -> {
 						var base = pvd.withExistingParent("item/" + ctx.getName(), "item/handheld_rod")
 								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName()));
@@ -639,7 +647,7 @@ public class GLItems {
 			GLItemDataMaps.add(GHOST_DANGO, new GiftItemData(10, 1000, GiftType.FOOD), null);
 			GLItemDataMaps.add(GHOST_SAKE, new GiftItemData(5, 1000, GiftType.ALCOHOL), new MorichikaOfferData(5, 10, 3, 6));
 			GLItemDataMaps.add(GOLDEN_LOTUS_TEA, new GiftItemData(4, 1000, GiftType.DRINK), null);
-			GLItemDataMaps.add(JOON_LOTTERY, null, new MorichikaOfferData(3, 3, 1, 1));
+			GLItemDataMaps.add(JOON_LOTTERY, null, new MorichikaOfferData(3, 3, 64, 64));
 			GLItemDataMaps.add(KAPPA_BENTO, new GiftItemData(4, 1000, GiftType.FOOD), null);
 			GLItemDataMaps.add(LUCKY_TEA, new GiftItemData(4, 1000, GiftType.DRINK), null);
 			GLItemDataMaps.add(MAGIC_BOOK, new GiftItemData(6, 1000, GiftType.BOOK), new MorichikaOfferData(12, 24, 1, 1));

@@ -1,0 +1,22 @@
+{
+  "type": "gensokyolegacy:replace_item",
+  "chance": 0.1,
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:gameplay/fishing"
+    },
+    {
+      "condition": "gensokyolegacy:mod_absent",
+      "modid": "youkaisfeasts"
+    },
+    {
+      "condition": "gensokyolegacy:mod_absent",
+      "modid": "youkaishomecoming"
+    }
+  ],
+  "result": {
+    "Count": 1,
+    "id": "gensokyolegacy:lamprey"
+  }
+}

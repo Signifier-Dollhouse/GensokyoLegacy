@@ -44,7 +44,6 @@ public class MobEffectEventHandlers {
 		if (event.getAmount() <= 0) return;
 		DrowningEffect.extraDamage(target, event.getAmount());
 		if (!target.isAlive()) return;
-		StunEffect.onHit(target, source);
 		DrowningEffect.onHit(target, source);
 	}
 

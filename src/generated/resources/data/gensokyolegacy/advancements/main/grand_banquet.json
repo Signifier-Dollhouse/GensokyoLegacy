@@ -1,0 +1,34 @@
+{
+  "parent": "gensokyolegacy:main/party",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "guests": {
+          "min": 8
+        }
+      },
+      "trigger": "gensokyolegacy:party_start"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.gensokyolegacy.advancements.main.grand_banquet.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "gensokyolegacy:grilled_lamprey"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.gensokyolegacy.advancements.main.grand_banquet.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

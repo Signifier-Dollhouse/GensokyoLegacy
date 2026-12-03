@@ -4,6 +4,7 @@ import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
 import dev.xkmc.danmakuapi.init.registrate.DanmakuEntities;
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.core.BlockPos;
@@ -34,8 +35,6 @@ public final class AnchorStorm {
 	private static final int MAX_TRAIL = 160;
 	private static final double BURST_SPEED = 0.7;
 	private static final int TRAIL_LIFE = 40;
-	private static final double AREA_RADIUS = 6;
-	private static final float AREA_DAMAGE = 12;
 	private static final Vec3 GRAVITY = new Vec3(0, -0.05, 0);
 	private static final int SMASH_SEARCH = 4;
 
@@ -56,19 +55,15 @@ public final class AnchorStorm {
 	/**
 	 * Area damage on impact, plus the gravitational burst.
 	 */
-	public static void impact(Entity self, Entity owner) {
-		areaDamage(self, owner);
+	public static void impact(Entity self, @Nullable Entity owner, float damage) {
+		areaDamage(self, owner, self.position(), GLModConfig.SERVER.anchorStormRadius.get(), damage);
 		if (stormDanmaku()) burst(self, owner);
-	}
-
-	private static void areaDamage(Entity self, Entity owner) {
-		areaDamage(self, owner, self.position(), AREA_RADIUS, AREA_DAMAGE);
 	}
 
 	/**
 	 * Hurts every living entity within {@code radius} of {@code at}, gated like every danmaku hit.
 	 */
-	public static void areaDamage(Entity self, Entity owner, Vec3 at, double radius, float damage) {
+	public static void areaDamage(Entity self, @Nullable Entity owner, Vec3 at, double radius, float damage) {
 		if (owner == null) return;
 		hurtArea(self.level(), owner, self.damageSources().thrown(self, owner), at, radius, damage);
 	}
@@ -129,10 +124,12 @@ public final class AnchorStorm {
 			if (target.isAlliedTo(owner)) continue;
 			if (target.position().distanceToSqr(at) > radius * radius) continue;
 			target.hurt(source, damage);
+			if (target.getRandom().nextFloat() < GLModConfig.SERVER.anchorStunChance.get())
+				StunEffect.apply(target, StunEffect.STUN_TICKS);
 		}
 	}
 
-	private static void burst(Entity self, Entity owner) {
+	private static void burst(Entity self, @Nullable Entity owner) {
 		self.level().playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST,
 				SoundSource.PLAYERS, 1F, 1F);
 		Vec3 forward = self.getDeltaMovement().normalize();
@@ -146,7 +143,7 @@ public final class AnchorStorm {
 		}
 	}
 
-	private static void spawn(Entity self, Entity owner, Vec3 vec, int life) {
+	private static void spawn(Entity self, @Nullable Entity owner, Vec3 vec, int life) {
 		if (!(self.level() instanceof ServerLevel sl)) return;
 		ItemStack stack = new ItemStack(GLItems.DROPLET.get());
 		ItemBulletEntity danmaku = new ItemBulletEntity(DanmakuEntities.ITEM_DANMAKU.get(), 0, 0, 0, sl);

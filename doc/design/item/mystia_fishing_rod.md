@@ -17,8 +17,12 @@ is all vanilla fish.
 
 The tag is `#minecraft:fishes` plus the crabs that Youkai's Feasts injects into the full table
 (`youkaisfeasts:crab`, and `youkaishomecoming:crab` for the older mod id); the `raw_lamprey` it
-injects is already in `#minecraft:fishes`. Rerolling the full table rather than reading `fishing/fish`
-directly is what lets those modded fish appear: their loot modifiers run on every reroll.
+injects is already in `#minecraft:fishes`, and so is our own `lamprey`. Rerolling the full table
+rather than reading `fishing/fish` directly is what lets those modded fish appear: their loot
+modifiers run on every reroll.
+
+Our `lamprey` is injected by its own modifier only when Youkai's Feasts and Youkai's Homecoming are
+absent; see `lamprey.md`.
 
 ## Bite time
 
@@ -29,6 +33,13 @@ last 20 ticks play out normally. This is private vanilla state, so a small mixin
 `mixin/FishingHookMixin.java` does the decrement at the head of `FishingHook#catchingFish`; because
 the factor sits on the hook, switching items mid-fish keeps the bonus and the mixin never has to
 guess from the held stack.
+
+## Reel-in note
+
+Retrieving with the rod in hand plays a note block pling at the hook: `NOTE_BLOCK_HARP` plus a
+`ParticleTypes.NOTE` whose colour matches, both drawn from a random note 0–24 so the pitch changes
+every retrieve. The mixin fires at the return of `FishingHook#retrieve`, server-side, and only while
+the retrieving stack is this rod.
 
 ## Why the event cancels
 

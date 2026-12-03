@@ -14,6 +14,8 @@ import java.util.List;
  */
 public class CoinStackItem extends Item {
 
+	public static final int COIN_STACK_VALUE = 8;
+
 	public CoinStackItem(Properties p) {
 		super(p);
 	}

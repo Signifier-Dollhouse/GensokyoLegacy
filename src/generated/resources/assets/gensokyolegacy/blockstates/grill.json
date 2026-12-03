@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,lit=false": {
       "model": "gensokyolegacy:block/grill",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,lit=true": {
+      "model": "gensokyolegacy:block/grill_on",
+      "y": 90
+    },
+    "facing=north,lit=false": {
       "model": "gensokyolegacy:block/grill"
     },
-    "facing=south": {
+    "facing=north,lit=true": {
+      "model": "gensokyolegacy:block/grill_on"
+    },
+    "facing=south,lit=false": {
       "model": "gensokyolegacy:block/grill",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,lit=true": {
+      "model": "gensokyolegacy:block/grill_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
       "model": "gensokyolegacy:block/grill",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "gensokyolegacy:block/grill_on",
       "y": 270
     }
   }

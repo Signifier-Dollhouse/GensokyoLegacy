@@ -11,6 +11,8 @@ import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroScreen;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketMenu;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketScreen;
+import dev.xkmc.gensokyolegacy.content.loot.ModAbsentCondition;
+import dev.xkmc.gensokyolegacy.content.loot.ReplaceItemModifier;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeMenu;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeScreen;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -31,6 +33,17 @@ public class GLMisc {
 	 */
 	public static final Val<LootItemConditionType> APPEAL_CONSUMED =
 			LIC.reg("appeal_consumed", () -> new LootItemConditionType(AppealConsumedCondition.SERIALIZER));
+	/**
+	 * {@code gensokyolegacy:mod_absent}, used to skip a loot injection another mod already makes.
+	 */
+	public static final Val<LootItemConditionType> MOD_ABSENT =
+			LIC.reg("mod_absent", () -> new LootItemConditionType(ModAbsentCondition.SERIALIZER));
+
+	/**
+	 * {@code gensokyolegacy:replace_item}, the fishing table's lamprey entry.
+	 */
+	public static final CdcVal<ReplaceItemModifier> REPLACE_ITEM =
+			RM.reg("replace_item", ReplaceItemModifier.CODEC);
 
 	public static final MenuEntry<TradeMenu> TRADE = GensokyoLegacy.REGISTRATE.menu("trade",
 			TradeMenu::fromNetwork, () -> TradeScreen::new).register();

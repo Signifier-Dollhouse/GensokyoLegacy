@@ -13,8 +13,10 @@ import dev.xkmc.gensokyolegacy.content.rpg.reward.ExpReward;
 import dev.xkmc.gensokyolegacy.content.rpg.reward.ReputationReward;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
+import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,6 +62,7 @@ public class MystiaQDGen extends QuestDialogData {
 		buy("brown_mushroom", Items.BROWN_MUSHROOM, 8, 16);
 		buy("potato", Items.POTATO, 24, 16);
 		buy("coal", Items.COAL, 16, 16);
+		buyTag("lamprey", GLTagGen.LAMPREY, 2, 8);
 
 		trade("sell_mystia_fishing_rod", GLEntities.MYSTIA_LORELEI.get(),
 				new ItemStack(GLItems.MYSTIA_FISHING_ROD.get()),
@@ -71,6 +74,13 @@ public class MystiaQDGen extends QuestDialogData {
 				List.of(dailyChance("buy_" + id, DAILY_CHANCE)),
 				new ItemStack(GLItems.COIN.get()),
 				new TradeRecurrence(maxStock, 24000), List.of(item(item, count))));
+	}
+
+	private void buyTag(String id, TagKey<Item> tag, int count, int maxStock) {
+		trade("buy_" + id, new TradeOffer(GLEntities.MYSTIA_LORELEI.get(),
+				List.of(),
+				new ItemStack(GLItems.COIN.get()),
+				new TradeRecurrence(maxStock, 24000), List.of(itemTag(tag, count))));
 	}
 
 	private void quests() {

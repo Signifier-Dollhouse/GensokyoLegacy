@@ -225,15 +225,9 @@ public class GLBlocks {
 			GRILL = GensokyoLegacy.REGISTRATE.block("grill", p -> DelegateBlock.newBaseBlock(p,
 							BlockTemplates.HORIZONTAL, new GrillBlock(), GrillBlock.BE))
 					.properties(p -> p.mapColor(MapColor.STONE).strength(3.5F)
-							.sound(SoundType.STONE).lightLevel(s -> 12))
+							.sound(SoundType.STONE).lightLevel(s -> s.getValue(GrillBlock.LIT) ? 12 : 0))
 					.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-					.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
-							pvd.models().getBuilder(ctx.getName())
-									.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/utensil/grill")))
-									.texture("top", pvd.modLoc("block/utensil/grill_top"))
-									.texture("front", pvd.modLoc("block/utensil/grill_front"))
-									.texture("side", pvd.modLoc("block/utensil/grill_side"))
-									.texture("bottom", pvd.modLoc("block/utensil/grill_bottom"))))
+					.blockstate(GrillBlock::buildGrillModel)
 					.simpleItem()
 					.register();
 			GRILL_BE = GensokyoLegacy.REGISTRATE.blockEntity("grill", GrillBlockEntity::new)

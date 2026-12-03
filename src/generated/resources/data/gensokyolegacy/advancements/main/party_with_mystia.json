@@ -1,0 +1,32 @@
+{
+  "parent": "gensokyolegacy:main/obtain_mystia_fishing_rod",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "aid": true
+      },
+      "trigger": "gensokyolegacy:party_start"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.gensokyolegacy.advancements.main.party_with_mystia.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "gensokyolegacy:grill"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.gensokyolegacy.advancements.main.party_with_mystia.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

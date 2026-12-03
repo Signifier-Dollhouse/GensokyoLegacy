@@ -15,12 +15,22 @@ public class JoonLotteryLootGen {
 		pvd.addLootAction(LootContextParamSets.GIFT, c -> c.accept(GLItems.JOON_LOTTERY_LOOT,
 				LootTable.lootTable().withPool(LootPool.lootPool()
 						.setRolls(ConstantValue.exactly(1))
-						.add(prize(64, 2))
-						.add(prize(21, 8))
-						.add(prize(10, 15))
-						.add(prize(7, 20))
-						.add(prize(3, 30))
-						.add(prize(1, 25)))));
+						.add(prize(64, 10))
+						.add(prize(21, 20))
+						.add(prize(10, 40))
+						.add(prize(7, 80))
+						.add(prize(3, 350))
+						.add(prize(1, 500)))));
+
+		pvd.addLootAction(LootContextParamSets.GIFT, c -> c.accept(GLItems.JOON_LOTTERY_LOOT_LUCKY,
+				LootTable.lootTable().withPool(LootPool.lootPool()
+						.setRolls(ConstantValue.exactly(1))
+						.add(prize(64, 5))
+						.add(prize(21, 10))
+						.add(prize(10, 25))
+						.add(prize(7, 100))
+						.add(prize(3, 330))
+						.add(prize(1, 530)))));
 	}
 
 	private static LootItem.Builder<?> prize(int count, int weight) {

@@ -1,6 +1,8 @@
 package dev.xkmc.gensokyolegacy.init.data.loot;
 
 import dev.xkmc.gensokyolegacy.compat.l2lib.AddItemModifier;
+import dev.xkmc.gensokyolegacy.content.loot.ModAbsentCondition;
+import dev.xkmc.gensokyolegacy.content.loot.ReplaceItemModifier;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -16,11 +18,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraftforge.common.data.GlobalLootModifierProvider;
+import net.minecraftforge.common.loot.LootTableIdCondition;
 
 public class GLGLMProvider extends GlobalLootModifierProvider {
 
@@ -41,7 +46,9 @@ public class GLGLMProvider extends GlobalLootModifierProvider {
 		add("cirno_frozen_frog_temperate", create(GLItems.FROZEN_FROG_TEMPERATE.get(),
 				killedByIce(), frog(FrogVariant.TEMPERATE)));
 
-
+		add("fishing_lamprey", new ReplaceItemModifier(0.1, new ItemStack(GLItems.LAMPREY.get()),
+				LootTableIdCondition.builder(BuiltInLootTables.FISHING).build(),
+				new ModAbsentCondition("youkaisfeasts"), new ModAbsentCondition("youkaishomecoming")));
 	}
 
 	private static LootItemCondition killer(EntityType<?> type) {
