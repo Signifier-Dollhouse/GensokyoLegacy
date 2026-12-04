@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:mundane_hexbrew_bottle",
       "title": "Hexbrew Solvent",
-      "text": "The base of all brewing. It has no drinking or throwing effect of its own, and each bottle holds 250 mB. Every other hexbrew starts from it, and hexbrews brewed through the solvent stack up to 16 bottles when they carry the same effects."
+      "text": "The base ingredient for all brewing. It has no effect when drunk or thrown, and each bottle holds 250 mB. Every other hexbrew starts with it. Hexbrews made using the solvent can stack up to 16 bottles when they have the same effects."
     },
     {
       "type": "patchouli:spotlight",
@@ -18,7 +18,7 @@
         "gensokyolegacy:refined_explosive_hexbrew_bottle"
       ],
       "title": "Explosive Hexbrew",
-      "text": "Thrown, it explodes: it breaks no blocks and spares your allies. A magic bomb built for hitting enemies. Re-brewed on the elixir it becomes the Refined Explosive Hexbrew: the same throw, a wider blast."
+      "text": "When thrown, it explodes without breaking blocks or harming your allies. It is a magic bomb designed to damage enemies. Brew it again using the elixir to make Refined Explosive Hexbrew: it works the same way, but has a larger blast radius."
     },
     {
       "type": "patchouli:spotlight",
@@ -27,7 +27,7 @@
         "gensokyolegacy:refined_miasma_hexbrew_bottle"
       ],
       "title": "Miasma Hexbrew",
-      "text": "Thrown, it inflicts Miasma for 60 seconds. Each level of Miasma makes its target take 50% more damage, halves armor effectiveness by 50%, and reduces healing by 30%; a hurt target may also pick up negative effects. Re-brewed on the elixir, the Refined Miasma Hexbrew inflicts Miasma II instead."
+      "text": "When thrown, it inflicts Miasma for 60 seconds. Each level of Miasma causes the target to take 50% more damage, reduces armor effectiveness by 50%, and reduces healing by 30%. A target that is hit may also receive negative effects. Brew it again using the elixir to make Refined Miasma Hexbrew, which inflicts Miasma II instead."
     },
     {
       "type": "patchouli:spotlight",
@@ -36,31 +36,31 @@
         "gensokyolegacy:refined_fairy_hexbrew_bottle"
       ],
       "title": "Fairy Hexbrew",
-      "text": "Drunk, it lets you float for 5 minutes. Floating lifts you a little way off the ground; re-brewed on the elixir, the Refined Fairy Hexbrew grants Floating II instead, so you can float higher."
+      "text": "When drunk, it lets you float for 5 minutes. Floating lifts you slightly off the ground. Brew it again using the elixir to make Refined Fairy Hexbrew, which grants Floating II and lets you float higher."
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:hexbrew_elixir_bottle",
       "title": "Hexbrew Elixir",
-      "text": "It is the ingredient behind the most unusual hexbrews, and the charge behind the refined ones: re-brew a solvent hexbrew on a tank of elixir with the same ingredients and the result comes out stronger. It has no effect of its own."
+      "text": "This is the ingredient used in the most unusual hexbrews and the key to refining them. Re-brew a solvent hexbrew in a pot containing elixir with the same ingredients to produce a stronger version. Elixir has no effect of its own."
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:shield_hexbrew_bottle",
       "title": "Shield Hexbrew",
-      "text": "Drunk, it grants Starlight Shield for 3 minutes with extra absorption."
+      "text": "When drunk, it grants Starlight Shield for 3 minutes and provides additional absorption."
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:starlight_hexbrew_bottle",
       "title": "Starlight Hexbrew",
-      "text": "Thrown, it bursts into starlight and inflicts Sparkling for 3 minutes; every time a Sparkling target is hit, it erupts in a ring of star bullets that fight for you."
+      "text": "When thrown, it bursts into starlight and inflicts Sparkling for 3 minutes. Whenever a Sparkling target is hit, it erupts in a ring of star bullets that fight for you."
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:hyphae_hexbrew_bottle",
       "title": "Hyphae Hexbrew",
-      "text": "Thrown, it inflicts Hyphae Infection for 3 minutes, dealing 1 magic damage each second. It also briefly grows hyphae and turns the dirt within 4 blocks into mycelium."
+      "text": "When thrown, it inflicts Hyphae Infection for 3 minutes, dealing 1 magic damage every second. It also briefly grows hyphae and turns dirt within 4 blocks into mycelium."
     }
   ]
 }

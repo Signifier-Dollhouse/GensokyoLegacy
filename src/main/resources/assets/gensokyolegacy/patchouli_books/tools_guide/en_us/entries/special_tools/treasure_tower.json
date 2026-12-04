@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:treasure_tower",
       "title": "Law of Regression",
-      "text": "A counterfeit that holds a little power of its own. Aim at a stone up to twenty-four blocks away and right-click: the tower flies out, fires a beam at the block, and returns to your hand. The aimed block and every stone of the same kind connected to it become the ore of a gem you are carrying — one gem per block.$(br2)The gem spent and the stone struck decide the ore: a deepslate vein becomes deepslate ore, a netherrack one quartz ore, and so on."
+      "text": "A counterfeit with a little power of its own. Aim at a stone block up to 24 blocks away and right-click. The tower flies out, fires a beam at the block, and returns to your hand. The targeted block and every connected block of the same type are transformed into the ore corresponding to a gem you are carrying — one gem per block.$(br2)The gem you spend and the type of stone determine the resulting ore: a deepslate vein becomes deepslate ore, a netherrack vein becomes quartz ore, and so on."
     },
     {
       "type": "patchouli:text",
-      "text": "Only vanilla gems can be used; coal and metals cannot.$(br2)A cast needs 100 spiritual power from the tower's own bar and has a short cooldown.$(br2)JEI lists every gem and stone the tower accepts."
+      "text": "Only vanilla gems can be used; coal and metals are not accepted.$(br2)Each use costs 100 spiritual power from the tower's own power bar and has a short cooldown.$(br2)JEI lists all the gems and stone types the tower accepts."
     }
   ]
 }

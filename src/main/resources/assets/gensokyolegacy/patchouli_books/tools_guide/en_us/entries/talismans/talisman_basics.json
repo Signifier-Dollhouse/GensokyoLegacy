@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:folded_paper_talisman",
       "title": "Wearable Charms",
-      "text": "A talisman paper has no effect while it is ordinary paper. Right-click it to fold it, then place the folded talisman in a charm slot to activate its power."
+      "text": "Talisman paper has no effect while it is still ordinary paper. Right-click it to fold it, then place the folded talisman in a charm slot to activate its power."
     },
     {
       "type": "patchouli:text",
-      "text": "Folded talismans keep their type and remaining uses, shown by their durability bar. A fully charged talisman can be right-clicked to unfold it back into paper. Each kind activates under its own condition, and each activation consumes a use and has a short cooldown."
+      "text": "Folded talismans retain their type and remaining uses, which are shown by their durability bar. Right-click a fully charged talisman to unfold it back into paper. Each type activates under its own conditions, and each activation consumes one use and has a short cooldown."
     }
   ]
 }
