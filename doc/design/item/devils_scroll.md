@@ -29,6 +29,7 @@ The attributes apply in both states. Being enabled gates the rest:
 | attack cooldown bypass (`BYPASS_COOLDOWN` on `player_attack`) | main hand + enabled |
 | Jump Boost II, fall-damage immunity, knockback immunity | main hand + enabled |
 | special melee knockback (ground / sneaking / airborne) | main hand + enabled |
+| 10-tick stun on a melee or dash hit, refreshed on impact | main hand + enabled |
 | right-click dash | main hand + enabled |
 | damage immunity during the dash | main hand + enabled |
 | dash aim assist + target glow (crosshair cache) | main hand + enabled |
@@ -177,7 +178,9 @@ Sneaking wins over airborne when both are true. All three variants cancel the ev
 `0.4` and halves the target's existing velocity, so overriding the whole motion ignores the target's
 previous speed. The horizontal direction is kept from the event's ratios, pointing away from the
 player. Each variant flags `hasImpulse` and, for a player target, `hurtMarked` so the server sends
-the motion, and registers the target with `DevilScrollAttackToken` (§5.6).
+the motion, applies a 10-tick stun (`STUN_TICKS`), plays `MACE_SMASH_GROUND` once at the target on
+the hit, and registers the target with `DevilScrollAttackToken` (§5.6). The dash knockback (§5.4)
+uses the same 10-tick stun but plays no sound.
 
 The handler only reacts when the attacker is a player holding the scroll in the main hand in the
 enabled state. The target's own knockback immunity check (§5.2) runs first and returns.
@@ -278,7 +281,8 @@ terrain reads as an impact.
    tracker waits in `pending` until the next tick instead of mutating the map `tick` walks.
 3. `Tracker` holds the target's motion from the **previous** tick. Every tick it computes
    `current.dot(previous)`: below `0.3`, the velocity changed too much between ticks, so the token
-   plays `MaceSmash.at` at the target's position and drops the tracker. Otherwise the stored motion
+   plays `MaceSmash.at` at the target's position, re-applies the 10-tick stun when the dust actually
+   fires, and drops the tracker. Otherwise the stored motion
    is replaced with the current one. The dot product stays high while the target keeps a strong
    velocity in the same direction; it falls below `0.3` when the velocity is stopped, reversed or
    reduced to a near-stop. A missing or dead entity is dropped silently, and a tracker expires
@@ -290,8 +294,8 @@ terrain reads as an impact.
 
 `MaceSmash` is the shared dust helper: it sends `LevelEvent.PARTICLES_SMASH_ATTACK` with 750
 particles at the first non-air block below the point, searching down up to 4 blocks. A point with
-nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately; the scroll's
-token adds no sound of its own.
+nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately; the melee
+knockback plays the scroll's `MACE_SMASH_GROUND` on the hit itself (§5.3), not on the later impact.
 
 ## 6. Distant lasers
 
@@ -527,6 +531,10 @@ strings are never emitted.
   zombie's hit does not move the player.
 - Knockback: a ground hit shoves hard, a sneaking hit launches up, an airborne hit slams down, and
   a dash hit snaps the target in front of the player and knocks it along the dash direction.
+- Knockback sound: a melee shove (ground, sneaking or airborne) plays `MACE_SMASH_GROUND` once on
+  the hit; a dash hit plays no sound.
+- Knockback stun: a melee or dash hit stuns the target for 10 ticks, and an impact that fires the
+  dust (a support block is found) stuns it again for 10.
 - Knockback impact: a shoved target that hits a wall or the floor plays the mace-smash dust at the
   block it stopped against; a bounce or a target that slows to a near-stop drops its tracker and
   fires the dust once this tick's velocity dotted with the previous tick's falls below `0.3`.

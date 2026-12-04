@@ -23,9 +23,11 @@ public final class MaceSmash {
 			sl.levelEvent(null, LevelEvent.PARTICLES_SMASH_ATTACK, pos, PARTICLES);
 	}
 
-	public static void at(Level level, Vec3 vec) {
+	public static boolean at(Level level, Vec3 vec) {
 		BlockPos pos = supportBelow(level, vec);
-		if (pos != null) at(level, pos);
+		if (pos == null) return false;
+		at(level, pos);
+		return true;
 	}
 
 	@Nullable

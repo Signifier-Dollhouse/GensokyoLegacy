@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.devil;
 
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.util.MaceSmash;
 import dev.xkmc.l2core.capability.conditionals.ConditionalToken;
@@ -70,7 +71,8 @@ public class DevilScrollAttackToken extends ConditionalToken {
 			endRod(level, target);
 			Vec3 motion = target.getDeltaMovement();
 			if (tracker.stopped(motion)) {
-				MaceSmash.at(level, target.position());
+				if (MaceSmash.at(level, target.position()))
+					StunEffect.apply(target, DevilScrollItem.STUN_TICKS);
 				itr.remove();
 			} else {
 				tracker.update(motion);

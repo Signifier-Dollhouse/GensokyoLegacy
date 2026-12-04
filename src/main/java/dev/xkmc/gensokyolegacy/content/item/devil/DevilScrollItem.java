@@ -84,6 +84,11 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 	private static final int DASH_COOLDOWN = 10;
 	private static final int JUMP_DURATION = 40;
 
+	/**
+	 * Knockback stun, applied on the hit and again when the impact dust fires.
+	 */
+	public static final int STUN_TICKS = 10;
+
 	private static final float LASER_DAMAGE = 6;
 	private static final float LASER_LENGTH = 80;
 	private static final int LASER_PREPARE = 5, LASER_SETUP = 5, LASER_DURATION = 20, LASER_CLOSE = 5;
