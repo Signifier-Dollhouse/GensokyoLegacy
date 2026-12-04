@@ -64,6 +64,8 @@ Mechanical rewrites, safe to apply before looking at any symbol:
 | `base.menu.base.*`, `base.tile.*` | same paths in `l2library` |
 | `capability.attachment.GeneralCapabilityTemplate` | `l2library.capability.entity.GeneralCapabilityTemplate` |
 | `capability.player.*` | `l2library.capability.player.*` |
+| `capability.conditionals.*` | `l2library.capability.conditionals.*` (`SerialClass` lives under `serialization`) |
+| `init.L2LibReg.CONDITIONAL` | `compat.l2lib.Conditionals` (`getOrCreate` / `getExisting` / `hasData`) |
 | `compat.jei.BaseRecipeCategory` | `l2library.serial.recipe.BaseRecipeCategory` |
 | `compat.patchouli.PatchouliHelper` | `l2library.compat.patchouli.PatchouliHelper` |
 | `content.raytrace` | `l2library.util.raytrace` |
@@ -329,6 +331,10 @@ L2ScreenTracker.PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), sp);
 
 `SchedulerHandler` shims the 1.21 scheduler: `schedule`, `schedulePersistent`,
 `serverTick(TickEvent.ServerTickEvent)`.
+
+The 1.21 mace has no 1.20.1 equivalent: `SoundEvents.MACE_SMASH_GROUND` →
+`ANVIL_LAND`, and `LevelEvent.PARTICLES_SMASH_ATTACK` → `PARTICLES_DESTROY_BLOCK`
+with the support block's state (`util/MaceSmash`).
 
 ## 12. Client and rendering
 
