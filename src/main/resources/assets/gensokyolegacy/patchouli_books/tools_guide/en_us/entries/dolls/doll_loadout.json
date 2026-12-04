@@ -7,19 +7,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Loadout slots$(br2)A doll's loadout is a cross of four slots: a main hand, an off hand, a core and a cloth. Open it by right-clicking the doll item in your inventory, or right-clicking one of your dolls from the glove — from up to 16 blocks away. The cloth slot is not finished yet, so nothing goes in it."
+      "text": "Loadout slots$(br2)A doll's loadout has four slots arranged in a cross: main hand, off hand, core, and cloth. Open it by right-clicking the doll item in your inventory, or by right-clicking one of your dolls through the glove from up to 16 blocks away. The cloth slot is not implemented yet, so it cannot be used."
     },
     {
       "type": "patchouli:text",
-      "text": "Hand slots$(br2)Both hand slots take anything a doll can use — lance, danmaku, spell cards, potions, TNT and so on.$(br2)About consumables$(br2)Danmaku, throwable bottles and TNT are consumables, so they stack in the hand: N in the hand is N uses. Everything else is one item per hand, however big its own stack is."
+      "text": "Hand slots$(br2)Both hand slots accept anything a doll can use, including a lance, danmaku, spell cards, potions, and TNT.$(br2)About consumables$(br2)Danmaku, throwable bottles, and TNT are consumables, so they stack in the hand slot: a stack of N provides N uses. Everything else takes up one item per hand, regardless of its stack size."
     },
     {
       "type": "patchouli:text",
-      "text": "About shields$(br2)A vanilla shield is not a weapon, but a doll holding one in its off hand blocks incoming projectiles and wears the shield down as it does; in the main hand it does nothing at all. The mini shield works the same way, except that no hand but a doll's can hold it up, and it never wears down. When both hand slots hold the same item, the doll acts with whichever hand suits the order better."
+      "text": "About shields$(br2)A vanilla shield is not a weapon, but a doll holding one in its off hand can block incoming projectiles, gradually wearing the shield down. A shield in the main hand does nothing. The mini shield works the same way, except only a doll can hold it up, and it never wears down. If both hand slots hold the same item, the doll uses whichever hand is better suited to the current order."
     },
     {
       "type": "patchouli:text",
-      "text": "Core slot$(br2)A folded talisman goes in the core, where it acts on the doll itself and nobody else — much like the player's charm slot."
+      "text": "Core slot$(br2)A folded talisman can be placed in the core slot. It affects only the doll itself, much like the player's charm slot."
     }
   ]
 }

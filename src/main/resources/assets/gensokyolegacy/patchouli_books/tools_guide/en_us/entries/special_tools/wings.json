@@ -9,13 +9,13 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:fairy_wings",
       "title": "A Fairy's Wings",
-      "text": "A copy of a fairy's wings. It lets you float like a fairy, good for crossing difficult terrain, but it leaves you frail."
+      "text": "A copy of a fairy's wings. They let you float like a fairy, making it easier to cross difficult terrain, but leave you frail."
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:ice_wings",
       "title": "Cirno's Wings",
-      "text": "A copy of ice-crystal wings. They let you fly, slowly.$(br2)Their side effect dulls your wits."
+      "text": "A copy of ice-crystal wings. They let you fly, but only slowly.$(br2)Their side effect dulls your wits."
     }
   ]
 }

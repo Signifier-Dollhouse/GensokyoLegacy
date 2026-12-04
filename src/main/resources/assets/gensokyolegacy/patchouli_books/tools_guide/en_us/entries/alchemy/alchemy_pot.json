@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:alchemy_pot",
       "title": "Brewing Station",
-      "text": "The Alchemy Pot is the heart of Gensokyo's alchemy. It has 12 item slots and a 1000 mB fluid tank, and can handle alchemy, brewing and the rest."
+      "text": "The Alchemy Pot is the heart of Gensokyo's alchemy. It has 12 item slots and a 1000 mB fluid tank, and can be used for alchemy, brewing, and more."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Using the pot$()$(br)Right-click with a fluid container to fill or drain the tank, or with an item to add ingredients. Right-click with an empty hand to take back the last item, and sneak-right-click to empty everything out of the pot — which destroys the fluid inside as well.$(br2)The pot hints at the ingredients the current recipe accepts; the complete recipe list is under Alchemy Pot in JEI."
+      "text": "$(bold)Using the pot$()$(br)Right-click with a fluid container to fill or drain the tank, or with an item to add it as an ingredient. Right-click with an empty hand to retrieve the last item you added. Sneak-right-click to empty the entire pot, which also destroys any fluid inside.$(br2)The pot gives hints about the ingredients accepted by the current recipe. The complete list of recipes is available under Alchemy Pot in JEI."
     }
   ]
 }

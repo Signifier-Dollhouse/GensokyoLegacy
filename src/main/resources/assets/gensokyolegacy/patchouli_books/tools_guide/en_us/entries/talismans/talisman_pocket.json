@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:talisman_pocket",
       "title": "Charm Magazine",
-      "text": "The Talisman Pocket lets you carry several folded talismans together with spare paper. Every folded talisman inside remains active, so you can prepare several different protections at once."
+      "text": "The Talisman Pocket lets you carry several folded talismans along with spare paper. Every folded talisman inside remains active, allowing you to prepare several different protections at once."
     },
     {
       "type": "patchouli:text",
-      "text": "Right-click the pocket, or click it in your inventory, to arrange your talismans. Spare paper is automatically folded to fill empty talisman slots. The tooltip also shows what is stored inside and how many uses remain."
+      "text": "Right-click the pocket, or click it in your inventory, to arrange your talismans. Spare paper is automatically folded to fill any empty talisman slots. The tooltip also shows what is stored inside and how many uses each talisman has left."
     }
   ]
 }

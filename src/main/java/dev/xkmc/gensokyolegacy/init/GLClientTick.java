@@ -17,7 +17,7 @@ public class GLClientTick {
 		// the shared glove target cache (glove.md §2) traces for whichever gloves are held,
 		// so it is driven from one place rather than from every glove's inventoryTick
 		GloveTargetCache.tick();
-		// while sneaking with a superhuman scroll, the view stays locked onto that target
+		// while sneaking with an enabled scroll in the main hand, the view stays locked to the target
 		DevilScrollAim.lock(1.0F);
 		// after the level tick, so the head under a possessed camera reports the frame it
 		// just flew rather than the keys it has not pressed yet

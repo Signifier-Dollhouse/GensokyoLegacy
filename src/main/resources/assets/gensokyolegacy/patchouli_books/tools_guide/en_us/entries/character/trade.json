@@ -11,15 +11,15 @@
         {"item": "gensokyolegacy:coin_stack"}
       ],
       "title": "Copper Coin",
-      "text": "Copper coins are the money of Gensokyo.$(br2)Characters and shelves both take them — a coin stack is broken into loose coins when there are not enough.$(br2)Coins can also be thrown like danmaku, and a shrine's donation box accepts them and returns a blessing once enough have been given."
+      "text": "Copper coins are the currency of Gensokyo.$(br2)Characters and shelves both accept them. Coin stacks are broken into individual coins when necessary.$(br2)Coins can also be thrown like danmaku. A shrine's donation box accepts them and grants a blessing once you have donated enough."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Trading$()$(br)Talking to a character opens her trades: goods she sells, goods she buys, and work she does.$(br2)The buttons on the right filter by trade type, and the arrows turn the page. Each offer has a stock; once it is used up it cannot be traded until it restocks. The plate on the left shows how much you carry."
+      "text": "$(bold)Trading$()$(br)Talking to a character opens her trade menu, where you can see the goods she sells, the goods she buys, and the work she offers.$(br2)The buttons on the right filter offers by trade type, and the arrows turn the page. Each offer has limited stock; once it runs out, you must wait for it to restock before trading again. The plate on the left shows how many coins you have."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Shelf Offers$()$(br)Rinnosuke restocks the shelves in Kourindou himself. See $(l:decoration/shelves)Shelves$(/l) for more."
+      "text": "$(bold)Shelf Offers$()$(br)Rinnosuke restocks the shelves in Kourindou himself. See $(l:decoration/shelves)Shelves$(/l) for more information."
     }
   ]
 }

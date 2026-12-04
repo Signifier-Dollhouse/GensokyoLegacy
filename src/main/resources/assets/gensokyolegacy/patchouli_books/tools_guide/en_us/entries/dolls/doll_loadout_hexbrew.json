@@ -7,11 +7,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Grenadier!$(br2)When either hand slot holds a throwable brew, the doll can hear the order and throw the bottle. Brewing works exactly as it does for a player, and only throwable kinds are accepted."
+      "text": "Grenadier!$(br2)If either hand slot holds a throwable brew, the doll can throw the bottle when ordered. Brewing works just as it does for a player, and dolls can use only throwable brews."
     },
     {
       "type": "patchouli:text",
-      "text": "Range$(br2)About 16 blocks — the shortest reach of anything a doll throws. Any further and the order is simply ignored.$(br2)Mind your allies$(br2)A lane blocked by a friendly is sidestepped first, and the bottle flies anyway after about a second of dodging."
+      "text": "Range$(br2)About 16 blocks — the shortest range of any doll attack. If the target is farther away, the order is ignored.$(br2)Mind your allies$(br2)If an ally blocks the path, the doll first moves around them. After about a second, it throws the bottle anyway."
     }
   ]
 }

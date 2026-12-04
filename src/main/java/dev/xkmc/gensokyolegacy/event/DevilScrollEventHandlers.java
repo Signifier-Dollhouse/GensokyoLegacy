@@ -1,14 +1,21 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.content.entity.DanmakuLaserEntity;
+import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollAttackToken;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDash;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
@@ -16,8 +23,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 /**
- * The scroll's three reactions: devil lasers on any non-laser damage, fall immunity, and the
- * superhuman knockback rules.
+ * The scroll's four reactions: devil lasers on a distant non-laser hit, fall immunity, the
+ * superhuman knockback rules, and dash immunity.
  *
  * @see "doc/design/item/devils_scroll.md"
  */
@@ -28,6 +35,18 @@ public class DevilScrollEventHandlers {
 	private static final double SLAM_DOWN = -1.5;
 	private static final double KNOCK_SPEED = 2.0;
 
+	/**
+	 * Damage that bypasses invulnerability (commands, creative players) still lands.
+	 */
+	@SubscribeEvent
+	public static void onInvulnerability(LivingAttackEvent event) {
+		if (event.getEntity().level().isClientSide) return;
+		if (!(event.getEntity() instanceof Player player)) return;
+		DamageSource source = event.getSource();
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isCreativePlayer()) return;
+		if (DevilScrollDash.isDashing(player)) event.setCanceled(true);
+	}
+
 	@SubscribeEvent
 	public static void onDamage(LivingDamageEvent event) {
 		if (event.getAmount() <= 0) return;
@@ -36,6 +55,9 @@ public class DevilScrollEventHandlers {
 		// the scroll's own lasers are owned by the player: without this they would chain forever
 		if (source.getDirectEntity() instanceof DanmakuLaserEntity) return;
 		if (!DevilScrollItem.isDevil(player)) return;
+		// a close hit is the superhuman package; only a distant victim calls the lasers
+		DevilScrollItem.refresh(player);
+		if (player.distanceToSqr(event.getEntity()) <= DevilScrollItem.DEVIL_RANGE * DevilScrollItem.DEVIL_RANGE) return;
 		if (player.getCooldowns().isOnCooldown(GLItems.DEVILS_SCROLL.get())) return;
 		player.getCooldowns().addCooldown(GLItems.DEVILS_SCROLL.get(), DevilScrollItem.LASER_COOLDOWN);
 		DevilScrollItem.summonLasers(player, event.getEntity());
@@ -43,7 +65,7 @@ public class DevilScrollEventHandlers {
 
 	@SubscribeEvent
 	public static void onFall(LivingFallEvent event) {
-		if (event.getEntity() instanceof Player player && DevilScrollItem.isSuperhuman(player)) {
+		if (event.getEntity() instanceof Player player && DevilScrollItem.isSuperHuman(player)) {
 			event.setCanceled(true);
 		}
 	}
@@ -51,35 +73,35 @@ public class DevilScrollEventHandlers {
 	@SubscribeEvent
 	public static void onKnockback(LivingKnockBackEvent event) {
 		LivingEntity target = event.getEntity();
-		if (target instanceof Player player && DevilScrollItem.isSuperhuman(player)) {
+		if (target instanceof Player player && DevilScrollItem.isSuperHuman(player)) {
 			event.setCanceled(true);
 			return;
 		}
 		if (!(target.getLastHurtByMob() instanceof Player player)) return;
-		if (!DevilScrollItem.isSuperhuman(player)) return;
+		if (!DevilScrollItem.isSuperHuman(player)) return;
 		if (player.isShiftKeyDown()) {
-			launch(event, target, LAUNCH_UP);
+			launch(event, player, target, LAUNCH_UP);
 		} else if (!player.onGround()) {
-			launch(event, target, SLAM_DOWN);
+			launch(event, player, target, SLAM_DOWN);
 		} else {
-			launch(event, target, 0);
+			launch(event, player, target, target.onGround() ? 0.4 : 0);
 		}
 	}
 
 	/**
 	 * Dash hits knock the target along the dash direction instead of away from the player.
 	 */
-	public static void applyKnockback(LivingEntity target, Vec3 dir, double speed) {
-		if (target instanceof Player player && DevilScrollItem.isSuperhuman(player)) return;
+	public static void applyKnockback(Player player, LivingEntity target, Vec3 dir, double speed) {
+		if (target instanceof Player other && DevilScrollItem.isSuperHuman(other)) return;
 		double len = dir.length();
-		setMotion(target, len > 1e-6 ? dir.scale(speed / len) : Vec3.ZERO);
+		setMotion(player, target, len > 1e-6 ? dir.scale(speed / len) : Vec3.ZERO);
 	}
 
 	/**
 	 * Every variant overwrites the whole motion: vanilla halves the target's velocity and caps the
 	 * on-ground lift, so the target's previous speed is ignored.
 	 */
-	private static void launch(LivingKnockBackEvent event, LivingEntity target, double y) {
+	private static void launch(LivingKnockBackEvent event, Player player, LivingEntity target, double y) {
 		event.setCanceled(true);
 		double x = event.getRatioX();
 		double z = event.getRatioZ();
@@ -91,13 +113,18 @@ public class DevilScrollEventHandlers {
 			x = 0;
 			z = 0;
 		}
-		setMotion(target, new Vec3(x, y, z));
+		setMotion(player, target, new Vec3(x, y, z));
+		target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
+				SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1F, 1F);
 	}
 
-	private static void setMotion(LivingEntity target, Vec3 v) {
+	private static void setMotion(Player player, LivingEntity target, Vec3 v) {
 		target.setDeltaMovement(v);
 		target.hasImpulse = true;
-		if (target instanceof Player player) player.hurtMarked = true;
+		if (target instanceof Player other) other.hurtMarked = true;
+		if (target == player) return;
+		StunEffect.apply(target, DevilScrollItem.STUN_TICKS);
+		DevilScrollAttackToken.track(player, target, v);
 	}
 
 }

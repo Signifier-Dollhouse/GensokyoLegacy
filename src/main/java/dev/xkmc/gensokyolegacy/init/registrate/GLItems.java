@@ -26,7 +26,6 @@ import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveMode;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveModel;
 import dev.xkmc.gensokyolegacy.content.item.debug.*;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
-import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollMode;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollModel;
 import dev.xkmc.gensokyolegacy.content.item.doll.*;
 import dev.xkmc.gensokyolegacy.content.item.ghost.BoneFluteItem;
@@ -206,8 +205,8 @@ public class GLItems {
 			DC.enumVal("yuyuko_fan_mode", EnumCodec.of(YuyukoFanMode.class, YuyukoFanMode.values()));
 	public static final DCVal<AnchorMode> ANCHOR_MODE =
 			DC.enumVal("anchor_mode", EnumCodec.of(AnchorMode.class, AnchorMode.values()));
-	public static final DCVal<DevilScrollMode> DEVILS_SCROLL_MODE =
-			DC.enumVal("devils_scroll_mode", EnumCodec.of(DevilScrollMode.class, DevilScrollMode.values()));
+	public static final DCVal<Unit> DEVILS_SCROLL_ENABLED = DC.unit("devils_scroll_enabled");
+	public static final DCVal<Integer> DEVILS_SCROLL_IDLE = DC.intVal("devils_scroll_idle");
 	public static final DCVal<UUID> ANCHOR_LINK = DC.uuid("anchor_link");
 	public static final DCVal<DowserHalf> DOWSER_HALF =
 			DC.enumVal("dowser_half", EnumCodec.of(DowserHalf.class, DowserHalf.values()));
@@ -835,7 +834,7 @@ public class GLItems {
 
 			DEVILS_SCROLL = reg.item("devils_scroll", DevilScrollItem::new)
 					.model(DevilScrollModel::model)
-					.tag(ItemTags.SWORDS, L2ISTagGen.SELECTABLE)
+					.tag(ItemTags.SWORDS, GLTagGen.SPIRITUAL_TOOLS)
 					.lang("Devil's Scroll").tab(TAB.key())
 					.register();
 

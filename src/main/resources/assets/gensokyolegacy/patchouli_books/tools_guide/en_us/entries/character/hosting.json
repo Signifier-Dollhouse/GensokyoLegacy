@@ -7,18 +7,18 @@
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:plate",
-      "text": "A banquet needs a table, food and seats.$(br2)Keep the table no more than two blocks wide if you can: that way there is floor on every side of it, and a guest will not end up eating on the tabletop.$(br2)Besides the mod's own plated food, placeable dishes from Farmer's Delight, Kaleidoscope and the like are supported as well."
+      "text": "A banquet needs a table, food, and seats.$(br2)If possible, keep the table no more than two blocks wide. This leaves floor space on every side, so guests will not end up eating on the tabletop.$(br2)In addition to the mod's own plated food, placeable dishes from Farmer's Delight, Kaleidoscope, and similar mods are supported."
     },
     {
       "type": "patchouli:spotlight",
       "item": "tag:gensokyolegacy:stool",
-      "text": "The tables and chairs here are this mod's own seats; any within 3 blocks of one another count as the same banquet. Spreading them out helps guests move about and take food, but not so far that they stop counting.$(br2)A banquet is best held in an open place, where guests can easily come.",
+      "text": "The tables and chairs in this mod count as seats. Any seats within 3 blocks of one another are considered part of the same banquet. Spacing them out gives guests room to move around and pick up food, but do not spread them so far apart that they stop counting as part of the same banquet.$(br2)An open area is best, as it makes it easier for guests to arrive.",
       "_website_marker": true
     },
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:invitation_letter",
-      "text": "Right-click a table with a letter to hold a banquet. Only one banquet can be under way at a time."
+      "text": "Right-click a table while holding an invitation letter to start a banquet. Only one banquet can be underway at a time."
     }
   ]
 }

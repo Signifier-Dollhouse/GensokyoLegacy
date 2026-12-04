@@ -36,7 +36,7 @@ public class GLAttackListener implements AttackListener {
 		var attack = cache.getLivingAttackEvent();
 		if (attack != null && attack.getSource().is(DamageTypes.PLAYER_ATTACK)
 				&& cache.getAttacker() instanceof Player player
-				&& DevilScrollItem.isSuperhuman(player)) {
+				&& DevilScrollItem.isSuperHuman(player)) {
 			target.invulnerableTime = 0;
 		}
 		boolean blocked = TalismanCurioItem.testAny(target, ctx -> ctx.paper().onAttacked(ctx, cache));

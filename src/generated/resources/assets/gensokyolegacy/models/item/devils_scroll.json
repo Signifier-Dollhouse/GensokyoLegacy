@@ -9,15 +9,9 @@
   "loader": "forge:separate_transforms",
   "overrides": [
     {
-      "model": "gensokyolegacy:item/devils_scroll_superhuman",
+      "model": "gensokyolegacy:item/devils_scroll_enabled",
       "predicate": {
-        "gensokyolegacy:devils_scroll_mode": 1.0
-      }
-    },
-    {
-      "model": "gensokyolegacy:item/devils_scroll_devil",
-      "predicate": {
-        "gensokyolegacy:devils_scroll_mode": 2.0
+        "gensokyolegacy:devils_scroll_enabled": 1.0
       }
     }
   ],

@@ -9,19 +9,19 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:border_umbrella",
       "title": "A Gap-Walking Umbrella",
-      "text": "The Border Umbrella offers several ways to bend distance. Use its item wheel to choose a mode, a saved position, and—where applicable—a travel distance. Hold the wheel key while carrying the umbrella to change these settings."
+      "text": "The Border Umbrella offers several ways to bend distance. Use its item wheel to choose a mode, a saved position, and — where applicable — a travel distance. Hold the wheel key while carrying the umbrella to change these settings."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Record$()$(br)Right-click a block to save its position in the selected slot.$(br)$(bold)Waypoint$()$(br)Right-click to teleport yourself to the selected position.$(br2)You can rename, delete, and reorder saved positions from the umbrella's management screen."
+      "text": "$(bold)Record$()$(br)Right-click a block to save its position in the selected slot.$(br)$(bold)Waypoint$()$(br)Right-click to teleport to the selected position.$(br2)You can rename, delete, and reorder saved positions from the umbrella's management screen."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Travel$()$(br)Unlock it on an anvil with a chorus fruit, then hold use to charge and teleport forward through the Border by the chosen distance."
+      "text": "$(bold)Travel$()$(br)Unlock this mode on an anvil using a chorus fruit. Then hold use to charge up and teleport forward through the Border by the selected distance."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Capture$()$(br)Unlock it on an anvil with an echo shard, then use it on a creature to send it to your selected position. Good for moving villagers and animals, or containing youkai."
+      "text": "$(bold)Capture$()$(br)Unlock this mode on an anvil using an echo shard. Then use the umbrella on a creature to send it to your selected position. This is useful for moving villagers and animals, or containing youkai."
     }
   ]
 }

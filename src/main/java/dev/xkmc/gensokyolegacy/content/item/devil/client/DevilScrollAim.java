@@ -23,10 +23,10 @@ public final class DevilScrollAim {
 	}
 
 	/**
-	 * Sneak lock driver: while the player sneaks with the scroll in the main hand, the view stays
-	 * locked onto the cached target. Called from the client tick, so movement follows the lock, and
-	 * again from {@code RenderFrameEvent.Pre} with the frame's partial tick, because the mouse turn
-	 * is applied after the tick and the target renders at an interpolated position.
+	 * Sneak lock driver: while the player sneaks with an enabled scroll in the main hand, the view
+	 * stays locked onto the cached target. Called from the client tick, so movement follows the
+	 * lock, and again from {@code RenderFrameEvent.Pre} with the frame's partial tick, because the
+	 * mouse turn is applied after the tick and the target renders at an interpolated position.
 	 */
 	public static void lock(float partialTick) {
 		Player player = Minecraft.getInstance().player;

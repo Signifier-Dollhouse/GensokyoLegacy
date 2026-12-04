@@ -27,8 +27,8 @@
       "item": "tag:gensokyolegacy:spiritual_tools",
       "title": "Spiritual Power",
       "text": "Some items carry a spiritual power pool, shown as a cyan bar:$(br2)$(l:special_tools/minamitsu_anchor)Minamitsu's Anchor$(/l)$(br)$(l:special_tools/yuyuko_fan)Yuyuko's Fan$(/l)$(br)$(l:special_tools/treasure_tower)Treasure Tower$(/l)",
-	  "_website_marker": true
-	},
+      "_website_marker": true
+    },
     {
       "type": "patchouli:text",
       "title": "Refilling the Pool",
