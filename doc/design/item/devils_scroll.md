@@ -477,6 +477,15 @@ from an `AnimationState`, keyed by the wearer's UUID so two players do not share
 `ItemDevilScroll.values()` must be added to the `LangEntry[][]` array in `GLLang.genLang` or the
 strings are never emitted.
 
+### 8.3 Acquisition and lock
+
+Byakuren's `byakuren/devil_scroll` quest is the only source: the completion loot table hands over one
+scroll, and the `process_devil_scroll` trade can then recraft it from the same materials (nether star
+×1, ghast tear ×9, blaze powder ×27) once a game week. `DevilScrollItem#isUnlocked` reads that quest's
+completion and gates every use path: `use` refuses to enable, `inventoryTick` disables an already-open
+scroll, and `activeIn` returns null so `isDevil` / `isSuperHuman` are false. The hand attributes still
+apply while locked — they are a property of holding the item, not an effect trigger.
+
 ## 9. Open questions and tuning
 
 - **Dash cooldown** is not in the spec; 10 ticks is used. The dash damage uses the player's full

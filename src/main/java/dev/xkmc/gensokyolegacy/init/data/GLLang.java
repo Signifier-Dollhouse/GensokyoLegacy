@@ -1528,6 +1528,7 @@ public final class GLLang {
 		STATE_ENABLED("Enabled"),
 		DESC_PASSIVE("Right-click to enable. The attributes of the holding hand always apply.", 0, ChatFormatting.GRAY),
 		DESC_ENABLED("Superhuman melee; hits from over 6 blocks call four orange lasers. Drains 1 spiritual power per tick.", 0, ChatFormatting.GRAY),
+		LOCKED("The scroll is sealed — finish Byakuren's trial before it will answer you.", 0, ChatFormatting.RED),
 		NO_POWER("The scroll has no spiritual power", 0, ChatFormatting.RED);
 
 		private final String def;

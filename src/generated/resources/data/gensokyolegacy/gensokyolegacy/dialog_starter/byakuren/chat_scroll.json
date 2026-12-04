@@ -1,0 +1,28 @@
+{
+  "character": "gensokyolegacy:hijiri_byakuren",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    },
+    {
+      "type": "gensokyolegacy:has_quest_completed",
+      "quest": "gensokyolegacy:byakuren/devil_scroll"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/byakuren/chat_scroll/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/byakuren/chat_scroll/dialog/byakuren/chat_scroll/talk"
+  },
+  "text": "gensokyolegacy/byakuren/chat_scroll/starter/start",
+  "weight": 100
+}
