@@ -52,7 +52,8 @@ player-placed food still drops as before.
 
 `GrillRenderer` treats a slot's stack count as a pile: each copy gets a stable random yaw, a small
 horizontal jitter and a lift that stops rising after eight copies, so a bundle of three and a full
-stack both read as items resting on the grill.
+stack both read as items resting on the grill. The items sit on the top face, so they take their
+packed light from the block above the grill rather than from the grill block itself.
 
 ## Lit state
 
@@ -89,6 +90,8 @@ the target she re-issues it, and arrival is only the working block itself. A wal
 blinked onto the spot after 600 ticks. On arrival the task stops navigation, turns on
 `YoukaiFlags.WORKING` and lights every grill in the group.
 
+The task lasts the whole shift rather than `Behavior`'s 60-tick default, so she keeps working until a
+requirement fails (no home or grill, or a blocked working block) or the schedule leaves `WORK` at 5pm.
 While she works, the task holds her on the spot (zeroed movement and a position snap on a shove) and
 turns her body and head to the grill. Every 40 ticks it fills **empty** slots only: for each connected
 grill it takes a random entry from `mystia_grill_price` and calls `GrillBlockEntity.placeOffer`, so the

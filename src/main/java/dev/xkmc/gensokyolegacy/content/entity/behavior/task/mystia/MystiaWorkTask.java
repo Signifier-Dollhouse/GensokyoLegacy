@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -53,12 +54,13 @@ public class MystiaWorkTask<E extends SmartYoukaiEntity> extends AbstractHomeHol
 	private boolean arrived;
 
 	public MystiaWorkTask() {
+		// Behavior's one-arg constructor caps a task at 60 ticks; work lasts the whole shift.
 		super(Map.of(
 				MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT,
 				MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT,
 				MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT,
 				MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED
-		));
+		), 0, Integer.MAX_VALUE - 1);
 	}
 
 	@Override
@@ -118,6 +120,8 @@ public class MystiaWorkTask<E extends SmartYoukaiEntity> extends AbstractHomeHol
 
 	@Override
 	protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
+		// Brain keeps running behaviors after an activity switch, so the shift end has to stop us.
+		if (entity.getActivity() != Activity.WORK) return false;
 		if (!home.isValid()) return false;
 		if (grill == null || standPos == null) return false;
 		if (!HomeBlockKind.GRILL.isValid(level, grill)) return false;
