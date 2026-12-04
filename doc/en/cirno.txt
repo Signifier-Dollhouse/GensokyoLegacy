@@ -28,14 +28,14 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
   shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
   dialog_greet            GREET            1.17s        17     0     hello
-  dialog_talk_01          TALK_01          1.88s        6      1     talk_01
+  dialog_talk_01          TALK_01          1.88s        6      2     talk_01
   dialog_talk_02          TALK_02          1.88s        6      1     talk_02
   dialog_talk_03          TALK_03          1.75s        5      1     talk_03
   dialog_talk_04          TALK_04          1.75s        12     1     talk_04
   dialog_talk_05          TALK_05          1.75s        6      1     talk_05
   dialog_think            THINK            1.67s        11     1     think_01
   dialog_think_02         THINK_02         1.67s        22     1     think_02
-  dialog_agree            AGREE            1.50s        10     1     agree
+  dialog_agree            AGREE            1.50s        10     2     agree
   dialog_decline          DECLINE          1.25s        8      0     refuse
   dialog_confused         CONFUSED         1.50s        12     0     puzzle
   dialog_like             LIKE             1.48s        17     1     love
@@ -54,7 +54,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   the greeting line plays hello by itself (code-triggered).
 
   unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  of her 5 dialogs, 10 name an animation and the other -5 fall back to a random talk clip.
+  of her 7 dialogs, 12 name an animation and the other -5 fall back to a random talk clip.
 
 ## GREETINGS
   at her own home:
@@ -84,7 +84,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
       > "(Leave)"
         (dialog ends)
 
-## CHATS (2)
+## CHATS (4)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:cirno/chat
@@ -97,6 +97,28 @@ chat gensokyolegacy:cirno/chat
         [anim] dialog_think -> think_01  1.67s  11 bones
         [anim] dialog_think_02 -> think_02  1.67s  22 bones
       > "I'm a little worried about these little guys' future."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:cirno/chat_strongest
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "I heard you're the strongest around here?"
+  Cirno:
+    "You bet I am! Cirno, the ice fairy of Misty Lake — the strongest in Gensokyo! Anyone who dares challenge me gets frozen into a popsicle!"
+      [anim] dialog_agree -> agree  1.50s  10 bones
+      > "Now that's confidence."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:cirno/chat_summer
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "Doesn't the heat ever bother you?"
+  Cirno:
+    "Hehe, I carry my own chill everywhere I go! If it ever gets too hot, one full-speed lap through the air kicks up a hailstorm — nice and cool!"
+      [anim] dialog_talk_01 -> talk_01  1.88s  6 bones
+      > "A walking air conditioner..."
         (dialog ends)
 
 ------------------------------------------------------------------------------

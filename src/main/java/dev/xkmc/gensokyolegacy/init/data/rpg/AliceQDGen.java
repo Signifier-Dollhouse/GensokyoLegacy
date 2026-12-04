@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.condition.HasQuestCompletedCondition;
@@ -108,6 +109,15 @@ public class AliceQDGen extends QuestDialogData {
 										+ "first.", List.of("dialog_talk_01", "dialog_talk_02", "dialog_talk_03", "dialog_talk_04"),
 										option("where/end", "(Leave)")))),
 				CHAT_INFO);
+
+		prefix("alice/chat_stray_dolls");
+		chat("alice/chat_stray_dolls", GLEntities.ALICE.get(), List.of(),
+				starterText("start", "There are dolls wandering outside attacking people..."),
+				dialog("talk", "Sigh... so you've run into them too. Every night, the malice festering in this world draws out monsters — and even my lost or discarded doll frames weren't spared. That malice hasn't just corrupted their cores; it's imitating my craft and churning out twisted copies.", THINK_ANIMS,
+						option("talk/ask", "What should I do about them?",
+								dialog("talk/answer", "They're completely beyond saving now, no different from any other monster — don't hold back. If you clear them out, you might even salvage a few leftover materials. Just don't let those shoddy knockoffs ruin my reputation.", List.of(YoukaiAnim.DECLINE.trigger()),
+										option("talk/answer/end", "Understood. Leave them to me.")))),
+				CHAT_MISC);
 	}
 
 	/**

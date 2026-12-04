@@ -23,6 +23,36 @@
           }
         }
       },
+      "chat_strongest": {
+        "starter": {
+          "start": "听说你是这附近最强的？"
+        },
+        "dialog": {
+          "cirno": {
+            "chat_strongest": {
+              "talk": "那是当然！雾之湖的冰精琪露诺，幻想乡最强！不管是谁敢来挑战，咱都能把他们冻成冰棍！"
+            }
+          }
+        },
+        "option": {
+          "talk/end": "真有气势啊。"
+        }
+      },
+      "chat_summer": {
+        "starter": {
+          "start": "大热天的你不会觉得难受吗？"
+        },
+        "dialog": {
+          "cirno": {
+            "chat_summer": {
+              "talk": "哼哼，咱身边随时都带着冷气呢！真热起来的话，只要全速飞一圈就能下场小冰雹，凉快得很！"
+            }
+          }
+        },
+        "option": {
+          "talk/end": "移动空调啊……"
+        }
+      },
       "gift": {
         "dialog": {
           "like": "你人真好，咱很喜欢这个！",

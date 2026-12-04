@@ -24,6 +24,12 @@
       "trade": "gensokyolegacy/byakuren/chat/trade",
       "visitGreeting": "gensokyolegacy/byakuren/chat/visit_greeting"
     },
+    "gensokyolegacy:houjuu_nue": {
+      "greeting": "gensokyolegacy/nue/chat/greeting",
+      "partyGreeting": "gensokyolegacy/nue/chat/party_greeting",
+      "trade": "gensokyolegacy/nue/chat/trade",
+      "visitGreeting": "gensokyolegacy/nue/chat/visit_greeting"
+    },
     "gensokyolegacy:ibuki_suika": {
       "greeting": "gensokyolegacy/suika/chat/greeting",
       "partyGreeting": "gensokyolegacy/suika/chat/party_greeting",

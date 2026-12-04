@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestPaidAction;
 import dev.xkmc.gensokyolegacy.content.rpg.condition.HasCoinsCondition;
@@ -45,10 +46,33 @@ public class MystiaQDGen extends QuestDialogData {
 	private void chats() {
 		prefix("mystia/chat");
 		defaultDialog(GLEntities.MYSTIA_LORELEI.get(),
-				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
+				"Grilled lamprey! Fresh off the grill — well, off the fire, at least.",
 				"Back for more? The grill is still warm.",
 				"A party? I could use a night off from the stand... if the food is good.",
-				"Got ingredients to spare? I pay good coin for them.");
+				"Let's see what's on the menu tonight.");
+
+		prefix("mystia/chat_lamprey");
+		chat("mystia/chat_lamprey", GLEntities.MYSTIA_LORELEI.get(), List.of(homeBound()),
+				starterText("start", "Does grilled lamprey really cure night blindness?"),
+				dialog("talk", "Of course it does! Though the secret isn't just the lamprey — it's my special glaze and heat control. Overcook it, and all you get is fishy char.", List.of(YoukaiAnim.TALK_01.trigger()),
+						option("talk/end", "Sounds like there's an art to it.")),
+				CHAT_MISC);
+
+		prefix("mystia/chat_singing");
+		chat("mystia/chat_singing", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "I heard your singing makes people lose their way in the dark."),
+				dialog("talk", "A night sparrow's signature trick! Don't worry, though — as long as you pay for a skewer, I'll only sing tunes that work up your appetite.", List.of(YoukaiAnim.TALK_02.trigger()),
+						option("talk/ask", "That sounds a little like a shakedown...",
+								dialog("talk/answer", "Hey, I call it good business! The night roads are dark — a full stomach keeps you on the right path.", AGREE_ANIMS,
+										option("talk/answer/end", "Fair enough.")))),
+				CHAT_MISC);
+
+		prefix("mystia/chat_ingredients");
+		chat("mystia/chat_ingredients", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "Where do you usually get your ingredients?"),
+				dialog("talk", "Lampreys from the streams, mushrooms and wild herbs deep in the woods — though the nights have gotten rough lately. If you've got spare meat or fish, I'll always pay good coin for it.", THINK_ANIMS,
+						option("talk/end", "I'll keep an eye out.")),
+				CHAT_MISC);
 	}
 
 	private void trades() {

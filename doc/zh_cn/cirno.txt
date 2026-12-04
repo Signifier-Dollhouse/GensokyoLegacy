@@ -27,14 +27,14 @@
   shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
   shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
   dialog_greet            GREET            1.17 秒     17    0     hello
-  dialog_talk_01          TALK_01          1.88 秒     6     1     talk_01
+  dialog_talk_01          TALK_01          1.88 秒     6     2     talk_01
   dialog_talk_02          TALK_02          1.88 秒     6     1     talk_02
   dialog_talk_03          TALK_03          1.75 秒     5     1     talk_03
   dialog_talk_04          TALK_04          1.75 秒     12    1     talk_04
   dialog_talk_05          TALK_05          1.75 秒     6     1     talk_05
   dialog_think            THINK            1.67 秒     11    1     think_01
   dialog_think_02         THINK_02         1.67 秒     22    1     think_02
-  dialog_agree            AGREE            1.50 秒     10    1     agree
+  dialog_agree            AGREE            1.50 秒     10    2     agree
   dialog_decline          DECLINE          1.25 秒     8     0     refuse
   dialog_confused         CONFUSED         1.50 秒     12    0     puzzle
   dialog_like             LIKE             1.48 秒     17    1     love
@@ -53,7 +53,7 @@
   问候语由代码直接播放 hello。
 
   未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 5 条对话中，10 条指定了动画，其余 -5 条使用随机交谈动画。
+  她的 7 条对话中，12 条指定了动画，其余 -5 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -83,7 +83,7 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（2）
+## 闲聊（4）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:cirno/chat
@@ -96,6 +96,28 @@
         [动作] dialog_think -> think_01  1.67 秒  11 根骨骼
         [动作] dialog_think_02 -> think_02  1.67 秒  22 根骨骼
       > “有些担心这些小家伙的未来了”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:cirno/chat_strongest
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“听说你是这附近最强的？”
+  琪露诺:
+    “那是当然！雾之湖的冰精琪露诺，幻想乡最强！不管是谁敢来挑战，咱都能把他们冻成冰棍！”
+      [动作] dialog_agree -> agree  1.50 秒  10 根骨骼
+      > “真有气势啊。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:cirno/chat_summer
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“大热天的你不会觉得难受吗？”
+  琪露诺:
+    “哼哼，咱身边随时都带着冷气呢！真热起来的话，只要全速飞一圈就能下场小冰雹，凉快得很！”
+      [动作] dialog_talk_01 -> talk_01  1.88 秒  6 根骨骼
+      > “移动空调啊……”
         （对话结束）
 
 ------------------------------------------------------------------------------

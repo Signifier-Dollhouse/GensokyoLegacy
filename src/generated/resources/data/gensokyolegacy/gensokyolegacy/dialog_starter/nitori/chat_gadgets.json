@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:kawashiro_nitori",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/nitori/chat_gadgets/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/nitori/chat_gadgets/dialog/nitori/chat_gadgets/talk"
+  },
+  "text": "gensokyolegacy/nitori/chat_gadgets/starter/start",
+  "weight": 30
+}

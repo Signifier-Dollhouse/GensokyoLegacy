@@ -32,9 +32,9 @@
   dialog_talk_03          TALK_03          1.88 秒     14    3     talk_03
   dialog_talk_04          TALK_04          （无时长）  -     0     （该资源上没有此片段）
   dialog_talk_05          TALK_05          （无时长）  -     0     （该资源上没有此片段）
-  dialog_think            THINK            1.67 秒     9     0     think_01
+  dialog_think            THINK            1.67 秒     9     1     think_01
   dialog_think_02         THINK_02         1.67 秒     9     0     think_02
-  dialog_agree            AGREE            1.50 秒     10    1     agree
+  dialog_agree            AGREE            1.50 秒     10    2     agree
   dialog_decline          DECLINE          1.25 秒     8     0     refuse
   dialog_confused         CONFUSED         1.50 秒     12    0     puzzle
   dialog_like             LIKE             1.50 秒     10    1     agree
@@ -52,18 +52,18 @@
   hurt                    HURT             0.50 秒     21    0     hurt
   问候语由代码直接播放 hello。
 
-  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_04, dialog_talk_05, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 6 条对话中，10 条指定了动画，其余 -4 条使用随机交谈动画。
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 8 条对话中，12 条指定了动画，其余 -4 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
     “人类？吓我一跳。我是河城荷取——河童工程师，幻想乡最厉害的。”
   作为客人来访时:
-    “哦，是你啊。我正给霖之助看我的新发明呢——别碰，很精密的。”
+    “哦，是你啊。我正给客户看我的新发明呢——别碰，很精密的。”
   在宴会中:
     “我带了黄瓜来！怎么，河童就喜欢这个。尝尝看。”
   交易按钮:
-    “河童制造的机关，保证能用。大概。”
+    “看看河童的发明”
 
 ## 送礼反应
 
@@ -83,7 +83,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（2）
+## 闲聊（4）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nitori/chat_cucumber
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“河童真的这么喜欢黄瓜吗？”
+  河城荷取:
+    “那当然！清脆、多汁，干活累了来上一根比什么提神药水都管用。不过要是腌得太咸，那可就是外行做法了。”
+      [动作] dialog_agree -> agree  1.50 秒  10 根骨骼
+      > “记住了，要新鲜脆爽的。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nitori/chat_gadgets
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“这些机械装置都是你一个人造的？”
+  河城荷取:
+    “设计图是我画的，核心零件也是我亲手打磨的——不过山里的河童们各有各的专长，真要搞大工程时大家也会搭把手。”
+      [动作] dialog_think -> think_01  1.67 秒  9 根骨骼
+      > “听起来像是个精密的工坊。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:nitori/gift

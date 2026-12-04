@@ -6,7 +6,61 @@
 				"greeting": "烤八目鳗！刚出炉——呃，至少是刚离火的。",
 				"visit_greeting": "又来啦？烤架还热着呢。",
 				"party_greeting": "宴会？要是菜够好，我倒可以离开摊位歇一晚……",
-				"trade": "有多的食材吗？我出好价钱收。"
+				"trade": "看看今晚有什么夜宵"
+			},
+			"chat_lamprey": {
+				"starter": {
+					"start": "烤八目鳗真的对夜盲有效吗？"
+				},
+				"dialog": {
+					"mystia": {
+						"chat_lamprey": {
+							"talk": "当然有效！不过关键不在八目鳗本身，而在我调的秘制酱汁和火候——要是烤老了，可就只剩鱼腥味了。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "听起来很有讲究。"
+				}
+			},
+			"chat_singing": {
+				"starter": {
+					"start": "听说你的歌声能让人看不见路？"
+				},
+				"dialog": {
+					"mystia": {
+						"chat_singing": {
+							"talk": "那是夜雀的拿手好戏！不过放心啦，只要你乖乖付钱买串烤鳗鱼，我只会唱能让你胃口大开的曲子。",
+							"talk/answer": "哎呀，这叫商业头脑！夜路黑漆漆的，吃饱了才不会迷路嘛。"
+						}
+					}
+				},
+				"option": {
+					"talk/ask": "听起来有点像强买强卖……",
+					"talk/answer/end": "有道理。"
+				}
+			},
+			"chat_ingredients": {
+				"starter": {
+					"start": "平时食材都是从哪儿弄来的？"
+				},
+				"dialog": {
+					"mystia": {
+						"chat_ingredients": {
+							"talk": "八目鳗要去溪流里摸，蘑菇和野菜得往林子深处钻——不过最近晚上外头不太平，要是你手里有多余的生肉或鱼，我随时按好价钱收。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "我会留意的。"
+				}
+			},
+			"gift": {
+				"dialog": {
+					"like": "哇，这可是好东西！今晚的摊位又有新灵感了，谢啦！",
+					"neutral": "给我的？嘿嘿，那我就不客气地收下啦！",
+					"dislike": "这玩意既不能烤也不能唱，你还是自己留着吧。"
+				}
 			},
 			"party_aid": {
 				"dialog": {

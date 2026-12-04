@@ -21,6 +21,12 @@
       "returnTable": "gensokyolegacy:gift_return/hakurei_reimu",
       "threshold": 10
     },
+    "gensokyolegacy:hijiri_byakuren": {
+      "dislike": "gensokyolegacy:byakuren/gift/dislike",
+      "like": "gensokyolegacy:byakuren/gift/like",
+      "neutral": "gensokyolegacy:byakuren/gift/neutral",
+      "threshold": 0
+    },
     "gensokyolegacy:houjuu_nue": {
       "dislike": "gensokyolegacy:nue/gift/dislike",
       "like": "gensokyolegacy:nue/gift/like",
@@ -69,6 +75,12 @@
       "neutral": "gensokyolegacy:minamitsu/gift/neutral",
       "returnTable": "gensokyolegacy:gift_return/murasa_minamitsu",
       "threshold": 10
+    },
+    "gensokyolegacy:mystia_lorelei": {
+      "dislike": "gensokyolegacy:mystia/gift/dislike",
+      "like": "gensokyolegacy:mystia/gift/like",
+      "neutral": "gensokyolegacy:mystia/gift/neutral",
+      "threshold": 0
     },
     "gensokyolegacy:nazrin": {
       "dislike": "gensokyolegacy:nazrin/gift/dislike",

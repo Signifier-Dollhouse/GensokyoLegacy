@@ -33,10 +33,10 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   dialog_talk_03          TALK_03          1.88s        18     14    talk_03
   dialog_talk_04          TALK_04          1.75s        16     14    talk_04
   dialog_talk_05          TALK_05          1.88s        14     9     talk_05
-  dialog_think            THINK            1.67s        12     3     think_01
+  dialog_think            THINK            1.67s        12     4     think_01
   dialog_think_02         THINK_02         1.67s        21     3     think_02
   dialog_agree            AGREE            1.50s        11     6     agree
-  dialog_decline          DECLINE          1.25s        9      2     refuse
+  dialog_decline          DECLINE          1.25s        9      3     refuse
   dialog_confused         CONFUSED         1.58s        21     0     puzzle
   dialog_like             LIKE             2.26s        24     1     love
   dialog_dislike          DISLIKE          1.44s        19     1     hate
@@ -54,7 +54,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   the greeting line plays hello by itself (code-triggered).
 
   unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  of her 31 dialogs, 84 name an animation and the other -53 fall back to a random talk clip.
+  of her 33 dialogs, 86 name an animation and the other -53 fall back to a random talk clip.
 
 ## GREETINGS
   at her own home:
@@ -89,7 +89,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
       > "All right, then."
         (dialog ends)
 
-## CHATS (5)
+## CHATS (6)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:alice/chat
@@ -128,6 +128,21 @@ chat gensokyolegacy:alice/chat_star_wand
               [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
               [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
             > "(Leave)"
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/chat_stray_dolls
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "There are dolls wandering outside attacking people..."
+  Alice Margatroid:
+    "Sigh... so you've run into them too. Every night, the malice festering in this world draws out monsters — and even my lost or discarded doll frames weren't spared. That malice hasn't just corrupted their cores; it's imitating my craft and churning out twisted copies."
+      [anim] dialog_think -> think_01  1.67s  12 bones
+      > "What should I do about them?"
+        ->
+          "They're completely beyond saving now, no different from any other monster — don't hold back. If you clear them out, you might even salvage a few leftover materials. Just don't let those shoddy knockoffs ruin my reputation."
+            [anim] dialog_decline -> refuse  1.25s  9 bones
+            > "Understood. Leave them to me."
               (dialog ends)
 
 ------------------------------------------------------------------------------

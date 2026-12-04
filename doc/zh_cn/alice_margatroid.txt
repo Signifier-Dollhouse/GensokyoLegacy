@@ -32,10 +32,10 @@
   dialog_talk_03          TALK_03          1.88 秒     18    14    talk_03
   dialog_talk_04          TALK_04          1.75 秒     16    14    talk_04
   dialog_talk_05          TALK_05          1.88 秒     14    9     talk_05
-  dialog_think            THINK            1.67 秒     12    3     think_01
+  dialog_think            THINK            1.67 秒     12    4     think_01
   dialog_think_02         THINK_02         1.67 秒     21    3     think_02
   dialog_agree            AGREE            1.50 秒     11    6     agree
-  dialog_decline          DECLINE          1.25 秒     9     2     refuse
+  dialog_decline          DECLINE          1.25 秒     9     3     refuse
   dialog_confused         CONFUSED         1.58 秒     21    0     puzzle
   dialog_like             LIKE             2.26 秒     24    1     love
   dialog_dislike          DISLIKE          1.44 秒     19    1     hate
@@ -53,7 +53,7 @@
   问候语由代码直接播放 hello。
 
   未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 31 条对话中，84 条指定了动画，其余 -53 条使用随机交谈动画。
+  她的 33 条对话中，86 条指定了动画，其余 -53 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -88,7 +88,7 @@
       > “好吧”
         （对话结束）
 
-## 闲聊（5）
+## 闲聊（6）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:alice/chat
@@ -127,6 +127,21 @@
               [动作] dialog_talk_03 -> talk_03  1.88 秒  18 根骨骼
               [动作] dialog_talk_04 -> talk_04  1.75 秒  16 根骨骼
             > “（离开）”
+              （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:alice/chat_stray_dolls
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“外面游荡着一些会主动攻击人的人偶……”
+  爱丽丝·玛格特罗伊德:
+    “唉，你果然也遇上了。每到夜晚，这片大地滋生的恶意就会引来各种魔物——连我流落在外、或是实验废弃的人偶素体也没能幸免。那股恶意不仅污染了它们的核心，甚至还在模仿我的手法不断复制出新的残次品。”
+      [动作] dialog_think -> think_01  1.67 秒  12 根骨骼
+      > “那这些失控的人偶该怎么处理？”
+        ->
+          “它们已经彻底失去控制、变成纯粹的魔物了，不必手下留情。要是顺手清理掉，有时还能回收一点残留的魔法材料——别让那些劣质仿品坏了我的名声。”
+            [动作] dialog_decline -> refuse  1.25 秒  9 根骨骼
+            > “明白了，交给我吧。”
               （对话结束）
 
 ------------------------------------------------------------------------------

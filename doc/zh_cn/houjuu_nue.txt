@@ -29,10 +29,10 @@
   dialog_greet            GREET            1.29 秒     12    0     hello
   dialog_talk_01          TALK_01          2.00 秒     17    0     talk_01
   dialog_talk_02          TALK_02          2.00 秒     14    0     talk_02
-  dialog_talk_03          TALK_03          2.00 秒     15    1     talk_03
+  dialog_talk_03          TALK_03          2.00 秒     15    2     talk_03
   dialog_talk_04          TALK_04          2.00 秒     17    0     talk_01
   dialog_talk_05          TALK_05          2.00 秒     14    0     talk_02
-  dialog_think            THINK            1.79 秒     10    0     think_01
+  dialog_think            THINK            1.79 秒     10    1     think_01
   dialog_think_02         THINK_02         1.79 秒     11    0     think_02
   dialog_agree            AGREE            1.50 秒     10    1     agree
   dialog_decline          DECLINE          1.25 秒     10    0     refuse
@@ -52,10 +52,18 @@
   hurt                    HURT             0.46 秒     17    0     hurt
   问候语由代码直接播放 hello。
 
-  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_01, dialog_talk_02, dialog_talk_04, dialog_talk_05, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 4 条对话中，4 条指定了动画，其余 0 条使用随机交谈动画。
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_01, dialog_talk_02, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 6 条对话中，6 条指定了动画，其余 0 条使用随机交谈动画。
 
 ## 问候
+  在自己家中:
+    “哎呀，居然能找到这儿来，真没意思……有什么事？”
+  作为客人来访时:
+    “你可没看见我哦——我就只是路过而已。”
+  在宴会中:
+    “白吃白喝的机会我可不会错过，谢啦。”
+  交易按钮:
+    “看看你藏了什么稀奇玩意”
 
 ## 送礼反应
 
@@ -75,7 +83,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（1）
+## 闲聊（3）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nue/chat_identity
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“你背上的翅膀看起来真特别。”
+  封兽鵺:
+    “哼哼，吓到了吧？我可是正体不明的妖怪，你眼前看到的样子说不定也只是你以为的‘正体’罢了。”
+      [动作] dialog_talk_03 -> talk_03  2.00 秒  15 根骨骼
+      > “听起来好神秘。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nue/chat_prank
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“白莲知道你又在偷偷溜出去玩吗？”
+  封兽鵺:
+    “嘘——小声点！我只是出去散散步、顺便吓唬几个不长眼的家伙，不算违反寺规吧？”
+      [动作] dialog_think -> think_01  1.79 秒  10 根骨骼
+      > “我什么都没听见。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:nue/gift

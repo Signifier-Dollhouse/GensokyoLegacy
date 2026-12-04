@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:houjuu_nue",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/nue/chat_prank/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/nue/chat_prank/dialog/nue/chat_prank/talk"
+  },
+  "text": "gensokyolegacy/nue/chat_prank/starter/start",
+  "weight": 30
+}
