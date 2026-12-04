@@ -28,6 +28,7 @@ import dev.xkmc.gensokyolegacy.content.rpg.core.GiftDialogData;
 import dev.xkmc.gensokyolegacy.content.rpg.dialog.Dialog;
 import dev.xkmc.gensokyolegacy.content.rpg.quest.QuestAttachment;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeAttachment;
+import dev.xkmc.gensokyolegacy.event.DevilScrollEventHandlers.Knockback;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.capability.player.PlayerCapabilityNetworkHandler;
 import dev.xkmc.l2core.init.reg.datapack.DataMapReg;
@@ -51,12 +52,20 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 public class GLMeta {
 
 	private static final AttReg ATT = AttReg.of(GensokyoLegacy.REG);
+
+	public static final DeferredHolder<AttachmentType<?>, AttachmentType<Knockback>> DEVIL_SCROLL_KNOCKBACK =
+			GensokyoLegacy.REG.make(NeoForgeRegistries.ATTACHMENT_TYPES).register("devil_scroll_knockback",
+					() -> AttachmentType.builder(() -> new Knockback(Vec3.ZERO, 0, -1)).build());
 
 	public static final AttVal.PlayerVal<CharacterAttachment> CHAR = ATT.player("character_data",
 			CharacterAttachment.class, CharacterAttachment::new, PlayerCapabilityNetworkHandler::new);

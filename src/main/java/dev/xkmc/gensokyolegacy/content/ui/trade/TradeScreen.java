@@ -172,6 +172,12 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 	}
 
 	@Override
+	protected void containerTick() {
+		super.containerTick();
+		speechBubble.tick(menu);
+	}
+
+	@Override
 	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
 		for (int i = 0; i < KINDS.length; i++) {
 			if (filterButtons[i] != null) filterButtons[i].active = menu.isAvailable(KINDS[i]);

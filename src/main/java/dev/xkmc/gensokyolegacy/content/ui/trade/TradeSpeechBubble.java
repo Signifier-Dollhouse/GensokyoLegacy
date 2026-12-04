@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.ui.trade;
 
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeSpeech;
+import dev.xkmc.gensokyolegacy.content.ui.util.DialogTypewriter;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -24,15 +25,31 @@ public class TradeSpeechBubble {
 	private static final int BORDER = 3;
 	private static final int PADDING = 8;
 	private static final long FEEDBACK_MILLIS = 4000;
+	private static final long POP_MILLIS = 220;
+	private static final float POP_START_SCALE = 0.6F;
+	private static final float POP_MAX_SCALE = 1.04F;
+	private static final float POP_BACK = 1.70158F;
 
 	private @Nullable ResourceLocation hovered;
 	private Optional<Component> hoverText = Optional.empty();
 	private Optional<Component> feedbackText = Optional.empty();
 	private long feedbackUntil;
+	private long hoverRevision;
+	private long feedbackRevision;
+	private long visibleRevision = -1;
+	private boolean feedbackVisible;
+	private long popAt;
+	private final DialogTypewriter typewriter = new DialogTypewriter();
 
 	public void showFeedback(TradeMenu menu, ResourceLocation offerId, TradeSpeech.Trigger outcome) {
 		feedbackText = choose(menu, offerId, outcome);
 		feedbackUntil = Util.getMillis() + FEEDBACK_MILLIS;
+		feedbackRevision++;
+	}
+
+	public void tick(TradeMenu menu) {
+		if (visibleRevision < 0 || feedbackVisible && Util.getMillis() >= feedbackUntil) return;
+		typewriter.tick(menu.character);
 	}
 
 	public void render(GuiGraphics g, Font font, TradeMenu menu, @Nullable ResourceLocation offerId,
@@ -40,24 +57,54 @@ public class TradeSpeechBubble {
 		if (!Objects.equals(hovered, offerId)) {
 			hovered = offerId;
 			hoverText = offerId == null ? Optional.empty() : choose(menu, offerId, TradeSpeech.Trigger.HOVER);
+			hoverRevision++;
 		}
-		var text = Util.getMillis() < feedbackUntil && feedbackText.isPresent() ? feedbackText : hoverText;
-		int width = Math.min(144, left - 12);
+		long now = Util.getMillis();
+		boolean showingFeedback = now < feedbackUntil && feedbackText.isPresent();
+		var text = showingFeedback ? feedbackText : hoverText;
+		int width = Math.min(144, Mth.floor((left - 12) / POP_MAX_SCALE));
 		int padding = width < 72 ? BORDER + 1 : PADDING;
-		float scale = width < 72 ? 0.75F : 1F;
-		if (text.isEmpty() || width <= padding * 2) return;
-		var lines = font.split(text.get(), (int) ((width - padding * 2) / scale));
-		int height = Math.max(24, Mth.ceil(lines.size() * font.lineHeight * scale) + padding * 2);
-		int x = left - width - 8;
-		int y = Mth.clamp(top + 36, 4, Math.max(4, screenHeight - height - 4));
+		float textScale = width < 72 ? 0.75F : 1F;
+		if (text.isEmpty() || width <= padding * 2) {
+			visibleRevision = -1;
+			return;
+		}
+		var lines = font.split(text.get(), (int) ((width - padding * 2) / textScale));
+		long revision = showingFeedback ? feedbackRevision : hoverRevision;
+		if (visibleRevision != revision || feedbackVisible != showingFeedback) {
+			visibleRevision = revision;
+			feedbackVisible = showingFeedback;
+			popAt = now;
+			typewriter.reset(lines);
+		}
+		int height = Math.max(24, Mth.ceil(lines.size() * font.lineHeight * textScale) + padding * 2);
+		float fitScale = Math.min(1F, (screenHeight - 8) / (height * POP_MAX_SCALE));
+		float halfHeight = height * fitScale / 2;
+		float centerY = Mth.clamp(top + 36 + halfHeight,
+				4 + halfHeight * POP_MAX_SCALE, screenHeight - 4 - halfHeight * POP_MAX_SCALE);
+		float scale = fitScale * popScale(now);
 		g.pose().pushPose();
-		g.pose().translate(0, 0, 250);
-		drawFrame(g, x, y, width, height);
-		g.pose().translate(x + padding, y + padding, 0);
+		g.pose().translate(left - 8, centerY, 250);
 		g.pose().scale(scale, scale, 1);
-		for (int i = 0; i < lines.size(); i++)
-			g.drawString(font, lines.get(i), 0, i * font.lineHeight, 0x20252B, false);
+		g.pose().translate(-width, -height / 2F, 0);
+		drawFrame(g, 0, 0, width, height);
+		g.pose().translate(padding, padding, 0);
+		g.pose().scale(textScale, textScale, 1);
+		int remaining = typewriter.visibleChars();
+		for (int i = 0; i < lines.size() && remaining > 0; i++) {
+			var line = lines.get(i);
+			int length = DialogTypewriter.countChars(line);
+			g.drawString(font, length <= remaining ? line : DialogTypewriter.truncate(line, remaining),
+					0, i * font.lineHeight, 0x20252B, false);
+			remaining -= length;
+		}
 		g.pose().popPose();
+	}
+
+	private float popScale(long now) {
+		float t = Mth.clamp((now - popAt) / (float) POP_MILLIS, 0, 1) - 1;
+		float eased = 1 + (POP_BACK + 1) * t * t * t + POP_BACK * t * t;
+		return Math.min(POP_MAX_SCALE, POP_START_SCALE + (1 - POP_START_SCALE) * eased);
 	}
 
 	private static Optional<Component> choose(TradeMenu menu, ResourceLocation id, TradeSpeech.Trigger trigger) {
