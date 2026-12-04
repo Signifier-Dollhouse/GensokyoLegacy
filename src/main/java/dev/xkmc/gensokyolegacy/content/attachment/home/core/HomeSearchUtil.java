@@ -5,6 +5,7 @@ import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.ISeatableBlock;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,6 +56,10 @@ public class HomeSearchUtil {
 
 	public static boolean isValidPot(ServerLevel sl, BlockPos pos) {
 		return sl.getBlockEntity(pos) instanceof AlchemyPotBlockEntity;
+	}
+
+	public static boolean isValidGrill(ServerLevel sl, BlockPos pos) {
+		return sl.getBlockEntity(pos) instanceof GrillBlockEntity;
 	}
 
 	public static boolean isEmptyShelf(ServerLevel sl, BlockPos pos) {

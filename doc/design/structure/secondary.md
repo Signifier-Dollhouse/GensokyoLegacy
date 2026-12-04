@@ -271,9 +271,9 @@ and links here for the change.
 
 ### Example entry
 
-`mystia_house` (sakura forest) is the first one shipped: a flat 12x9x11 template, no jigsaw parts, in the Hakurei
-shrine's set and biome tag, with its own `StructureConfig` and `set_count = 1` - so it fills every region the shrine
-left empty. A secondary in the forest houses (its own template, `magical_forest` biome tag, `set_count` over the
+`mystia_house` (sakura forest) is the first one shipped: a 12x9x11 root with path and food-cart jigsaw parts, in
+the Hakurei shrine's set and biome tag, with its own `StructureConfig` and `set_count = 1` - so it fills every
+region the shrine left empty. A secondary in the forest houses (its own template, `magical_forest` biome tag, `set_count` over the
 secondary group) would follow the same shape. Every secondary added to `STRUCTURES` must also appear in the set's
 total if it is meant to be pickable.
 

@@ -15,7 +15,8 @@ public enum HomeBlockKind {
 	CONTAINER(HomeSearchUtil::isValidChest, 3, 3, 32, true),
 	CHAIR(HomeSearchUtil::isValidChair, 6, 6, 32, false),
 	SHELF(HomeSearchUtil::isValidShelf, 48, 16, 64, true),
-	POT(HomeSearchUtil::isValidPot, 24, 8, 64, true);
+	POT(HomeSearchUtil::isValidPot, 24, 8, 64, true),
+	GRILL(HomeSearchUtil::isValidGrill, 32, 8, 64, true);
 
 	private final BiPredicate<ServerLevel, BlockPos> validator;
 	private final int rxz, ry, trial;

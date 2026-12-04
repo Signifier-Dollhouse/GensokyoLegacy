@@ -2,9 +2,12 @@
 """Cross-check a generated structure_config.json against the shipped template.
 
 Reads the boxes straight out of the datamap so the checked values can never
-drift from what actually ships.
+drift from what actually ships. A structure now stores one box set per jigsaw
+piece, so each piece is checked against its own template: "root" is the file
+given on the command line, every other part is <part>.nbt beside it.
 """
 import json
+import os
 import sys
 from collections import defaultdict, deque
 
@@ -12,8 +15,8 @@ sys.path.insert(0, 'tools')
 from structview import load_blocks
 from indoor import state_of
 
-CONFIG = 'src/generated/resources/data/gensokyolegacy/data_maps/worldgen/structure/structure_config.json'
-BED_DATA = 'src/generated/resources/data/gensokyolegacy/data_maps/block/bed_data.json'
+CONFIG = 'src/generated/resources/data/gensokyolegacy/gensokyolegacy_config/structure_config/main.json'
+BED_DATA = 'src/generated/resources/data/gensokyolegacy/gensokyolegacy_config/bed_data/main.json'
 
 # rooms that must stay reachable from the house, so a structure that is not
 # wired at all (or has no interior) is not held to the graph checks
@@ -54,171 +57,225 @@ def cells(box):
     return {(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) for z in range(z0, z1 + 1)}
 
 
+def piece_path(part, template):
+    if part == 'root':
+        return template
+    return os.path.join(os.path.dirname(template), part + '.nbt')
+
+
+def piece_rooms(pc):
+    interior = pc.get('interior') or {}
+    if interior.get('rooms'):
+        rooms = [(r['name'], r['bound'], r.get('owner')) for r in interior['rooms']]
+        return rooms, interior.get('nodes', []), True
+    rooms = [('room_%d' % i, b, None) for i, b in enumerate(pc.get('rooms', []))]
+    return rooms, [], False
+
+
+def room_graph(structure_id, rooms, nodes, sets, grid, entities):
+    """Validate a piece's own graph; node indices are piece-local in the JSON."""
+    ok = True
+    print('    room graph:')
+    if structure_id in SKIP_GRAPH or not rooms:
+        print('      skipped (legacy room boxes, no interior graph)')
+        return ok
+    adj = defaultdict(set)
+    for n in nodes:
+        ra, rb = n['roomA'], n['roomB']
+        if rb < 0:
+            continue
+        if not (0 <= ra < len(rooms)) or not (0 <= rb < len(rooms)):
+            ok = False
+            print('      BAD node references a room index out of range: %d/%d' % (ra, rb))
+            continue
+        adj[ra].add(rb)
+        adj[rb].add(ra)
+    incident = set(adj)
+    entry_rooms = set()
+    for n in nodes:
+        if n['roomB'] < 0:
+            incident.add(n['roomA'])
+            entry_rooms.add(n['roomA'])
+    for i, (name, _, _) in enumerate(rooms):
+        if i not in incident:
+            ok = False
+            print('      BAD %s carries no node at all' % name)
+    # outdoor transfers join components, so each component only needs one entry;
+    # a component with none can never be entered or left
+    seen = set()
+    comps = []
+    for i in range(len(rooms)):
+        if i in seen:
+            continue
+        comp = set()
+        stack = [i]
+        while stack:
+            cur = stack.pop()
+            if cur in seen:
+                continue
+            seen.add(cur)
+            comp.add(cur)
+            stack.extend(adj[cur] - seen)
+        comps.append(comp)
+    for comp in comps:
+        if not (comp & entry_rooms):
+            ok = False
+            print('      BAD component %s has no entry node'
+                  % ', '.join(sorted(rooms[i][0] for i in comp)))
+    if ok:
+        print('      all %d rooms wired, each component has an entry' % len(rooms))
+    for n in nodes:
+        a, b = n['roomA'], n['roomB']
+        if b < 0:
+            continue
+        touch = any(
+            (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in sets[b]
+            for c in sets[a]
+            for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        )
+        if not touch:
+            print('      note: %s <-> %s declared but the boxes share no face'
+                  % (rooms[a][0], rooms[b][0]))
+
+    byname = {name: i for i, (name, _, _) in enumerate(rooms)}
+    print('    forbidden edges (touching but must stay unwired):')
+    for x, y in FORBIDDEN_EDGES:
+        if x not in byname or y not in byname:
+            continue
+        wired = [n for n in nodes
+                 if {n['roomA'], n['roomB']} == {byname[x], byname[y]}]
+        if wired:
+            ok = False
+            print('      BAD %s <-> %s is wired' % (x, y))
+        else:
+            print('      OK  %s <-> %s unwired' % (x, y))
+
+    print('    private rooms:')
+    try:
+        beds = json.load(open(BED_DATA))['values']
+    except OSError:
+        beds = {}
+    bed_cells = defaultdict(list)
+    for pos, state in grid.items():
+        block = state.split('[')[0]
+        if block in beds:
+            bed_cells[beds[block]['type']].append(pos)
+    for i, (name, _, owner) in enumerate(rooms):
+        if not owner:
+            continue
+        if owner not in entities:
+            ok = False
+            print('      BAD %s is private to %s, which is not a resident' % (name, owner))
+            continue
+        # a bed is occupied from the cell above the bed block
+        wrong = [p for p in bed_cells.get(owner, [])
+                 if (p[0], p[1] + 1, p[2]) not in sets[i]]
+        if wrong:
+            ok = False
+            print('      BAD %s is private to %s but her bed at %s is outside it'
+                  % (name, owner, ', '.join(str(p) for p in wrong)))
+        else:
+            print('      OK  %s private to %s' % (name, owner))
+    return ok
+
+
 def main(structure_id, template):
     cfg = json.load(open(CONFIG))['values']['gensokyolegacy:' + structure_id]
-    size, palette, grid, ents = load_blocks(template)
-    sx, sy, sz = size
-    st = {p: state_of(v) for p, v in grid.items()}
-    out = outdoor_set(size, st)
+    pieces = cfg.get('pieces')
+    if not pieces:
+        # old flat layout: treat the whole config as one root piece
+        pieces = [{
+            'part': 'root', 'rooms': cfg.get('rooms', []),
+            'interior': cfg.get('interior') or {}, 'house': cfg.get('house', []),
+        }]
     ok = True
 
-    print('%s  template %dx%dx%d' % (structure_id, sx, sy, sz))
+    print('%s  %d piece(s)' % (structure_id, len(pieces)))
 
-    house = cfg['house']
-    print('  house boxes: %s' % house)
-    hcells = set()
-    for b in house:
-        hcells |= cells(b)
-    print('    raster cells: %d' % len(hcells))
-
-    interior = cfg.get('interior') or {}
-    rooms = [(r['name'], r['bound'], r.get('owner')) for r in interior.get('rooms', [])]
-    nodes = interior.get('nodes', [])
-    print('  interior rooms: %d' % len(rooms))
-    sets = []
-    for name, b, owner in rooms:
-        c = cells(b)
-        sets.append(c)
-        leaked = [p for p in c if st.get(p, '.') == '-' and p in out]
-        outside = [p for p in c if p not in hcells]
-        bad = leaked or outside
-        if bad:
+    root = {}
+    for pc in pieces:
+        part = pc.get('part', 'root')
+        path = piece_path(part, template)
+        if not os.path.exists(path):
             ok = False
-        tag = '' if not owner else '  private to %s' % owner
-        print('    %-12s %-26s %5d cells  air %5d  %s%s'
-              % (name, str(b), len(c), sum(1 for p in c if st.get(p, '.') == '-'),
-                 'OK' if not bad else 'BAD leaked=%d outside-house=%d' % (len(leaked), len(outside)),
-                 tag))
+            print('  [%s] BAD template %s does not exist' % (part, path))
+            continue
+        size, palette, grid, ents = load_blocks(path)
+        sx, sy, sz = size
+        st = {p: state_of(v) for p, v in grid.items()}
+        out = outdoor_set(size, st)
 
-    print('  disjointness:')
-    for i in range(len(sets)):
-        for j in range(i + 1, len(sets)):
-            if sets[i] & sets[j]:
-                ok = False
-                print('    OVERLAP %s / %s' % (rooms[i][0], rooms[j][0]))
-    print('    %s' % ('all disjoint' if ok else 'see above'))
+        print('  [%s] template %s  %dx%dx%d' % (part, os.path.basename(path), sx, sy, sz))
 
-    print('  room graph:')
-    if structure_id in SKIP_GRAPH or not rooms:
-        print('    skipped (legacy room boxes, no interior graph)')
-    else:
-        adj = defaultdict(set)
-        for n in nodes:
-            ra, rb = n['roomA'], n['roomB']
-            if rb < 0:
-                continue
-            if not (0 <= ra < len(rooms)) or not (0 <= rb < len(rooms)):
-                ok = False
-                print('    BAD node references a room index out of range: %d/%d' % (ra, rb))
-                continue
-            adj[ra].add(rb)
-            adj[rb].add(ra)
-        incident = set(adj)
-        entry_rooms = set()
-        for n in nodes:
-            if n['roomB'] < 0:
-                incident.add(n['roomA'])
-                entry_rooms.add(n['roomA'])
-        for i, (name, _, _) in enumerate(rooms):
-            if i not in incident:
-                ok = False
-                print('    BAD %s carries no node at all' % name)
-        # outdoor transfers join components, so each component only needs one entry;
-        # a component with none can never be entered or left
-        seen = set()
-        comps = []
-        for i in range(len(rooms)):
-            if i in seen:
-                continue
-            comp = set()
-            stack = [i]
-            while stack:
-                cur = stack.pop()
-                if cur in seen:
-                    continue
-                seen.add(cur)
-                comp.add(cur)
-                stack.extend(adj[cur] - seen)
-            comps.append(comp)
-        for comp in comps:
-            if not (comp & entry_rooms):
-                ok = False
-                print('    BAD component %s has no entry node'
-                      % ', '.join(sorted(rooms[i][0] for i in comp)))
-        if ok:
-            print('    all %d rooms wired, each component has an entry' % len(rooms))
-        for n in nodes:
-            a, b = n['roomA'], n['roomB']
-            if b < 0:
-                continue
-            touch = any(
-                (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in sets[b]
-                for c in sets[a]
-                for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
-            )
-            if not touch:
-                print('    note: %s <-> %s declared but the boxes share no face'
-                      % (rooms[a][0], rooms[b][0]))
+        house = pc.get('house', [])
+        print('    house boxes: %s' % house)
+        hcells = set()
+        for b in house:
+            hcells |= cells(b)
+        print('      raster cells: %d' % len(hcells))
 
-        byname = {name: i for i, (name, _, _) in enumerate(rooms)}
-        print('  forbidden edges (touching but must stay unwired):')
-        for x, y in FORBIDDEN_EDGES:
-            if x not in byname or y not in byname:
-                continue
-            wired = [n for n in nodes
-                     if {n['roomA'], n['roomB']} == {byname[x], byname[y]}]
-            if wired:
+        rooms, nodes, has_interior = piece_rooms(pc)
+        print('    rooms: %d%s' % (len(rooms), '' if has_interior else ' (legacy boxes)'))
+        sets = []
+        for name, b, owner in rooms:
+            c = cells(b)
+            sets.append(c)
+            leaked = [p for p in c if st.get(p, '.') == '-' and p in out]
+            outside = [p for p in c if p not in hcells]
+            # an extra piece is an outbuilding or stall, often open to the sky; only the
+            # root building's rooms are required to be free of outdoor air
+            bad = outside or (leaked and part == 'root')
+            if bad:
                 ok = False
-                print('    BAD %s <-> %s is wired' % (x, y))
-            else:
-                print('    OK  %s <-> %s unwired' % (x, y))
+            tag = '' if not owner else '  private to %s' % owner
+            leak_msg = 'leaked=%d' % len(leaked)
+            if leaked and part != 'root':
+                leak_msg += ' (open piece)'
+            print('      %-12s %-26s %5d cells  air %5d  %s%s'
+                  % (name, str(b), len(c), sum(1 for p in c if st.get(p, '.') == '-'),
+                     'OK' if not bad else 'BAD %s outside-house=%d' % (leak_msg, len(outside)),
+                     tag))
 
-        print('  private rooms:')
-        try:
-            beds = json.load(open(BED_DATA))['values']
-        except OSError:
-            beds = {}
-        bed_cells = defaultdict(list)
-        for pos, state in grid.items():
-            block = state.split('[')[0]
-            if block in beds:
-                bed_cells[beds[block]['type']].append(pos)
+        print('    disjointness:')
+        disjoint = True
+        for i in range(len(sets)):
+            for j in range(i + 1, len(sets)):
+                if sets[i] & sets[j]:
+                    ok = disjoint = False
+                    print('      OVERLAP %s / %s' % (rooms[i][0], rooms[j][0]))
+        print('      %s' % ('all disjoint' if disjoint else 'see above'))
+
         entities = set(cfg.get('entities', []))
-        for i, (name, _, owner) in enumerate(rooms):
-            if not owner:
-                continue
-            if owner not in entities:
-                ok = False
-                print('    BAD %s is private to %s, which is not a resident' % (name, owner))
-                continue
-            # a bed is occupied from the cell above the bed block
-            wrong = [p for p in bed_cells.get(owner, [])
-                     if (p[0], p[1] + 1, p[2]) not in sets[i]]
-            if wrong:
-                ok = False
-                print('    BAD %s is private to %s but her bed at %s is outside it'
-                      % (name, owner, ', '.join(str(p) for p in wrong)))
-            else:
-                print('    OK  %s private to %s' % (name, owner))
+        piece_ok = room_graph(structure_id, rooms, nodes, sets, grid, entities) if has_interior else True
+        ok = ok and piece_ok
 
-    print('  nodes:')
-    for n in nodes:
-        pa = tuple(n['posA']); pb = tuple(n['posB']); ra = n['roomA']; rb = n['roomB']
-        shared = pa == pb
-        checks = [(pa, 'posA', ra)] + ([] if shared else [(pb, 'posB', rb)])
-        line = []
-        for pos, which, ri in checks:
-            inside = pos in sets[ri]
-            air = st.get(pos, '#') == '-'
-            below = st.get((pos[0], pos[1] - 1, pos[2]), '#') == '.'
-            good = inside and air and below
-            if not good:
-                ok = False
-            line.append('%s%s:%s/air=%s/sup=%s' % (which, pos, rooms[ri][0], air, below))
-        kind = 'entry' if rb < 0 else ('shared' if shared else 'dual/stair')
-        print('    %-11s %-2d->%-2d  %s' % (kind, ra, rb, '  '.join(line)))
+        print('    nodes:')
+        for n in nodes:
+            pa = tuple(n['posA']); pb = tuple(n['posB']); ra = n['roomA']; rb = n['roomB']
+            shared = pa == pb
+            checks = [(pa, 'posA', ra)] + ([] if shared else [(pb, 'posB', rb)])
+            line = []
+            for pos, which, ri in checks:
+                inside = pos in sets[ri]
+                air = st.get(pos, '#') == '-'
+                below = st.get((pos[0], pos[1] - 1, pos[2]), '#') == '.'
+                good = inside and air and below
+                if not good:
+                    ok = False
+                line.append('%s%s:%s/air=%s/sup=%s' % (which, pos, rooms[ri][0], air, below))
+            kind = 'entry' if rb < 0 else ('shared' if shared else 'dual/stair')
+            print('      %-11s %-2d->%-2d  %s' % (kind, ra, rb, '  '.join(line)))
 
+        if part == 'root':
+            root = dict(size=size, grid=grid, st=st, rooms=rooms, nodes=nodes, sets=sets)
+
+    # stairs are a root-template feature (the tower run); extra pieces have none
     print('  stairs:')
+    grid = root.get('grid', {})
+    st = root.get('st', {})
+    rooms = root.get('rooms', [])
+    sets = root.get('sets', [])
+    nodes = root.get('nodes', [])
     # the run is the bottom-half spruce stair chain inside the stair shaft:
     # each step one along x and one up in y. Decorative spruce stairs on the
     # tower shelves are top-half and sit outside z15-16, so they drop out.

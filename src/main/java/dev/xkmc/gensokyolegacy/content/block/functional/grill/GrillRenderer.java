@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.block.functional.grill;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -26,6 +27,8 @@ public class GrillRenderer implements BlockEntityRenderer<GrillBlockEntity> {
 	public void render(GrillBlockEntity be, float pTick, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
 		var level = be.getLevel();
 		if (level == null) return;
+		// the food sits on the top face, so it is lit by the block above, not the grill itself
+		int itemLight = LevelRenderer.getLightColor(level, be.getBlockPos().above());
 		var facing = be.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
 		for (int i = 0; i < GrillBlockEntity.SLOTS; i++) {
 			ItemStack stack = be.stacks[i];
@@ -46,7 +49,7 @@ public class GrillRenderer implements BlockEntityRenderer<GrillBlockEntity> {
 				}
 				ms.mulPose(Axis.XP.rotationDegrees(90));
 				ms.scale(0.3F, 0.3F, 0.3F);
-				Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, ms, buffer, level, 0);
+				Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, itemLight, overlay, ms, buffer, level, 0);
 				ms.popPose();
 			}
 		}

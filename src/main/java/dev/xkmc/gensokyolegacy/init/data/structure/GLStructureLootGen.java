@@ -52,8 +52,10 @@ public class GLStructureLootGen {
 						GLStructureLootGen::morichikaChest, List.of(Blocks.CHEST)),
 				new Slot(GLStructureGen.MORICHIKA_SHOP, "", key("chests/morichika/barrel"),
 						GLStructureLootGen::morichikaBarrel, List.of(Blocks.BARREL)),
-				new Slot(GLStructureGen.MYSTIA_HOUSE, "", key("chests/mystia/cabinet"),
+				new Slot(GLStructureGen.MYSTIA_HOUSE, "root", key("chests/mystia/cabinet"),
 						GLStructureLootGen::mystiaCabinet, List.of(GLFurniture.DRAWER_CABINET.get())),
+				new Slot(GLStructureGen.MYSTIA_HOUSE, "food_cart", key("chests/mystia/chest"),
+						GLStructureLootGen::mystiaChest, List.of(Blocks.CHEST, Blocks.WHITE_SHULKER_BOX)),
 				new Slot(GLStructureGen.HAKUREI_SHRINE, "root", key("chests/reimu/chest"),
 						GLStructureLootGen::reimuChest, List.of(Blocks.CHEST)),
 				new Slot(GLStructureGen.HAKUREI_SHRINE, "root", key("chests/reimu/barrel"),
@@ -156,6 +158,10 @@ public class GLStructureLootGen {
 	}
 
 	private static LootTable.Builder mystiaCabinet() {
+		return tableOf(food());
+	}
+
+	private static LootTable.Builder mystiaChest() {
 		return tableOf(food());
 	}
 

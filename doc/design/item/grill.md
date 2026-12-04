@@ -52,7 +52,8 @@ player-placed food still drops as before.
 
 `GrillRenderer` treats a slot's stack count as a pile: each copy gets a stable random yaw, a small
 horizontal jitter and a lift that stops rising after eight copies, so a bundle of three and a full
-stack both read as items resting on the grill.
+stack both read as items resting on the grill. The items sit on the top face, so they take their
+packed light from the block above the grill rather than from the grill block itself.
 
 ## Lit state
 
@@ -62,10 +63,48 @@ block models are selected per facing and lit value in the generated blockstate. 
 lets a lit grill smoke like a campfire (`CampfireBlock.makeParticles` from the block above, so the
 smoke starts on the top face), and an unlit grill is silent.
 
-Mystia's hire is what lights them. `PartyHelperModule.begin` lights every grill of the party when she
-is deployed, the same moment `CATERING` turns on. `finish` turns them off as she starts her walk out,
-and `release` turns them off again when she is discarded or killed. A grill is therefore warm for
-exactly as long as the stall is in use; one that was broken and replaced stays unlit.
+Mystia lights them in two cases. On a hired party, `PartyHelperModule.begin` lights every grill of the
+party when she is deployed, the same moment `CATERING` turns on; `finish` turns them off as she starts
+her walk out, and `release` turns them off again when she is discarded or killed. At home, her daily
+work lights the connected grills when she reaches her spot and puts them out when the work ends. A
+grill is therefore warm for exactly as long as it is in use; one that was broken and replaced stays
+unlit until she arrives again.
+
+## Mystia's daily work
+
+Mystia's own schedule replaces the default one: `AT_HOME` at tick 10, `Activity.WORK` at 2000,
+`AT_HOME` at 11000 and `REST` at 12000. Game time zero is 6am, so she works from 8am to 5pm and is
+home otherwise.
+
+`HomeBlockKind.GRILL` treats a `GrillBlockEntity` as a grill. `YoukaiHomeBlocksSensor` caches the ones
+near her home, and `MystiaWorkTask` is registered exclusively under `Activity.WORK`; the shared
+`AbstractHomeHolderTask` preconditions (a home memory in this dimension, entity within its
+restriction) decide whether work may begin. The task seeds a grill with
+`home.getBlockAround(HomeBlockKind.GRILL, homePos.pos())` and collects the group connected within two
+blocks, so a run of grills is worked as one stall. No grill or no reachable working side means a
+retry after 200 ticks rather than a task that never starts.
+
+The working spot is the block the grill faces, falling back to any standable horizontal neighbour, and
+`PartySend.isStandable` keeps it off furniture. She walks there at normal speed; if navigation drops
+the target she re-issues it, and arrival is only the working block itself. A walk that never closes is
+blinked onto the spot after 600 ticks. On arrival the task stops navigation, turns on
+`YoukaiFlags.WORKING` and lights every grill in the group.
+
+The task lasts the whole shift rather than `Behavior`'s 60-tick default, so she keeps working until a
+requirement fails (no home or grill, or a blocked working block) or the schedule leaves `WORK` at 5pm.
+While she works, the task holds her on the spot (zeroed movement and a position snap on a shove) and
+turns her body and head to the grill. Every 40 ticks it fills **empty** slots only: for each connected
+grill it takes a random entry from `mystia_grill_price` and calls `GrillBlockEntity.placeOffer`, so the
+slot carries the item, its price and the advertised amount. Occupied slots are never replaced, whether
+they hold player food or an earlier offer, and a successful placement plays the main-hand swing.
+`WORKING` is synced and drives `MystiaEntity.isWorking`, the work outfit and the `work_start` → `work`
+animation, so the outfit and clip start only at the grill, not during the walk.
+
+When the activity ends or the home or grill disappears, the task clears `WORKING`, unlights the group,
+stops navigation and delays the next search by 200 ticks. A watchdog in `customServerAiStep` also
+clears a saved `WORKING` flag whenever the current activity is not `WORK`, so a reload at night does
+not leave her in the work outfit until morning. Hired party duty is separate: the helper module still
+lights the party grills and places free dishes, never priced ones.
 
 ## Hover hint
 
@@ -132,7 +171,4 @@ quest and the walk-out when she reloads. `spreadGone` stays false while promised
 so an empty table mid-stocking is not read as the party running out, and `FindFoodTask` keeps the guests
 seated and waiting for her next placement instead of arming their exits.
 
-## Pending
 
-Mystia's shop AI that picks a priced item and calls `placeOffer` is not implemented yet; the data map
-and block API are in place for it. Only the party aid's free placement is wired up.

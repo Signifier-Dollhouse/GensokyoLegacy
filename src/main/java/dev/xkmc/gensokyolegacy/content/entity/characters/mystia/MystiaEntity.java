@@ -1,9 +1,12 @@
 package dev.xkmc.gensokyolegacy.content.entity.characters.mystia;
 
+import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.TaskBoard;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.AbstractYoukaiModule;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyHelperModule;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.sensor.YoukaiHomeBlocksSensor;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.task.core.YoukaiDoNothing;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.task.mystia.MystiaWorkTask;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.BossYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.GeoYoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
@@ -13,6 +16,10 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.entity.schedule.ScheduleBuilder;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -78,6 +85,24 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 		super.constructTaskBoard(board);
 		board.addPrioritizedActivity(GLBrains.PARTY_HELPER.get(), GLBrains.MEM_HELPER.get(), 350);
 		board.addExclusive(0, new YoukaiDoNothing<>(20, 40), GLBrains.PARTY_HELPER.get());
+		board.addExclusive(0, new MystiaWorkTask<>(), Activity.WORK);
+		board.addSensor(new YoukaiHomeBlocksSensor<>(HomeBlockKind.GRILL));
+		board.addScheduledActivity(Activity.WORK, MemoryModuleType.HOME);
+		board.setSchedule(new ScheduleBuilder(new Schedule())
+				.changeActivityAt(10, GLBrains.AT_HOME.get())
+				.changeActivityAt(2000, Activity.WORK)
+				.changeActivityAt(11000, GLBrains.AT_HOME.get())
+				.changeActivityAt(12000, Activity.REST)
+				.build());
+	}
+
+	@Override
+	protected void customServerAiStep() {
+		super.customServerAiStep();
+		// Saved work state outlives the task that set it; a reload at night must not leave the
+		// work clip and outfit on until the next morning.
+		if (getFlag(YoukaiFlags.WORKING) && getActivity() != Activity.WORK)
+			setFlag(YoukaiFlags.WORKING, false);
 	}
 
 	@Override
@@ -137,7 +162,7 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	}
 
 	public boolean isWorking() {
-		return false;
+		return getFlag(YoukaiFlags.WORKING);
 	}
 
 	/**

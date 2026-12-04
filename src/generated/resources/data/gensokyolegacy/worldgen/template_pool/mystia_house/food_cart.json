@@ -3,8 +3,8 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "gensokyolegacy:mystia_house",
-        "processors": "gensokyolegacy:mystia_house",
+        "location": "gensokyolegacy:mystia_house/food_cart",
+        "processors": "gensokyolegacy:mystia_house/food_cart",
         "projection": "rigid"
       },
       "weight": 1
