@@ -4,7 +4,14 @@
     "minecraft:stripped_spruce_log",
     "minecraft:dark_oak_log",
     "minecraft:stripped_dark_oak_log",
+    "minecraft:spruce_planks",
+    "minecraft:dark_oak_planks",
     "minecraft:spruce_slab",
+    "minecraft:spruce_stairs",
+    "minecraft:dark_oak_slab",
+    "minecraft:dark_oak_stairs",
+    "minecraft:spruce_fence",
+    "minecraft:oak_trapdoor",
     "minecraft:stone_slab",
     "minecraft:cobblestone_slab",
     "minecraft:diorite",
@@ -35,6 +42,10 @@
     },
     {
       "id": "gensokyolegacy:oak_sliding_door",
+      "required": false
+    },
+    {
+      "id": "gensokyolegacy:blue_long_noren",
       "required": false
     }
   ]

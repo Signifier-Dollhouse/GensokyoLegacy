@@ -41,7 +41,7 @@ public class StructureHomeData implements IBlockSearchCache {
 			if (start.getStructure() == structure && !start.getPieces().isEmpty()) {
 				this.start = start;
 				piece = start.getPieces().getFirst();
-			}
+			} else return false;
 		}
 		return true;
 	}

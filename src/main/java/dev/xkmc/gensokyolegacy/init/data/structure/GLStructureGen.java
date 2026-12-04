@@ -107,8 +107,9 @@ public class GLStructureGen {
 						// its own set: the shrine is not part of the forest houses
 						HAKUREI_SHRINE
 				),
-				// Mystia's house in the sakura forest (template 12x9x11, bed at local (7,2,8)-(8,2,8)).
-				// A secondary of the shrine's set: it only fills the regions where the shrine placed nothing.
+				// Mystia's house in the sakura forest (root 12x9x11, bed at local (7,2,8)-(8,2,8); a path runs
+				// west to the food cart). A secondary of the shrine's set: it only fills the regions where the
+				// shrine placed nothing.
 				new StructStructure(
 						MYSTIA_HOUSE, GLBiomeGen.HAKUREI_SHRINE, 32, 24,
 						StructureConfigBuilder.mystia(),
@@ -117,8 +118,15 @@ public class GLStructureGen {
 								CharacterConfig.forStructure(6000, 12000, 12, 30),
 								GLBlocks.Beds.MYSTIA.holder()
 						)),
-						new StructFlatBuilding(GLStructureLootGen.loot(MYSTIA_HOUSE), Map.of(),
-								new UniformHeightCheck(5), 32, 8, Role.SECONDARY),
+						StructFlatJigsawBuilding.builder(6)
+								.rigid("root")
+								.flexible("path")
+								.rigid("food_cart")
+								.processors(part -> GLStructureLootGen.lootPart(MYSTIA_HOUSE, part))
+								.terrain(new UniformHeightCheck(5))
+								.maxDistanceFromCenter(32)
+								.role(Role.SECONDARY)
+								.build(),
 						HAKUREI_SHRINE
 				),
 				// Kourindou (Morichika's shop) in the modded magical forest (template 33x18x33, bed at local

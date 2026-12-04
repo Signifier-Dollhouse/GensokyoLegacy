@@ -1,0 +1,17 @@
+{
+  "processors": [
+    {
+      "map": {
+        "minecraft:chest": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/mystia/chest"
+        },
+        "minecraft:white_shulker_box": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/mystia/chest"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
+}

@@ -3,9 +3,9 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "gensokyolegacy:mystia_house",
+        "location": "gensokyolegacy:mystia_house/root",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "gensokyolegacy:mystia_house",
+        "processors": "gensokyolegacy:mystia_house/root",
         "projection": "rigid"
       },
       "weight": 1

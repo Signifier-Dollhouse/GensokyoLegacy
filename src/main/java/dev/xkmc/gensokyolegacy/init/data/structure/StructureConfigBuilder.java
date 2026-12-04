@@ -93,10 +93,10 @@ public class StructureConfigBuilder {
 	}
 
 	/**
-	 * mystia_house is 12x9x11 with a ground layer at y0 and the tatami floor at y1, bed at local (7,2,8)-(8,2,8).
-	 * The ground floor is one open room; the upper floor is a sealed attic with no stair, so it is no room. Two
-	 * house boxes cover the body and the tiled roof, whose eaves overhang the walls by one; the ground layer and
-	 * the yard stay outside them.
+	 * mystia_house root is 12x9x11 with a ground layer at y0 and the tatami floor at y1, bed at local
+	 * (7,2,8)-(8,2,8). The ground floor is one open room; the upper floor is a sealed attic with no stair, so it is
+	 * no room. Two house boxes cover the body and the tiled roof, whose eaves overhang the walls by one; the ground
+	 * layer, the yard and the path and food cart hanging off the west side stay outside them.
 	 */
 	public static StructureConfig.Builder mystia() {
 		return StructureConfig.builder()
