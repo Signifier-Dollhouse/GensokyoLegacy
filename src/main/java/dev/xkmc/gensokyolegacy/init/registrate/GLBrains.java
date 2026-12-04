@@ -60,6 +60,12 @@ public class GLBrains {
 	 */
 	public static final Val<MemoryModuleType<LivingEntity>> MEM_FEAR = MEMORIES.reg("fear", () -> new MemoryModuleType<>(Optional.empty()));
 	/**
+	 * The player she is about to put a garland on. Its presence starts {@code FairyGarlandTask}; the TTL on
+	 * the offer keeps a target that walks away from holding her up.
+	 */
+	public static final Val<MemoryModuleType<Player>> MEM_GARLAND =
+			MEMORIES.reg("garland", () -> new MemoryModuleType<>(Optional.empty()));
+	/**
 	 * How long she still intends to lie down. Its presence is what puts her in {@link #NAP}, and its expiry ends
 	 * that - the nap has no other reason to stop, so the memory is the clock, not a flag. <p> No codec, so a nap
 	 * does not survive a save; she wakes up on reload rather than being found lying there.
