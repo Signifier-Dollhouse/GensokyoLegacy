@@ -44,7 +44,7 @@ public class GLAttackListener implements AttackListener {
 	public void onCreateSource(CreateSourceEvent event) {
 		if (event.getOriginal().equals(DamageTypes.PLAYER_ATTACK)
 				&& event.getAttacker() instanceof Player player
-				&& DevilScrollItem.isSuperhuman(player)) {
+				&& DevilScrollItem.isSuperHuman(player)) {
 			event.enable(DefaultDamageState.BYPASS_COOLDOWN);
 		}
 		if (!(event.getDirect() instanceof BaseDollEntity)) return;

@@ -7,16 +7,17 @@ import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
 import dev.xkmc.gensokyolegacy.content.item.common.GloveTargeting;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
+import dev.xkmc.gensokyolegacy.content.item.spiritual.SpiritualItem;
+import dev.xkmc.gensokyolegacy.content.item.spiritual.SpiritualPower;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
-import dev.xkmc.l2itemselector.init.data.L2Keys;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -39,12 +39,28 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The Devil's Scroll: hand-based attributes in every mode, a superhuman melee package in the main
- * hand, and four orange lasers from either hand in devil mode.
+ * The Devil's Scroll: hand-based attributes in both states, an enabled package that merges the
+ * superhuman melee with the devil's lasers, and a spiritual pool that pays for it.
  *
  * @see "doc/design/item/devils_scroll.md"
  */
-public class DevilScrollItem extends Item implements GloveTargeting {
+public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
+
+	/**
+	 * The pool a fresh scroll can be charged to.
+	 */
+	public static final int MAX_POWER = 4000;
+
+	/**
+	 * Enabled upkeep, and the idle time after which the scroll falls back to passive.
+	 */
+	public static final int DRAIN_PER_TICK = 1;
+	public static final int IDLE_TIMEOUT = 100;
+
+	/**
+	 * A victim this close is a melee target, so the devil's lasers stay silent.
+	 */
+	public static final double DEVIL_RANGE = 6;
 
 	/**
 	 * How far the superhuman aim assist reaches, matching the dash's own reach.
@@ -97,64 +113,89 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 			.build();
 
 	public DevilScrollItem(Properties properties) {
-		super(properties.attributes(ATTRIBUTES).stacksTo(1));
+		super(properties.attributes(ATTRIBUTES).stacksTo(1), MAX_POWER);
 	}
 
-	public static DevilScrollMode getMode(ItemStack stack) {
-		return GLItems.DEVILS_SCROLL_MODE.getOrDefault(stack, DevilScrollMode.PASSIVE);
+	public static boolean isEnabled(ItemStack stack) {
+		return stack.has(GLItems.DEVILS_SCROLL_ENABLED.get());
 	}
 
-	public static void setMode(ItemStack stack, DevilScrollMode mode) {
-		GLItems.DEVILS_SCROLL_MODE.set(stack, mode);
+	public static void setEnabled(ItemStack stack, boolean enabled) {
+		if (enabled) {
+			GLItems.DEVILS_SCROLL_ENABLED.set(stack, Unit.INSTANCE);
+		} else {
+			stack.remove(GLItems.DEVILS_SCROLL_ENABLED.get());
+		}
 	}
 
 	/**
-	 * Superhuman abilities need the scroll in the main hand, not merely somewhere in the inventory.
+	 * The enabled state, still inside its idle window and with power left.
 	 */
-	public static boolean isSuperhuman(Player player) {
-		ItemStack stack = player.getMainHandItem();
-		return stack.getItem() instanceof DevilScrollItem && getMode(stack) == DevilScrollMode.SUPERHUMAN;
+	public static boolean isActive(ItemStack stack) {
+		if (!(stack.getItem() instanceof DevilScrollItem)) return false;
+		if (!isEnabled(stack)) return false;
+		if (SpiritualPower.get(stack) <= 0) return false;
+		return GLItems.DEVILS_SCROLL_IDLE.getOrDefault(stack, 0) > 0;
 	}
 
 	/**
-	 * The devil's lasers answer either hand.
+	 * The scroll's lasers answer either hand, as before the merge.
 	 */
 	public static boolean isDevil(Player player) {
-		for (InteractionHand hand : InteractionHand.values()) {
-			ItemStack stack = player.getItemInHand(hand);
-			if (stack.getItem() instanceof DevilScrollItem && getMode(stack) == DevilScrollMode.DEVIL) {
-				return true;
-			}
-		}
-		return false;
+		return activeIn(player, InteractionHand.OFF_HAND) != null;
 	}
 
 	/**
-	 * Display stack for a mode (client-side only): a fresh scroll with the mode and the mode's name.
+	 * The superhuman package needs the scroll in the main hand, not merely somewhere in the inventory.
 	 */
-	public static ItemStack displayStack(DevilScrollMode mode) {
-		ItemStack stack = GLItems.DEVILS_SCROLL.asStack();
-		setMode(stack, mode);
-		stack.set(DataComponents.ITEM_NAME, mode.getDisplayName());
-		return stack;
+	public static boolean isSuperHuman(Player player) {
+		return activeIn(player, InteractionHand.MAIN_HAND) != null;
+	}
+
+	@Nullable
+	private static ItemStack activeIn(Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		return isActive(stack) ? stack : null;
 	}
 
 	/**
-	 * Model-override value for {@code gensokyolegacy:devils_scroll_mode}: the mode ordinal picks the
-	 * matching texture, with the passive mode on the base model.
+	 * An active effect just happened: keep the scroll awake for another idle window.
+	 */
+	public static void refresh(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			ItemStack stack = activeIn(player, hand);
+			if (stack != null) refresh(stack);
+		}
+	}
+
+	public static void refresh(ItemStack stack) {
+		GLItems.DEVILS_SCROLL_IDLE.set(stack, IDLE_TIMEOUT);
+	}
+
+	/**
+	 * Model-override value for {@code gensokyolegacy:devils_scroll_enabled}: 1 while enabled, so the
+	 * open-scroll model is drawn; passive stays on the base model.
 	 */
 	public static float displayPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
-		return getMode(stack).ordinal();
+		return isEnabled(stack) ? 1 : 0;
 	}
 
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (hand != InteractionHand.MAIN_HAND || !isSuperhuman(player)) {
-			return InteractionResultHolder.pass(stack);
-		}
-		if (player.getCooldowns().isOnCooldown(this)) {
-			return InteractionResultHolder.fail(stack);
+		if (!isEnabled(stack)) {
+			if (SpiritualPower.get(stack) <= 0) {
+				if (player instanceof ServerPlayer sp) {
+					sp.displayClientMessage(GLLang.ItemDevilScroll.NO_POWER.get(), true);
+				}
+				return InteractionResultHolder.fail(stack);
+			}
+			if (level.isClientSide()) return InteractionResultHolder.sidedSuccess(stack, true);
+			if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.fail(stack);
+			setEnabled(stack, true);
+			refresh(stack);
+			sp.swing(hand, true);
+			return InteractionResultHolder.sidedSuccess(stack, false);
 		}
 		if (level.isClientSide()) {
 			// the server bends the dash; this turns the camera so the player sees the same lock
@@ -169,6 +210,7 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 		LivingEntity target = GLMeta.GLOVE_TARGET.type().getOrCreate(sp).resolve(sp, stack);
 		if (target != null && !acceptsTarget(stack, sp, target)) target = null;
 		DevilScrollDash.start(sp, target);
+		refresh(stack);
 		sp.getCooldowns().addCooldown(this, DASH_COOLDOWN);
 		sp.swing(hand, true);
 		return InteractionResultHolder.sidedSuccess(stack, false);
@@ -178,9 +220,19 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
 		if (level.isClientSide()) return;
 		if (!(entity instanceof Player player)) return;
-		if (player.getMainHandItem() != stack) return;
-		if (!isSuperhuman(player)) return;
-		if (player.tickCount % 20 == 4) {
+		if (!isEnabled(stack)) return;
+		int idle = GLItems.DEVILS_SCROLL_IDLE.getOrDefault(stack, 0);
+		if (SpiritualPower.get(stack) <= 0 || idle <= 0) {
+			setEnabled(stack, false);
+			return;
+		}
+		SpiritualPower.add(stack, -DRAIN_PER_TICK);
+		GLItems.DEVILS_SCROLL_IDLE.set(stack, idle - 1);
+		if (SpiritualPower.get(stack) <= 0 || idle <= 1) {
+			setEnabled(stack, false);
+			return;
+		}
+		if (player.getMainHandItem() == stack && player.tickCount % 20 == 4) {
 			player.addEffect(new MobEffectInstance(MobEffects.JUMP, JUMP_DURATION, 1, true, false, false), player);
 		}
 	}
@@ -188,11 +240,13 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
 		list.add(GLLang.ItemLores.DEVILS_SCROLL_LORE.get());
-		DevilScrollMode mode = getMode(stack);
-		list.add(GLLang.ItemDevilScroll.MODE.get(mode.getDisplayName()).withStyle(ChatFormatting.GRAY));
-		list.add(mode.getDescription().withStyle(ChatFormatting.GRAY));
-		list.add(GLLang.ItemGlove.WHEEL.get(L2Keys.WHEEL.map.getKey().getDisplayName())
-				.withStyle(ChatFormatting.GRAY));
+		boolean enabled = isEnabled(stack);
+		GLLang.ItemDevilScroll state = enabled ? GLLang.ItemDevilScroll.STATE_ENABLED
+				: GLLang.ItemDevilScroll.STATE_PASSIVE;
+		list.add(GLLang.ItemDevilScroll.STATE.get(state.get()).withStyle(ChatFormatting.GRAY));
+		list.add((enabled ? GLLang.ItemDevilScroll.DESC_ENABLED : GLLang.ItemDevilScroll.DESC_PASSIVE)
+				.get().withStyle(ChatFormatting.GRAY));
+		super.appendHoverText(stack, context, list, flag);
 	}
 
 	/**
@@ -243,12 +297,12 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 	}
 
 	/**
-	 * Only the superhuman package aims, and only from the main hand: the off-hand scroll is a stat
-	 * stick, so it must not light up a target it can never dash at.
+	 * Only the active package aims, and only from the main hand: the off-hand scroll is a stat
+	 * stick and a laser stick, so it must not light up a target it can never dash at.
 	 */
 	@Override
 	public boolean acceptsTarget(ItemStack stack, Player holder, LivingEntity candidate) {
-		return getMode(stack) == DevilScrollMode.SUPERHUMAN
+		return isActive(stack)
 				&& holder.getMainHandItem() == stack
 				&& candidate != holder && !candidate.isSpectator()
 				&& IDanmakuEntity.canHurt(holder, candidate);
@@ -257,7 +311,7 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 	@Nullable
 	@Override
 	public Integer targetGlow(ItemStack stack) {
-		return getMode(stack) == DevilScrollMode.SUPERHUMAN ? TARGET_GLOW : null;
+		return isActive(stack) ? TARGET_GLOW : null;
 	}
 
 }

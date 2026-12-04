@@ -20,8 +20,8 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 
 /**
- * The scroll's four reactions: devil lasers on any non-laser damage, fall immunity, the superhuman
- * knockback rules, and dash immunity.
+ * The scroll's four reactions: devil lasers on a distant non-laser hit, fall immunity, the
+ * superhuman knockback rules, and dash immunity.
  *
  * @see "doc/design/item/devils_scroll.md"
  */
@@ -52,6 +52,9 @@ public class DevilScrollEventHandlers {
 		// the scroll's own lasers are owned by the player: without this they would chain forever
 		if (source.getDirectEntity() instanceof DanmakuLaserEntity) return;
 		if (!DevilScrollItem.isDevil(player)) return;
+		// a close hit is the superhuman package; only a distant victim calls the lasers
+		DevilScrollItem.refresh(player);
+		if (player.distanceToSqr(event.getEntity()) <= DevilScrollItem.DEVIL_RANGE * DevilScrollItem.DEVIL_RANGE) return;
 		if (player.getCooldowns().isOnCooldown(GLItems.DEVILS_SCROLL.get())) return;
 		player.getCooldowns().addCooldown(GLItems.DEVILS_SCROLL.get(), DevilScrollItem.LASER_COOLDOWN);
 		DevilScrollItem.summonLasers(player, event.getEntity());
@@ -59,7 +62,7 @@ public class DevilScrollEventHandlers {
 
 	@SubscribeEvent
 	public static void onFall(LivingFallEvent event) {
-		if (event.getEntity() instanceof Player player && DevilScrollItem.isSuperhuman(player)) {
+		if (event.getEntity() instanceof Player player && DevilScrollItem.isSuperHuman(player)) {
 			event.setCanceled(true);
 		}
 	}
@@ -67,12 +70,12 @@ public class DevilScrollEventHandlers {
 	@SubscribeEvent
 	public static void onKnockback(LivingKnockBackEvent event) {
 		LivingEntity target = event.getEntity();
-		if (target instanceof Player player && DevilScrollItem.isSuperhuman(player)) {
+		if (target instanceof Player player && DevilScrollItem.isSuperHuman(player)) {
 			event.setCanceled(true);
 			return;
 		}
 		if (!(target.getLastHurtByMob() instanceof Player player)) return;
-		if (!DevilScrollItem.isSuperhuman(player)) return;
+		if (!DevilScrollItem.isSuperHuman(player)) return;
 		if (player.isShiftKeyDown()) {
 			launch(event, player, target, LAUNCH_UP);
 		} else if (!player.onGround()) {
@@ -86,7 +89,7 @@ public class DevilScrollEventHandlers {
 	 * Dash hits knock the target along the dash direction instead of away from the player.
 	 */
 	public static void applyKnockback(Player player, LivingEntity target, Vec3 dir, double speed) {
-		if (target instanceof Player other && DevilScrollItem.isSuperhuman(other)) return;
+		if (target instanceof Player other && DevilScrollItem.isSuperHuman(other)) return;
 		double len = dir.length();
 		setMotion(player, target, len > 1e-6 ? dir.scale(speed / len) : Vec3.ZERO);
 	}
