@@ -27,14 +27,14 @@
   shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
   shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
   dialog_greet            GREET            2.29 秒     30    0     talk_02
-  dialog_talk_01          TALK_01          2.29 秒     30    2     talk_01
+  dialog_talk_01          TALK_01          2.29 秒     30    3     talk_01
   dialog_talk_02          TALK_02          2.29 秒     30    2     talk_02
   dialog_talk_03          TALK_03          2.29 秒     30    2     talk_01
   dialog_talk_04          TALK_04          2.29 秒     30    2     talk_02
   dialog_talk_05          TALK_05          2.29 秒     30    2     talk_01
   dialog_think            THINK            （无时长）  -     0     （该资源上没有此片段）
   dialog_think_02         THINK_02         （无时长）  -     0     （该资源上没有此片段）
-  dialog_agree            AGREE            2.29 秒     30    0     talk_02
+  dialog_agree            AGREE            2.29 秒     30    1     talk_02
   dialog_decline          DECLINE          （无时长）  -     0     （该资源上没有此片段）
   dialog_confused         CONFUSED         （无时长）  -     0     （该资源上没有此片段）
   dialog_like             LIKE             1.94 秒     30    1     love
@@ -52,8 +52,8 @@
   hurt                    HURT             0.50 秒     28    0     hurt
   问候语由代码直接播放 talk_02。
 
-  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_agree, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 4 条对话中，12 条指定了动画，其余 -8 条使用随机交谈动画。
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 6 条对话中，14 条指定了动画，其余 -8 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -88,7 +88,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（1）
+## 闲聊（3）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:suika/chat_gourd
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“你的酒葫芦里的酒喝不完吗？”
+  伊吹萃香:
+    “嘿嘿，这可是我的宝贝伊吹瓢！里面装着永远酿不完的酒虫，不管怎么喝都倒不空。不过酒太烈，一般人喝一口就得倒下咯~”
+      [动作] dialog_talk_01 -> talk_01  2.29 秒  30 根骨骼
+      > “听起来真厉害。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:suika/chat_party
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“你好像特别喜欢热闹？”
+  伊吹萃香:
+    “那当然！聚散本就是我的拿手好戏，大家凑在一起喝酒喧闹才叫活着嘛。要是哪天你办宴会，可千万别忘了叫上我！”
+      [动作] dialog_agree -> talk_02  2.29 秒  30 根骨骼
+      > “一定请你来。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:suika/gift

@@ -30,10 +30,10 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   dialog_greet            GREET            1.25s        13     0     hello
   dialog_talk_01          TALK_01          2.00s        14     0     talk_01
   dialog_talk_02          TALK_02          2.00s        14     0     talk_02
-  dialog_talk_03          TALK_03          2.00s        13     1     talk_03
+  dialog_talk_03          TALK_03          2.00s        13     2     talk_03
   dialog_talk_04          TALK_04          2.00s        14     0     talk_01
   dialog_talk_05          TALK_05          2.00s        14     0     talk_02
-  dialog_think            THINK            1.67s        14     1     think_01
+  dialog_think            THINK            1.67s        14     2     think_01
   dialog_think_02         THINK_02         1.67s        14     0     think_02
   dialog_agree            AGREE            1.50s        12     7     agree
   dialog_decline          DECLINE          1.25s        12     1     refuse
@@ -54,7 +54,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   the greeting line plays hello by itself (code-triggered).
 
   unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_01, dialog_talk_02, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  of her 12 dialogs, 12 name an animation and the other 0 fall back to a random talk clip.
+  of her 14 dialogs, 14 name an animation and the other 0 fall back to a random talk clip.
 
 ## GREETINGS
   at her own home:
@@ -84,7 +84,29 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
       > "(Leave)"
         (dialog ends)
 
-## CHATS (1)
+## CHATS (3)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:nazrin/chat_dowser
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "How do your dowsing rods actually find things?"
+  Nazrin:
+    "My dowsing rods pick up faint spiritual and metallic resonances buried deep underground. Combine that with my mice scouting every corner, and there's barely a treasure in Gensokyo I can't track down."
+      [anim] dialog_think -> think_01  1.67s  14 bones
+      > "Sounds remarkably reliable."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:nazrin/chat_shou
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  player: "What usually keeps you busy?"
+  Nazrin:
+    "When I'm not hunting down rare materials for the temple, I'm usually tracking down a misplaced pagoda for a certain careless colleague... Honestly, I wish she'd keep better watch over it."
+      [anim] dialog_talk_03 -> talk_03  2.00s  13 bones
+      > "Sounds like you have your hands full."
+        (dialog ends)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:nazrin/gift

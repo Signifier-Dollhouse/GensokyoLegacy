@@ -10,21 +10,7 @@
         "type": "gensokyolegacy:simple",
         "actions": [],
         "conditions": [],
-        "next": {
-          "animations": [
-            "dialog_agree"
-          ],
-          "options": [
-            {
-              "type": "gensokyolegacy:simple",
-              "actions": [],
-              "conditions": [],
-              "text": "gensokyolegacy/mystia/chat_singing/option/talk/answer/end"
-            }
-          ],
-          "text": "gensokyolegacy/mystia/chat_singing/dialog/mystia/chat_singing/talk/answer"
-        },
-        "text": "gensokyolegacy/mystia/chat_singing/option/talk/ask"
+        "text": "gensokyolegacy/mystia/chat_singing/option/talk/end"
       }
     ],
     "text": "gensokyolegacy/mystia/chat_singing/dialog/mystia/chat_singing/talk"

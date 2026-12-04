@@ -60,11 +60,11 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   at her own home:
     "A human? You startled me. I'm Nitori Kawashiro — kappa engineer, the best in Gensokyo."
   while visiting:
-    "Oh, it's you. I'm just showing clients my newest gadget — don't touch it, it's delicate."
+    "Oh, it's you. I'm just showing Rinnosuke my newest gadget — don't touch it, it's delicate."
   as a party guest:
     "I brought cucumbers. What? Kappa love them. Try one."
   trade button:
-    "Let's see those kappa inventions."
+    "Show me your kappa gadgets."
 
 ## GIFTS
 
@@ -92,20 +92,20 @@ chat gensokyolegacy:nitori/chat_cucumber
   gate: none (always available)
   player: "Do kappa really love cucumbers that much?"
   Kawashiro Nitori:
-    "Of course! Crisp, juicy, and better than any energy potion after a long shift at the workbench. Just don't oversalt them — that's amateur work."
+    "Of course! Crisp, refreshing, and packed with water — one bite after a long day of tinkering and the ideas start flowing again. If you ever have spare cucumbers, I'll gladly take them off your hands!"
       [anim] dialog_agree -> agree  1.50s  10 bones
-      > "Got it — fresh and crunchy."
+      > "Good to know."
         (dialog ends)
 
 ------------------------------------------------------------------------------
-chat gensokyolegacy:nitori/chat_gadgets
+chat gensokyolegacy:nitori/chat_tech
   weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
   gate: only at her own home
-  player: "Did you build all of these contraptions yourself?"
+  player: "Did you build all these contraptions yourself?"
   Kawashiro Nitori:
-    "I draw the blueprints and machine the core parts myself — though the other kappa up the mountain each have their own specialties when a big project calls for extra hands."
+    "Every last one is a marvel of kappa engineering! From optical camouflage to hydro-powered turbines, there's nothing we can't build — provided it doesn't start belching black smoke during testing."
       [anim] dialog_think -> think_01  1.67s  9 bones
-      > "Sounds like quite the workshop."
+      > "That doesn't sound entirely reassuring..."
         (dialog ends)
 
 ------------------------------------------------------------------------------
@@ -123,7 +123,7 @@ chat gensokyolegacy:nitori/gift
 chat gensokyolegacy:nitori/visit_morichika_shop_greet
   weight 1   (1 = default greeting, 30 misc, 100 info, 1000 special)
   gate: visiting gensokyolegacy:morichika_shop
-  player: "Rinnosuke, this one is a masterpiece, I tell you!"
+  player: "Showing Rinnosuke another new invention?"
   Kawashiro Nitori:
     "See this? A water-powered lamp. No fire, no fuel — just a stream and a clever little wheel. ...You want one? It's not for sale. Yet."
       [anim] one of these, picked at random:
@@ -137,7 +137,7 @@ chat gensokyolegacy:nitori/visit_morichika_shop_greet
               [anim] dialog_talk_01 -> talk_01  1.88s  14 bones
               [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
               [anim] dialog_talk_03 -> talk_03  1.88s  14 bones
-            > "I'll come back then."
+            > "I'll check back then."
               (dialog ends)
 
 

@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
@@ -20,8 +21,8 @@ public class SakuyaQDGen extends QuestDialogData {
 		prefix("sakuya/chat");
 		defaultDialog(GLEntities.IZAYOI_SAKUYA.get(),
 				"May I help you?",
-				"Nice to see you here",
-				"This time I'm the one being entertained. If you're short-handed, I can teach you how to raise an excellent maid one day.",
+				"It's a pleasure to see you here.",
+				"It's a nice change to be the guest for once. If you ever find yourself short-handed, I can teach you how to train a proper maid.",
 				"Does the Scarlet Devil Mansion sell anything to outsiders?");
 
 		chats();
@@ -29,6 +30,20 @@ public class SakuyaQDGen extends QuestDialogData {
 	}
 
 	private void chats() {
+		prefix("sakuya/chat_tea");
+		chat("sakuya/chat_tea", GLEntities.IZAYOI_SAKUYA.get(), List.of(homeBound()),
+				starterText("start", "What's the secret to brewing good black tea?"),
+				dialog("talk", "Water temperature, leaf measurement, and steeping time — not one can be neglected. When you can govern the flow of time itself, every cup naturally turns out at its finest.", List.of(YoukaiAnim.THINK.trigger()),
+						option("talk/end", "Expected nothing less from a flawless maid.")),
+				CHAT_MISC);
+
+		prefix("sakuya/chat_time");
+		chat("sakuya/chat_time", GLEntities.IZAYOI_SAKUYA.get(), List.of(),
+				starterText("start", "Keeping the Scarlet Devil Mansion in order must be tough."),
+				dialog("talk", "Serving the mistress is my duty, never a burden. When one makes proper use of time, even the busiest schedule stays effortlessly spotless.", AGREE_ANIMS,
+						option("talk/end", "That's truly impressive.")),
+				CHAT_MISC);
+
 		prefix("sakuya/visit_morichika_shop");
 		chat("sakuya/visit_morichika_shop_greet", GLEntities.IZAYOI_SAKUYA.get(),
 				List.of(visitingAt(GLStructureGen.MORICHIKA_SHOP)),

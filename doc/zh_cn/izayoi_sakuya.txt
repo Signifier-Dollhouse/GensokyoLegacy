@@ -32,9 +32,9 @@
   dialog_talk_03          TALK_03          1.75 秒     6     3     talk_03
   dialog_talk_04          TALK_04          1.75 秒     12    3     talk_04
   dialog_talk_05          TALK_05          1.75 秒     6     3     talk_05
-  dialog_think            THINK            1.67 秒     12    0     think_01
+  dialog_think            THINK            1.67 秒     12    1     think_01
   dialog_think_02         THINK_02         1.67 秒     23    0     think_02
-  dialog_agree            AGREE            1.50 秒     10    0     agree
+  dialog_agree            AGREE            1.50 秒     10    1     agree
   dialog_decline          DECLINE          1.25 秒     8     0     refuse
   dialog_confused         CONFUSED         1.50 秒     10    0     puzzle
   dialog_like             LIKE             1.96 秒     26    1     love
@@ -52,8 +52,8 @@
   hurt                    HURT             0.50 秒     23    0     hurt
   问候语由代码直接播放 hello。
 
-  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_agree, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 5 条对话中，17 条指定了动画，其余 -12 条使用随机交谈动画。
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 7 条对话中，19 条指定了动画，其余 -12 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -88,7 +88,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（2）
+## 闲聊（4）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:sakuya/chat_tea
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“泡好红茶有什么秘诀吗？”
+  十六夜咲夜:
+    “水温、茶叶的分量与浸泡的时间缺一不可。若能连时间本身的流动都精准把握，每一杯茶自然都能呈现最完美的风味。”
+      [动作] dialog_think -> think_01  1.67 秒  12 根骨骼
+      > “不愧是完美潇洒的女仆。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:sakuya/chat_time
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“红魔馆的日常打理起来很辛苦吧？”
+  十六夜咲夜:
+    “侍奉大小姐是我的职责，谈不上辛苦。只要善用时间，再繁杂的事务也能处理得井井有条。”
+      [动作] dialog_agree -> agree  1.50 秒  10 根骨骼
+      > “真是令人敬佩。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:sakuya/gift

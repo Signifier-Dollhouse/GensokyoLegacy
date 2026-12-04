@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
 import dev.xkmc.gensokyolegacy.content.attachment.index.MissingTowerManager;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.GiveItemAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestAction;
@@ -70,6 +71,20 @@ public class NazrinQDGen extends QuestDialogData {
 				"Back again? There is always something worth digging up around here.",
 				"A feast? Fine, but only if the food is worth the trip.",
 				"What do you need from me?");
+
+		prefix("nazrin/chat_dowser");
+		chat("nazrin/chat_dowser", GLEntities.NAZRIN.get(), List.of(),
+				starterText("start", "How do your dowsing rods actually find things?"),
+				dialog("talk", "My dowsing rods pick up faint spiritual and metallic resonances buried deep underground. Combine that with my mice scouting every corner, and there's barely a treasure in Gensokyo I can't track down.", THINK_ANIMS,
+						option("talk/end", "Sounds remarkably reliable.")),
+				CHAT_MISC);
+
+		prefix("nazrin/chat_shou");
+		chat("nazrin/chat_shou", GLEntities.NAZRIN.get(), List.of(homeBound()),
+				starterText("start", "What usually keeps you busy?"),
+				dialog("talk", "When I'm not hunting down rare materials for the temple, I'm usually tracking down a misplaced pagoda for a certain careless colleague... Honestly, I wish she'd keep better watch over it.", List.of(YoukaiAnim.TALK_03.trigger()),
+						option("talk/end", "Sounds like you have your hands full.")),
+				CHAT_MISC);
 	}
 
 	private void quests() {

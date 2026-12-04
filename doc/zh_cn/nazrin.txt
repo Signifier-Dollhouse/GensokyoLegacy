@@ -29,10 +29,10 @@
   dialog_greet            GREET            1.25 秒     13    0     hello
   dialog_talk_01          TALK_01          2.00 秒     14    0     talk_01
   dialog_talk_02          TALK_02          2.00 秒     14    0     talk_02
-  dialog_talk_03          TALK_03          2.00 秒     13    1     talk_03
+  dialog_talk_03          TALK_03          2.00 秒     13    2     talk_03
   dialog_talk_04          TALK_04          2.00 秒     14    0     talk_01
   dialog_talk_05          TALK_05          2.00 秒     14    0     talk_02
-  dialog_think            THINK            1.67 秒     14    1     think_01
+  dialog_think            THINK            1.67 秒     14    2     think_01
   dialog_think_02         THINK_02         1.67 秒     14    0     think_02
   dialog_agree            AGREE            1.50 秒     12    7     agree
   dialog_decline          DECLINE          1.25 秒     12    1     refuse
@@ -53,7 +53,7 @@
   问候语由代码直接播放 hello。
 
   未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_01, dialog_talk_02, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 12 条对话中，12 条指定了动画，其余 0 条使用随机交谈动画。
+  她的 14 条对话中，14 条指定了动画，其余 0 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -83,7 +83,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（1）
+## 闲聊（3）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nazrin/chat_dowser
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“你手里的探宝棒是怎么找东西的？”
+  纳兹琳:
+    “我的探宝棒能捕捉到地下深处微弱的灵气与金属共鸣，再加上我麾下鼠群的眼线，幻想乡里几乎没有我找不到的宝贝。”
+      [动作] dialog_think -> think_01  1.67 秒  14 根骨骼
+      > “听起来非常可靠。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nazrin/chat_shou
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“你平时都在忙些什么？”
+  纳兹琳:
+    “不是在帮寺院搜寻稀罕材料，就是在替某个粗心大意的家伙找丢掉的宝塔——唉，真希望她能自己看紧点。”
+      [动作] dialog_talk_03 -> talk_03  2.00 秒  13 根骨骼
+      > “听起来你操了不少心。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:nazrin/gift

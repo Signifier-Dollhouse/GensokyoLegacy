@@ -105,10 +105,6 @@ public class GiftQDGen extends QuestDialogData {
 				"What am I supposed to do with this? You keep it.",
 				"Here — I made this myself. Don't tell anyone I gave it away.",
 				"Really? Thanks!");
-		reactions("byakuren", GLEntities.HIJIRI_BYAKUREN.get(), leave,
-				"Such a thoughtful gesture — I will gladly accept this on behalf of everyone at the temple.",
-				"An offering is measured by sincerity, not price. Thank you for your kindness.",
-				"A monastic has no place accepting something like this. Please, keep it.");
 		reactions("mystia", GLEntities.MYSTIA_LORELEI.get(), leave,
 				"Whoa, this is good stuff! Gives me ideas for tonight's menu — thanks!",
 				"For me? Hehe, don't mind if I do!",

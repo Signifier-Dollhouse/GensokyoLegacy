@@ -64,7 +64,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   as a party guest:
     "Thanks for the meal. The food is good — sit down and join us."
   trade button:
-    "Let me see what you are selling?"
+    "Let me see what you have for sale."
 
 ## GIFTS
 

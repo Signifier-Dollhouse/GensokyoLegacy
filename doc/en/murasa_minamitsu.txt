@@ -29,13 +29,13 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
   dialog_greet            GREET            1.17s        19     0     hello
   dialog_talk_01          TALK_01          1.83s        10     1     talk_01
-  dialog_talk_02          TALK_02          1.88s        10     1     talk_02
+  dialog_talk_02          TALK_02          1.88s        10     2     talk_02
   dialog_talk_03          TALK_03          1.75s        7      1     talk_03
   dialog_talk_04          TALK_04          1.75s        15     1     talk_04
   dialog_talk_05          TALK_05          1.75s        9      1     talk_05
   dialog_think            THINK            1.67s        14     0     think_01
   dialog_think_02         THINK_02         1.67s        21     0     think_02
-  dialog_agree            AGREE            1.50s        12     1     agree
+  dialog_agree            AGREE            1.50s        12     2     agree
   dialog_decline          DECLINE          1.25s        11     0     refuse
   dialog_confused         CONFUSED         1.50s        11     0     puzzle
   dialog_like             LIKE             1.50s        12     1     agree
@@ -54,7 +54,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   the greeting line plays hello by itself (code-triggered).
 
   unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  of her 4 dialogs, 8 name an animation and the other -4 fall back to a random talk clip.
+  of her 6 dialogs, 10 name an animation and the other -4 fall back to a random talk clip.
 
 ## GREETINGS
   at her own home:
@@ -84,7 +84,29 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
       > "(Leave)"
         (dialog ends)
 
-## CHATS (1)
+## CHATS (3)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:minamitsu/chat_anchor
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "Doesn't carrying that heavy anchor everywhere wear you out?"
+  Murasa Minamitsu:
+    "Haha, this anchor came from my beloved sunken ship — we're practically inseparable now. Heavy as it looks, it swings like a dream!"
+      [anim] dialog_agree -> agree  1.50s  12 bones
+      > "Spoken like a true ship captain."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:minamitsu/chat_voyage
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  player: "Have you gotten used to life at the temple?"
+  Murasa Minamitsu:
+    "It's a long way from the open sea, sure, but Byakuren saved us all. Not having to drift through storms anymore and staying together with the crew feels mighty reassuring."
+      [anim] dialog_talk_02 -> talk_02  1.88s  10 bones
+      > "You all really cherish this place."
+        (dialog ends)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:minamitsu/gift

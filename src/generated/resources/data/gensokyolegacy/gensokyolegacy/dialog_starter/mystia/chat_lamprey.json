@@ -1,10 +1,6 @@
 {
   "character": "gensokyolegacy:mystia_lorelei",
-  "conditions": [
-    {
-      "type": "gensokyolegacy:home_bound"
-    }
-  ],
+  "conditions": [],
   "dialog": {
     "animations": [
       "dialog_talk_01"

@@ -1,6 +1,10 @@
 {
   "character": "gensokyolegacy:hijiri_byakuren",
-  "conditions": [],
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
   "dialog": {
     "animations": [
       "dialog_think_02"

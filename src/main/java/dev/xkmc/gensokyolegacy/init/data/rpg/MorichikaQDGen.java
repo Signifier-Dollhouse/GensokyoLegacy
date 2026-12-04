@@ -27,7 +27,7 @@ public class MorichikaQDGen extends QuestDialogData {
 				"Welcome to Kourindou! Feel free to look around.",
 				"Good to see you again. Everything going alright?",
 				"Thanks for the meal. The food is good — sit down and join us.",
-				"Let me see what you are selling?");
+				"Let me see what you have for sale.");
 		starter("morichika/chat", new DialogStarter(GLEntities.MORICHIKA.get(), List.of(homeBound()),
 				starterText("start", "A shop like this, out in the forest?"),
 				dialog("hi", "Welcome to Kourindou! Let me know if anything catches your eye.", TALK_ANIMS,

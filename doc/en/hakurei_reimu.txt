@@ -60,7 +60,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   at her own home:
     "Oh? What brings you to the shrine?"
   while visiting:
-    "What a coincidence - you can be found here too."
+    "What a coincidence — running into you here too."
   as a party guest:
     "A good meal is hard to come by. Oh, can I get this boxed up later?"
   trade button:
@@ -294,7 +294,7 @@ chat gensokyolegacy:reimu/visit_kourindou_stay
   gate: visiting gensokyolegacy:morichika_shop
   player: "What a coincidence - you are shopping here too?"
   Hakurei Reimu:
-    "Oh? It's you. I have some things to buy - a good deal of what the shrine uses is actually sourced here."
+    "Oh? It's you. I have a few things to pick up — a good deal of what the shrine uses actually comes from here."
       [anim] one of these, picked at random:
         [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
         [anim] dialog_talk_02 -> talk_02  1.88s  7 bones

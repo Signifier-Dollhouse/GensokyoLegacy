@@ -82,7 +82,7 @@
       "greeting": "gensokyolegacy/yuyuko/chat/greeting",
       "partyGreeting": "gensokyolegacy/yuyuko/chat/party_greeting",
       "trade": "",
-      "visitGreeting": ""
+      "visitGreeting": "gensokyolegacy/yuyuko/chat/visit_greeting"
     }
   }
 }

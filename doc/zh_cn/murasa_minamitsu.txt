@@ -28,13 +28,13 @@
   shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
   dialog_greet            GREET            1.17 秒     19    0     hello
   dialog_talk_01          TALK_01          1.83 秒     10    1     talk_01
-  dialog_talk_02          TALK_02          1.88 秒     10    1     talk_02
+  dialog_talk_02          TALK_02          1.88 秒     10    2     talk_02
   dialog_talk_03          TALK_03          1.75 秒     7     1     talk_03
   dialog_talk_04          TALK_04          1.75 秒     15    1     talk_04
   dialog_talk_05          TALK_05          1.75 秒     9     1     talk_05
   dialog_think            THINK            1.67 秒     14    0     think_01
   dialog_think_02         THINK_02         1.67 秒     21    0     think_02
-  dialog_agree            AGREE            1.50 秒     12    1     agree
+  dialog_agree            AGREE            1.50 秒     12    2     agree
   dialog_decline          DECLINE          1.25 秒     11    0     refuse
   dialog_confused         CONFUSED         1.50 秒     11    0     puzzle
   dialog_like             LIKE             1.50 秒     12    1     agree
@@ -53,7 +53,7 @@
   问候语由代码直接播放 hello。
 
   未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 4 条对话中，8 条指定了动画，其余 -4 条使用随机交谈动画。
+  她的 6 条对话中，10 条指定了动画，其余 -4 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -83,7 +83,29 @@
       > “（离开）”
         （对话结束）
 
-## 闲聊（1）
+## 闲聊（3）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:minamitsu/chat_anchor
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“你随身带着这么重的船锚，不觉得累吗？”
+  村纱水蜜:
+    “哈哈，这可是我曾经沉没的爱船留下的锚，早已跟我形影不离了。别看它沉，挥起来可顺手得很！”
+      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+      > “真有船长的气魄。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:minamitsu/chat_voyage
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“在寺院生活还习惯吗？”
+  村纱水蜜:
+    “虽然离大海远了些，但圣白莲大人待我们恩重如山。如今不必再漂泊在风浪里，能和同伴们待在一块儿，心里踏实多了。”
+      [动作] dialog_talk_02 -> talk_02  1.88 秒  10 根骨骼
+      > “大家都很珍惜这里呢。”
+        （对话结束）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:minamitsu/gift

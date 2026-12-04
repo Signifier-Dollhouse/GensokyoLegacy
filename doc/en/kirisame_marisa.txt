@@ -62,7 +62,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   while visiting:
     "Hey! You made it too."
   as a party guest:
-    "Thanks for the treat - time to dig in~"
+    "Thanks for treating us — time to dig in~"
   trade button:
     "I want to buy something."
 

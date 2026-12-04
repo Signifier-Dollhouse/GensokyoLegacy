@@ -21,12 +21,6 @@
       "returnTable": "gensokyolegacy:gift_return/hakurei_reimu",
       "threshold": 10
     },
-    "gensokyolegacy:hijiri_byakuren": {
-      "dislike": "gensokyolegacy:byakuren/gift/dislike",
-      "like": "gensokyolegacy:byakuren/gift/like",
-      "neutral": "gensokyolegacy:byakuren/gift/neutral",
-      "threshold": 0
-    },
     "gensokyolegacy:houjuu_nue": {
       "dislike": "gensokyolegacy:nue/gift/dislike",
       "like": "gensokyolegacy:nue/gift/like",

@@ -46,25 +46,30 @@ public class MystiaQDGen extends QuestDialogData {
 	private void chats() {
 		prefix("mystia/chat");
 		defaultDialog(GLEntities.MYSTIA_LORELEI.get(),
-				"Grilled lamprey! Fresh off the grill — well, off the fire, at least.",
+				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
 				"Back for more? The grill is still warm.",
 				"A party? I could use a night off from the stand... if the food is good.",
-				"Let's see what's on the menu tonight.");
+				"Let's see what you've got at your stand.");
 
 		prefix("mystia/chat_lamprey");
-		chat("mystia/chat_lamprey", GLEntities.MYSTIA_LORELEI.get(), List.of(homeBound()),
-				starterText("start", "Does grilled lamprey really cure night blindness?"),
-				dialog("talk", "Of course it does! Though the secret isn't just the lamprey — it's my special glaze and heat control. Overcook it, and all you get is fishy char.", List.of(YoukaiAnim.TALK_01.trigger()),
-						option("talk/end", "Sounds like there's an art to it.")),
+		chat("mystia/chat_lamprey", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "Why is grilled lamprey so popular at night?"),
+				dialog("talk", "Lamprey works wonders for night blindness! Though honestly, most folks just follow the charcoal smoke and my singing — after walking dark roads all night, who wouldn't want somewhere warm and bright to rest?", List.of(YoukaiAnim.TALK_01.trigger()),
+						option("talk/end", "That does sound pretty tempting.")),
+				CHAT_MISC);
+
+		prefix("mystia/chat_night");
+		chat("mystia/chat_night", GLEntities.MYSTIA_LORELEI.get(), List.of(homeBound()),
+				starterText("start", "Isn't it dangerous running a food stand after dark?"),
+				dialog("talk", "I'm a night sparrow — the dark is my stage! As long as my lanterns are lit and I'm singing, even the rowdiest monsters outside think twice before bothering my stall.", AGREE_ANIMS,
+						option("talk/end", "Spoken like a true night sparrow.")),
 				CHAT_MISC);
 
 		prefix("mystia/chat_singing");
 		chat("mystia/chat_singing", GLEntities.MYSTIA_LORELEI.get(), List.of(),
-				starterText("start", "I heard your singing makes people lose their way in the dark."),
-				dialog("talk", "A night sparrow's signature trick! Don't worry, though — as long as you pay for a skewer, I'll only sing tunes that work up your appetite.", List.of(YoukaiAnim.TALK_02.trigger()),
-						option("talk/ask", "That sounds a little like a shakedown...",
-								dialog("talk/answer", "Hey, I call it good business! The night roads are dark — a full stomach keeps you on the right path.", AGREE_ANIMS,
-										option("talk/answer/end", "Fair enough.")))),
+				starterText("start", "Does your singing have any special effect?"),
+				dialog("talk", "Hehe, my songs can lift your spirits or make you lose your way completely — it all depends on my mood. Don't worry, for regulars I stick to the cheerful tunes!", List.of(YoukaiAnim.TALK_02.trigger()),
+						option("talk/end", "Better make sure I stay a regular, then.")),
 				CHAT_MISC);
 
 		prefix("mystia/chat_ingredients");
