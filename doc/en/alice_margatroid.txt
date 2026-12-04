@@ -1,0 +1,405 @@
+==============================================================================
+Alice Margatroid   (gensokyolegacy:alice_margatroid)
+lang: english (en_us)
+legend: `player: "..."` and `> "..."` are the player's button lines; every other
+        indented block is what the character says. `gate:` = when it is available,
+        `action:` = what a click does, `[anim]` = the animation,
+        `[button "X"]` = shared with the other entries of group X.
+        Chats and quests are in registry (alphabetical) order. Trades are not
+        exported; see doc/quest/<char>.md for those.
+==============================================================================
+
+
+## DIALOG ANIMATIONS
+
+  A dialog may carry `animations`, a list of trigger names. The line plays one of
+  them once, rolled fresh every time the line opens. Leaving the list out is NOT
+  "no animation" - an empty list plays a random `talk_*` talk clip instead. A
+  trigger her rig does not map plays nothing at all, and the same trigger means
+  a different clip on a different character.
+  Every name below resolves to the clip she actually plays, read out of
+  AliceEntity.java and assets/gensokyolegacy/animations/alice.animation.json.
+
+  rig: AliceEntity -> assets/gensokyolegacy/animations/alice.animation.json
+
+  trigger                 slot             length       bones  used  clip
+  skill_04                SKILL_04         (no length)  -      0     (no clip on this rig)
+  skill_05                SKILL_05         (no length)  -      0     (no clip on this rig)
+  shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
+  shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
+  dialog_greet            GREET            1.08s        19     1     hello
+  dialog_talk_01          TALK_01          1.88s        13     14    talk_01
+  dialog_talk_02          TALK_02          1.88s        14     16    talk_02
+  dialog_talk_03          TALK_03          1.88s        18     14    talk_03
+  dialog_talk_04          TALK_04          1.75s        16     14    talk_04
+  dialog_talk_05          TALK_05          1.88s        14     9     talk_05
+  dialog_think            THINK            1.67s        12     3     think_01
+  dialog_think_02         THINK_02         1.67s        21     3     think_02
+  dialog_agree            AGREE            1.50s        11     6     agree
+  dialog_decline          DECLINE          1.25s        9      2     refuse
+  dialog_confused         CONFUSED         1.58s        21     0     puzzle
+  dialog_like             LIKE             2.26s        24     1     love
+  dialog_dislike          DISLIKE          1.44s        19     1     hate
+  dialog_talk_special_01  TALK_SPECIAL_01  (no length)  -      0     (no clip on this rig)
+  dialog_talk_special_02  TALK_SPECIAL_02  (no length)  -      0     (no clip on this rig)
+
+  fired by code, not addressable from dialog data:
+  use_mainhand            USE_MAINHAND     0.39s        2      0     swing
+  idle_outdoor            OUTDOOR_IDLE     3.85s        20     0     idle_animation
+  skill_01                SKILL_01         (no length)  -      0     (no clip on this rig)
+  skill_02                SKILL_02         (no length)  -      0     (no clip on this rig)
+  skill_03                SKILL_03         (no length)  -      0     (no clip on this rig)
+  eat                     EAT              2.25s        10     0     eat
+  hurt                    HURT             0.50s        23     0     hurt
+  the greeting line plays hello by itself (code-triggered).
+
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  of her 31 dialogs, 84 name an animation and the other -53 fall back to a random talk clip.
+
+## GREETINGS
+  at her own home:
+    "Oh - a visitor. Do come in. Is there something you need?"
+  while visiting:
+    "...What a coincidence. You are a guest as well."
+  as a party guest:
+    "Thanks for having me. Did you make all of this yourself? Quite impressive."
+  trade button:
+    "I would like to trade for something."
+
+## GIFTS
+
+  likes it (factor above the category's neutral): gensokyolegacy:alice/gift/like
+    "What a curious thing. I'll keep it — you must come try my red tea sometime."
+      [anim] dialog_like -> love  2.26s  24 bones
+      > "I'll be sure to come by."
+        (dialog ends)
+  takes it at face value (any other accepted gift): gensokyolegacy:alice/gift/neutral
+    "Thank you for the gift. I'll accept it, then."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+        [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+        [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+      > "(Leave)"
+        (dialog ends)
+  turns it down (favor <= 0): gensokyolegacy:alice/gift/dislike
+    "Mm, thank you, but I'm afraid I can't accept this one."
+      [anim] dialog_dislike -> hate  1.44s  19 bones
+      > "All right, then."
+        (dialog ends)
+
+## CHATS (5)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/chat
+  weight 1   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  player: "Is this mansion just for you?"
+  Alice Margatroid:
+    "All by myself? Not quite — I have my dolls for company, so the mansion is hardly lonely."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+        [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/chat_star_wand
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: completed quest gensokyolegacy:alice/seven_colors = "Seven Colors"
+  player: "How do dolls attack?"
+  Alice Margatroid:
+    "A doll is a delicate piece of magic equipment - it cannot do much on its own. The lance I gave you is the simplest thing I can put in a doll's hand: it charges in like a wasp, and it delivers. But if you would rather keep your distance, the doll has to have a wand in its hand."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+        [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+        [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+      > "A wand?"
+        ->
+          "Another resident of the Magical Forest, the owner of the Kirisame Magic Shop, has things like that — but you'll have to get on good terms with her first."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+              [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+              [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+            > "(Leave)"
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Alice Margatroid:
+    "I've prepared a little something in return. It's not much, but it's yours."
+      [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+      > "How thoughtful. Thank you."
+        action: {"type": "gensokyolegacy:gift_return"}
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/visit_marisa_house_call
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:marisa_house
+  player: "What a coincidence - you are here to see her as well?"
+  Alice Margatroid:
+    "Good day. I came for some magical materials - are you here for the same?"
+      [anim] dialog_greet -> hello  1.08s  19 bones
+      > "I heard she sells more than materials?"
+        ->
+          "Yes. She does not do everything by herself - she hands out commissions, brews potions, and now and then turns up with tools of unclear provenance. That last part is better left unasked about."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+              [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+              [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+            > "Thank you for the warning."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:alice/visit_marisa_house_greet
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:marisa_house
+  player: "This is awfully far from where you live."
+  Alice Margatroid:
+    "It is. I rarely go out, but materials still need restocking now and then; a change of scenery is nice for a while."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+        [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+      > "Let's talk again some other time."
+        (dialog ends)
+
+
+## QUESTS (3)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:alice/daily_doll
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:alice/seven_colors = "Seven Colors"
+  title:
+    "Doll Restock"
+  description:
+    "Collect the cloth, straw and iron Alice needs for her dolls, plus a few dyes."
+  requirements:
+    [a-materials] hand over to her:
+        - String   [minecraft:string] x8
+        - #wool (any) x8
+        - Mystical Straw   [gensokyolegacy:mystical_straw] x8
+    [b-iron] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/alice/daily_doll/daily_doll_iron
+    [c-dye] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/alice/daily_doll/daily_doll
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:alice/daily_doll
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "[Daily] Do you need help?"
+      ->
+        "I need a few things for a magic project. I have had one of my dolls write the list out for you - gather it for me. In return, I will make a doll of your own."
+          [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+          > "That might be difficult."
+            ->
+              "Very well. Then another time."
+                [anim] dialog_decline -> refuse  1.25s  9 bones
+                (dialog ends here, no further options)
+          > "I'll see to it."
+            action: starts the quest
+            ->
+              "Very well. Everything I need is on this list."
+                [anim] dialog_agree -> agree  1.50s  11 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "[Daily] Sorry, I forgot what the list said."
+      ->
+        "Then I will write you a fresh list."
+          [anim] dialog_think -> think_01  1.67s  12 bones
+          > "Understood."
+            ->
+              "Good. I will leave it to you."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+                  [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+                  [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I have what you asked for."
+      ->
+        "Thank you. Let me just check the materials."
+          [anim] dialog_agree -> agree  1.50s  11 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "The quality is very good, I accept them. As payment, here is a doll and a custom-made cavalry lance - take good care of it."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+                  [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+                > "(Accept the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:alice/first_doll
+  one-time
+  gate: none (always available)
+  title:
+    "Doll Materials"
+  description:
+    "Bring Alice the materials every doll is made of."
+  requirements:
+    [a-materials] hand over to her:
+        - String   [minecraft:string] x8
+        - #wool (any) x8
+        - Mystical Straw   [gensokyolegacy:mystical_straw] x4
+  rewards:
+    - 50 exp
+    - reputation +10 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:alice/first_doll
+  START (player asks, no progress known):
+    > "(Curiously examine the dolls)"
+      ->
+        "Curious about my dolls? Doll-making is my specialty. You've helped me a great deal — I could make one for you, but I'm short on materials right now. Bring me what I need, and I'll show you what a doll can do."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+          > "Just a quick look, maybe later."
+            ->
+              "Is that so? I must have misunderstood, then."
+                [anim] one of these, picked at random:
+                  [anim] dialog_think -> think_01  1.67s  12 bones
+                  [anim] dialog_think_02 -> think_02  1.67s  21 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "Really? Then let me prepare the materials."
+            action: starts the quest
+            ->
+              "These are the materials I need. Once they're gathered, I can start."
+                [anim] dialog_agree -> agree  1.50s  11 bones
+                > "All right."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "I would like to see the list again."
+      ->
+        "Let me show you the list again. These materials are actually quite common in the Magical Forest."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+            [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+          > "I see."
+            ->
+              "Take your time. None of those materials are hard to come by."
+                [anim] dialog_decline -> refuse  1.25s  9 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I have everything you asked for."
+      ->
+        "Very well. Let me look at the materials."
+          [anim] dialog_agree -> agree  1.50s  11 bones
+          > "Here you go."
+            action: completes the quest
+            ->
+              "Thank you for your help. This is the payment we agreed on."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+                  [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+                  [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+                > "Then I will take it."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:alice/seven_colors
+  one-time
+  gate: completed quest gensokyolegacy:alice/first_doll = "Doll Materials"
+  title:
+    "Seven Colors"
+  description:
+    "Bring Alice four of each of the seven dyes the Doll Glove is woven from."
+  requirements:
+    [a-dyes] hand over to her:
+        - Red Dye   [minecraft:red_dye] x4
+        - Orange Dye   [minecraft:orange_dye] x4
+        - Yellow Dye   [minecraft:yellow_dye] x4
+        - Lime Dye   [minecraft:lime_dye] x4
+        - Cyan Dye   [minecraft:cyan_dye] x4
+        - Light Blue Dye   [minecraft:light_blue_dye] x4
+        - Purple Dye   [minecraft:purple_dye] x4
+  rewards:
+    - 200 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:alice/seven_colors
+  START (player asks, no progress known):
+    > "How are dolls controlled?"
+      ->
+        "Controlling a doll is not easy to learn. But I have a project going now: getting people who know no magic to work a doll. It takes seven dyes, four of each - the colors tell the different commands apart. Will you help me?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+            [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+            [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+          > "(Shake head)"
+            ->
+              "Very well. Do think it over."
+                [anim] one of these, picked at random:
+                  [anim] dialog_think -> think_01  1.67s  12 bones
+                  [anim] dialog_think_02 -> think_02  1.67s  21 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "Consider it done."
+            action: starts the quest
+            ->
+              "Then it is settled. Four of each - read the requirements over carefully before you go."
+                [anim] dialog_agree -> agree  1.50s  11 bones
+                > "I'll be back."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "I forgot which colors they were."
+      ->
+        "Red, orange, yellow, light green, cyan, light blue, purple - four of each."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+            [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+            [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+          > "Noted."
+            ->
+              "The forest is never short of colors. What it lacks is persistence."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+                  [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+                  [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+                > "I'll go on collecting."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "The dyes are gathered."
+      ->
+        "Good, this is the last step. Hand me the materials — it will be done soon."
+          [anim] one of these, picked at random:
+            [anim] dialog_agree -> agree  1.50s  11 bones
+            [anim] dialog_think_02 -> think_02  1.67s  21 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Here: the glove, a doll to match it, and a lance. Go and try it out - I will ask you now and then how it feels in use."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.88s  13 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+                  [anim] dialog_talk_03 -> talk_03  1.88s  18 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  16 bones
+                  [anim] dialog_talk_05 -> talk_05  1.88s  14 bones
+                > "All right."
+                  (dialog ends)
+

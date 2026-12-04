@@ -1,0 +1,178 @@
+==============================================================================
+纳兹琳   (gensokyolegacy:nazrin)
+语言：简体中文（zh_cn）
+图例：`玩家：“…”` 与 `> “…”` 为玩家的按钮文本，其余每段缩进内容均为角色台词。
+        `条件：` 表示何时可用，`效果：` 表示点击后的结果，`[动作]` 表示动画，
+        `[按钮“X”]` 表示与 X 组内其他条目共用同一个按钮。
+        闲聊与任务均按注册表（字母）顺序排列。
+        交易不在本导出范围内，参见 doc/quest/<char>.md。
+==============================================================================
+
+
+## 对话动画选项
+
+  每条对话可带 `animations`，内容是触发名列表。台词出现时会从中随机
+  取出一个播放，每次出现都重新抽取。**不写该字段并不等于没有动画**：
+  留空（列表为空）会自动随机播放一段 `talk_*` 交谈动画。枚举槽名
+  （如 `THINK`）同样有效。触发名按角色分别解析：若该角色的资源中
+  没有对应片段，则什么也不会播放；同一触发名在不同角色身上
+  也可能对应不同的片段。下表中每个触发名对应的片段，均由
+  `NazrinEntity.java` 与 `assets/gensokyolegacy/animations/nazrin.animation.json` 直接解析得出。
+
+  动画资源：NazrinEntity -> assets/gensokyolegacy/animations/nazrin.animation.json
+
+  触发名                  枚举槽           时长        骨骼  使用  片段
+  skill_04                SKILL_04         （无时长）  -     0     （该资源上没有此片段）
+  skill_05                SKILL_05         （无时长）  -     0     （该资源上没有此片段）
+  shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
+  shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
+  dialog_greet            GREET            1.25 秒     13    0     hello
+  dialog_talk_01          TALK_01          2.00 秒     14    0     talk_01
+  dialog_talk_02          TALK_02          2.00 秒     14    0     talk_02
+  dialog_talk_03          TALK_03          2.00 秒     13    1     talk_03
+  dialog_talk_04          TALK_04          2.00 秒     14    0     talk_01
+  dialog_talk_05          TALK_05          2.00 秒     14    0     talk_02
+  dialog_think            THINK            1.67 秒     14    1     think_01
+  dialog_think_02         THINK_02         1.67 秒     14    0     think_02
+  dialog_agree            AGREE            1.50 秒     12    7     agree
+  dialog_decline          DECLINE          1.25 秒     12    1     refuse
+  dialog_confused         CONFUSED         1.50 秒     11    0     puzzle
+  dialog_like             LIKE             1.50 秒     12    1     agree
+  dialog_dislike          DISLIKE          1.25 秒     12    1     refuse
+  dialog_talk_special_01  TALK_SPECIAL_01  （无时长）  -     0     （该资源上没有此片段）
+  dialog_talk_special_02  TALK_SPECIAL_02  （无时长）  -     0     （该资源上没有此片段）
+
+  以下由代码触发，不能写进对话数据：
+  use_mainhand            USE_MAINHAND     0.29 秒     2     0     swing
+  idle_outdoor            OUTDOOR_IDLE     （无时长）  -     0     （该资源上没有此片段）
+  skill_01                SKILL_01         （无时长）  -     0     （该资源上没有此片段）
+  skill_02                SKILL_02         （无时长）  -     0     （该资源上没有此片段）
+  skill_03                SKILL_03         （无时长）  -     0     （该资源上没有此片段）
+  eat                     EAT              2.25 秒     15    0     eat
+  hurt                    HURT             0.50 秒     25    0     hurt
+  问候语由代码直接播放 hello。
+
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_01, dialog_talk_02, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 12 条对话中，12 条指定了动画，其余 0 条使用随机交谈动画。
+
+## 问候
+  在自己家中:
+    “站住别动——我的探宝棒在抖，而它从不会无缘无故地抖。”
+  作为客人来访时:
+    “又来了？这附近总有些值得挖的东西。”
+  在宴会中:
+    “宴会？行吧，不过得看饭菜值不值得我跑一趟。”
+  交易按钮:
+    “你需要我做什么？”
+
+## 送礼反应
+
+  喜欢（因子高于该类中性值）: gensokyolegacy:nazrin/gift/like
+    “这宝贝你从哪找到的，真的要送给我吗？你真好！”
+      [动作] dialog_like -> agree  1.50 秒  12 根骨骼
+      > “（离开）”
+        （对话结束）
+  照单收下（其余被接受的礼物）: gensokyolegacy:nazrin/gift/neutral
+    “能感受到你的心意，礼物我收下了。”
+      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+      > “（离开）”
+        （对话结束）
+  婉拒（好感 ≤ 0）: gensokyolegacy:nazrin/gift/dislike
+    “我不收集这种东西，你还是自己留着用吧。”
+      [动作] dialog_dislike -> refuse  1.25 秒  12 根骨骼
+      > “（离开）”
+        （对话结束）
+
+## 闲聊（1）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:nazrin/gift
+  覆盖：见到即进入，不占用话题列表，也没有权重
+  条件：欠着一份回礼
+  纳兹琳:
+    “给——这是我路上挖到的。归你了。”
+      [动作] dialog_talk_03 -> talk_03  2.00 秒  13 根骨骼
+      > “谢了，我收下。”
+        效果：{"type": "gensokyolegacy:gift_return"}
+        （对话结束）
+
+
+## 任务（1）
+
+------------------------------------------------------------------------------
+任务 gensokyolegacy:nazrin/lost_tower
+  每日任务，冷却 24000 tick（1 天）
+  条件：无（始终可用）
+  标题：
+    “遗失的宝塔”
+  描述：
+    “帮纳兹琳找到寅丸星丢失的宝塔，并把它带回去。”
+  需求：
+    [a-tower] {"type": "gensokyolegacy:missing_tower", "quest": "gensokyolegacy:nazrin/lost_tower", "text": "gensokyolegacy/nazrin/lost_tower/requirement/tower"}
+  奖励：
+    - 60 经验
+    - 好感 +50（超过 150 后收益减半，上限 +10，最多 300）
+  开始（玩家询问，角色不知道进度）:
+    > “【日常】有什么要找我吗？”
+      ->
+        “寅丸星又把她的宝塔弄丢了——随手一放就走开了。她快把寺院翻了个底朝天，我的寻宝钗从早上抖到现在。来搭把手吧：把它找回来，我不会亏待你的。”
+          [动作] dialog_think -> think_01  1.67 秒  14 根骨骼
+          > “现在不行。”
+            ->
+              “啧。行吧。我和寅丸星接着找……等我睡醒再说。”
+                [动作] dialog_decline -> refuse  1.25 秒  12 根骨骼
+                （对话在此结束，没有后续选项）
+          > “我去找。”
+            效果：开始任务
+            ->
+              “很好。它还在外头，而且就在地面上——寅丸星从不把东西埋起来。跟着钗子的抖动走，你就能找到它。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “（离开）”
+                  （对话结束）
+  跟进（任务进行中）:
+    > “【日常】该往哪儿找？”
+      满足以下条件时：
+        条件：任务“gensokyolegacy:nazrin/lost_tower”的寻宝塔在角色 128 格以内
+        ->
+          “我的寻宝钗说它就在附近——就在这一带、地面上找找。宝塔可不是随便就能错过的。”
+            [动作] dialog_think -> think_01  1.67 秒  14 根骨骼
+            > “我去周围找找。”
+              （对话结束）
+      回退分支（无条件）：
+        ->
+          “什么都没感应到。一点动静都没有。它不在这附近——寅丸星把它带得比她以为的远。顺着她走过的路找。”
+            [动作] dialog_think -> think_01  1.67 秒  14 根骨骼
+            > “我再往远处找。”
+              （对话结束）
+  完成（交付）:
+    > “【日常】我找到那座塔了。”
+      ->
+        “哈！那是寅丸星的塔——那点光泽我一眼就认得。这下她可有得得意了。交出来吧。”
+          [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+          > “给你。”
+            效果：完成任务
+            ->
+              “多谢了。那么——挑你的报酬吧。一座我自己拼的小塔、我的一支寻宝钗，还是几串铜钱？选一样。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “那座仿制塔。”
+                  效果：给予 1 × 宝塔   [gensokyolegacy:treasure_tower]
+                  ->
+                    “一座普通的木塔，我往里注入了一丝寅丸星的力量。它只有真塔的一小部分力量——可宝塔的一小部分，也仍然是宝藏。别弄丢了。”
+                      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                      > “（离开）”
+                        （对话结束）
+                > “要你的一支寻宝钗。”
+                  效果：给予 1 × 寻宝钗   [gensokyolegacy:dowser]
+                  ->
+                    “我备用的寻宝钗。它只会为宝物而抖，别的什么都不抖。好好待它，不然我会知道的。”
+                      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                      > “（离开）”
+                        （对话结束）
+                > “四串铜钱。”
+                  效果：给予 4 × 铜钱串   [gensokyolegacy:coin_stack]
+                  ->
+                    “四串，数好的。想怎么花就怎么花——换我我也会这么干。”
+                      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                      > “（离开）”
+                        （对话结束）
+

@@ -1,0 +1,1099 @@
+==============================================================================
+Hakurei Reimu   (gensokyolegacy:hakurei_reimu)
+lang: english (en_us)
+legend: `player: "..."` and `> "..."` are the player's button lines; every other
+        indented block is what the character says. `gate:` = when it is available,
+        `action:` = what a click does, `[anim]` = the animation,
+        `[button "X"]` = shared with the other entries of group X.
+        Chats and quests are in registry (alphabetical) order. Trades are not
+        exported; see doc/quest/<char>.md for those.
+==============================================================================
+
+
+## DIALOG ANIMATIONS
+
+  A dialog may carry `animations`, a list of trigger names. The line plays one of
+  them once, rolled fresh every time the line opens. Leaving the list out is NOT
+  "no animation" - an empty list plays a random `talk_*` talk clip instead. A
+  trigger her rig does not map plays nothing at all, and the same trigger means
+  a different clip on a different character.
+  Every name below resolves to the clip she actually plays, read out of
+  ReimuEntity.java and assets/gensokyolegacy/animations/reimu.animation.json.
+
+  rig: ReimuEntity -> assets/gensokyolegacy/animations/reimu.animation.json
+
+  trigger                 slot             length       bones  used  clip
+  skill_04                SKILL_04         (no length)  -      0     (no clip on this rig)
+  skill_05                SKILL_05         (no length)  -      0     (no clip on this rig)
+  shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
+  shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
+  dialog_greet            GREET            1.12s        21     0     hello
+  dialog_talk_01          TALK_01          1.83s        7      47    talk_01
+  dialog_talk_02          TALK_02          1.88s        7      46    talk_02
+  dialog_talk_03          TALK_03          1.75s        6      46    talk_03
+  dialog_talk_04          TALK_04          1.75s        12     47    talk_04
+  dialog_talk_05          TALK_05          1.75s        6      48    talk_05
+  dialog_think            THINK            1.67s        12     11    think_01
+  dialog_think_02         THINK_02         1.67s        23     10    think_02
+  dialog_agree            AGREE            1.50s        10     18    agree
+  dialog_decline          DECLINE          1.25s        8      7     refuse
+  dialog_confused         CONFUSED         1.50s        18     3     puzzle
+  dialog_like             LIKE             1.94s        23     1     love
+  dialog_dislike          DISLIKE          1.75s        20     1     hate
+  dialog_talk_special_01  TALK_SPECIAL_01  (no length)  -      0     (no clip on this rig)
+  dialog_talk_special_02  TALK_SPECIAL_02  (no length)  -      0     (no clip on this rig)
+
+  fired by code, not addressable from dialog data:
+  use_mainhand            USE_MAINHAND     0.31s        2      0     swing
+  idle_outdoor            OUTDOOR_IDLE     2.34s        23     0     idle_animation
+  skill_01                SKILL_01         (no length)  -      0     (no clip on this rig)
+  skill_02                SKILL_02         (no length)  -      0     (no clip on this rig)
+  skill_03                SKILL_03         (no length)  -      0     (no clip on this rig)
+  eat                     EAT              2.25s        5      0     eat
+  hurt                    HURT             0.50s        23     0     hurt
+  the greeting line plays hello by itself (code-triggered).
+
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_special_01, dialog_talk_special_02
+  of her 89 dialogs, 285 name an animation and the other -196 fall back to a random talk clip.
+
+## GREETINGS
+  at her own home:
+    "Oh? What brings you to the shrine?"
+  while visiting:
+    "What a coincidence - you can be found here too."
+  as a party guest:
+    "A good meal is hard to come by. Oh, can I get this boxed up later?"
+  trade button:
+    "I've come to ask for ofuda!"
+
+## GIFTS
+
+  likes it (factor above the category's neutral): gensokyolegacy:reimu/gift/like
+    "Why are you giving me things all of a sudden... but I do like it, so I'll keep it."
+      [anim] dialog_like -> love  1.94s  23 bones
+      > "(Leave)"
+        (dialog ends)
+  takes it at face value (any other accepted gift): gensokyolegacy:reimu/gift/neutral
+    "Didn't expect a gift. Thanks."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "(Leave)"
+        (dialog ends)
+  turns it down (favor <= 0): gensokyolegacy:reimu/gift/dislike
+    "Ugh, what's this? Take it away, take it away."
+      [anim] dialog_dislike -> hate  1.75s  20 bones
+      > "(Leave)"
+        (dialog ends)
+
+## CHATS (12)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_duty
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation >= 100
+  player: "What are the Hakurei shrine maiden's duties?"
+  Hakurei Reimu:
+    "To put it simply, I maintain the balance of Gensokyo. Big trouble may need me to step in, but most days are actually quite leisurely and peaceful."
+      [anim] one of these, picked at random:
+        [anim] dialog_think -> think_01  1.67s  12 bones
+        [anim] dialog_think_02 -> think_02  1.67s  23 bones
+      > "That sounds like important work."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_fortune
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: completed quest gensokyolegacy:reimu/local_food = "Shrine Provisions"
+  gate: cooldown 'fortune' elapsed
+  player: "[Fortune Slip]"
+  Hakurei Reimu:
+    "You can draw a fortune slip here once a day. It will show your fortune — want to take a look?"
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "Draw a fortune."
+        weighted outcome (weight 2):
+          action: grants Looting (mod) for 24000 ticks (1 day)
+          action: starts cooldown 'fortune' (24000 ticks (1 day))
+          ->
+            "Great blessing! Even I'm jealous. Take this luck — why not try opening a treasure chest?"
+              [anim] one of these, picked at random:
+                [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+              > "(Take the fortune slip)"
+                (dialog ends)
+        weighted outcome (weight 2):
+          action: grants Haste for 24000 ticks (1 day)
+          action: starts cooldown 'fortune' (24000 ticks (1 day))
+          ->
+            "Small blessing — nothing special. They say heaven rewards the diligent, so don't waste your time."
+              [anim] dialog_think -> think_01  1.67s  12 bones
+              > "(Take the fortune slip)"
+                (dialog ends)
+        weighted outcome (weight 1):
+          action: grants Bad Omen for 24000 ticks (1 day)
+          action: starts cooldown 'fortune' (24000 ticks (1 day))
+          ->
+            "Ah, a bad slip... try to visit fewer people today and keep a low profile."
+              [anim] one of these, picked at random:
+                [anim] dialog_think -> think_01  1.67s  12 bones
+                [anim] dialog_think_02 -> think_02  1.67s  23 bones
+              > "No way..."
+                (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_frog
+  weight 1000   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: player carries
+    - Straw Hat   [gensokyolegacy:straw_hat] x1
+  gate: completed quest gensokyolegacy:reimu/ominous_banner = "Raider's Banner"
+  gate: cooldown 'frog' elapsed
+  player: "About this straw hat..."
+  Hakurei Reimu:
+    "There's the aura of a native god on this hat."
+      [anim] one of these, picked at random:
+        [anim] dialog_think -> think_01  1.67s  12 bones
+        [anim] dialog_think_02 -> think_02  1.67s  23 bones
+      > "I bought it back then because it looked unusual — is there something special about it?"
+        action: starts cooldown 'frog' (1200 ticks (1 min))
+        ->
+          "Have you heard the legend of the native god? It is said to appear in the form of a frog, guarding the village the way a frog catches prey, swallowing only those who do evil... But there's no way to verify it; it may just be a folk tale."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+              [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+              [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+              [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+            > "That's awfully detailed for a story."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_guests
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation >= 100
+  player: "Who usually visits the shrine?"
+  Hakurei Reimu:
+    "Actually, not many guests come to the shrine — just the occasional acquaintance dropping by. It's very quiet... Whatever. Donations barely amount to anything anyway; it's good enough that anyone comes at all. At least it's lively."
+      [anim] one of these, picked at random:
+        [anim] dialog_think -> think_01  1.67s  12 bones
+        [anim] dialog_think_02 -> think_02  1.67s  23 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_marisa
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: missing advancement gensokyolegacy:main/enter_marisa_house
+  gate: reputation >= 50
+  player: "Which works better, ofuda or potions?"
+  Hakurei Reimu:
+    "Ofuda borrow power from the gods, so they usually come with strings attached. Speaking of potions — have you met Marisa? She runs a shop deep in the Magical Forest. Her potions work differently from the usual brewing — go take a look if you're curious."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "Where can I find her?"
+        ->
+          "Her house is deep in the Magical Forest — follow the mushrooms and the explosions, you can't miss her."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+              [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+            > "Thanks for the directions!"
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_money
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation >= 100
+  player: "What do you like most?"
+  Hakurei Reimu:
+    "I don't have anything I like that much. If I had to say, I like anything that can cover my living needs."
+      [anim] dialog_decline -> refuse  1.25s  8 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_power
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation >= 100
+  player: "What are your abilities?"
+  Hakurei Reimu:
+    "My abilities? Differences in strength mean nothing to me — gravity, force, that sort of thing — so I can fly freely and fight anyone on equal footing."
+      [anim] dialog_confused -> puzzle  1.50s  18 bones
+      > "That's impressive."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_shrine
+  weight 1   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation < 50
+  player: "Where is this place?"
+  Hakurei Reimu:
+    "Oh, a visitor. This is the Hakurei Shrine — though if you came to worship, you'll have to wait a while. I still haven't figured out what's going on around here."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/chat_shrine_close
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: reputation >= 50
+  player: "Tell me about this shrine?"
+  Hakurei Reimu:
+    "This place is a bit out of the way, but its feng shui is one of a kind — after all, this is the border between Gensokyo and the outside world, or at least that's what Yukari says... But being so remote has a downside: hardly anyone comes to worship."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "(I'll visit the shrine more often from now on)"
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Hakurei Reimu:
+    "Here — this is a thank-you for the gifts. Don't read anything into it."
+      [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "...Thanks. I'll take it, then."
+        action: {"type": "gensokyolegacy:gift_return"}
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/visit_kourindou_stay
+  weight 1   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:morichika_shop
+  player: "What a coincidence - you are shopping here too?"
+  Hakurei Reimu:
+    "Oh? It's you. I have some things to buy - a good deal of what the shrine uses is actually sourced here."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:reimu/visit_kourindou_stock
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:morichika_shop
+  player: "This shop has a good deal more in stock than it looks."
+  Hakurei Reimu:
+    "It's a fairly large secondhand shop, after all — but the goods he sells are pretty unusual."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "Anything worth buying?"
+        ->
+          "Hard to say. Most of it is no use to me... and sometimes the shopkeeper doesn't know how to use his own tools either."
+            [anim] one of these, picked at random:
+              [anim] dialog_think -> think_01  1.67s  12 bones
+              [anim] dialog_think_02 -> think_02  1.67s  23 bones
+            > "That sounds... unsettling."
+              (dialog ends)
+
+
+## QUESTS (10)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/daily_food
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:reimu/local_food = "Shrine Provisions"
+  title:
+    "Shrine Provisions"
+  description:
+    "Bring Reimu a few supplies for the shrine."
+  requirements:
+    [a-supplies] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/reimu/daily_food/daily_food
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:reimu/daily_food
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "The offering box is bone dry — at this rate I won't eat. Bring me a few things the shrine can use."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          [button "Daily Tasks"] > "I have other things to do."
+            ->
+              "Then I'll think of something — maybe mooch a meal off her."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+          [button "Daily Tasks"] > "I'll help."
+            action: starts the quest
+            ->
+              "Great. I need these things."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "Could you go over the task again?"
+      ->
+        "The donation box is empty again — bring a decent haul of supplies, remember."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Okay."
+            ->
+              "Don't forget."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I've got the goods."
+      ->
+        "Oh, you got 'em? Let me see!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Just what was needed. Thanks."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/daily_hunt
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:reimu/hostile_loot = "Hostile Analysis"
+  title:
+    "Monster Thinning"
+  description:
+    "Thin out the monsters and bring Reimu some loot."
+  requirements:
+    [a-kill] kill 12 enemies:
+      "Kill hostile mobs"
+    [b-loot] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/reimu/daily_hunt/daily_hunt
+  rewards:
+    - 80 exp
+    - reputation +10 (gains halve past 150, cap +5 up to 120)
+    - loot: gensokyolegacy:reimu/daily_hunt
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "Something's always stirring trouble near the shrine. Clear out those monsters and bring back their loot."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "I have other things to do."
+            ->
+              "Ugh, looks like I'll have to fight them myself."
+                [anim] one of these, picked at random:
+                  [anim] dialog_think -> think_01  1.67s  12 bones
+                  [anim] dialog_think_02 -> think_02  1.67s  23 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll handle it."
+            action: starts the quest
+            ->
+              "Good, go clear them out."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "Could you go over the task again?"
+      ->
+        "Something's been stirring near the shrine again — thin them out and bring back their loot, remember."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Okay."
+            ->
+              "Be careful out there."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I've got the goods."
+      ->
+        "Oh, you got 'em? Let me see!"
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Finally, I can get a peaceful night's sleep."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/daily_raid
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:reimu/raid = "Repel the Raid"
+  title:
+    "Raid Defense"
+  description:
+    "Win a raid with Reimu's mark to protect a village."
+  requirements:
+    [a-raid] win 1 raid(s):
+      "Win a raid"
+  rewards:
+    - 200 exp
+    - reputation +20 (gains halve past 200, cap +10 up to 150)
+    - loot: gensokyolegacy:reimu/daily_raid
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "Another village has caught the eye of a raider band. I've got the bait ready — up for another cleanup?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not ready yet."
+            ->
+              "The mark will keep. We'll talk when you're ready."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll help."
+            action: starts the quest
+            action: grants Bad Omen for 12000 ticks (10 min)
+            ->
+              "Same as before — lure them in, hold the line, drive them out."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "My mark seems gone?"
+      ->
+        "Is that so? I can set a fresh one on you."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Please do."
+            action: grants Bad Omen for 12000 ticks (10 min)
+            ->
+              "There. Same plan — I'll wait for good news."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "The cleanup went well."
+      ->
+        "Not bad — you're getting better at this."
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "I couldn't have drawn them out so smoothly without your help."
+            action: completes the quest
+            (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/daily_talisman
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:reimu/talisman_materials = "Talisman Materials"
+  title:
+    "Talisman Restock"
+  description:
+    "Bring Reimu paper and redstone to restock her talismans."
+  requirements:
+    [a-supplies] hand over to her:
+        - Paper   [minecraft:paper] x16
+        - Redstone   [minecraft:redstone] x8
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:reimu/daily_talisman
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "Ofuda stock is running low again — paper and redstone, same as before. Gather some for me?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          [button "Daily Tasks"] > "Forget it."
+            ->
+              "There's still a little left. We'll talk when you're free."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+          [button "Daily Tasks"] > "I'll help."
+            action: starts the quest
+            ->
+              "Good. Restock me and I'll keep a steady supply of ofuda."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "Could you go over the task again?"
+      ->
+        "Ofuda stock is low again — paper and redstone, remember."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Got it."
+            ->
+              "The stock is almost empty."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "I'll be right back."
+                  (dialog ends)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I've got the goods."
+      ->
+        "Let me see."
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Good. That'll last a while. Here's your share."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/ender_materials
+  one-time
+  gate: completed quest gensokyolegacy:reimu/talisman_materials = "Talisman Materials"
+  title:
+    "Ender Materials"
+  description:
+    "Bring Reimu an ender pearl and an ender eye for her gap research."
+  requirements:
+    [a-materials] hand over to her:
+        - Ender Pearl   [minecraft:ender_pearl] x1
+        - Ender Eye   [minecraft:ender_eye] x1
+  rewards:
+    - 150 exp
+    - reputation +10 (gains halve past 300, no cap growth)
+  START (player asks, no progress known):
+    > "The village says you arrive almost instantly when exterminating — how do you do it?"
+      ->
+        "I travel through gaps, anchoring two places to each other. Bring me the medium it needs — I can teach you how to use it too."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "I've got other things to do."
+            ->
+              "No worries. We can talk when you're free."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll go look for them."
+            action: starts the quest
+            ->
+              "One pearl and one eye, then. They're not easy for me to get — danmaku doesn't do much against them."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "(Check gathering progress)"
+      ->
+        "Found any ender materials yet?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Still looking."
+            ->
+              "I hear they're common in a place called the warped forest. Give it a try."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I'm back."
+      ->
+        "Did you get them?"
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "The pearl and eye you asked for"
+            action: completes the quest
+            ->
+              "Once placed, this gate will produce a linked gate in your hand. Place it elsewhere and it's done."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/hostile_loot
+  one-time
+  gate: completed quest gensokyolegacy:reimu/local_food = "Shrine Provisions"
+  title:
+    "Hostile Analysis"
+  description:
+    "Clear out zombies and skeletons for Reimu and collect their flesh and bones."
+  requirements:
+    [a-zombie] kill 10 x #minecraft:zombies:
+      "Exterminate zombies"
+    [b-skeleton] kill 10 x #minecraft:skeletons:
+      "Exterminate skeletons"
+    [c-loot] hand over to her:
+        - Rotten Flesh   [minecraft:rotten_flesh] x8
+        - Bone   [minecraft:bone] x8
+  rewards:
+    - 100 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+  START (player asks, no progress known):
+    > "You look worried — something on your mind?"
+      ->
+        "Speaking of which, those monsters wandering outside don't look like youkai, and sweeping them up is boring work. If you help drive some off, I can give you a reward — how about it, will you help?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "No."
+            ->
+              "Ah — is that so? Never mind if you don't want to."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "Sure."
+            action: starts the quest
+            ->
+              "Alright, I'm counting on you. Don't mess it up — if you do, I'm not cleaning up after you— Just kidding. Good luck."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "(Check clearing progress)"
+      ->
+        "How's the monster hunting going?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not done yet."
+            ->
+              "Oh — I see. While you're driving them off, bring back some of their materials. I want to see what kind of beings they are, so I can work out a better way to deal with them."
+                [anim] dialog_confused -> puzzle  1.50s  18 bones
+                > "Got it."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I'm back."
+      ->
+        "Oh, you're back. How did it go?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Done. Here are the materials."
+            action: completes the quest
+            ->
+              "That was quick. Guess you're no pushover. You didn't get hurt, did you? I wonder how the zombies here differ from the ones I know... With these I can confirm properly."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/local_food
+  one-time
+  gate: none (always available)
+  title:
+    "Shrine Provisions"
+  description:
+    "Bring Reimu some bread and mushroom stew so she can learn this world's food."
+  requirements:
+    [a-food] hand over to her:
+        - Bread   [minecraft:bread] x8
+        - Mushroom Stew   [minecraft:mushroom_stew] x3
+  rewards:
+    - 50 exp
+    - reputation +10 (gains halve past 300, cap +10 up to 300)
+  START (player asks, no progress known):
+    > "Is the food here to your liking?"
+      ->
+        "Let's not talk about whether I like it — I don't even know what's edible around here. The shrine's stockpiled rations are almost gone. Could you bring me some food?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Maybe next time."
+            ->
+              "Ah — is that so. Never mind, the shrine's rations should last me a while. I'll figure out what's edible around here myself."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll get some food ready."
+            action: starts the quest
+            ->
+              "Thanks for the generous aid. I hope you can get it ready before I faint from hunger."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Hang in there!"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "What do you like to eat?"
+      ->
+        "Marisa always shares mushroom dishes at feasts — I kind of miss that taste. Are there any edible mushrooms around here? How about mushroom stew and bread?"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "That shouldn't be hard to find."
+            ->
+              "The rations should last a while longer... though they taste awful. I'll wait for good news from you."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I'm back."
+      ->
+        "You're back. How did it go?"
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "Brought it."
+            action: completes the quest
+            ->
+              "Not bad, that was quick. Here, your reward."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Take the reward)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/ominous_banner
+  one-time
+  gate: completed quest gensokyolegacy:reimu/hostile_loot = "Hostile Analysis"
+  title:
+    "Raider's Banner"
+  description:
+    "Bring Reimu an ominous banner from a raid captain."
+  requirements:
+    [a-banner] hand over to her:
+        - Ominous Banner   [[display-name override]] x1
+            components: {"minecraft:attribute_modifiers": {"modifiers": []}, "minecraft:banner_patterns": [{"color": "cyan", "pattern": "minecraft:rhombus"}, {"color": "light_gray", "pattern": "minecraft:stripe_bottom"}, {"color": "gray", "pattern": "minecraft:stripe_center"}, {"color": "light_gray", "pattern": "minecraft:border"}, {"color": "black", "pattern": "minecraft:stripe_middle"}, {"color": "light_gray", "pattern": "minecraft:half_horizontal"}, {"color": "light_gray", "pattern": "minecraft:circle"}, {"color": "black", "pattern": "minecraft:border"}], "minecraft:enchantments": {"levels": {}}, "minecraft:hide_additional_tooltip": {}, "minecraft:item_name": "{\"color\":\"gold\",\"translate\":\"block.minecraft.ominous_banner\"}", "minecraft:lore": [], "minecraft:max_stack_size": 16, "minecraft:rarity": "common", "minecraft:repair_cost": 0}
+  rewards:
+    - 200 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:reimu/ominous_banner
+  START (player asks, no progress known):
+    > "Is it true what the raiders preach about defiling souls?"
+      ->
+        "I've exterminated them before — nothing special. They're upsetting the balance. If you're willing, bring me one of their banners. I don't think it's just a symbol."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Maybe when I have time."
+            ->
+              "Fine. They're just heretics anyway — I can handle them myself."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll go get one."
+            action: starts the quest
+            ->
+              "Good. Bring the banner back, and be careful."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "I'll be careful."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "(Check gathering progress)"
+      ->
+        "Found the banner yet?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not yet."
+            ->
+              "Check outposts and patrols. That's where you're most likely to find one."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Got it."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I'm back."
+      ->
+        "Got it? Let me see the banner."
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "Here's the banner."
+            action: completes the quest
+            ->
+              "That's it. I'll study the calamity behind these raiders, and put an end to their balance-breaking."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/raid
+  one-time
+  gate: completed quest gensokyolegacy:reimu/ominous_banner = "Raider's Banner"
+  title:
+    "Repel the Raid"
+  description:
+    "Enter a village carrying Reimu's mark and repel the raiders."
+  requirements:
+    [a-raid] win 1 raid(s):
+      "Win a raid"
+  rewards:
+    - 400 exp
+    - reputation +30 (gains halve past 300, cap +20 up to 300)
+    - loot: gensokyolegacy:reimu/raid
+  START (player asks, no progress known):
+    > "What's your plan for the raiders attacking villages lately?"
+      ->
+        "I've figured out that ominous mark. My ofuda can recreate it. I want to put it on you — can you draw the raiders out and drive them away?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Isn't that too risky?"
+            ->
+              "I think you're strong enough. If you're not confident, forget it."
+                [anim] dialog_confused -> puzzle  1.50s  18 bones
+                > "(Leave)"
+                  (dialog ends)
+          > "I'll repel the raid."
+            action: starts the quest
+            action: grants Bad Omen for 12000 ticks (10 min)
+            ->
+              "There. The mark is on you. Draw them out and destroy this balance-breaking force."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "(Reapply the mark)"
+      ->
+        "The mark is fading. Want another? I can set a fresh one."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Please set the mark again."
+            action: grants Bad Omen for 12000 ticks (10 min)
+            ->
+              "There. Enter the village, draw them out — you know what to do."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "The raid is over."
+      ->
+        "They stopped coming? Good — that saves a lot of work. Here — take this border umbrella, and be ready for what's coming."
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "(Take the reward)"
+            action: completes the quest
+            (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:reimu/talisman_materials
+  one-time
+  gate: completed quest gensokyolegacy:reimu/hostile_loot = "Hostile Analysis"
+  title:
+    "Talisman Materials"
+  description:
+    "Bring Reimu paper and redstone for her new-world talismans."
+  requirements:
+    [a-supplies] hand over to her:
+        - Paper   [minecraft:paper] x16
+        - Redstone   [minecraft:redstone] x8
+  rewards:
+    - 100 exp
+    - reputation +10 (gains halve past 300, no cap growth)
+    - loot: gensokyolegacy:reimu/talisman_materials
+  START (player asks, no progress known):
+    > "What are these ofuda you mentioned?"
+      ->
+        "You can't exterminate youkai without ofuda. I bet you've run into some nasty youkai on your travels — blades work, sure, but ofuda drive them off even better. The materials aren't too picky — redstone dust will do. I'm just running short. Wish I had a helper."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "If it's not picky, why not red dye?"
+            ->
+              "Because it takes natural ore to commune with the gods. The best ofuda are dotted with cinnabar — dye just won't cut it."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "That sounds pretty picky."
+                  (dialog ends)
+          > "I'll gather the materials for you."
+            action: starts the quest
+            ->
+              "Alright, I'll leave it to you. Once the materials are gathered, I'll draw some ofuda as a reward."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Leave)"
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "(Check gathering progress)"
+      ->
+        "You're back. How's the progress?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Still gathering."
+            ->
+              "Then I'll wait for good news."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "(Take my leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I'm back."
+      ->
+        "You're back. Got all the materials?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  6 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Here's what you asked for."
+            action: completes the quest
+            ->
+              "So reliable. With these the shrine's ofuda stock is much fuller... Don't worry, I haven't forgotten your share. Here, take these."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Take the reward)"
+                  (dialog ends)
+

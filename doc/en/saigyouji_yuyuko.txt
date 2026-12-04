@@ -1,0 +1,109 @@
+==============================================================================
+Saigyouji Yuyuko   (gensokyolegacy:saigyouji_yuyuko)
+lang: english (en_us)
+legend: `player: "..."` and `> "..."` are the player's button lines; every other
+        indented block is what the character says. `gate:` = when it is available,
+        `action:` = what a click does, `[anim]` = the animation,
+        `[button "X"]` = shared with the other entries of group X.
+        Chats and quests are in registry (alphabetical) order. Trades are not
+        exported; see doc/quest/<char>.md for those.
+==============================================================================
+
+
+## DIALOG ANIMATIONS
+
+  A dialog may carry `animations`, a list of trigger names. The line plays one of
+  them once, rolled fresh every time the line opens. Leaving the list out is NOT
+  "no animation" - an empty list plays a random `talk_*` talk clip instead. A
+  trigger her rig does not map plays nothing at all, and the same trigger means
+  a different clip on a different character.
+  Every name below resolves to the clip she actually plays, read out of
+  YuyukoEntity.java and assets/gensokyolegacy/animations/yuyuko.animation.json.
+
+  rig: YuyukoEntity -> assets/gensokyolegacy/animations/yuyuko.animation.json
+
+  trigger                 slot             length       bones  used  clip
+  skill_04                SKILL_04         (no length)  -      0     (no clip on this rig)
+  skill_05                SKILL_05         (no length)  -      0     (no clip on this rig)
+  shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
+  shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
+  dialog_greet            GREET            1.50s        22     0     hello
+  dialog_talk_01          TALK_01          2.00s        16     1     talk_01
+  dialog_talk_02          TALK_02          1.75s        6      1     talk_02
+  dialog_talk_03          TALK_03          2.00s        16     1     talk_01
+  dialog_talk_04          TALK_04          1.75s        6      1     talk_02
+  dialog_talk_05          TALK_05          2.00s        16     1     talk_01
+  dialog_think            THINK            1.67s        13     0     think_01
+  dialog_think_02         THINK_02         1.67s        13     0     think_01
+  dialog_agree            AGREE            1.75s        6      1     talk_02
+  dialog_decline          DECLINE          (no length)  -      0     (no clip on this rig)
+  dialog_confused         CONFUSED         1.50s        9      0     puzzle
+  dialog_like             LIKE             1.75s        6      1     talk_02
+  dialog_dislike          DISLIKE          2.00s        16     1     talk_01
+  dialog_talk_special_01  TALK_SPECIAL_01  (no length)  -      0     (no clip on this rig)
+  dialog_talk_special_02  TALK_SPECIAL_02  (no length)  -      0     (no clip on this rig)
+
+  fired by code, not addressable from dialog data:
+  use_mainhand            USE_MAINHAND     0.29s        3      0     swing
+  idle_outdoor            OUTDOOR_IDLE     (no length)  -      0     (no clip on this rig)
+  skill_01                SKILL_01         (no length)  -      0     (no clip on this rig)
+  skill_02                SKILL_02         (no length)  -      0     (no clip on this rig)
+  skill_03                SKILL_03         (no length)  -      0     (no clip on this rig)
+  eat                     EAT              2.25s        18     0     eat
+  hurt                    HURT             0.50s        19     0     hurt
+  the greeting line plays hello by itself (code-triggered).
+
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  of her 4 dialogs, 8 name an animation and the other -4 fall back to a random talk clip.
+
+## GREETINGS
+  at her own home:
+    "My, my~ I seem to have wandered quite far, and met such a lively friend."
+  while visiting:
+    ""
+  as a party guest:
+    "I never thought I'd receive an invitation from the outside world. Thank you for your hospitality."
+  trade button:
+    ""
+
+## GIFTS
+
+  likes it (factor above the category's neutral): gensokyolegacy:yuyuko/gift/like
+    "Such a delicate gift. I'm delighted — thank you."
+      [anim] dialog_like -> talk_02  1.75s  6 bones
+      > "(Leave)"
+        (dialog ends)
+  takes it at face value (any other accepted gift): gensokyolegacy:yuyuko/gift/neutral
+    "Another gift? You're too kind. I'll accept it, then."
+      [anim] dialog_agree -> talk_02  1.75s  6 bones
+      > "(Leave)"
+        (dialog ends)
+  turns it down (favor <= 0): gensokyolegacy:yuyuko/gift/dislike
+    "I'm sorry, but I can't accept this one."
+      [anim] dialog_dislike -> talk_01  2.00s  16 bones
+      > "(Leave)"
+        (dialog ends)
+
+## CHATS (1)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:yuyuko/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Saigyouji Yuyuko:
+    "This is for you. I hope you'll like it too."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  2.00s  16 bones
+        [anim] dialog_talk_02 -> talk_02  1.75s  6 bones
+        [anim] dialog_talk_03 -> talk_01  2.00s  16 bones
+        [anim] dialog_talk_04 -> talk_02  1.75s  6 bones
+        [anim] dialog_talk_05 -> talk_01  2.00s  16 bones
+      > "Thank you, I like it."
+        action: {"type": "gensokyolegacy:gift_return"}
+        (dialog ends)
+
+
+## QUESTS (0)
+
+  (none - she only has chats and trades)
+
