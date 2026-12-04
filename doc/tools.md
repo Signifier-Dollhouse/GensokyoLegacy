@@ -200,14 +200,27 @@ rather than a second copy, so what it validates cannot drift from what ships:
 python3 tools/checkconfig.py alice_house src/main/resources/data/gensokyolegacy/structure/alice_house/root.nbt
 python3 tools/checkconfig.py marisa_house src/main/resources/data/gensokyolegacy/structure/marisa_house.nbt
 python3 tools/checkconfig.py hakurei_shrine src/main/resources/data/gensokyolegacy/structure/hakurei_shrine/root.nbt
+python3 tools/checkconfig.py mystia_house src/main/resources/data/gensokyolegacy/structure/mystia_house/root.nbt
 ```
 
-It enforces, per structure:
+The config is a list of pieces. The command's template is the `root` piece;
+every other part is read from `<part>.nbt` beside it, so the food cart is
+validated against `mystia_house/food_cart.nbt` with its own local boxes and its
+own actual placement height. Node indices in the JSON are piece-local.
+
+Myouren Temple is the exception: its boxes are authored in the assembled frame
+relative to the root origin, so they can exceed `root.nbt` and the checker
+cannot reconstruct that assembly. Review its boxes against the assembled layout
+instead.
+
+It enforces, per piece:
 
 - **no outdoor air inside a room box.** A room must not contain a cell that is
   open air reachable from outside the template; that cell is a hole in the wall
   or a mis-sized box. This is the single most useful check — it is what catches
-  a room box that swallowed a light well.
+  a room box that swallowed a light well. It applies to the root piece only: an
+  extra piece is often an open stall or yard, so its air is allowed to reach the
+  outside.
 - **rooms pairwise disjoint.** `StructureInterior.roomIndexOf` returns the first
   match, so an overlap silently reassigns part of a room.
 - **every room is wired into the graph.** `findRoute` walks declared nodes only,

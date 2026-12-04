@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.attachment.home.structure;
 
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.*;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.InteriorRoom;
+import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.PieceConfig;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureConfig;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureInterior;
 import dev.xkmc.gensokyolegacy.content.attachment.index.StructureKey;
@@ -39,7 +40,7 @@ public record StructureHomeHolder(
 			entities.add(GLEntities.CIRNO.get());
 			//TODO 结构自定义
 			config = new StructureConfig(entities, new LinkedHashMap<>(),
-					new ArrayList<>(), StructureInterior.empty(), new ArrayList<>(),
+					new ArrayList<>(List.of(new PieceConfig("root"))),
 					null, null, null);
 		}
 		var chunk = level.getChunkAt(key.pos());
