@@ -7,8 +7,8 @@ hit its bearer lands.
 
 > **Status:** implemented. Numbers below are first guesses and are meant to be tuned; the playtest
 > checklist is §10.
-> **Package:** `content/item/devil/` (item, mode, selector, model), `content/spell/item/` (the dash
-> ticker), `event/` (damage, fall, knockback).
+> **Package:** `content/item/devil/` (item, mode, selector, model, dash token, impact tracker),
+> `event/` (damage, fall, knockback).
 > **Related:** `minamitsu_anchor.md` (mode wheel and selection listener), `dagger_glove.md`
 > (mode component and wheel), `doll/glove.md` (the shared crosshair target cache), `fancy_fan.md`
 > (a shove applied by hand rather than by a projectile).
@@ -31,6 +31,7 @@ The attributes apply in every mode. The modes gate the rest:
 | Jump Boost II, fall-damage immunity, knockback immunity | main hand + **Superhuman** |
 | special melee knockback (ground / sneaking / airborne) | main hand + **Superhuman** |
 | right-click dash | main hand + **Superhuman** |
+| damage immunity during the dash | main hand + **Superhuman** |
 | dash aim assist + target glow (crosshair cache) | main hand + **Superhuman** |
 | four orange lasers on dealing damage | either hand + **Devil** |
 
@@ -51,9 +52,11 @@ wheel is how the player picks which trade they want.
 | `DevilScrollModel` | `content/item/devil/DevilScrollModel.java` | per-mode icon plus the closed scroll in the hands that do not carry the layer, by `SeparateTransformsModel` |
 | `DevilScrollLayer` | `content/client/model/DevilScrollLayer.java` | draws the open scroll on the player (superhuman main hand, devil either hand) |
 | `DevilScrollLayerModel` / `DevilScrollAnimatable` | `content/client/model/` | the open scroll rig, skin and idle clip |
-| `DevilScrollDash` | `content/spell/item/DevilScrollDash.java` | `ItemSpell` that sets the dash velocity and runs the sweep ticker |
+| `DevilScrollDash` | `content/item/devil/DevilScrollDash.java` | `ConditionalToken` that starts the dash, sweeps the path, and is the dash immunity |
+| `DevilScrollAttackToken` | `content/item/devil/DevilScrollAttackToken.java` | tracks knockback targets and plays the impact dust (§5.6) |
+| `MaceSmash` | `util/MaceSmash.java` | shared mace-smash dust burst |
 | `DevilScrollAim` | `content/item/devil/client/DevilScrollAim.java` | client camera lock onto the cached target (§5.5) |
-| `DevilScrollEventHandlers` | `event/DevilScrollEventHandlers.java` | lasers on damage, fall immunity, knockback rules |
+| `DevilScrollEventHandlers` | `event/DevilScrollEventHandlers.java` | lasers on damage, fall immunity, knockback rules, dash immunity |
 | `GLAttackListener` | `event/GLAttackListener.java` | adds the `BYPASS_COOLDOWN` state on `player_attack` |
 | `GLItems` | `init/registrate/GLItems.java` | item entry and `DEVILS_SCROLL_MODE` component |
 | `GensokyoLegacy` | `init/GensokyoLegacy.java` | registers the selector in `commonSetup` |
@@ -176,7 +179,7 @@ Sneaking wins over airborne when both are true. All three variants cancel the ev
 `0.4` and halves the target's existing velocity, so overriding the whole motion ignores the target's
 previous speed. The horizontal direction is kept from the event's ratios, pointing away from the
 player. Each variant flags `hasImpulse` and, for a player target, `hurtMarked` so the server sends
-the motion.
+the motion, and registers the target with `DevilScrollAttackToken` (§5.6).
 
 The handler only reacts when the attacker is a player holding the scroll in the main hand in
 Superhuman mode. The target's own knockback immunity check (§5.2) runs first and returns.
@@ -186,12 +189,17 @@ Superhuman mode. The target's own knockback immunity check (§5.2) runs first an
 Right-click in the main hand in Superhuman mode:
 
 1. `use` checks the item cooldown (10 ticks), resolves the crosshair aim target (§5.5), and calls
-   `SpellContainer.castSpell(sp, DevilScrollDash::new, target)`.
-2. `DevilScrollDash.start` bends `dir` onto the target when it is within 20° of the view (§5.5),
-   then sets the player's velocity to `dir * 3`, flags `hasImpulse` and `hurtMarked`, and zeroes
-   `fallDistance`. The `hurtMarked` flag is what makes the server send the new motion, the same way
-   the anchor's grapple does. It also records the pre-dash position for the first sweep segment.
-3. A `Ticker` runs for up to 10 ticks. Each tick it sweeps an `AABB` from the previous position to
+   `DevilScrollDash.start(sp, target)`.
+2. `start` bends `dir` onto the target when it is within 20° of the view (§5.5), then gets or
+   creates the player's `DevilScrollDash` token, stores `dir` and the pre-dash position in it,
+   resets its tick and hit list, and sets the player's velocity to `dir * 3`. It flags
+   `hasImpulse` and `hurtMarked`, and zeroes `fallDistance`. The `hurtMarked` flag is what makes
+   the server send the new motion, the same way the anchor's grapple does.
+3. The dash grants damage immunity. The token itself is the immunity: `DevilScrollEventHandlers`
+   checks `DevilScrollDash.isDashing` from `EntityInvulnerabilityCheckEvent` and makes the player
+   invulnerable while the token is in the player's conditional data. Sources that bypass
+   invulnerability (commands, creative players) still land.
+4. The token ticks for up to 10 ticks. Each tick it sweeps an `AABB` from the previous position to
    the current one, inflated by the player's half-width plus `0.5`, and for each new living entity
    that is not the player, not an ally, not a passive animal/villager and still alive:
    - hurts it with `player.damageSources().playerAttack(player)` for the player's
@@ -203,11 +211,14 @@ Right-click in the main hand in Superhuman mode:
      applied.
    A `List<Integer>` of already-hit entity ids stops one entity being hit twice in a single dash.
    Targets are filtered with `GrazeHelper.shouldPlayerHurt`, the same test danmaku uses.
-4. The ticker ends after 10 ticks or when the player's speed drops below `0.2` blocks/tick (a wall).
+5. The token ends after 10 ticks or when the player's speed **along `dir`** drops below `0.2`
+   blocks/tick, returning `true` so `ConditionalData` removes it. The test is the dot product
+   `getDeltaMovement().dot(dir)`, not the speed magnitude, so a wall (motion stops) and a knockback
+   (motion points back along the dash) both end the dash instead of letting it slide on sideways.
+   Starting a new dash while the old token is still present reuses it and resets its fields.
 
-`ItemSpell` is used only as the serialized per-player ticker container; the dash spawns no danmaku.
-Both the spell and its ticker carry `@SerialClass`, and every field that must survive a save is
-`@SerialField`, as in `YukariItemSpellLaser` and `SuikaSpell.ChargeTicker`.
+The dash token carries `@SerialClass`, and every field that must survive a save is `@SerialField`.
+The token form replaces the old `ItemSpell` + `Ticker` container; the dash spawns no danmaku.
 
 ### 5.5 Aim assist
 
@@ -225,9 +236,9 @@ the crosshair on the client, `GloveTargetPacket` feeds the hint to the server, a
 | `targetGlow` | orange `0xFF8800` in `SUPERHUMAN` | the holder sees the cached target, as with the gloves |
 
 `use` resolves the hint on both sides. The server re-runs `acceptsTarget` and passes the target to
-`SpellContainer.castSpell`; `DevilScrollDash.start` then compares the view direction with the vector
-from the eye to the target's centre and replaces `dir` when the angle is under `AIM_COS` (20°) or the
-player is sneaking, so the dash bends onto the target. The client turns the camera
+`DevilScrollDash.start`, which compares the view direction with the vector from the eye to the
+target's centre and replaces `dir` when the angle is under `AIM_COS` (20°) or the player is
+sneaking, so the dash bends onto the target. The client turns the camera
 (`setYRot` / `setXRot` / `setYHeadRot`) onto the same centre in two places: once on the dash click in
 `use`, and every client tick from `DevilScrollAim.lock`, driven by `GLClient`.
 
@@ -253,6 +264,36 @@ lock is presentation while the dash direction is the contract.
 to a target even off the crosshair, and the lock keeps the camera on it while the key is held.
 The rest of the dash is unchanged: it still needs a live cache entry, so this is "stop aiming, start
 committing", not "dash at anything".
+
+### 5.6 Knockback impact feedback
+
+The scroll's knockback (§5.3 and the dash in §5.4) sends a target flying, and a target that hits a
+wall, a floor or a counter-knockback changes velocity abruptly. `DevilScrollAttackToken` turns that
+change into a mace-smash dust burst at the point where it happened, so a shove that slams into
+terrain reads as an impact.
+
+1. `setMotion` builds a `Tracker` from the motion it just wrote and puts it in the token's
+   `pending` map, keyed by the target's UUID, whenever the target is not the player. A later hit on
+   the same target overwrites its entry.
+2. `tick` merges `pending` into the live `trackers` map at the start of the tick. `track` can run
+   from inside another token's tick (the dash knocks a target back from its own `tick`), so a new
+   tracker waits in `pending` until the next tick instead of mutating the map `tick` walks.
+3. `Tracker` holds the target's motion from the **previous** tick. Every tick it computes
+   `current.dot(previous)`: below `0.3`, the velocity changed too much between ticks, so the token
+   plays `MaceSmash.at` at the target's position and drops the tracker. Otherwise the stored motion
+   is replaced with the current one. The dot product stays high while the target keeps a strong
+   velocity in the same direction; it falls below `0.3` when the velocity is stopped, reversed or
+   reduced to a near-stop. A missing or dead entity is dropped silently, and a tracker expires
+   silently 3 seconds (60 ticks) after registration, measured with `level.getGameTime()`.
+4. Every tick a valid tracker also emits one `END_ROD` particle at a random point inside the
+   target's bounding box, so a launched target is visibly marked until the tracker fires or expires.
+5. The token returns `true` once both maps are empty, so `ConditionalData` removes it. A dash or a
+   melee shove that never hits anything therefore leaves no token behind.
+
+`MaceSmash` is the shared dust helper: it sends `LevelEvent.PARTICLES_SMASH_ATTACK` with 750
+particles at the first non-air block below the point, searching down up to 4 blocks. A point with
+nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately; the scroll's
+token adds no sound of its own.
 
 ## 6. Devil mode
 
@@ -328,7 +369,9 @@ New:
 - `content/client/model/DevilScrollAnimatable.java`
 - `content/item/devil/client/DevilScrollModeWheel.java`
 - `content/item/devil/package-info.java`, `content/item/devil/client/package-info.java`
-- `content/spell/item/DevilScrollDash.java`
+- `content/item/devil/DevilScrollDash.java`
+- `content/item/devil/DevilScrollAttackToken.java`
+- `util/MaceSmash.java`
 - `event/DevilScrollEventHandlers.java`
 - `src/main/resources/assets/gensokyolegacy/textures/item/tool/devils_scroll.png` (passive)
 - `src/main/resources/assets/gensokyolegacy/textures/item/tool/devils_scroll_superhuman.png`
@@ -347,6 +390,7 @@ Modified:
 - `init/GensokyoLegacy.java` — `DevilScrollSelectionListener.register()`.
 - `init/GLClient.java` — the `devils_scroll_mode` item predicate.
 - `init/data/GLLang.java` — mode names, descriptions, lore, and the enum in `genLang`.
+- `content/entity/misc/anchor/AnchorStorm.java` — the mace-smash dust now comes from `MaceSmash`.
 - `src/test/resources/gensokyolegacy/lang/zh_cn/items.json` and `tooltip.json` — the zh_cn strings;
   rerun `organize.ResourceOrganizer` afterwards.
 
@@ -442,8 +486,10 @@ strings are never emitted.
 
 - **Dash cooldown** is not in the spec; 10 ticks is used. The dash damage uses the player's full
   attack damage, which can be high with the `+7`; halve it if it one-shots.
-- **Dash duration** is 10 ticks or until speed drops below `0.2`. A one-tick 3-block impulse is
-  already most of the distance; the ticker mainly exists to sweep the path.
+- **Dash duration** is 10 ticks or until the forward speed component drops below `0.2`. A one-tick
+  3-block impulse is already most of the distance; the ticker mainly exists to sweep the path. The
+  forward component (not the speed magnitude) means a knockback along the dash ends it even if the
+  player is still moving fast.
 - **`BYPASS_COOLDOWN`** removes the target's i-frames, not the attacker's swing timer. If "bypass
   cooldown" is meant to include full damage on every click, the scroll needs an `ATTACK_SPEED`
   modifier (visible in the tooltip) or a player-ticker mixin. The spec names the damage state, so
@@ -482,8 +528,20 @@ strings are never emitted.
   zombie's hit does not move the player.
 - Knockback: a ground hit shoves hard, a sneaking hit launches up, an airborne hit slams down, and
   a dash hit snaps the target in front of the player and knocks it along the dash direction.
+- Knockback impact: a shoved target that hits a wall or the floor plays the mace-smash dust at the
+  block it stopped against; a bounce or a target that slows to a near-stop drops its tracker and
+  fires the dust once this tick's velocity dotted with the previous tick's falls below `0.3`.
+- Tracked targets sparkle: a shoved target emits one end-rod particle from a random point inside
+  its bounding box every tick until the impact fires or the 3-second lifetime runs out.
+- Impact cleanup: after the dust fires, no token is left on the player; a knockback with no valid
+  target (dead, despawned) drops its tracker without a particle burst, and a tracker that never
+  fires expires silently after 3 seconds of game time.
 - Dash: right-click moves about three blocks on the first tick, hits every entity in the path once,
   does not hit allies, and respects its cooldown.
+- Dash interrupt: a knockback during the dash ends it immediately, even while the player is still
+  moving; the immunity ends with it, and a wall does the same.
+- Dash immunity: a zombie hit or an arrow landing during the dash deals no damage; the same hit just
+  after the dash ends does. A `/kill` still lands.
 - Aim cache: in Superhuman mode with the scroll in the main hand, the crosshair target glows orange;
   the glow and the assist survive a 2 s pause and are gone after it; an off-hand Superhuman scroll
   never glows.

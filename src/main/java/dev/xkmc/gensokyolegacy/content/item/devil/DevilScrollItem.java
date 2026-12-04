@@ -2,13 +2,11 @@ package dev.xkmc.gensokyolegacy.content.item.devil;
 
 import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.danmakuapi.content.entity.ItemLaserEntity;
-import dev.xkmc.danmakuapi.content.spell.item.SpellContainer;
 import dev.xkmc.danmakuapi.init.registrate.DanmakuEntities;
 import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
 import dev.xkmc.gensokyolegacy.content.item.common.GloveTargeting;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
-import dev.xkmc.gensokyolegacy.content.spell.item.DevilScrollDash;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -170,7 +168,7 @@ public class DevilScrollItem extends Item implements GloveTargeting {
 		// the cache is client-fed and the hand or mode may have changed since it was traced.
 		LivingEntity target = GLMeta.GLOVE_TARGET.type().getOrCreate(sp).resolve(sp, stack);
 		if (target != null && !acceptsTarget(stack, sp, target)) target = null;
-		SpellContainer.castSpell(sp, DevilScrollDash::new, target);
+		DevilScrollDash.start(sp, target);
 		sp.getCooldowns().addCooldown(this, DASH_COOLDOWN);
 		sp.swing(hand, true);
 		return InteractionResultHolder.sidedSuccess(stack, false);
