@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:cat_bell",
       "title": "A Shoulder Cat",
-      "text": "Use the bell on one of your tamed cats to let it ride on you. Cats are held in contempt by creepers and phantoms alike, so a cat riding your shoulder is enough to keep them from coming near."
+      "text": "Use the bell on one of your tamed cats to let it ride on your shoulder. Cats are feared by creepers and phantoms alike, so having one on your shoulder is enough to keep them away."
     },
     {
       "type": "patchouli:text",
-      "text": "With no cat to hand, it summons a tamed cat and puts it on your shoulder. The bell has 16 uses, and a shoulder cat is not easily lost — it just makes the journey cuter."
+      "text": "If you do not have a cat nearby, the bell summons a tamed cat and places it on your shoulder. The bell has 16 uses, and your shoulder companion is not easily lost — it just makes the journey cuter."
     }
   ]
 }

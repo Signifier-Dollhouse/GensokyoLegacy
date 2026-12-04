@@ -39,5 +39,10 @@ public enum YoukaiFlags {
 	 * keeps her work outfit on for the whole job, and the client cannot read the brain's
 	 * {@code PARTY_HELPER} activity.
 	 */
-	CATERING
+	CATERING,
+	/**
+	 * Mystia is at her own grill during her daily work activity. Synced because the work clip and
+	 * the work outfit are client-side decisions.
+	 */
+	WORKING
 }

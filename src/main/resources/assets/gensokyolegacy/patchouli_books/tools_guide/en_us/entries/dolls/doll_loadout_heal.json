@@ -7,11 +7,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Field medic$(br2)A folded Healing talisman in either hand slot makes a doll a medic. It moves to within a couple of blocks of whoever needs it, spends one use, and restores 30% of their maximum health."
+      "text": "Field medic$(br2)A folded Healing talisman in either hand slot turns a doll into a medic. It moves to within a couple of blocks of whoever needs healing, consumes one use, and restores 30% of that target's maximum health."
     },
     {
       "type": "patchouli:text",
-      "text": "Dolls patch themselves up$(br2)Dolls schedule their own healing, preferring you, then itself, and finally the nearest wounded fellow doll — which is why a squad keeps patching up its own hurt members while you fight.$(br2)Any order you give interrupts a heal in progress, and the paper stays in the hand until it has been used, so it can never be pulled away mid-use.$(br2)When it sits in the core...$(br2)A doll is happy to heal itself from a hand talisman, and all the more so when the talisman is in the core slot — it only ever heals itself."
+      "text": "Dolls patch themselves up$(br2)Dolls manage their own healing, prioritizing you, then themselves, and finally the nearest wounded doll. This lets a squad tend to its own injured members while you fight.$(br2)Any order you give interrupts a heal in progress. The talisman stays in the doll's hand until the healing is complete, so it cannot be taken away mid-use.$(br2)When it sits in the core...$(br2)A doll can heal itself using a talisman in its hand, but a talisman in the core slot makes it heal only itself."
     }
   ]
 }

@@ -114,6 +114,26 @@
 					"title": "人鱼珍珠",
 					"description": "获得人鱼珍珠"
 				},
+				"joon_lottery_win": {
+					"title": "中头奖啦！",
+					"description": "从女苑彩票中赢得64枚硬币"
+				},
+				"party": {
+					"title": "小小聚会",
+					"description": "举办一场聚会"
+				},
+				"grand_banquet": {
+					"title": "盛大宴会",
+					"description": "举办一场有8位以上角色参加的聚会"
+				},
+				"never_ending_festival": {
+					"title": "永无止境的宴会",
+					"description": "在单场聚会中消耗10000点吸引力"
+				},
+				"party_with_mystia": {
+					"title": "米斯蒂娅的宴席",
+					"description": "在米斯蒂娅的帮助下举办一场聚会"
+				},
 				"obtain_iron_dagger": {
 					"title": "铁匕首",
 					"description": "获得铁匕首"

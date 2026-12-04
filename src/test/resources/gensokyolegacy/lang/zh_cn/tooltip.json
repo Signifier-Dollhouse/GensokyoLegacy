@@ -329,13 +329,13 @@
 			"need_power": "锚至少需要 %s 点灵力"
 		},
 		"devils_scroll": {
-			"mode": "模式：%s",
-			"mode_passive": "被动",
-			"mode_superhuman": "超人",
-			"mode_devil": "魔神",
-			"desc_passive": "只生效对应手持的属性加成。",
-			"desc_superhuman": "主手：攻击无视无敌帧，获得永久跳跃提升，并可冲刺撞击。",
-			"desc_devil": "任意手：每次造成伤害都会召来四道橙色激光。"
+			"state": "状态：%s",
+			"state_passive": "被动",
+			"state_enabled": "启用",
+			"desc_passive": "右键启用。手持的手始终适用属性加成。",
+			"desc_enabled": "启用超人近战；攻击 6 格外的目标会召来四道橙色激光。每 tick 消耗 1 点灵力。",
+			"locked": "卷轴仍被封印——完成圣白莲的试炼后，它才会回应你。",
+			"no_power": "卷轴没有灵力"
 		},
 		"treasure_tower": {
 			"need_power": "宝塔至少需要 %s 点灵力",

@@ -2,7 +2,7 @@
   "base": {
     "parent": "minecraft:item/generated",
     "textures": {
-      "layer0": "gensokyolegacy:item/tool/devils_scroll_devil"
+      "layer0": "gensokyolegacy:item/tool/devils_scroll_superhuman"
     }
   },
   "gui_light": "front",

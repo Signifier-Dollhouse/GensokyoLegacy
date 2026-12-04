@@ -3,13 +3,16 @@ package dev.xkmc.gensokyolegacy.content.attachment.home.structure;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.*;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.InteriorNode;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.InteriorRoom;
+import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.PieceConfig;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureConfig;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureInterior;
 import dev.xkmc.gensokyolegacy.content.attachment.index.StructureKey;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureInfoUpdateToClient;
+import dev.xkmc.gensokyolegacy.content.worldgen.structure.PieceTree;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -24,6 +27,8 @@ public class StructureHomeData implements IBlockSearchCache {
 
 	private StructureStart start;
 	private StructurePiece piece;
+	@Nullable
+	private ResourceLocation structureId;
 	private StructureCache.Builder cacheBuilder;
 	private IntegrityVerifier verifier;
 
@@ -35,13 +40,14 @@ public class StructureHomeData implements IBlockSearchCache {
 	private StructureCache cache;
 
 	public boolean checkInit(StructureHomeHolder holder) {
+		structureId = holder.key().structure();
 		if (piece == null) {
 			var structure = holder.level().registryAccess().holderOrThrow(holder.key().getStructure()).value();
 			var start = holder.level().structureManager().getStructureWithPieceAt(holder.key().pos(), structure);
 			if (start.getStructure() == structure && !start.getPieces().isEmpty()) {
 				this.start = start;
 				piece = start.getPieces().getFirst();
-			}
+			} else return false;
 		}
 		return true;
 	}
@@ -92,8 +98,9 @@ public class StructureHomeData implements IBlockSearchCache {
 			for (var room : interior.rooms()) boxes.add(room.bound());
 			return new MultiStructureBound(boxes);
 		}
-		var mapped = mapBoxes(config.rooms());
-		if (mapped != null) return mapped;
+		var boxes = new ArrayList<BoundingBox>();
+		addLegacyBoxes(boxes, config);
+		if (!boxes.isEmpty()) return MultiStructureBound.of(boxes);
 		return MultiStructureBound.of(piece.getBoundingBox());
 	}
 
@@ -103,8 +110,8 @@ public class StructureHomeData implements IBlockSearchCache {
 	public List<InteriorRoom> getRooms(StructureConfig config) {
 		var interior = getInterior(config);
 		if (!interior.isEmpty()) return interior.rooms();
-		var boxes = mapRoomBoxes(config.rooms());
-		if (boxes == null) return List.of();
+		var boxes = new ArrayList<BoundingBox>();
+		addLegacyBoxes(boxes, config);
 		List<InteriorRoom> ans = new ArrayList<>(boxes.size());
 		for (var box : boxes) ans.add(new InteriorRoom("room_" + ans.size(), box));
 		return ans;
@@ -112,24 +119,48 @@ public class StructureHomeData implements IBlockSearchCache {
 
 	/**
 	 * World-mapped interior: room boxes via corner mapping, node positions via single-point mapping.
-	 * Empty when the config has no interior data or the piece is not a template/jigsaw piece.
+	 * Every piece is mapped with its own transform; a piece's room indices are shifted past the
+	 * rooms already mapped. Empty when no piece has interior data.
 	 */
 	public StructureInterior getInterior(StructureConfig config) {
-		var local = config.interior();
-		if (local.isEmpty()) return StructureInterior.empty();
-		if (piece instanceof TemplateStructurePiece template) {
-			var settings = template.placeSettings();
-			var origin = template.templatePosition();
-			return mapInterior(local, settings, origin);
-		} else if (piece instanceof PoolElementStructurePiece pool) {
-			var settings = new StructurePlaceSettings().setRotation(pool.getRotation());
-			var origin = pool.getPosition();
-			return mapInterior(local, settings, origin);
+		List<InteriorRoom> rooms = new ArrayList<>();
+		List<InteriorNode> nodes = new ArrayList<>();
+		for (int i = 0; i < config.pieces().size(); i++) {
+			var part = pieceOf(config, i);
+			if (part == null) continue;
+			int offset = rooms.size();
+			var mapped = mapInterior(config.pieces().get(i).interior(), part);
+			rooms.addAll(mapped.rooms());
+			for (var node : mapped.nodes()) {
+				nodes.add(new InteriorNode(node.posA(), node.posB(),
+						node.roomA() < 0 ? -1 : node.roomA() + offset,
+						node.roomB() < 0 ? -1 : node.roomB() + offset));
+			}
 		}
-		return StructureInterior.empty();
+		return new StructureInterior(new ArrayList<>(rooms), new ArrayList<>(nodes));
 	}
 
-	private static StructureInterior mapInterior(StructureInterior local, StructurePlaceSettings settings, BlockPos origin) {
+	/**
+	 * The actual start piece for a config entry: the root is the start's first piece, the rest
+	 * are found by their template id suffix.
+	 */
+	@Nullable
+	private StructurePiece pieceOf(StructureConfig config, int index) {
+		if (index == 0) return piece;
+		return findPiece(config.pieces().get(index).part());
+	}
+
+	private void addLegacyBoxes(List<BoundingBox> dest, StructureConfig config) {
+		for (int i = 0; i < config.pieces().size(); i++) {
+			var piece = pieceOf(config, i);
+			if (piece != null) addBoxes(dest, config.pieces().get(i).rooms(), piece);
+		}
+	}
+
+	private static StructureInterior mapInterior(StructureInterior local, StructurePiece piece) {
+		var settings = settingsOf(piece);
+		var origin = originOf(piece);
+		if (local.isEmpty() || settings == null || origin == null) return StructureInterior.empty();
 		List<InteriorRoom> rooms = new ArrayList<>(local.rooms().size());
 		for (var room : local.rooms()) {
 			rooms.add(new InteriorRoom(room.name(), worldBox(room.bound(), settings, origin), room.owner()));
@@ -143,36 +174,57 @@ public class StructureHomeData implements IBlockSearchCache {
 		return new StructureInterior(new ArrayList<>(rooms), new ArrayList<>(nodes));
 	}
 
+	/**
+	 * The piece generated from {@code structureId/<part>}, or null while it is not in the start.
+	 */
 	@Nullable
-	private MultiStructureBound mapBoxes(List<BoundingBox> locals) {
-		var ans = mapRoomBoxes(locals);
-		return ans == null ? null : MultiStructureBound.of(ans);
+	private PoolElementStructurePiece findPiece(String part) {
+		if (structureId == null) return null;
+		var id = structureId.withSuffix("/" + part);
+		for (var p : start.getPieces()) {
+			if (p instanceof PoolElementStructurePiece pool && id.equals(PieceTree.templateId(pool.getElement())))
+				return pool;
+		}
+		return null;
 	}
 
 	@Nullable
-	private List<BoundingBox> mapRoomBoxes(List<BoundingBox> locals) {
+	private static List<BoundingBox> mapRoomBoxes(List<BoundingBox> locals, StructurePiece piece) {
 		if (locals.isEmpty()) return null;
+		var settings = settingsOf(piece);
+		var origin = originOf(piece);
+		if (settings == null || origin == null) return null;
+		List<BoundingBox> ans = new ArrayList<>(locals.size());
+		for (var local : locals) {
+			ans.add(worldBox(local, settings, origin));
+		}
+		return ans;
+	}
+
+	private static void addBoxes(List<BoundingBox> dest, List<BoundingBox> locals, StructurePiece piece) {
+		var mapped = mapRoomBoxes(locals, piece);
+		if (mapped != null) dest.addAll(mapped);
+	}
+
+	@Nullable
+	private static StructurePlaceSettings settingsOf(StructurePiece piece) {
 		if (piece instanceof TemplateStructurePiece template) {
 			// map precalculated template-local boxes to world;
 			// no scan here, just rotation/mirror/offset coordinate mapping
-			var settings = template.placeSettings();
-			var origin = template.templatePosition();
-			List<BoundingBox> ans = new ArrayList<>(locals.size());
-			for (var local : locals) {
-				ans.add(worldBox(local, settings, origin));
-			}
-			return ans;
-		} else if (piece instanceof PoolElementStructurePiece pool) {
+			return template.placeSettings();
+		}
+		if (piece instanceof PoolElementStructurePiece pool) {
 			// jigsaw pieces are placed with rotation only (mirror NONE,
 			// see SinglePoolElement); origin is the template position
-			var settings = new StructurePlaceSettings().setRotation(pool.getRotation());
-			var origin = pool.getPosition();
-			List<BoundingBox> ans = new ArrayList<>(locals.size());
-			for (var local : locals) {
-				ans.add(worldBox(local, settings, origin));
-			}
-			return ans;
+			return new StructurePlaceSettings().setRotation(pool.getRotation());
 		}
+		return null;
+	}
+
+	@Nullable
+	private static BlockPos originOf(StructurePiece piece) {
+		if (piece instanceof TemplateStructurePiece template) return template.templatePosition();
+		if (piece instanceof PoolElementStructurePiece pool) return pool.getPosition();
 		return null;
 	}
 
@@ -204,12 +256,17 @@ public class StructureHomeData implements IBlockSearchCache {
 	}
 
 	/**
-	 * World-mapped house boxes: the integrity snapshot domain. Cells outside
-	 * every box (margin terrain, yard foliage) are never flagged nor fixed.
+	 * World-mapped house boxes: the integrity snapshot domain. Cells outside every box (margin
+	 * terrain, yard foliage) are never flagged nor fixed. A separate piece is mapped with its own
+	 * transform, so a non-rigid connection that shifts it vertically stays covered.
 	 */
 	public MultiStructureBound getHouseBounds(StructureConfig config) {
-		var mapped = mapBoxes(config.house());
-		if (mapped != null) return mapped;
+		var mapped = new ArrayList<BoundingBox>();
+		for (int i = 0; i < config.pieces().size(); i++) {
+			var part = pieceOf(config, i);
+			if (part != null) addBoxes(mapped, config.pieces().get(i).house(), part);
+		}
+		if (!mapped.isEmpty()) return MultiStructureBound.of(mapped);
 		return MultiStructureBound.of(piece.getBoundingBox());
 	}
 

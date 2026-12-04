@@ -9,15 +9,15 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:doll_glove",
       "title": "The Commander",
-      "text": "The Seven-Colored Doll Glove lets you command all of your dolls from a distance. Hold the selection key to open its mode wheel (X by default), then give orders with the glove's left or right button."
+      "text": "The Seven-Colored Doll Glove lets you command all your dolls from a distance. Hold the selection key to open its mode wheel (X by default), then use the glove's left or right button to give orders."
     },
     {
       "type": "patchouli:text",
-      "text": "Rally$(br2)Summons all parked dolls, or recalls all active dolls.$(br2)Attack$(br2)Commands every armed doll to fire once, in turn.$(br2)Item$(br2)Commands one random doll to use a consumable. The mode is only listed while a doll holds a consumable."
+      "text": "Rally$(br2)Summons all stored dolls or recalls all active dolls.$(br2)Attack$(br2)Commands each armed doll to fire once, one after another.$(br2)Item$(br2)Commands one random doll to use a consumable. This mode appears only while a doll is holding a consumable."
     },
     {
       "type": "patchouli:text",
-      "text": "Suicide$(br2)Commands one random doll to rush the enemy and detonate. The mode is only listed while a doll carries TNT.$(br2)Loadout$(br2)Right-click one of your dolls to open its loadout from afar, in any mode."
+      "text": "Suicide$(br2)Commands one random doll to rush an enemy and detonate. This mode appears only while a doll is carrying TNT.$(br2)Loadout$(br2)In any mode, right-click one of your dolls to open its loadout from a distance."
     }
   ]
 }

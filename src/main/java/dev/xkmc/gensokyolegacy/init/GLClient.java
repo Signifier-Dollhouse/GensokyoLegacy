@@ -70,7 +70,7 @@ public class GLClient {
 			ItemProperties.register(GLItems.DOLL_GLOVE.get(), GensokyoLegacy.loc("glove_display"), DollGloveItem::displayPredicate);
 			ItemProperties.register(GLItems.DAGGER_GLOVE.get(), GensokyoLegacy.loc("dagger_glove_display"), DaggerGloveItem::displayPredicate);
 			ItemProperties.register(GLItems.MINAMITSU_ANCHOR.get(), GensokyoLegacy.loc("anchor_display"), AnchorItem::displayPredicate);
-			ItemProperties.register(GLItems.DEVILS_SCROLL.get(), GensokyoLegacy.loc("devils_scroll_mode"), DevilScrollItem::displayPredicate);
+			ItemProperties.register(GLItems.DEVILS_SCROLL.get(), GensokyoLegacy.loc("devils_scroll_enabled"), DevilScrollItem::displayPredicate);
 			ItemProperties.register(GLItems.DOWSER.get(), GensokyoLegacy.loc("dowser_half"), Dowser::halfPredicate);
 			ItemProperties.register(GLItems.MYSTIA_FISHING_ROD.get(), GensokyoLegacy.loc("cast"),
 					(stack, level, entity, seed) -> {
@@ -116,7 +116,7 @@ public class GLClient {
 		// the shared target cache (glove.md §2) traces for whichever targeting items are held,
 		// so it is driven from one place rather than from every item's inventoryTick
 		GloveTargetCache.tick();
-		// while sneaking with a superhuman scroll, the view stays locked onto that target
+		// while sneaking with an enabled scroll in the main hand, the view stays locked to the target
 		DevilScrollAim.lock(1.0F);
 		// after the level tick, so the head under a possessed camera reports the frame it
 		// just flew rather than the keys it has not pressed yet

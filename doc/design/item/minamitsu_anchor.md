@@ -493,7 +493,7 @@ exist once and the single throw and the rain emit identical danmaku:
 |---|---|
 | `shedTrail(Entity self, Entity owner, int spent)` | one gravitational danmaku per tick with zero initial speed; returns the new budget |
 | `impact(Entity self, Entity owner)` | area damage, then the 300-danmaku spray |
-| `areaDamage(Entity self, Entity owner, Vec3 at, double radius, float damage)` | hurts every living entity in the sphere, gated by `IDanmakuEntity.canHurt`; storm impacts pass 6 blocks / 12 damage, the charged destroy blast passes its charge radius and the throw's damage |
+| `areaDamage(Entity self, Entity owner, Vec3 at, double radius, float damage)` | hurts every living entity in the sphere, gated by `IDanmakuEntity.canHurt`; storm impacts pass the `anchorStormRadius` config (6 blocks) and 12 damage, the charged destroy blast passes its charge radius and the throw's damage |
 | `burst(Entity self, Entity owner)` | the 300-danmaku gravitational spray |
 
 The owner is a parameter rather than `self.getOwner()`: `Entity` does not declare it, and the helper
@@ -673,9 +673,10 @@ empty click.
 Both storm clicks use the same entity; only the count and the launch point differ. The anchor always
 uses the water model and always emits its danmaku — there is no wetness check anywhere.
 
-Area damage: every `LivingEntity` within 6 blocks of the impact that `IDanmakuEntity.canHurt(owner,
-target)` allows takes 12 damage from `damageSources().thrown(this, owner)`. The entity that was hit
-directly is not hit twice (it is inside the box once).
+Area damage: every `LivingEntity` within `anchorStormRadius` blocks (default 6) of the impact that
+`IDanmakuEntity.canHurt(owner, target)` allows takes 12 damage from `damageSources().thrown(this,
+owner)`, and each has an `anchorStunChance` (default 0.3) chance to be stunned. The entity that was
+hit directly is not hit twice (it is inside the box once).
 
 Storm danmaku:
 

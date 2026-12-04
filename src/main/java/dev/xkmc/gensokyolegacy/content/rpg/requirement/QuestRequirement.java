@@ -46,6 +46,13 @@ public interface QuestRequirement<
 		return 0;
 	}
 
+	/**
+	 * Whether this trigger wipes progress, checked before matching so a reset applies to a full counter.
+	 */
+	default boolean reset(QuestTrigger<?> trigger) {
+		return false;
+	}
+
 	List<Component> getDesc(Player player, QuestData data, String key);
 
 }

@@ -1,0 +1,13 @@
+{
+  "processors": [
+    {
+      "map": {
+        "gensokyolegacy:drawer_cabinet": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/mystia/cabinet"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
+}

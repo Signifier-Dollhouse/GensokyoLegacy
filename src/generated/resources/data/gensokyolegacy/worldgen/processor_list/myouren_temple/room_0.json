@@ -1,3 +1,13 @@
 {
-  "processors": []
+  "processors": [
+    {
+      "map": {
+        "minecraft:chest": {
+          "type": "minecraft:append_loot",
+          "loot_table": "gensokyolegacy:chests/nazrin/chest"
+        }
+      },
+      "processor_type": "gensokyolegacy:set_data"
+    }
+  ]
 }

@@ -1523,13 +1523,13 @@ public final class GLLang {
 	}
 
 	public enum ItemDevilScroll implements LangEntry {
-		MODE("Mode: %s", 1, ChatFormatting.GRAY),
-		MODE_PASSIVE("Passive"),
-		MODE_SUPERHUMAN("Superhuman"),
-		MODE_DEVIL("Devil"),
-		DESC_PASSIVE("Only the attributes of the hand holding it apply.", 0, ChatFormatting.GRAY),
-		DESC_SUPERHUMAN("Main hand: unstoppable melee, a permanent leap, and a dashing strike.", 0, ChatFormatting.GRAY),
-		DESC_DEVIL("Either hand: every hit calls four orange lasers.", 0, ChatFormatting.GRAY);
+		STATE("State: %s", 1, ChatFormatting.GRAY),
+		STATE_PASSIVE("Passive"),
+		STATE_ENABLED("Enabled"),
+		DESC_PASSIVE("Right-click to enable. The attributes of the holding hand always apply.", 0, ChatFormatting.GRAY),
+		DESC_ENABLED("Superhuman melee; hits from over 6 blocks call four orange lasers. Drains 1 spiritual power per tick.", 0, ChatFormatting.GRAY),
+		LOCKED("The scroll is sealed — finish Byakuren's trial before it will answer you.", 0, ChatFormatting.RED),
+		NO_POWER("The scroll has no spiritual power", 0, ChatFormatting.RED);
 
 		private final String def;
 		private final int argn;

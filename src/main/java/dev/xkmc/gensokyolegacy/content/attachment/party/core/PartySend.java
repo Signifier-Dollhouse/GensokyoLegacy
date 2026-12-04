@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.module.VisitModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLCriteriaTriggers;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
@@ -191,6 +192,7 @@ public class PartySend {
 				aidHunger, !plan.aid().isEmpty());
 		PartyTicker.register(level, partyChunk);
 		PartyAid.deploy(level, party, plan.grills(), plan.aid());
+		GLCriteriaTriggers.PARTY_START.get().trigger(sp, plan.roster().size(), !plan.aid().isEmpty());
 
 		level.playSound(null, anchor, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.4F);
 		if (!sp.getAbilities().instabuild) letter.shrink(1);

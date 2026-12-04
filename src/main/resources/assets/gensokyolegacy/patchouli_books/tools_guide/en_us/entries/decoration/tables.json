@@ -8,11 +8,11 @@
       "type": "patchouli:spotlight",
       "item": "tag:gensokyolegacy:table",
       "title": "Long Tables",
-      "text": "These dining tables come in every wood type. Place matching tables side by side to build a larger table, or line them up on opposite sides to create a long banquet surface without gaps. There is also a tea table, which fills a two-by-two area when placed."
+      "text": "These dining tables come in every wood type. Place matching tables side by side to make a larger table, or line them up opposite each other to create a long banquet table without gaps. The tea table fills a two-by-two area when placed."
     },
     {
       "type": "patchouli:text",
-      "text": "Want a little more style? Right-click a table with a carpet or tatami to lay down a tablecloth; shears take the cloth off again, and breaking a decorated table drops both the table and its cloth material."
+      "text": "Want to add a little style? Right-click a table with a carpet or tatami to use it as a tablecloth. Use shears to remove the cloth. Breaking a decorated table drops both the table and the cloth material."
     }
   ]
 }

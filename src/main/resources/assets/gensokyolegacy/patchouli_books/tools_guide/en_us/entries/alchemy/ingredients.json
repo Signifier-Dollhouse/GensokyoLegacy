@@ -8,11 +8,11 @@
     {
       "type": "patchouli:text",
       "title": "Plants of Gensokyo",
-      "text": "Many alchemy recipes depend on plants unique to Gensokyo: Ghost Fire, Dream and Demonic Miasma mushrooms from the Magical Forest, along with Star Flowers and Flame Cattails."
+      "text": "Many alchemy recipes use plants unique to Gensokyo: Ghost Fire, Dream, and Demonic Miasma mushrooms from the Magical Forest, as well as Star Flowers and Flame Cattails."
     },
     {
       "type": "patchouli:text",
-      "text": "Keep a wide range of materials on hand. Many recipes combine several plants, and some also call for familiar things like powders and monster drops. The exact ingredients for every Alchemy Pot recipe are listed in JEI."
+      "text": "Keep a wide variety of materials on hand. Many recipes combine several plants, and some also require familiar ingredients such as powders and monster drops. JEI lists the exact ingredients for every Alchemy Pot recipe."
     }
   ]
 }

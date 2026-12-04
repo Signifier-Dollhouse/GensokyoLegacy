@@ -24,13 +24,19 @@ import java.util.List;
 public record StructureConfig(
 		LinkedHashSet<EntityType<?>> entities,
 		LinkedHashMap<EntityType<?>, CharacterVisit> visitors,
-		ArrayList<BoundingBox> rooms,
-		StructureInterior interior,
-		ArrayList<BoundingBox> house,
+		ArrayList<PieceConfig> pieces,
 		@Nullable ResourceLocation outsideBlock,
 		@Nullable ResourceLocation primaryFix,
 		@Nullable ResourceLocation wouldFix
 ) {
+
+	/**
+	 * The root piece is authored first, so its boxes map against the start piece even when the
+	 * structure has no template id of its own.
+	 */
+	public PieceConfig root() {
+		return pieces.getFirst();
+	}
 
 	/**
 	 * The config of the structure this home is an instance of, or null when it
@@ -129,9 +135,26 @@ public record StructureConfig(
 		List<BoundingBox> rooms = new ArrayList<>();
 		StructureInterior interior = StructureInterior.empty();
 		List<BoundingBox> house = new ArrayList<>();
+		List<PieceConfig> pieces = new ArrayList<>();
 
 		public Builder house(List<BoundingBox> house) {
 			this.house = new ArrayList<>(house);
+			return this;
+		}
+
+		/**
+		 * Bounds on a separate jigsaw piece, in that piece's template-local coordinates.
+		 */
+		public Builder piece(String part, StructureInterior interior, List<BoundingBox> house) {
+			pieces.add(new PieceConfig(part, new ArrayList<>(), interior, new ArrayList<>(house)));
+			return this;
+		}
+
+		/**
+		 * Legacy room boxes and house boxes on a separate jigsaw piece.
+		 */
+		public Builder piece(String part, List<BoundingBox> rooms, List<BoundingBox> house) {
+			pieces.add(new PieceConfig(part, new ArrayList<>(rooms), StructureInterior.empty(), new ArrayList<>(house)));
 			return this;
 		}
 
@@ -188,9 +211,11 @@ public record StructureConfig(
 		}
 
 		public StructureConfig build() {
+			var all = new ArrayList<PieceConfig>(pieces.size() + 1);
+			all.add(new PieceConfig("root", new ArrayList<>(rooms), interior, new ArrayList<>(house)));
+			all.addAll(pieces);
 			return new StructureConfig(entities, new LinkedHashMap<>(visitors),
-					new ArrayList<>(rooms), interior, new ArrayList<>(house),
-					outSideBlock, primaryFix, wouldFix);
+					all, outSideBlock, primaryFix, wouldFix);
 		}
 
 	}
