@@ -119,6 +119,13 @@ repositories {
         }
     }
     maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+    maven {
         name = 'GeckoLib'
         url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
@@ -185,6 +192,8 @@ dependencies {
     // Compile-only: its 1.6.0 datagen needs a newer Forge (ParticleDescriptionProvider).
     compileOnly fg.deobf("curse.maven:kaleidoscope-cookery-1309203:9019240")
     compileOnly fg.deobf("curse.maven:some-assembly-required-422951:7658719")
+    // Optional: only its `carryon:entity_blacklist` tag is targeted, no code imports the mod.
+    compileOnly fg.deobf("maven.modrinth:carry-on:2.1.2.7")
 
     implementation fg.deobf("youkaisfeasts:youkaisfeasts:${youkaisfeasts_version}")
 
