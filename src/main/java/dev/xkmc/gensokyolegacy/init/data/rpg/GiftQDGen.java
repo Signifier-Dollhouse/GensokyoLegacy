@@ -105,6 +105,26 @@ public class GiftQDGen extends QuestDialogData {
 				"What am I supposed to do with this? You keep it.",
 				"Here — I made this myself. Don't tell anyone I gave it away.",
 				"Really? Thanks!");
+		reactions("mystia", GLEntities.MYSTIA_LORELEI.get(), leave,
+				"Whoa, this is good stuff! Gives me ideas for tonight's menu — thanks!",
+				"For me? Hehe, don't mind if I do!",
+				"I can't grill this and I can't sing to it. Better keep it yourself.");
+	}
+
+	/**
+	 * A character who answers a gift but never owes one back: the three reactions without the return
+	 * chat or a table, which is what a threshold of zero means to the gift module.
+	 */
+	private void reactions(String name, EntityType<?> type, SimpleDialogOption leave,
+						   String like, String neutral, String dislike) {
+		prefix(name + "/gift");
+		var liked = namedDialogKey("like", rawText(name + "/gift/dialog/like", like),
+				List.of(YoukaiAnim.LIKE.trigger()), leave);
+		var plain = namedDialogKey("neutral", rawText(name + "/gift/dialog/neutral", neutral),
+				List.of(YoukaiAnim.AGREE.trigger()), leave);
+		var disliked = namedDialogKey("dislike", rawText(name + "/gift/dialog/dislike", dislike),
+				List.of(YoukaiAnim.DISLIKE.trigger()), leave);
+		giftDialog(type, liked, plain, disliked, 0, null);
 	}
 
 	/**

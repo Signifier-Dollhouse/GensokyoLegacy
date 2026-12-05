@@ -12,6 +12,7 @@ import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
 import dev.xkmc.gensokyolegacy.content.item.spiritual.SpiritualItem;
 import dev.xkmc.gensokyolegacy.content.item.spiritual.SpiritualPower;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
+import dev.xkmc.gensokyolegacy.init.data.rpg.ByakurenQDGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.l2library.util.math.MathHelper;
@@ -148,6 +149,14 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 	}
 
 	/**
+	 * Whether the player finished Byakuren's trial; every use path checks it and shuts a locked scroll off.
+	 */
+	public static boolean isUnlocked(Player player) {
+		if (!(player instanceof ServerPlayer sp)) return true;
+		return GLMeta.QUEST.type().getOrCreate(sp).getData(ByakurenQDGen.QUEST_DEVIL_SCROLL).completed > 0;
+	}
+
+	/**
 	 * The enabled state, still inside its idle window and with power left.
 	 */
 	public static boolean isActive(ItemStack stack) {
@@ -173,6 +182,7 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 
 	@Nullable
 	private static ItemStack activeIn(Player player, InteractionHand hand) {
+		if (player instanceof ServerPlayer sp && !isUnlocked(sp)) return null;
 		ItemStack stack = player.getItemInHand(hand);
 		return isActive(stack) ? stack : null;
 	}
@@ -202,6 +212,12 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
+		if (!isUnlocked(player)) {
+			if (player instanceof ServerPlayer sp) {
+				sp.displayClientMessage(GLLang.ItemDevilScroll.LOCKED.get(), true);
+			}
+			return InteractionResultHolder.fail(stack);
+		}
 		if (!isEnabled(stack)) {
 			if (SpiritualPower.get(stack) <= 0) {
 				if (player instanceof ServerPlayer sp) {
@@ -240,6 +256,10 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 		if (level.isClientSide()) return;
 		if (!(entity instanceof Player player)) return;
 		if (!isEnabled(stack)) return;
+		if (!isUnlocked(player)) {
+			setEnabled(stack, false);
+			return;
+		}
 		int idle = GLItems.DEVILS_SCROLL_IDLE.getOrDefault(stack, 0);
 		if (SpiritualPower.get(stack) <= 0 || idle <= 0) {
 			setEnabled(stack, false);

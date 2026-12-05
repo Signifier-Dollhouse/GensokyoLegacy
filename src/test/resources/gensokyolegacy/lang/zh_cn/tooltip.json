@@ -334,6 +334,7 @@
 			"state_enabled": "启用",
 			"desc_passive": "右键启用。手持的手始终适用属性加成。",
 			"desc_enabled": "启用超人近战；攻击 6 格外的目标会召来四道橙色激光。每 tick 消耗 1 点灵力。",
+			"locked": "卷轴仍被封印——完成圣白莲的试炼后，它才会回应你。",
 			"no_power": "卷轴没有灵力"
 		},
 		"treasure_tower": {

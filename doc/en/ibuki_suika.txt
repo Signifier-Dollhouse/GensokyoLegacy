@@ -1,0 +1,136 @@
+==============================================================================
+Ibuki Suika   (gensokyolegacy:ibuki_suika)
+lang: english (en_us)
+legend: `player: "..."` and `> "..."` are the player's button lines; every other
+        indented block is what the character says. `gate:` = when it is available,
+        `action:` = what a click does, `[anim]` = the animation,
+        `[button "X"]` = shared with the other entries of group X.
+        Chats and quests are in registry (alphabetical) order. Trades are not
+        exported; see doc/quest/<char>.md for those.
+==============================================================================
+
+
+## DIALOG ANIMATIONS
+
+  A dialog may carry `animations`, a list of trigger names. The line plays one of
+  them once, rolled fresh every time the line opens. Leaving the list out is NOT
+  "no animation" - an empty list plays a random `talk_*` talk clip instead. A
+  trigger her rig does not map plays nothing at all, and the same trigger means
+  a different clip on a different character.
+  Every name below resolves to the clip she actually plays, read out of
+  SuikaEntity.java and assets/gensokyolegacy/animations/suika.animation.json.
+
+  rig: SuikaEntity -> assets/gensokyolegacy/animations/suika.animation.json
+
+  trigger                 slot             length       bones  used  clip
+  skill_04                SKILL_04         (no length)  -      0     (no clip on this rig)
+  skill_05                SKILL_05         (no length)  -      0     (no clip on this rig)
+  shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
+  shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
+  dialog_greet            GREET            2.29s        30     0     talk_02
+  dialog_talk_01          TALK_01          2.29s        30     3     talk_01
+  dialog_talk_02          TALK_02          2.29s        30     2     talk_02
+  dialog_talk_03          TALK_03          2.29s        30     2     talk_01
+  dialog_talk_04          TALK_04          2.29s        30     2     talk_02
+  dialog_talk_05          TALK_05          2.29s        30     2     talk_01
+  dialog_think            THINK            (no length)  -      0     (no clip on this rig)
+  dialog_think_02         THINK_02         (no length)  -      0     (no clip on this rig)
+  dialog_agree            AGREE            2.29s        30     1     talk_02
+  dialog_decline          DECLINE          (no length)  -      0     (no clip on this rig)
+  dialog_confused         CONFUSED         (no length)  -      0     (no clip on this rig)
+  dialog_like             LIKE             1.94s        30     1     love
+  dialog_dislike          DISLIKE          1.94s        32     1     hate
+  dialog_talk_special_01  TALK_SPECIAL_01  1.75s        27     0     lie_01_talk
+  dialog_talk_special_02  TALK_SPECIAL_02  2.00s        32     0     lie_02_talk
+
+  fired by code, not addressable from dialog data:
+  use_mainhand            USE_MAINHAND     0.31s        11     0     swing
+  idle_outdoor            OUTDOOR_IDLE     (no length)  -      0     (no clip on this rig)
+  skill_01                SKILL_01         1.62s        22     0     skill
+  skill_02                SKILL_02         0.33s        19     0     skill_01
+  skill_03                SKILL_03         0.21s        19     0     skill_02
+  eat                     EAT              2.25s        7      0     eat
+  hurt                    HURT             0.50s        28     0     hurt
+  the greeting line plays talk_02 by itself (code-triggered).
+
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  of her 6 dialogs, 6 name an animation and the other 0 fall back to a random talk clip.
+
+## GREETINGS
+  at her own home:
+    "Welcome to my turf! Fancy a drinking contest?"
+  while visiting:
+    "Oh? You came too. I'm enjoying a nice little buzz right now."
+  as a party guest:
+    "Yo, I'm here for the feast — you'd better show me a good time."
+  trade button:
+    ""
+
+## GIFTS
+
+  likes it (factor above the category's neutral): gensokyolegacy:suika/gift/like
+    "Now you're talking — you know what we like, so I won't be shy about it~"
+      [anim] dialog_like -> love  1.94s  30 bones
+      > "(Leave)"
+        (dialog ends)
+  takes it at face value (any other accepted gift): gensokyolegacy:suika/gift/neutral
+    "Looks pretty ordinary, but it's the thought that counts. I'll take it."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  2.29s  30 bones
+        [anim] dialog_talk_02 -> talk_02  2.29s  30 bones
+        [anim] dialog_talk_03 -> talk_01  2.29s  30 bones
+        [anim] dialog_talk_04 -> talk_02  2.29s  30 bones
+        [anim] dialog_talk_05 -> talk_01  2.29s  30 bones
+      > "(Leave)"
+        (dialog ends)
+  turns it down (favor <= 0): gensokyolegacy:suika/gift/dislike
+    "Hey hey, I don't take just anything. Think it over before you hand it over."
+      [anim] dialog_dislike -> hate  1.94s  32 bones
+      > "(Leave)"
+        (dialog ends)
+
+## CHATS (3)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:suika/chat_gourd
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: none (always available)
+  player: "Does the sake in your gourd ever run out?"
+  Ibuki Suika:
+    "Hehe, this is my prized Ibuki Gourd! There's a sake bug inside that brews endlessly, so it never runs dry no matter how much I drink. It's strong stuff, though — one sip would knock most folks right out~"
+      [anim] dialog_talk_01 -> talk_01  2.29s  30 bones
+      > "That sounds pretty incredible."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:suika/chat_party
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  player: "You really seem to love lively gatherings."
+  Ibuki Suika:
+    "Of course! Gathering and scattering is my specialty — getting everyone together for drinks and noise is what life's all about. If you ever throw a banquet, don't forget to invite me!"
+      [anim] dialog_agree -> talk_02  2.29s  30 bones
+      > "I'll be sure to invite you."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:suika/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Ibuki Suika:
+    "This does nothing for me, so I'm giving it to you. Come drink with me again~"
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  2.29s  30 bones
+        [anim] dialog_talk_02 -> talk_02  2.29s  30 bones
+        [anim] dialog_talk_03 -> talk_01  2.29s  30 bones
+        [anim] dialog_talk_04 -> talk_02  2.29s  30 bones
+        [anim] dialog_talk_05 -> talk_01  2.29s  30 bones
+      > "My tolerance isn't great, so go easy on me!"
+        action: {"type": "gensokyolegacy:gift_return"}
+        (dialog ends)
+
+
+## QUESTS (0)
+
+  (none - she only has chats and trades)
+

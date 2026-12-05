@@ -1,0 +1,179 @@
+{
+  "character": "gensokyolegacy:hijiri_byakuren",
+  "completionDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_agree",
+        "dialog_think_02"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [
+            {
+              "type": "gensokyolegacy:complete_quest"
+            }
+          ],
+          "conditions": [],
+          "next": {
+            "animations": [
+              "dialog_agree"
+            ],
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/byakuren/spiritual_practice/option/complete/handover/end"
+              }
+            ],
+            "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/complete/handover/dialog_1"
+          },
+          "text": "gensokyolegacy/byakuren/spiritual_practice/option/complete/handover"
+        }
+      ],
+      "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/complete/dialog_1"
+    },
+    "text": "gensokyolegacy/byakuren/spiritual_practice/option/complete"
+  },
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "description": "gensokyolegacy/byakuren/spiritual_practice/quest/desc",
+  "followUpDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_talk_01",
+        "dialog_talk_02",
+        "dialog_talk_03",
+        "dialog_talk_04",
+        "dialog_talk_05"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [],
+          "next": {
+            "animations": [
+              "dialog_agree"
+            ],
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/byakuren/spiritual_practice/option/follow_up/end/end"
+              }
+            ],
+            "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/follow_up/end/dialog_1"
+          },
+          "text": "gensokyolegacy/byakuren/spiritual_practice/option/follow_up/end"
+        }
+      ],
+      "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/follow_up/dialog_1"
+    },
+    "text": "gensokyolegacy/byakuren/spiritual_practice/option/follow_up"
+  },
+  "initialDialog": {
+    "type": "gensokyolegacy:simple",
+    "actions": [],
+    "conditions": [],
+    "next": {
+      "animations": [
+        "dialog_think",
+        "dialog_think_02"
+      ],
+      "options": [
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [],
+          "conditions": [],
+          "next": {
+            "animations": [
+              "dialog_decline"
+            ],
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/byakuren/spiritual_practice/option/start/reject/end"
+              }
+            ],
+            "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/start/reject/dialog_1"
+          },
+          "text": "gensokyolegacy/byakuren/spiritual_practice/option/start/reject"
+        },
+        {
+          "type": "gensokyolegacy:simple",
+          "actions": [
+            {
+              "type": "gensokyolegacy:start_quest"
+            }
+          ],
+          "conditions": [],
+          "next": {
+            "animations": [
+              "dialog_agree"
+            ],
+            "options": [
+              {
+                "type": "gensokyolegacy:simple",
+                "actions": [],
+                "conditions": [],
+                "text": "gensokyolegacy/byakuren/spiritual_practice/option/start/accept/end"
+              }
+            ],
+            "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/start/accept/dialog_1"
+          },
+          "text": "gensokyolegacy/byakuren/spiritual_practice/option/start/accept"
+        }
+      ],
+      "text": "gensokyolegacy/byakuren/spiritual_practice/dialog/byakuren/spiritual_practice/start/dialog_1"
+    },
+    "text": "gensokyolegacy/byakuren/spiritual_practice/option/start"
+  },
+  "requirements": {
+    "a-zombie": {
+      "type": "gensokyolegacy:merit_kill",
+      "count": 27,
+      "target": "gensokyolegacy:zombies",
+      "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/zombie"
+    },
+    "b-skeleton": {
+      "type": "gensokyolegacy:merit_kill",
+      "count": 27,
+      "target": "minecraft:skeletons",
+      "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/skeleton"
+    },
+    "c-raider": {
+      "type": "gensokyolegacy:merit_kill",
+      "count": 27,
+      "target": "minecraft:raiders",
+      "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/raider"
+    }
+  },
+  "rewards": [
+    {
+      "type": "gensokyolegacy:exp",
+      "point": 200
+    },
+    {
+      "type": "gensokyolegacy:reputation",
+      "cap_increase": 10,
+      "max_cap": 300,
+      "reputation": 20,
+      "soft_cap": 300
+    }
+  ],
+  "title": "gensokyolegacy/byakuren/spiritual_practice/quest/title"
+}

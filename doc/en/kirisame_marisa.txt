@@ -1,0 +1,1239 @@
+==============================================================================
+Kirisame Marisa   (gensokyolegacy:kirisame_marisa)
+lang: english (en_us)
+legend: `player: "..."` and `> "..."` are the player's button lines; every other
+        indented block is what the character says. `gate:` = when it is available,
+        `action:` = what a click does, `[anim]` = the animation,
+        `[button "X"]` = shared with the other entries of group X.
+        Chats and quests are in registry (alphabetical) order. Trades are not
+        exported; see doc/quest/<char>.md for those.
+==============================================================================
+
+
+## DIALOG ANIMATIONS
+
+  A dialog may carry `animations`, a list of trigger names. The line plays one of
+  them once, rolled fresh every time the line opens. Leaving the list out is NOT
+  "no animation" - an empty list plays a random `talk_*` talk clip instead. A
+  trigger her rig does not map plays nothing at all, and the same trigger means
+  a different clip on a different character.
+  Every name below resolves to the clip she actually plays, read out of
+  MarisaEntity.java and assets/gensokyolegacy/animations/marisa.animation.json.
+
+  rig: MarisaEntity -> assets/gensokyolegacy/animations/marisa.animation.json
+
+  trigger                 slot             length       bones  used  clip
+  skill_04                SKILL_04         (no length)  -      0     (no clip on this rig)
+  skill_05                SKILL_05         (no length)  -      0     (no clip on this rig)
+  shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
+  shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
+  dialog_greet            GREET            1.17s        16     1     hello
+  dialog_talk_01          TALK_01          1.83s        7      50    talk_01
+  dialog_talk_02          TALK_02          1.88s        7      42    talk_02
+  dialog_talk_03          TALK_03          1.75s        5      48    talk_03
+  dialog_talk_04          TALK_04          1.75s        12     49    talk_04
+  dialog_talk_05          TALK_05          1.75s        6      42    talk_05
+  dialog_think            THINK            1.67s        12     13    think_01
+  dialog_think_02         THINK_02         1.67s        23     12    think_02
+  dialog_agree            AGREE            1.50s        10     28    agree
+  dialog_decline          DECLINE          1.25s        8      14    refuse
+  dialog_confused         CONFUSED         1.50s        9      1     puzzle
+  dialog_like             LIKE             2.19s        23     1     love
+  dialog_dislike          DISLIKE          1.75s        18     1     hate
+  dialog_talk_special_01  TALK_SPECIAL_01  (no length)  -      0     (no clip on this rig)
+  dialog_talk_special_02  TALK_SPECIAL_02  (no length)  -      0     (no clip on this rig)
+
+  fired by code, not addressable from dialog data:
+  use_mainhand            USE_MAINHAND     0.31s        2      0     swing
+  idle_outdoor            OUTDOOR_IDLE     2.24s        21     0     idle_animation
+  skill_01                SKILL_01         (no length)  -      0     (no clip on this rig)
+  skill_02                SKILL_02         (no length)  -      0     (no clip on this rig)
+  skill_03                SKILL_03         (no length)  -      0     (no clip on this rig)
+  eat                     EAT              2.25s        5      0     eat
+  hurt                    HURT             0.50s        24     0     hurt
+  the greeting line plays hello by itself (code-triggered).
+
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_talk_special_01, dialog_talk_special_02
+  of her 112 dialogs, 112 name an animation and the other 0 fall back to a random talk clip.
+
+## GREETINGS
+  at her own home:
+    "Yo, hey~ welcome to the Kirisame Magic Shop!"
+  while visiting:
+    "Hey! You made it too."
+  as a party guest:
+    "Thanks for treating us — time to dig in~"
+  trade button:
+    "I want to buy something."
+
+## GIFTS
+
+  likes it (factor above the category's neutral): gensokyolegacy:marisa/gift/like
+    "Wow, you really get me. I love this!"
+      [anim] dialog_like -> love  2.19s  23 bones
+      > "(Leave)"
+        (dialog ends)
+  takes it at face value (any other accepted gift): gensokyolegacy:marisa/gift/neutral
+    "Hehe, thanks! I'll take it, then."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "(Leave)"
+        (dialog ends)
+  turns it down (favor <= 0): gensokyolegacy:marisa/gift/dislike
+    "Er, I just remembered something's on the stove. Hold on to this one, will you?"
+      [anim] dialog_dislike -> hate  1.75s  18 bones
+      > "(Leave)"
+        (dialog ends)
+
+## CHATS (8)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/chat
+  weight 1   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  player: "Business usually busy around here?"
+  Kirisame Marisa:
+    "Used to get plenty, but everything around here changed big-time lately — no idea where my customers went."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "I see."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/chat_alice
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: missing advancement gensokyolegacy:main/enter_alice_house
+  gate: reputation >= 50
+  player: "Are there any other magic users in this forest?"
+  Kirisame Marisa:
+    "There's a mansion in the forest, home to Alice. She studies magic like me, but wears a scowl all day; the two of us are always butting heads. But when you actually need help, she's warm-hearted — you should get to know her."
+      [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+      > "Is she as good at potions as you are?"
+        ->
+          "Not exactly — magic users have their own specialties. She's better with dolls; if that interests you, she's the one to see."
+            [anim] dialog_decline -> refuse  1.25s  8 bones
+            > "Now I'm curious."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/chat_morichika
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: missing advancement gensokyolegacy:main/enter_morichika_shop
+  gate: reputation >= 50
+  player: "I wish I had tools to aid exploration…"
+  Kirisame Marisa:
+    "Funny you mention tools — not all my trinkets are handmade. There's another shop in the Magical Forest, Kourindou, run by an old acquaintance of mine."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "What does he sell?"
+        ->
+          "He buys and sells all sorts of trinkets and tools — call it a secondhand shop. If you need gear for exploring, he may have something. Everything from charms to junk, and he buys everyday supplies too."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+              [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+              [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+              [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+            > "I'll have to pay it a visit sometime."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/chat_reimu
+  weight 100   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: only at her own home
+  gate: missing advancement gensokyolegacy:main/enter_hakurei_shrine
+  gate: reputation >= 50
+  player: "Do you know anyone skilled in a fight?"
+  Kirisame Marisa:
+    "You'll find the Hakurei Shrine in the cherry grove — an old friend of mine is there, good with spells for all sorts of trouble. If you're heading somewhere dangerous, she may give you something useful in a fight."
+      [anim] dialog_think -> think_01  1.67s  12 bones
+      > "Anything I should know before visiting?"
+        ->
+          "She's easygoing; I think as long as you don't go too far, there won't be a problem."
+            [anim] one of these, picked at random:
+              [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+              [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+              [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+              [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+              [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+            > "I'll pay a visit when I get the chance."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Kirisame Marisa:
+    "Ta-da! I picked this out myself. Hope it's useful!"
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "What a surprise!"
+        action: {"type": "gensokyolegacy:gift_return"}
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/visit_kourindou_wander
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:morichika_shop
+  player: "Not a bad place."
+  Kirisame Marisa:
+    "Kinda cramped, but I like it. Somehow this place gets my brain going better than my own shop."
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+        [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+        [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+        [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+      > "Not thinking of redecorating your own shop?"
+        ->
+          "Everyone has their own taste - and maybe I only come out here for the novelty of walking around."
+            [anim] dialog_decline -> refuse  1.25s  8 bones
+            > "True enough."
+              (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/visit_shrine_calm
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:hakurei_shrine
+  player: "It's quiet up here, isn't it?"
+  Kirisame Marisa:
+    "Too quiet, all right. Quiet enough to hear mushrooms growing! A shrine with nothing going on is always this peaceful - might be a good place to retire to, actually."
+      [anim] dialog_agree -> agree  1.50s  10 bones
+      > "Indeed."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:marisa/visit_shrine_donate
+  weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
+  gate: visiting gensokyolegacy:hakurei_shrine
+  player: "Does anyone actually put money in the offering box?"
+  Kirisame Marisa:
+    "The offering box is basically always empty — the coins visitors donate probably don't even match what the youkai toss in when they gather to drink."
+      [anim] dialog_think_02 -> think_02  1.67s  23 bones
+      > "Isn't this a place for exterminating youkai? Why do youkai come here to party?"
+        ->
+          "Youkai are part of the balance too — it's not like I exterminate every youkai I see. In other words, even humans who try to upset the balance become targets."
+            [anim] dialog_agree -> agree  1.50s  10 bones
+            > "Seems my understanding was too one-sided."
+              (dialog ends)
+
+
+## QUESTS (14)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/brewing
+  one-time
+  gate: completed quest gensokyolegacy:marisa/shroomlight = "Glowing Fungi"
+  gate: has advancement minecraft:nether/find_fortress
+  title:
+    "Brewing"
+  description:
+    "Bring Marisa blaze rods and nether wart."
+  requirements:
+    [a-brewing] hand over to her:
+        - Blaze Rod   [minecraft:blaze_rod] x4
+        - Nether Wart   [minecraft:nether_wart] x12
+  rewards:
+    - 200 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/brewing
+  START (player asks, no progress known):
+    > "Come to think of it, brewing here is nothing like those witches' — shouldn't it be blazes and nether wart based?"
+      ->
+        "Different understandings, then — but what you describe interests me too. Fetch me some of both — price is negotiable!"
+          [anim] dialog_think -> think_01  1.67s  12 bones
+          > "I'm busy with other stuff."
+            ->
+              "Fine, tell me when you're free?"
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "You really don't give up."
+                  (dialog ends)
+          > "Fine, I'll help you."
+            action: starts the quest
+            ->
+              "I'll wait for good news."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Okay."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Let me confirm the request."
+      ->
+        "Blaze rods and nether wart — I'm itchin' to fire up a brewing stand and study 'em!"
+          [anim] dialog_think -> think_01  1.67s  12 bones
+          > "I haven't gone yet."
+            ->
+              "Be careful on the way."
+                [anim] dialog_think_02 -> think_02  1.67s  23 bones
+                > "Got it."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I got the stuff."
+      ->
+        "Blaze rods and nether wart — now I can finally study this 'brewing' business. Thanks again this time!"
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "We each get what we need."
+            action: completes the quest
+            ->
+              "Oh right — here's your reward."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Thanks."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/daily_brewing
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:marisa/brewing = "Brewing"
+  title:
+    "Brewing Errand"
+  description:
+    "Bring Marisa blaze rods and nether wart."
+  requirements:
+    [a-brewing] hand over to her:
+        - Blaze Rod   [minecraft:blaze_rod] x2
+        - Nether Wart   [minecraft:nether_wart] x8
+  rewards:
+    - 60 exp
+    - reputation +20 (gains halve past 150, cap +5 up to 130)
+    - loot: gensokyolegacy:marisa/daily_brewing
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "Brewin' up a storm over here, and I'm fresh outta base ingredients! Please head to the Nether and grab me some blaze rods and nether wart."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Maybe later."
+            ->
+              "Fine, I'll wait a bit longer."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                (dialog ends here, no further options)
+          > "I'll handle it."
+            action: starts the quest
+            ->
+              "Waiting for good news."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "Could you go over the task again?"
+      ->
+        "Blaze rods and nether wart — remember!"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "All right, I'll get on it."
+            ->
+              "Hurry back — the brew waits for no one!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I got them."
+      ->
+        "Oh, you got 'em? Let me see."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Here."
+            action: completes the quest
+            ->
+              "Thank you!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "You're welcome!"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/daily_mycelium
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: none (always available)
+  title:
+    "Specialty Mushrooms"
+  description:
+    "Bring Marisa fresh specialty mushrooms."
+  requirements:
+    [a-special] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/marisa/daily_mycelium/daily_mycelium
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:marisa/daily_mycelium
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "My stock's runnin' low again — bring me a batch of forest mushrooms."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Maybe later."
+            ->
+              "Ugh, fine."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                (dialog ends here, no further options)
+          > "I'll go."
+            action: starts the quest
+            ->
+              "That's the spirit — these are what I need this time."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "What mushrooms did you need again?"
+      ->
+        "Take a look at the list."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Thanks."
+            ->
+              "Good, don't take too long!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "How about these mushrooms?"
+      ->
+        "Oh, you got 'em? Let me see!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Here you go!"
+            action: completes the quest
+            ->
+              "These mushrooms look great! Thanks!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/daily_shroomlight
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:marisa/shroomlight = "Glowing Fungi"
+  title:
+    "Nether Light Run"
+  description:
+    "Bring Marisa shroomlights and nether fungus."
+  requirements:
+    [a-light] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/marisa/daily_shroomlight/daily_shroomlight
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:marisa/daily_shroomlight
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "I need more Nether shroomlights and fungus — help me out~"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Maybe later."
+            ->
+              "Fine, then."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                (dialog ends here, no further options)
+          > "I'll go gather some."
+            action: starts the quest
+            ->
+              "Thanks~ come back safe!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "What did I need from the Nether again?"
+      ->
+        "Nether fungus and shroomlight — don't forget."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "All right, I'll get on it."
+            ->
+              "Stay safe down there!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I'm back from the Nether."
+      ->
+        "Oh? Did you get the materials?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+          > "Here."
+            action: completes the quest
+            ->
+              "That's the one — here, your hard-earned pay~"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                (dialog ends here, no further options)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/daily_talisman
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: completed quest gensokyolegacy:marisa/talisman_request = "Talisman Courier"
+  title:
+    "Talisman Top-Up"
+  description:
+    "Bring Marisa healing talisman papers from Reimu."
+  requirements:
+    [a-talisman] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/marisa/daily_talisman/daily_talisman
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:marisa/daily_talisman
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "The talisman papers are all used up — help me make another trip to Reimu's and buy a few talismans, would ya?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Maybe later."
+            ->
+              "How could you—"
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                (dialog ends here, no further options)
+          > "I'll do it!"
+            action: starts the quest
+            ->
+              "Thanks! This is what the request needs~"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "What talismans did you need again?"
+      ->
+        "Here, take a look."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "I'll go make the trip."
+            ->
+              "Good, waiting for you to get back!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "Bought them."
+      ->
+        "You're a huge help!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Thanks a bunch!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "You're welcome!"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/daily_witchcraft
+  DAILY, cooldown 24000 ticks (1 day)
+  gate: none (always available)
+  title:
+    "Witchcraft Bits"
+  description:
+    "Bring Marisa rotten flesh, spider eyes, and miasma mushrooms."
+  requirements:
+    [a-grubby] rolled once when the quest starts, from loot table gensokyolegacy:quest_req/marisa/daily_witchcraft/daily_witchcraft
+  rewards:
+    - 60 exp
+    - reputation +10 (gains halve past 150, no cap growth)
+    - loot: gensokyolegacy:marisa/daily_witchcraft
+  START (player asks, no progress known):
+    [button "Daily Tasks"] > "What can I help?"
+      ->
+        "I'm mid-brew and running short on materials — can you get me some monster materials?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Maybe later."
+            ->
+              "That's a problem — guess I'll take my time on my own."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                (dialog ends here, no further options)
+          > "Let me help."
+            action: starts the quest
+            ->
+              "Thanks — here are the requirements, take a look."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                (dialog ends here, no further options)
+  FOLLOW-UP (quest in progress):
+    [button "Daily Tasks"] > "Could you go over the task again?"
+      ->
+        "These are the materials I need."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Got it."
+            ->
+              "I'll get ready — waiting for you to get back."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                (dialog ends here, no further options)
+  COMPLETE (handover):
+    [button "Daily Tasks"] > "I got them"
+      ->
+        "Thanks for the work — you're not hurt, are you?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+          > "Safe and sound (Hand over the items)"
+            action: completes the quest
+            ->
+              "Just what I needed! Thanks!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                (dialog ends here, no further options)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/first_mushroom
+  one-time
+  gate: none (always available)
+  title:
+    "First Mushrooms"
+  description:
+    "Bring Marisa red and brown mushrooms from the surface."
+  requirements:
+    [a-mushrooms] hand over to her:
+        - Red Mushroom   [minecraft:red_mushroom] x8
+        - Brown Mushroom   [minecraft:brown_mushroom] x8
+  rewards:
+    - 50 exp
+    - reputation +10 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/first_mushroom
+  START (player asks, no progress known):
+    > "I saw some requests posted outside your shop?"
+      ->
+        "This area's still real strange to me — even the forest plants look different. I'm just getting my magic research started and I'm short on honest-to-goodness samples. How about fetching me some local mushrooms?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+          > "But I refuse."
+            ->
+              "Aw, c'mon~ Mushrooms are the foundation of every potion recipe — you'd be helping real magic research here!"
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "Maybe when I have time."
+                  (dialog ends)
+          > "Sure, I'll gather some."
+            action: starts the quest
+            ->
+              "You're a lifesaver! — Eight red and eight brown mushrooms'll do. Bring me the good stuff!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Okay, wait for me to get back."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Just double-checking — the request hasn't changed, right?"
+      ->
+        "Hey, I'm not that kind of client — so how's the job going?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not yet."
+            ->
+              "Take your time, no rush."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                > "See you."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I brought what you asked for."
+      ->
+        "Really? Then I can start my research."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "These are just right — thanks a ton!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Don't mention it."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/golden_apple
+  one-time
+  gate: completed quest gensokyolegacy:marisa/brewing = "Brewing"
+  title:
+    "Enchanted Golden Apple"
+  description:
+    "Bring Marisa an enchanted golden apple."
+  requirements:
+    [a-apple] hand over to her:
+        - Enchanted Golden Apple   [minecraft:enchanted_golden_apple] x1
+  rewards:
+    - 300 exp
+    - reputation +10 (gains halve past 300, no cap growth)
+    - loot: gensokyolegacy:marisa/golden_apple
+  START (player asks, no progress known):
+    > "Finally a request that's not about mushrooms?"
+      ->
+        "Ever seen those fancy golden apples — the enchanted kind? Nobody in this world knows how to make 'em anymore, but I can figure it out! Find me one as a sample, and once I've researched it I can reproduce it — whaddaya say?"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Too hard to find — maybe later."
+            ->
+              "If you happen to find one, you can reconsider — let's leave it for now."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "Depends on my luck."
+                  (dialog ends)
+          > "I'll try to find one."
+            action: starts the quest
+            ->
+              "No pressure — the request has no deadline."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Whether you take it or not is the same, really — don't get your hopes up too high."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "It's really not that easy to find."
+      ->
+        "You mean the enchanted golden apple — found one?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not yet."
+            ->
+              "I hear there are lots of abandoned buildings underground — rummage through chests and you'll run into one."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Okay, I'll keep looking."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "Finally — never mind how I got it, I found one."
+      ->
+        "Look at that glow — that's genuine lost technology. I'm gonna learn every secret inside, and build my own!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Good luck."
+            action: completes the quest
+            ->
+              "Wait for my good news — I'll be able to make these for you later!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "That'd be great."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/hakkero
+  one-time
+  gate: has advancement gensokyolegacy:main/obtain_mini_hakkero
+  gate: only at her own home
+  title:
+    "A Proper Hakkero"
+  description:
+    "Hand Marisa your Mini Hakkero Prototype and the parts to repair it."
+  requirements:
+    [a-parts] hand over to her:
+        - Redstone   [minecraft:redstone] x8
+        - Gold Ingot   [minecraft:gold_ingot] x4
+        - Iron Ingot   [minecraft:iron_ingot] x16
+        - Netherite Scrap   [minecraft:netherite_scrap] x1
+    [a-prototype] hand over to her:
+        - Mini Hakkero [Prototype]   [gensokyolegacy:mini_hakkero_prototype] x1
+  rewards:
+    - 300 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/hakkero
+  START (player asks, no progress known):
+    > "(Show the prototype hakkero)"
+      ->
+        "I feel nostalgic about this thing — the old man sells it as a curiosity, but the shape is interesting. If I gather the materials, I can improve it for you, at least make it less hot to the touch."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "I think it works fine as is, maybe later."
+            ->
+              "Then just find me when you want to upgrade it; I have experience."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "I'll think about it."
+                  (dialog ends)
+          > "What would you need?"
+            action: starts the quest
+            ->
+              "Eight redstone for conduction, four gold for contacts, sixteen iron to shore up the casing, plus one netherite scrap to anchor the whole structure. Don't worry — it'll be much stronger than the prototype."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "All right, I'll go get the stuff."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Just to confirm - the parts for the repair?"
+      ->
+        "Eight redstone, four gold, sixteen iron, one netherite scrap — and don't forget to bring the prototype itself."
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "All right."
+            ->
+              "Take your time, no rush."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "(Leave)"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "Here - the parts, and the prototype."
+      ->
+        "Let's see... redstone, gold, and iron — right, the netherite is the truly crucial part... There! Feel the difference? It runs cooler now, and smelting doesn't take as long."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "The furnace really doesn't leak heat now."
+            action: completes the quest
+            ->
+              "There, it's yours."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Huh, you know, that thing's practically a workshop in one hand."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/huge_mushroom
+  one-time
+  gate: completed quest gensokyolegacy:marisa/first_mushroom = "First Mushrooms"
+  title:
+    "Giant Mushrooms"
+  description:
+    "Bring Marisa huge mushroom blocks."
+  requirements:
+    [a-huge] hand over to her:
+        - #huge_mushroom (any) x8
+  rewards:
+    - 100 exp
+    - reputation +10 (gains halve past 300, no cap growth)
+    - loot: gensokyolegacy:marisa/huge_mushroom
+  START (player asks, no progress known):
+    > "This posted request — mushrooms again?"
+      ->
+        "Speaking of which — have ya seen the mushrooms around here? They're practically trees! Never seen anything this huge, real whoppers. I tried pluckin' one and it just shattered into little bits. There's gotta be a proper way to harvest the whole thing. Think ya can bring me some whole giant mushroom blocks?"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "This stuff is hard to get without enchantments."
+            ->
+              "That's your specialty, right? Give me a hand."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "I don't have the enchantment yet, wait a bit longer."
+                  (dialog ends)
+          > "Can't be helped — I'll get them for you."
+            action: starts the quest
+            ->
+              "Thanks!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Wait for me to get back."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Let me double-check the request."
+      ->
+        "I need whole blocks of those giant mushrooms — got any yet? I can hardly wait!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Still working on it."
+            ->
+              "Waiting for your good news."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "No problem."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "This is what you asked for."
+      ->
+        "This is it — thanks a lot."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Glad I could help."
+            action: completes the quest
+            ->
+              "Now I've got dinner and research sorted!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "What dinner?"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/koishi_hat
+  one-time
+  gate: completed quest gensokyolegacy:marisa/brewing = "Brewing"
+  gate: completed quest gensokyolegacy:reimu/ominous_banner = "Raider's Banner"
+  title:
+    "Rumors from the Nether"
+  description:
+    "Marisa heard unsettling rumors about the Nether. Investigate — carefully."
+  requirements:
+    [b-proof] the koishi hat drops (event, nothing to do on purpose)
+  rewards:
+    - 300 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/koishi_hat
+  START (player asks, no progress known):
+    > "What's with the hush-hush request — what's going on?"
+      action: starts the quest
+      ->
+        "Heard the news coming outta the Nether lately? Travelers comin' back white as sheets, swearin' somethin' followed 'em home — but none can say what. Bring a shield before you go; witnesses claim they heard a strange bell, then took a sharp blow to the back without ever seeing the attacker. You're a real fighter — how about poking around the Nether for me?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Sounds dangerous — I'll keep an eye out."
+            (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Hm — nothing seems to be happening?"
+      ->
+        "Best if nothing's wrong — but if you hear a bell, be careful."
+          [anim] dialog_confused -> puzzle  1.50s  9 bones
+          > "Is this really not just a popular urban legend?"
+            ->
+              "If nobody had really been hurt, I doubt anyone would've actually commissioned an investigation. Better safe than sorry."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "I'll keep that in mind."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I ran into it and got out unscathed. No idea who it was in the end, but judging by the hat they dropped, it seems solved."
+      ->
+        "As expected of you — I never thought this commission would be completed; I was using it as a notice board."
+          [anim] dialog_agree -> agree  1.50s  10 bones
+          > "Here, look at the hat left at the scene."
+            action: completes the quest
+            ->
+              "Haha! So that's how it was. You keep this hat — I know what's going on now."
+                [anim] one of these, picked at random:
+                  [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+                  [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+                  [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+                  [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+                  [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+                > "Then I'll take it with a clear conscience."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/nether_mushroom_prep
+  one-time
+  gate: completed quest gensokyolegacy:marisa/first_mushroom = "First Mushrooms"
+  gate: has advancement minecraft:nether/root
+  title:
+    "Nether Mushrooms"
+  description:
+    "Bring Marisa nether mushroom samples."
+  requirements:
+    [a-fungi] hand over to her:
+        - Crimson Fungus   [minecraft:crimson_fungus] x4
+        - Warped Fungus   [minecraft:warped_fungus] x4
+  rewards:
+    - 150 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/nether_mushroom_prep
+  START (player asks, no progress known):
+    > "I saw the new request — has your mushroom obsession spread to the Nether?"
+      ->
+        "The big-nosed residents here say the mushrooms down there are something else entirely. No way I'm going there myself — all that fire and lava, nothing like the Former Hell. But you've been there, right? Bring me some Nether mushrooms!"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "Not really free right now."
+            ->
+              "Then come back when you're free."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "Fine."
+                  (dialog ends)
+          > "I know the place — I can handle this."
+            action: starts the quest
+            ->
+              "Knew I could count on ya! Bring those mushrooms back safe!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Wait for good news."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Let me confirm the request."
+      ->
+        "I need Nether mushrooms — found any yet? I hear they grow like weeds down there."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not yet."
+            ->
+              "Okay, stay safe~"
+                [anim] dialog_greet -> hello  1.17s  16 bones
+                > "See you."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I brought them back."
+      ->
+        "Wow, look at this — it's like a living chunk of sulfur! That this world's plants can adapt to that place is fascinating. Amazing research material — thank you!"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Either way, thanks a bunch!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "You're too kind — I got paid for it."
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/shroomlight
+  one-time
+  gate: completed quest gensokyolegacy:marisa/nether_mushroom_prep = "Nether Mushrooms"
+  title:
+    "Glowing Fungi"
+  description:
+    "Bring Marisa shroomlights."
+  requirements:
+    [a-light] hand over to her:
+        - Shroomlight   [minecraft:shroomlight] x8
+  rewards:
+    - 150 exp
+    - reputation +10 (gains halve past 300, no cap growth)
+    - loot: gensokyolegacy:marisa/shroomlight
+  START (player asks, no progress known):
+    > "What's this glowing mushroom in the request?"
+      ->
+        "I hear the Nether has giant mushrooms too, with a glowing core inside, right? I want that thing — bring me back a few."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Why didn't you have me bring it last time..."
+            ->
+              "Hehe, I didn't know about this stuff last time — one more trip, pretty please."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "Let me get ready first."
+                  (dialog ends)
+          > "I'll take the job."
+            action: starts the quest
+            ->
+              "Now we're talkin'! It's called shroomlight, right? Bring back eight."
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Okay."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "Let me confirm the request."
+      ->
+        "Got the shroomlight yet?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Not yet."
+            ->
+              "Take care down there — don't get turned into a mushroom yourself!"
+                [anim] one of these, picked at random:
+                  [anim] dialog_think -> think_01  1.67s  12 bones
+                  [anim] dialog_think_02 -> think_02  1.67s  23 bones
+                > "There's no such legend!"
+                  (dialog ends)
+  COMPLETE (handover):
+    > "I brought the stuff back."
+      ->
+        "Ohhh, so pretty! Look at the veins inside! The magic must flow right through here."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "(Hand over the items)"
+            action: completes the quest
+            ->
+              "Can you eat this?"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "The glowy ones are usually poisonous, right?"
+                  (dialog ends)
+
+------------------------------------------------------------------------------
+quest gensokyolegacy:marisa/talisman_request
+  one-time
+  gate: reputation >= 100
+  gate: ANY of
+    - gate: completed quest gensokyolegacy:reimu/talisman_materials = "Talisman Materials"
+    - gate: completed quest gensokyolegacy:alice/seven_colors = "Seven Colors"
+  title:
+    "Talisman Courier"
+  description:
+    "Bring Marisa healing talisman papers from Reimu."
+  requirements:
+    [a-talisman] hand over to her:
+        - Healing Talisman Paper   [gensokyolegacy:heal_talisman] x4
+  rewards:
+    - 200 exp
+    - reputation +20 (gains halve past 300, cap +10 up to 300)
+    - loot: gensokyolegacy:marisa/talisman_request
+  START (player asks, no progress known):
+    > "Why commission talisman papers?"
+      ->
+        "Say — you've seen Reimu's talisman papers, right? Lately my experiments keep leaving me a mess; my safety measures still aren't good enough, so I thought of these. Buy me a few. And... don't tell her they're for me, okay?"
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Aren't you two close? Why not just ask her?"
+            ->
+              "Reimu charges even me full price — and she'd tease me about it forever. Just help me out here."
+                [anim] dialog_decline -> refuse  1.25s  8 bones
+                > "Let me get ready first."
+                  (dialog ends)
+          > "Fine, I'll take the job."
+            action: starts the quest
+            ->
+              "Great! Four healing papers — no knockoffs, got it?"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "As if I would."
+                  (dialog ends)
+  FOLLOW-UP (quest in progress):
+    > "What was I supposed to buy again?"
+      ->
+        "Healing papers — Reimu sells 'em at the shrine — four of 'em, burn that into your brain!"
+          [anim] one of these, picked at random:
+            [anim] dialog_think -> think_01  1.67s  12 bones
+            [anim] dialog_think_02 -> think_02  1.67s  23 bones
+          > "I remember they weren't cheap."
+            ->
+              "Her prices are brutal, huh? I'll pay you back once you've bought them!"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "Ugh, so I'm fronting the money after all."
+                  (dialog ends)
+  COMPLETE (handover):
+    > "Bought the talisman papers."
+      ->
+        "Haha, I really couldn't have asked her myself without you — sorry for the trouble."
+          [anim] one of these, picked at random:
+            [anim] dialog_talk_01 -> talk_01  1.83s  7 bones
+            [anim] dialog_talk_02 -> talk_02  1.88s  7 bones
+            [anim] dialog_talk_03 -> talk_03  1.75s  5 bones
+            [anim] dialog_talk_04 -> talk_04  1.75s  12 bones
+            [anim] dialog_talk_05 -> talk_05  1.75s  6 bones
+          > "Running errands really is a hassle."
+            action: completes the quest
+            ->
+              "I've got good stuff for you — a broom I whittled this morning, and a star wand I made. With the broom you won't have to worry about running errands at all~"
+                [anim] dialog_agree -> agree  1.50s  10 bones
+                > "This really is much more convenient — I'll take it."
+                  (dialog ends)
+
+## REVIEW FLAGS (1)
+
+  ! quest gensokyolegacy:marisa/koishi_hat: START dialog has one option, so there is no reject branch (quest_design.md §10)
+

@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:saigyouji_yuyuko",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_talk_01"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/yuyuko/chat_feast/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/yuyuko/chat_feast/dialog/yuyuko/chat_feast/talk"
+  },
+  "text": "gensokyolegacy/yuyuko/chat_feast/starter/start",
+  "weight": 30
+}

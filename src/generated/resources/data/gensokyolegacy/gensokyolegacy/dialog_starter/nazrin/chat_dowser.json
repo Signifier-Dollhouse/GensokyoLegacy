@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:nazrin",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/nazrin/chat_dowser/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/nazrin/chat_dowser/dialog/nazrin/chat_dowser/talk"
+  },
+  "text": "gensokyolegacy/nazrin/chat_dowser/starter/start",
+  "weight": 30
+}

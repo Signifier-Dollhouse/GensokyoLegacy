@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAid;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestPaidAction;
 import dev.xkmc.gensokyolegacy.content.rpg.condition.HasCoinsCondition;
@@ -48,7 +49,35 @@ public class MystiaQDGen extends QuestDialogData {
 				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
 				"Back for more? The grill is still warm.",
 				"A party? I could use a night off from the stand... if the food is good.",
-				"Got ingredients to spare? I pay good coin for them.");
+				"Let's see what you've got at your stand.");
+
+		prefix("mystia/chat_lamprey");
+		chat("mystia/chat_lamprey", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "Why is grilled lamprey so popular at night?"),
+				dialog("talk", "Lamprey works wonders for night blindness! Though honestly, most folks just follow the charcoal smoke and my singing — after walking dark roads all night, who wouldn't want somewhere warm and bright to rest?", List.of(YoukaiAnim.TALK_01.trigger()),
+						option("talk/end", "That does sound pretty tempting.")),
+				CHAT_MISC);
+
+		prefix("mystia/chat_night");
+		chat("mystia/chat_night", GLEntities.MYSTIA_LORELEI.get(), List.of(homeBound()),
+				starterText("start", "Isn't it dangerous running a food stand after dark?"),
+				dialog("talk", "I'm a night sparrow — the dark is my stage! As long as my lanterns are lit and I'm singing, even the rowdiest monsters outside think twice before bothering my stall.", AGREE_ANIMS,
+						option("talk/end", "Spoken like a true night sparrow.")),
+				CHAT_MISC);
+
+		prefix("mystia/chat_singing");
+		chat("mystia/chat_singing", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "Does your singing have any special effect?"),
+				dialog("talk", "Hehe, my songs can lift your spirits or make you lose your way completely — it all depends on my mood. Don't worry, for regulars I stick to the cheerful tunes!", List.of(YoukaiAnim.TALK_02.trigger()),
+						option("talk/end", "Better make sure I stay a regular, then.")),
+				CHAT_MISC);
+
+		prefix("mystia/chat_ingredients");
+		chat("mystia/chat_ingredients", GLEntities.MYSTIA_LORELEI.get(), List.of(),
+				starterText("start", "Where do you usually get your ingredients?"),
+				dialog("talk", "Lampreys from the streams, mushrooms and wild herbs deep in the woods — though the nights have gotten rough lately. If you've got spare meat or fish, I'll always pay good coin for it.", THINK_ANIMS,
+						option("talk/end", "I'll keep an eye out.")),
+				CHAT_MISC);
 	}
 
 	private void trades() {

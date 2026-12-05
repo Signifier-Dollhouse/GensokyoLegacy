@@ -238,6 +238,7 @@ by `compat/datagen/DataProviderInitializer` and emitted through
 | `TagCodec.toTag(..., pred)` | predicate arguments stay on every 1.20.1 call |
 | `CodecAdaptor` (1.21) | present in l2serial 1.2.8; no change |
 | `DataMapType` / `CodecAdaptor` registration | `BaseConfig` / `ConfigTypeEntry`, §7 |
+| `CodecElement.codec()` returns `MapCodec` | returns `Codec`; `EntityPredicate.CODEC` and `EntityTypeTags.ZOMBIES` are 1.21-only, so a requirement stores a tag id and `GLTagGen` declares the tag |
 
 Config: `ConfigInit` wraps `ForgeConfigSpec`; `GLRegistrate.registerSynced`
 registers `ModConfig.Type.SERVER`, `registerUnsynced` `COMMON`. There is no

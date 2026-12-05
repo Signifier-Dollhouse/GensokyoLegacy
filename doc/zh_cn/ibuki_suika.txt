@@ -1,0 +1,135 @@
+==============================================================================
+伊吹萃香   (gensokyolegacy:ibuki_suika)
+语言：简体中文（zh_cn）
+图例：`玩家：“…”` 与 `> “…”` 为玩家的按钮文本，其余每段缩进内容均为角色台词。
+        `条件：` 表示何时可用，`效果：` 表示点击后的结果，`[动作]` 表示动画，
+        `[按钮“X”]` 表示与 X 组内其他条目共用同一个按钮。
+        闲聊与任务均按注册表（字母）顺序排列。
+        交易不在本导出范围内，参见 doc/quest/<char>.md。
+==============================================================================
+
+
+## 对话动画选项
+
+  每条对话可带 `animations`，内容是触发名列表。台词出现时会从中随机
+  取出一个播放，每次出现都重新抽取。**不写该字段并不等于没有动画**：
+  留空（列表为空）会自动随机播放一段 `talk_*` 交谈动画。枚举槽名
+  （如 `THINK`）同样有效。触发名按角色分别解析：若该角色的资源中
+  没有对应片段，则什么也不会播放；同一触发名在不同角色身上
+  也可能对应不同的片段。下表中每个触发名对应的片段，均由
+  `SuikaEntity.java` 与 `assets/gensokyolegacy/animations/suika.animation.json` 直接解析得出。
+
+  动画资源：SuikaEntity -> assets/gensokyolegacy/animations/suika.animation.json
+
+  触发名                  枚举槽           时长        骨骼  使用  片段
+  skill_04                SKILL_04         （无时长）  -     0     （该资源上没有此片段）
+  skill_05                SKILL_05         （无时长）  -     0     （该资源上没有此片段）
+  shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
+  shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
+  dialog_greet            GREET            2.29 秒     30    0     talk_02
+  dialog_talk_01          TALK_01          2.29 秒     30    3     talk_01
+  dialog_talk_02          TALK_02          2.29 秒     30    2     talk_02
+  dialog_talk_03          TALK_03          2.29 秒     30    2     talk_01
+  dialog_talk_04          TALK_04          2.29 秒     30    2     talk_02
+  dialog_talk_05          TALK_05          2.29 秒     30    2     talk_01
+  dialog_think            THINK            （无时长）  -     0     （该资源上没有此片段）
+  dialog_think_02         THINK_02         （无时长）  -     0     （该资源上没有此片段）
+  dialog_agree            AGREE            2.29 秒     30    1     talk_02
+  dialog_decline          DECLINE          （无时长）  -     0     （该资源上没有此片段）
+  dialog_confused         CONFUSED         （无时长）  -     0     （该资源上没有此片段）
+  dialog_like             LIKE             1.94 秒     30    1     love
+  dialog_dislike          DISLIKE          1.94 秒     32    1     hate
+  dialog_talk_special_01  TALK_SPECIAL_01  1.75 秒     27    0     lie_01_talk
+  dialog_talk_special_02  TALK_SPECIAL_02  2.00 秒     32    0     lie_02_talk
+
+  以下由代码触发，不能写进对话数据：
+  use_mainhand            USE_MAINHAND     0.31 秒     11    0     swing
+  idle_outdoor            OUTDOOR_IDLE     （无时长）  -     0     （该资源上没有此片段）
+  skill_01                SKILL_01         1.62 秒     22    0     skill
+  skill_02                SKILL_02         0.33 秒     19    0     skill_01
+  skill_03                SKILL_03         0.21 秒     19    0     skill_02
+  eat                     EAT              2.25 秒     7     0     eat
+  hurt                    HURT             0.50 秒     28    0     hurt
+  问候语由代码直接播放 talk_02。
+
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 6 条对话中，6 条指定了动画，其余 0 条使用随机交谈动画。
+
+## 问候
+  在自己家中:
+    “欢迎来到我的地盘！要比拼一下酒力么？”
+  作为客人来访时:
+    “哦？你也来了，我现在正享受微醺的感觉呢。”
+  在宴会中:
+    “哟，我来赴宴了，你可要让我尽兴啊。”
+  交易按钮:
+    ""
+
+## 送礼反应
+
+  喜欢（因子高于该类中性值）: gensokyolegacy:suika/gift/like
+    “很上道嘛，知道我们的喜好，那我就不客气了~”
+      [动作] dialog_like -> love  1.94 秒  30 根骨骼
+      > “（离开）”
+        （对话结束）
+  照单收下（其余被接受的礼物）: gensokyolegacy:suika/gift/neutral
+    “虽然东西看起来挺普通的，不过你有这个心我也很开心啦。”
+      [动作] 以下随机播放其一：
+        [动作] dialog_talk_01 -> talk_01  2.29 秒  30 根骨骼
+        [动作] dialog_talk_02 -> talk_02  2.29 秒  30 根骨骼
+        [动作] dialog_talk_03 -> talk_01  2.29 秒  30 根骨骼
+        [动作] dialog_talk_04 -> talk_02  2.29 秒  30 根骨骼
+        [动作] dialog_talk_05 -> talk_01  2.29 秒  30 根骨骼
+      > “（离开）”
+        （对话结束）
+  婉拒（好感 ≤ 0）: gensokyolegacy:suika/gift/dislike
+    “喂喂，不是什么我都会收的，送之前先考虑下吧。”
+      [动作] dialog_dislike -> hate  1.94 秒  32 根骨骼
+      > “（离开）”
+        （对话结束）
+
+## 闲聊（3）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:suika/chat_gourd
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“你的酒葫芦里的酒喝不完吗？”
+  伊吹萃香:
+    “嘿嘿，这可是我的宝贝伊吹瓢！里面装着永远酿不完的酒虫，不管怎么喝都倒不空。不过酒太烈，一般人喝一口就得倒下咯~”
+      [动作] dialog_talk_01 -> talk_01  2.29 秒  30 根骨骼
+      > “听起来真厉害。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:suika/chat_party
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“你好像特别喜欢热闹？”
+  伊吹萃香:
+    “那当然！聚散本就是我的拿手好戏，大家凑在一起喝酒喧闹才叫活着嘛。要是哪天你办宴会，可千万别忘了叫上我！”
+      [动作] dialog_agree -> talk_02  2.29 秒  30 根骨骼
+      > “一定请你来。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:suika/gift
+  覆盖：见到即进入，不占用话题列表，也没有权重
+  条件：欠着一份回礼
+  伊吹萃香:
+    “这东西对我用处不大，送你啦，有空一起再来聚酒吧~”
+      [动作] 以下随机播放其一：
+        [动作] dialog_talk_01 -> talk_01  2.29 秒  30 根骨骼
+        [动作] dialog_talk_02 -> talk_02  2.29 秒  30 根骨骼
+        [动作] dialog_talk_03 -> talk_01  2.29 秒  30 根骨骼
+        [动作] dialog_talk_04 -> talk_02  2.29 秒  30 根骨骼
+        [动作] dialog_talk_05 -> talk_01  2.29 秒  30 根骨骼
+      > “我酒力不行，还望手下留情”
+        效果：{"type": "gensokyolegacy:gift_return"}
+        （对话结束）
+
+
+## 任务（0）
+
+  （无 —— 她只有闲聊与交易）
+

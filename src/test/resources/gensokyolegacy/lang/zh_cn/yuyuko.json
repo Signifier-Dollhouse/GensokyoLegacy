@@ -4,7 +4,38 @@
     "yuyuko": {
       "chat": {
         "greeting": "哎呀~好像走得太远，遇到了很有生机的朋友呢。",
+        "visit_greeting": "哎呀，这里看起来有很多美味的点心呢~",
         "party_greeting": "没想到还能收到来自外界的邀请，感谢招待"
+      },
+      "chat_cherry": {
+        "starter": {
+          "start": "白玉楼的樱花总是这么美吗？"
+        },
+        "dialog": {
+          "yuyuko": {
+            "chat_cherry": {
+              "talk": "呵呵，白玉楼的春色总是格外迷人呢。花瓣飘落的时候，若是能配上刚沏好的清茶和几碟点心，那就再好不过了~"
+            }
+          }
+        },
+        "option": {
+          "talk/end": "听起来非常惬意。"
+        }
+      },
+      "chat_feast": {
+        "starter": {
+          "start": "你最喜欢什么样的料理？"
+        },
+        "dialog": {
+          "yuyuko": {
+            "chat_feast": {
+              "talk": "无论是精致的和果子，还是热气腾腾的丰盛大餐，我都很喜欢哦~不过要说最美味的，果然还是大家一起分享的那一份呢。"
+            }
+          }
+        },
+        "option": {
+          "talk/end": "真符合你的风格。"
+        }
       },
       "gift": {
         "dialog": {

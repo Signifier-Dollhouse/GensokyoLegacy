@@ -72,6 +72,7 @@ public class CodecRegistry {
 
 	public static final CdcVal<KillMobRequirement> KILL_MOB_REQ = REQUIREMENT.reg("kill_mob", KillMobRequirement.CODEC);
 	public static final CdcVal<KillEnemyRequirement> KILL_ENEMY_REQ = REQUIREMENT.reg("kill_enemy", KillEnemyRequirement.CODEC);
+	public static final CdcVal<MeritKillRequirement> MERIT_KILL_REQ = REQUIREMENT.reg("merit_kill", MeritKillRequirement.CODEC);
 	public static final CdcVal<SubmitItemRequirement> SUBMIT_ITEM_REQ = REQUIREMENT.reg("submit_item", SubmitItemRequirement.CODEC);
 	public static final CdcVal<HasItemRequirement> HAS_ITEM_REQ = REQUIREMENT.reg("has_item", HasItemRequirement.CODEC);
 	public static final CdcVal<KoishiHatRequirement> KOISHI_HAT_REQ = REQUIREMENT.reg("koishi_hat", KoishiHatRequirement.CODEC);

@@ -13,7 +13,8 @@
       "anchor": "gensokyolegacy:myouren_temple/gate",
       "fill": {
         "Name": "minecraft:cobblestone"
-      }
+      },
+      "min_clearance": 6
     },
     "use_expansion_hack": false
   }

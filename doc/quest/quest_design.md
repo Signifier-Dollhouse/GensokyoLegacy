@@ -1,12 +1,13 @@
 # Quest & Trade Design Workflow
 
 How to plan, draft, and implement quests / trades / chats for a character in
-Gensokyo Legacy. This is the process used for Marisa, Reimu, Alice and
-Morichika and acts as a template for the next character.
+Gensokyo Legacy. This is the process used for Marisa, Reimu, Alice,
+Morichika and Byakuren and acts as a template for the next character.
 
 Companion pages (the authoritative per-character tables, generated from the
 datagen classes): [reimu.md](reimu.md), [marisa.md](marisa.md),
-[alice.md](alice.md), [morichika.md](morichika.md), [nazrin.md](nazrin.md).
+[alice.md](alice.md), [morichika.md](morichika.md), [nazrin.md](nazrin.md),
+[byakuren.md](byakuren.md).
 
 ## 1. Plan (`doc/`)
 
