@@ -8,6 +8,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.sensor.YoukaiHomeBlocksSe
 import dev.xkmc.gensokyolegacy.content.entity.behavior.task.core.YoukaiDoNothing;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.task.mystia.MystiaWorkTask;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.BossYoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.GeneralYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.GeoYoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
@@ -37,7 +38,7 @@ import java.util.Optional;
  * puts her to work, and her gift reactions borrow her yes and no.
  */
 @SerialClass
-public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
+public class MystiaEntity extends GeneralYoukaiEntity implements GeoYoukaiAnim {
 
 	protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 	protected static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
@@ -70,7 +71,7 @@ public class MystiaEntity extends BossYoukaiEntity implements GeoYoukaiAnim {
 	 */
 	private boolean wasWorking, workEnding;
 
-	public MystiaEntity(EntityType<? extends BossYoukaiEntity> pEntityType, Level pLevel) {
+	public MystiaEntity(EntityType<? extends GeneralYoukaiEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
 	}
 

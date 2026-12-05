@@ -435,7 +435,7 @@ public class GLEntities {
 			ALICE = GensokyoLegacy.REGISTRATE
 					.entity("alice_margatroid", AliceEntity::new, MobCategory.CREATURE)
 					.properties(e -> e.sized(0.4F, 1.8f).clientTrackingRange(10))
-					.attributes(GeneralYoukaiEntity::createAttributes)
+					.attributes(BossYoukaiEntity::createAttributes)
 					.renderer(() -> AliceRenderer::new)
 					.loot(EntityLootGen::noLoot)
 					.dataMap(GLMeta.GIFT_PREFERENCE.reg(), GIFT_ALICE)
@@ -532,7 +532,7 @@ public class GLEntities {
 			MYSTIA_LORELEI = GensokyoLegacy.REGISTRATE
 					.entity("mystia_lorelei", MystiaEntity::new, MobCategory.CREATURE)
 					.properties(e -> e.sized(0.4F, 1.8f).clientTrackingRange(10))
-					.attributes(BossYoukaiEntity::createAttributes)
+					.attributes(GeneralYoukaiEntity::createAttributes)
 					.renderer(() -> MystiaRenderer::new)
 					.loot(EntityLootGen::mystia)
 					.tag(GLTagGen.CARRYON_BLACKLIST)
