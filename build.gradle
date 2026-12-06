@@ -53,6 +53,7 @@ neoForge {
     runs {
         client {
             client()
+            devLogin = true
         }
         data {
             data()
