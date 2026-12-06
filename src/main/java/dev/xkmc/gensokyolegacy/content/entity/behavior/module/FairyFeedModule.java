@@ -272,6 +272,9 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		// a stack of nine cakes hands over a cake, not all of them
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_FEED.get(),
 				new Fed(sp, stack.copyWithCount(1), dish.gift().get()), FEED_TTL);
+		// a welcomed meal may also earn a wreath; the odds live in the garland module, and a fairy without
+		// one (Cirno) simply never rolls
+		self.getModule(FairyGarlandModule.class).ifPresent(e -> e.onFed(sp, welcomed));
 		return welcomed;
 	}
 
