@@ -8,6 +8,9 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlo
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotRenderer;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotShape;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillRenderer;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.plate.PlateRenderer;
@@ -16,7 +19,6 @@ import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketB
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketShape;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -46,6 +48,7 @@ public class GLBlocks {
 		MARISA(Blocks.BLACK_BED, new WesternBedShape()),
 		ALICE(Blocks.WHITE_BED, new WesternBedShape()),
 		MINAMITSU(Blocks.CYAN_BED, new FlatBedShape()),
+		MYSTIA(Blocks.PINK_BED, new FlatBedShape()),
 		NUE(Blocks.BLACK_BED, new FlatBedShape()),
 		BYAKUREN(Blocks.PURPLE_BED, new FlatBedShape()),
 		KYOUKO(Blocks.GREEN_BED, new FlatBedShape()),
@@ -104,6 +107,9 @@ public class GLBlocks {
 
 	public static final BlockEntry<DelegateBlock> PLATE;
 	public static final BlockEntityEntry<PlateBlockEntity> PLATE_BE;
+
+	public static final BlockEntry<DelegateBlock> GRILL;
+	public static final BlockEntityEntry<GrillBlockEntity> GRILL_BE;
 
 	public static final BlockEntry<YoukaiBedBlock>[] BEDS;
 	public static final BlockEntityEntry<YoukaiBedBlockEntity> BE_BED;
@@ -212,6 +218,20 @@ public class GLBlocks {
 			PLATE_BE = GensokyoLegacy.REGISTRATE.blockEntity("plate", PlateBlockEntity::new)
 					.validBlock(PLATE)
 					.renderer(() -> PlateRenderer::new)
+					.register();
+
+			// 烤架：装饰，顶面三格各放一份食物
+			GRILL = GensokyoLegacy.REGISTRATE.block("grill", p -> DelegateBlock.newBaseBlock(p,
+							BlockTemplates.HORIZONTAL, new GrillBlock(), GrillBlock.BE))
+					.properties(p -> p.mapColor(MapColor.STONE).strength(3.5F)
+							.sound(SoundType.STONE).lightLevel(s -> s.getValue(GrillBlock.LIT) ? 12 : 0))
+					.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+					.blockstate(GrillBlock::buildGrillModel)
+					.simpleItem()
+					.register();
+			GRILL_BE = GensokyoLegacy.REGISTRATE.blockEntity("grill", GrillBlockEntity::new)
+					.validBlock(GRILL)
+					.renderer(() -> GrillRenderer::new)
 					.register();
 
 		}

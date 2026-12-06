@@ -1,0 +1,32 @@
+{
+  "parent": "gensokyolegacy:main/grand_banquet",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "appeal": {
+          "min": 10000
+        }
+      },
+      "trigger": "gensokyolegacy:party_appeal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.gensokyolegacy.main.never_ending_festival.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.gensokyolegacy.main.never_ending_festival.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -8,6 +8,36 @@
 				"visit_greeting": "很高兴在这里见到您。",
 				"party_greeting": "这次倒是我被招待呢，缺人手的话日后可以教你如何培养优秀的女仆。"
 			},
+			"chat_tea": {
+				"starter": {
+					"start": "泡好红茶有什么秘诀吗？"
+				},
+				"dialog": {
+					"sakuya": {
+						"chat_tea": {
+							"talk": "水温、茶叶的分量与浸泡的时间缺一不可。若能连时间本身的流动都精准把握，每一杯茶自然都能呈现最完美的风味。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "不愧是完美潇洒的女仆。"
+				}
+			},
+			"chat_time": {
+				"starter": {
+					"start": "红魔馆的日常打理起来很辛苦吧？"
+				},
+				"dialog": {
+					"sakuya": {
+						"chat_time": {
+							"talk": "侍奉大小姐是我的职责，谈不上辛苦。只要善用时间，再繁杂的事务也能处理得井井有条。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "真是令人敬佩。"
+				}
+			},
 			"visit_morichika_shop": {
 				"starter": {
 					"greet": "洋馆也来这里采购吗？"

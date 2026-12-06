@@ -23,6 +23,7 @@ import java.util.List;
  * @param hunger how much the spread can feed, and the budget the planner spent
  * @param appeal how attractive it is, each distinct food counted once
  * @param guests who the draw chose, heaviest weight first
+ * @param grills grills standing among the party's furniture, which is where Mystia works
  * @see "doc/design/party/debug.md"
  */
 public record PartyWandData(
@@ -32,7 +33,8 @@ public record PartyWandData(
 		List<BlockPos> foods,
 		int hunger,
 		int appeal,
-		List<EntityType<?>> guests
+		List<EntityType<?>> guests,
+		int grills
 ) {
 
 	public static final Codec<PartyWandData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -43,7 +45,8 @@ public record PartyWandData(
 			Codec.INT.optionalFieldOf("hunger", 0).forGetter(PartyWandData::hunger),
 			Codec.INT.optionalFieldOf("appeal", 0).forGetter(PartyWandData::appeal),
 			BuiltInRegistries.ENTITY_TYPE.byNameCodec().listOf()
-					.optionalFieldOf("guests", List.of()).forGetter(PartyWandData::guests)
+					.optionalFieldOf("guests", List.of()).forGetter(PartyWandData::guests),
+			Codec.INT.optionalFieldOf("grills", 0).forGetter(PartyWandData::grills)
 	).apply(instance, PartyWandData::new));
 
 	/**
@@ -53,9 +56,9 @@ public record PartyWandData(
 	 * @param area what the scan walked to, or null when there was nothing to scan
 	 */
 	public static PartyWandData refused(BlockPos bound, @Nullable PartyArea area) {
-		if (area == null) return new PartyWandData(bound, List.of(), List.of(), List.of(), 0, 0, List.of());
+		if (area == null) return new PartyWandData(bound, List.of(), List.of(), List.of(), 0, 0, List.of(), 0);
 		return new PartyWandData(bound, area.tables(), area.seats(), area.food(),
-				area.fulfillment(), area.appeal(), List.of());
+				area.fulfillment(), area.appeal(), List.of(), area.grillComponent().size());
 	}
 
 	/**

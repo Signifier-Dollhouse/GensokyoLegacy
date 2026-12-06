@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/feed_fairy",
+  "parent": "gensokyolegacy:main/obtain_wings",
   "criteria": {
     "0": {
       "conditions": {

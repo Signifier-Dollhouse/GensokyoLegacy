@@ -1,0 +1,9 @@
+{
+  "parent": "gensokyolegacy:custom/utensil/grill",
+  "textures": {
+    "bottom": "gensokyolegacy:block/utensil/grill_bottom",
+    "front": "gensokyolegacy:block/utensil/grill_front",
+    "side": "gensokyolegacy:block/utensil/grill_side",
+    "top": "gensokyolegacy:block/utensil/grill_top"
+  }
+}

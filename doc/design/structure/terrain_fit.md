@@ -29,7 +29,7 @@ So the rule becomes a field of the structure instead of code, with two implement
 | `TerrainFit` | `content/worldgen/structure/terrain/TerrainFit.java` | Record `(GenerationContext ctx, PieceTree tree, int seaLevel)` plus `height(x, z)` (`getFirstFreeHeight(WORLD_SURFACE_WG)`) and the 9-point `ring(BoundingBox)` sampler (4 corners, 4 edge centres, centre). |
 | `FitResult` | `content/worldgen/structure/terrain/FitResult.java` | Record `(boolean pass, int delta)`: the verdict and the vertical shift applied to the layout. |
 | `UniformHeightCheck` | `content/worldgen/structure/terrain/UniformHeightCheck.java` | The old rule, verbatim. `height_tolerance` is now its own field. |
-| `BastionHeightCheck` | `content/worldgen/structure/terrain/BastionHeightCheck.java` | Anchor one piece on the terrain, one-sided bound for the rest, and the `afterPlace` fill. Also names the anchor's beard: `BEARD_THIN` for the gate, `NONE` for every other piece. The biome gate is narrowed to the root and the anchor, so the wings may cross into a neighbouring biome. |
+| `BastionHeightCheck` | `content/worldgen/structure/terrain/BastionHeightCheck.java` | Anchor one piece on the terrain, one-sided bound for the rest, the `afterPlace` fill, and the cover carve up to `min_clearance`. Also names the anchor's beard: `BEARD_THIN` for the gate, `NONE` for every other piece. The biome gate is narrowed to the root and the anchor, so the wings may cross into a neighbouring biome. |
 | `GLBeardedPiece` | `content/worldgen/structure/GLBeardedPiece.java` | `PoolElementStructurePiece` with a per-piece `PieceBeardifierModifier` adjustment, persisted under its own `StructurePieceType` so it survives a start reload. |
 
 All three tiers (`FlatCheckStructure`, `SecondaryStructure`, `FallbackStructure`) carry a `TerrainPredicate terrain`
@@ -154,15 +154,15 @@ cost is three layout builds only on candidates that already passed the prefilter
 `UniformHeightCheck` keeps the drawn rotation: its symmetric rule is not direction-dependent, and the root
 footprint it samples is centred on the start.
 
-## 5. Foundation fill
+## 5. Foundation fill and cover carve
 
 ### 5.1 Where
 
-`BastionHeightCheck#afterPlace(level, chunk, pieces)` does the fill, in the same hook vanilla uses for the
-woodland mansion's cobblestone: `StructureStart#placeInChunk` calls it after that chunk's jigsaw pieces
-have run. It is not a `StructurePiece`, so there is no piece registration, no NBT, and nothing for the
-`Beardifier` to read (§5.4). The predicate's `afterPlace` default is a no-op, so only the bastion rule
-fills.
+`BastionHeightCheck#afterPlace(level, chunk, pieces)` does the fill and the cover carve, in the same hook
+vanilla uses for the woodland mansion's cobblestone: `StructureStart#placeInChunk` calls it after that
+chunk's jigsaw pieces have run. It is not a `StructurePiece`, so there is no piece registration, no NBT,
+and nothing for the `Beardifier` to read (§5.4). The predicate's `afterPlace` default is a no-op, so only
+the bastion rule fills and clears.
 
 ### 5.2 Top plane
 
@@ -211,8 +211,35 @@ the beard is per piece:
 With every piece opting out except the gate, the Beardifier leaves the space under the halls air and
 `afterPlace` fills it with cobblestone. It also stops adding junction beards for Myouren, because the
 `PieceBeardifierModifier` branch does not collect `JigsawJunction`s; that is the wanted behaviour for a
-foundation. The trade-off is that a non-gate piece gets no beard carve either, so terrain may still stand
-up to `tolerance - 1` blocks high at a piece centre; the fit in §4.2 is the only guard against burial.
+foundation.
+
+The cover carve is **not** a beard. `BEARD_THIN` and `BEARD_BOX` both add density below their plane as
+well as carve above it. Under a floating thin piece that raises a false floor at the ground plane, so the
+fill in §5.3 stops on that crust and the real gap below is left as an empty room. A carve must only
+remove, so it runs in `afterPlace` (§5.5).
+
+### 5.5 Cover carve
+
+A template's saved air is placed with its blocks, so terrain inside a piece's box is cleared and only
+terrain above `bbox.maxY` can cover it. The fit bounds burial only at piece centres (§4.2), so a piece
+whose top sits inside the accepted band (`ground + tolerance`) can still be covered at its edges. The
+rule therefore owns a `min_clearance`: the number of blocks above the anchor's ground plane that every
+piece top must stay clear of.
+
+Per chunk, `clearAbove` walks the vertical columns of each piece whose `bbox.maxY` lies below
+`ground + min_clearance` and removes non-air blocks from `bbox.maxY + 1` up to `ground + min_clearance`
+inclusive, bounded by the chunk's writable height. The number of cleared cells is
+`min_clearance - (bbox.maxY - ground)`, so a piece whose top sits 3 above the anchor ground clears 3 cells
+under `min_clearance` 6. It is the mirror of §5.3 and runs before the fill.
+
+The scan stops at the first position inside another piece: at that column the low piece is already
+shadowed by the neighbour, and the neighbour's wall or roof must not be carved. Starting at
+`bbox.maxY + 1` can never touch the piece's own blocks. Each piece first collects the boxes that share
+its xz footprint and reach into the clearance band, so a position tests a handful of boxes instead of
+all 29. Because the pass only removes, the terrain under the piece is untouched, so the fill in §5.3
+still reaches the real surface and no false floor appears. What it leaves is a cut through a covering
+hill, one column per piece cell, like the beard carve but without the beard's fill side and bounded to
+the clearance plane.
 
 ## 6. Measured Myouren layout
 
@@ -243,15 +270,15 @@ Consequences for the design:
 
 | structure | predicate |
 |---|---|
-| `cirno_nest`, `marisa_house`, `morichika_shop`, `hakurei_shrine`, `alice_house` | `new UniformHeightCheck(5)` |
+| `cirno_nest`, `marisa_house`, `morichika_shop`, `hakurei_shrine`, `alice_house`, `mystia_house` | `new UniformHeightCheck(5)` |
 | `myouren_temple` | `new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4, Blocks.COBBLESTONE.defaultBlockState())` |
 
-`runData` rewrites the six `worldgen/structure/*.json`: `height_tolerance` moves inside `terrain`, and
+`runData` rewrites the seven `worldgen/structure/*.json`: `height_tolerance` moves inside `terrain`, and
 `myouren_temple` gains the `terrain` object with its `anchor` (`height_tolerance` equals its default, so it
 is not written out; `fill` is cobblestone, not the default, so it is). `StructFlatJigsawBuilding` writes
 `terrain_adaptation: none`
 when the rule reports `needsBeardifier()`; the codec omits a `none` value, so Myouren's JSON has no
-`terrain_adaptation` field while the other five keep `beard_thin`. The generated files must be committed
+`terrain_adaptation` field while the other six keep `beard_thin`. The generated files must be committed
 with the code.
 
 ## 8. Decisions
@@ -276,10 +303,16 @@ with the code.
   blend into the terrain. The structure advertises `BEARD_THIN` only because the Beardifier filters
   `NONE` structures before it can read a piece, and every piece except the anchor reports `NONE`. This
   keeps the foundation air-only without a custom Beardifier or a mixin.
+- **Cover carve, not a beard, for low pieces.** A beard adjustment carves above its plane but also fills
+  below it, which would give a floating thin piece a false floor at the ground plane; the fill would stop
+  on that floor and leave an empty room under the piece. The cover carve only removes, so the foundation
+  is untouched. The cleared band is the explicit `min_clearance` above the anchor ground, not "up to first
+  air", so the result does not depend on where an overhang starts and the deliberate clearance is
+  visible in the structure JSON. See §5.5.
 - **`afterPlace`, not a foundation `StructurePiece`.** The same hook the woodland mansion uses for its
   cobblestone: no foundation piece, no plate NBT, and nothing extra for the `Beardifier` to read. It runs
-  after the chunk's pieces, so the guard sees the placed building. `GLBeardedPiece` exists for the beard
-  override, not for the foundation.
+  after the chunk's pieces, so the guard sees the placed building and the cover carve can read the placed
+  terrain. `GLBeardedPiece` exists for the beard override, not for the foundation or the carve.
 - **One anchor plane, not per-piece fill.** See §5.2.
 - **Guard at `groundY - 1`, not a piece-block test.** One block read per column separates "a floor
   stands on this column" from "open ground under an overhang" without walking templates; the piece-box

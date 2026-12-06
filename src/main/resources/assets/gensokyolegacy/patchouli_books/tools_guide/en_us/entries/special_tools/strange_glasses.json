@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:strange_glasses",
       "title": "Someone Else's Eyes",
-      "text": "While you wear them, every entity around you shows up as a glowing outline through walls."
+      "text": "While wearing them, you can see every nearby entity as a glowing outline through walls."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Tournament Champion$()$(br2)All they do is make every entity glow, and they reveal the barrier of every Sealing Pot nearby as well."
+      "text": "$(bold)Tournament Champion$()$(br2)The glasses make every entity glow. They also reveal the barriers of nearby Sealing Pots."
     }
   ]
 }

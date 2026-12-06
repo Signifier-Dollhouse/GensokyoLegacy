@@ -93,6 +93,54 @@ public class StructureConfigBuilder {
 	}
 
 	/**
+	 * mystia_house root is 12x9x11 with a ground layer at y0 and the tatami floor at y1, bed at local
+	 * (7,2,8)-(8,2,8). The ground floor is one open room; the upper floor is a sealed attic with no stair, so it is
+	 * no room. Two house boxes cover the body and the tiled roof, whose eaves overhang the walls by one; the ground
+	 * layer and the yard stay outside them. The food cart hangs off a terrain-matching path, so its placement can
+	 * shift vertically and it is bounded in its own piece-local coords.
+	 */
+	public static StructureConfig.Builder mystia() {
+		return StructureConfig.builder()
+				.interior(mystiaInterior())
+				.house(List.of(
+						new BoundingBox(1, 1, 2, 10, 5, 9),
+						new BoundingBox(0, 6, 2, 11, 8, 9)
+				))
+				.piece("food_cart", mystiaCartInterior(), List.of(
+						new BoundingBox(0, 1, 0, 6, 6, 10)
+				))
+				.primary(GLStructureTagGen.MYSTIA_PRIMARY)
+				.wouldFix(GLStructureTagGen.MYSTIA_FIX);
+	}
+
+	/**
+	 * The two-wide sliding door at local (2,2,2)-(3,2,2) is the only way in; both leaves hinge west, so only the
+	 * east one opens, stacking into the west leaf's cell. The entry node sits on the air cell behind it.
+	 */
+	private static StructureInterior mystiaInterior() {
+		var rooms = new ArrayList<>(List.of(
+				room("main_room", new BoundingBox(2, 1, 3, 9, 4, 8), GLEntities.MYSTIA_LORELEI.get())
+		));
+		var nodes = new ArrayList<>(List.of(
+				new InteriorNode(new BlockPos(3, 2, 3), new BlockPos(3, 2, 3), 0, -1)
+		));
+		return new StructureInterior(rooms, nodes);
+	}
+
+	/**
+	 * The cart room covers the grills and the strip she works from; its entry node is the stall floor beside them.
+	 */
+	private static StructureInterior mystiaCartInterior() {
+		var rooms = new ArrayList<>(List.of(
+				new InteriorRoom("food_cart", new BoundingBox(2, 1, 2, 6, 3, 7))
+		));
+		var nodes = new ArrayList<>(List.of(
+				new InteriorNode(new BlockPos(3, 1, 3), new BlockPos(3, 1, 3), 0, -1)
+		));
+		return new StructureInterior(rooms, nodes);
+	}
+
+	/**
 	 * morichika_shop template is 33x18x33 with bed at local y=8. Lower complex (west hall plus mid block, eaves
 	 * and roof tiers) and east tower with facade trim. Boxes are disjoint; the ground layer, south tree and
 	 * margin soil stay outside.

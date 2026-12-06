@@ -18,6 +18,20 @@ public record InteriorRoom(String name, BoundingBox bound, @Nullable EntityType<
 public record InteriorNode(BlockPos posA, BlockPos posB, int roomA, int roomB) {}
 ```
 
+`StructureConfig` is a list of `PieceConfig(part, rooms, interior, house)` entries, one per jigsaw piece. Boxes are
+local to that piece's own template. The first entry is always `"root"`: `.rooms()`, `.interior()` and `.house()` author
+it, and it maps against the start's first piece. `.piece(part, ...)` appends an outbuilding, found at runtime by the
+template id suffix `<structureId>/<part>`. An assembled structure whose parts are all rigid (Myouren Temple) stays a
+single root entry; its boxes are relative to the root origin and may extend past the root template's own size.
+
+A non-rigid connection can place a piece at a different height than the root: the food cart hangs off a
+terrain-matching path. Extra-piece boxes are therefore mapped with that piece's own position and rotation, never the
+root's, so a vertical shift preserves the room and house coverage. Legacy `rooms` are per piece in the same way.
+
+The interior graph is one graph at runtime. Piece rooms are appended in config order and each piece's node indices are
+shifted past the rooms already mapped, so JSON node indices stay piece-local while `StructureInterior.route` sees a
+single index space.
+
 `owner` omitted means a public room. `InteriorNode` has three forms:
 
 | form | test | meaning |
@@ -106,18 +120,22 @@ composite router would otherwise have nowhere to send the walker. `FORBIDDEN_EDG
 `corridor_up`, `corridor_gnd` ↔ `corridor_up`) stays enforced, so a transfer cannot recreate the balcony-onto-the-drop
 path that the indoor graph forbids.
 
-## 5. Scattered buildings
+## 5. Scattered and non-rigid pieces
 
-`house` is already a list of boxes, so a multi-building structure needs no schema change: author one `InteriorRoom` per
-interior volume across all buildings, wire each component with its own nodes, and give **each component at least one
-entry node**. The entry node is the only thing the outdoor transfer needs.
+A multi-building structure authors one `PieceConfig` per jigsaw piece, with one `InteriorRoom` per interior volume.
+Wire each component with its own nodes and give **each component at least one entry node**; the entry node is the only
+thing the outdoor transfer needs. A structure may also keep several disconnected interior volumes in one template and
+author them all on the root piece, as before.
 
-The room graph is authored against the **root piece** only (`StructureHomeData.checkInit` maps the first piece). A
-scattered structure is therefore one template with disconnected interior volumes; rooms living in separate jigsaw
-parts would need a per-piece room schema, which is a follow-up.
+A piece reached by a non-rigid jigsaw connection (terrain-matching projection) may sit higher or lower than the root.
+Its config is authored in the piece's own template frame, so `StructureHomeData` applies that piece's actual position
+and rotation when mapping rooms, nodes and house boxes. This is why a cart behind a terrain-matching path must not be
+bounded in root-local coordinates: a height shift would move it out of both bounds.
 
 Outdoor terrain cannot be checked statically. A transfer is plausible only at runtime; if the walking line is blocked,
-vanilla navigation handles it like any other outdoor target.
+vanilla navigation handles it like any other outdoor target. An extra piece is often an open stall or yard, so
+`checkconfig.py` enforces outdoor-air-free rooms only on the root piece and still requires every extra-piece room to sit
+inside that piece's house box.
 
 ## 6. Invariants
 
@@ -135,9 +153,11 @@ vanilla navigation handles it like any other outdoor target.
 | file | role |
 |---|---|
 | `content/attachment/home/datamap/StructureInterior.java` | rooms, nodes, `route`, transfer costs |
+| `content/attachment/home/datamap/StructureConfig.java` | per-piece config list and builder |
+| `content/attachment/home/datamap/PieceConfig.java` | one piece's template-local rooms, interior and house boxes |
 | `content/attachment/home/datamap/InteriorRoom.java` | room box and optional owner |
 | `content/attachment/home/datamap/InteriorNode.java` | shared / dual / entry waypoint |
-| `content/attachment/home/structure/StructureHomeData.java` | world-mapped rooms, bounds, `roomIndexOf` |
+| `content/attachment/home/structure/StructureHomeData.java` | per-piece world mapping, bounds, `roomIndexOf` |
 | `content/attachment/home/structure/StructureHomeHolder.java` | allowed-room sampling |
 | `content/entity/behavior/task/core/YoukaiMoveTask.java` | `stageViaInterior`, `nearestEntry`, `bestExit` |
 | `init/data/structure/StructureConfigBuilder.java` | authored interiors and owners |

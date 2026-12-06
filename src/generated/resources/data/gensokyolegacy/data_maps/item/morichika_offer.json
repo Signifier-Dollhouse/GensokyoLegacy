@@ -36,6 +36,12 @@
       "minPrice": 5,
       "minStock": 3
     },
+    "gensokyolegacy:joon_lottery": {
+      "maxPrice": 3,
+      "maxStock": 64,
+      "minPrice": 3,
+      "minStock": 64
+    },
     "gensokyolegacy:magic_book": {
       "maxPrice": 24,
       "maxStock": 1,

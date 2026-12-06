@@ -9,15 +9,15 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:dagger_glove",
       "title": "Juggling Trick",
-      "text": "The Dagger Glove throws daggers out in patterns, or homes them onto a target. Carry the glove to switch the wheel, then use the glove to pour out fire."
+      "text": "The Dagger Glove throws daggers in patterns or guides them toward a target. Carry the glove to change its mode with the item wheel, then use it to unleash the daggers."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Single$()$(br)One dagger, straight ahead.$(br)$(bold)Fan$()$(br)Seven daggers spreading out in a fan before you.$(br)$(bold)Homing$()$(br)Several daggers are thrown, each of which turns onto the target you are looking at.$(br2)The target is outlined in red while you aim at it, and walls do not block it — the daggers turn, so the glove will happily lock on to someone through one.$(br2)With nothing under the crosshair, homing fires nothing and costs you nothing."
+      "text": "$(bold)Single$()$(br)Throws one dagger straight ahead.$(br)$(bold)Fan$()$(br)Throws seven daggers in a fan-shaped spread.$(br)$(bold)Homing$()$(br)Throws several daggers, each of which turns toward the target you are looking at.$(br2)The target is outlined in red while you aim at it. Walls do not block the lock-on; the daggers can turn toward a target even through a wall.$(br2)If there is no target under your crosshair, Homing mode fires nothing and costs nothing."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The daggers are the ammunition$()$(br)The glove draws its daggers out of your whole inventory, and the count it needs must all be there before it fires — a volley it cannot pay for in full simply does not happen.$(br2)Even in creative mode, the glove has to spend real daggers to be used."
+      "text": "$(bold)The daggers are the ammunition$()$(br)The glove draws daggers from your entire inventory. You must have enough daggers for the full volley before it fires; if you cannot supply the full amount, it will not fire at all.$(br2)Even in Creative Mode, the glove requires real daggers to operate."
     }
   ]
 }

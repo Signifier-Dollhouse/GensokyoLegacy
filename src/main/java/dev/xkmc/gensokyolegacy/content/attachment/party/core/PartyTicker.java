@@ -2,8 +2,10 @@ package dev.xkmc.gensokyolegacy.content.attachment.party.core;
 
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLCriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
@@ -118,6 +120,12 @@ public class PartyTicker {
 		// outside her chunk looks like a corpse; they come off via onKilled or completeLeave (state.md §1.1).
 		// refresh what the guests draw from before anyone asks: a stale list means no second course
 		party.refresh(level, level.getGameTime());
+		// the party is the only place the running total lives, so report it while the host is here
+		var host = party.host();
+		if (host != null && level.getPlayerByUUID(host) instanceof ServerPlayer sp) {
+			GLCriteriaTriggers.PARTY_APPEAL.get().trigger(sp, party.appealServed());
+		}
+		// Mystia stocks the grills from her own module, so the party only watches for the finish
 		// one arrival a second — this 1 Hz pass is the clock, so no timer of its own is needed
 		PartySend.admitNext(level, party);
 		// admitted() matters: allSeated is vacuously true with no guests, and an empty
@@ -135,6 +143,7 @@ public class PartyTicker {
 		}
 		if (!finished(level, party)) return;
 		// everyone has walked off, or nobody was ever seated
+		PartyAid.finish(level, party);
 		party.reset();
 		unregister(level, party.chunk() == null ? pos : party.chunk());
 	}

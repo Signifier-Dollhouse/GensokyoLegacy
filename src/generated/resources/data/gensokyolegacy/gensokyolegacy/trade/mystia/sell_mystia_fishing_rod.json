@@ -1,0 +1,18 @@
+{
+  "character": "gensokyolegacy:mystia_lorelei",
+  "conditions": [],
+  "ingredients": [
+    {
+      "count": 16,
+      "item": "gensokyolegacy:coin"
+    }
+  ],
+  "recurrence": {
+    "maxStock": 1,
+    "restockTime": 24000
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:mystia_fishing_rod"
+  }
+}

@@ -23,20 +23,12 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
+import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveMode;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveModel;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugGlasses;
-import dev.xkmc.gensokyolegacy.content.item.debug.DebugWand;
-import dev.xkmc.gensokyolegacy.content.item.debug.DoorDebugItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandData;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandItem;
-import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandMode;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorData;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureMirrorStick;
-import dev.xkmc.gensokyolegacy.content.item.debug.StructureWand;
+import dev.xkmc.gensokyolegacy.content.item.debug.*;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
-import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollMode;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollModel;
 import dev.xkmc.gensokyolegacy.content.item.doll.*;
 import dev.xkmc.gensokyolegacy.content.item.ghost.BoneFluteItem;
@@ -68,6 +60,7 @@ import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
 import dev.xkmc.gensokyolegacy.content.spell.item.*;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.data.loot.GiftBoxLootGen;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
@@ -79,9 +72,7 @@ import dev.xkmc.l2core.util.DCStack;
 import dev.xkmc.l2itemselector.init.data.L2ISTagGen;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -96,7 +87,6 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.SeededContainerLoot;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
@@ -118,7 +108,7 @@ public class GLItems {
 
 	public static final ItemEntry<CoinItem> COIN;
 	public static final ItemEntry<CoinStackItem> COIN_STACK;
-	public static final int COIN_STACK_VALUE = 8;
+	public static final ItemEntry<JoonLotteryItem> JOON_LOTTERY;
 
 	public static final ItemEntry<Item> HAKUREI_GOHEI;
 
@@ -136,6 +126,7 @@ public class GLItems {
 	public static final ItemEntry<MermaidPearl> MERMAID_PEARL;
 	public static final ItemEntry<CatBell> CAT_BELL;
 	public static final ItemEntry<NitoriWrenchItem> NITORI_WRENCH;
+	public static final ItemEntry<MystiaFishingRodItem> MYSTIA_FISHING_ROD;
 	public static final ItemEntry<TreasureTower> TREASURE_TOWER;
 	public static final ItemEntry<IronDaggerItem> IRON_DAGGER;
 	public static final ItemEntry<DaggerGloveItem> DAGGER_GLOVE;
@@ -148,14 +139,13 @@ public class GLItems {
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
 
-	public static final ResourceKey<LootTable> GIFT_BOX_LOOT =
-			ResourceKey.create(Registries.LOOT_TABLE, GensokyoLegacy.loc("gift_box"));
-
 	public static final ItemEntry<DrinkGiftItem> TENGU_SAKE, GHOST_SAKE, LUCKY_TEA, ZUN_BEER, GOLDEN_LOTUS_TEA;
 	public static final ItemEntry<GourdItem> IBUKI_GOURD;
 	public static final ItemEntry<Item> FAIRY_CAKE;
 	public static final ItemEntry<MagicBookItem> MAGIC_BOOK;
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
+	public static final ItemEntry<Item> LAMPREY;
+	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
 	public static final ItemEntry<DebugGlasses> DEBUG_GLASSES;
@@ -227,8 +217,8 @@ public class GLItems {
 			DC.enumVal("yuyuko_fan_mode", EnumCodec.of(YuyukoFanMode.class, YuyukoFanMode.values()));
 	public static final DCVal<AnchorMode> ANCHOR_MODE =
 			DC.enumVal("anchor_mode", EnumCodec.of(AnchorMode.class, AnchorMode.values()));
-	public static final DCVal<DevilScrollMode> DEVILS_SCROLL_MODE =
-			DC.enumVal("devils_scroll_mode", EnumCodec.of(DevilScrollMode.class, DevilScrollMode.values()));
+	public static final DCVal<Unit> DEVILS_SCROLL_ENABLED = DC.unit("devils_scroll_enabled");
+	public static final DCVal<Integer> DEVILS_SCROLL_IDLE = DC.intVal("devils_scroll_idle");
 	public static final DCVal<UUID> ANCHOR_LINK = DC.uuid("anchor_link");
 	public static final DCVal<DowserHalf> DOWSER_HALF =
 			DC.enumVal("dowser_half", EnumCodec.of(DowserHalf.class, DowserHalf.values()));
@@ -357,6 +347,11 @@ public class GLItems {
 			COIN_STACK = reg.item("coin_stack", CoinStackItem::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/currency/" + ctx.getName())))
 					.lang("Coin Stack").register();
+			JOON_LOTTERY = reg.item("joon_lottery", JoonLotteryItem::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/currency/" + ctx.getName())))
+					.tag(GLTagGen.MORICHIKA_OFFERS)
+					.dataMap(GLMeta.MORICHIKA_OFFER.reg(), new MorichikaOfferData(3, 3, 64, 64))
+					.lang("Joon's Lottery Ticket").register();
 		}
 
 		// ingredients
@@ -398,6 +393,35 @@ public class GLItems {
 					.properties(p -> p.stacksTo(16))
 					.lang("Invitation Letter").register();
 
+		}
+
+		// fish
+		{
+			LAMPREY = reg.item("lamprey", p -> new Item(p.food(food(2, 0.3f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Lamprey").register();
+		}
+
+		// grilled foods
+		{
+			// Mystia's own menu: no recipe, she stocks them on a grill for coins.
+			GRILLED_MUSHROOM = reg.item("grilled_mushroom", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).alwaysEdible().build())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(3, 1000, GiftType.FOOD))
+					.lang("Grilled Mushroom").register();
+			GRILLED_SQUID = reg.item("grilled_squid", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).alwaysEdible()
+									.effect(() -> new MobEffectInstance(MobEffects.WATER_BREATHING, 400), 1).build())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(4, 1000, GiftType.FOOD))
+					.lang("Grilled Squid").register();
+			GRILLED_LAMPREY = reg.item("grilled_lamprey", p -> new Item(p.food(
+							new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).alwaysEdible()
+									.effect(() -> new MobEffectInstance(MobEffects.NIGHT_VISION, 1200), 1).build())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(5, 1000, GiftType.FOOD))
+					.lang("Grilled Lamprey").register();
 		}
 
 		// gifts
@@ -529,7 +553,7 @@ public class GLItems {
 
 			// the box rolls its loot table on opening; a zero seed means a fresh roll each time
 			GIFT_BOX = reg.item("gift_box", p -> new GiftBoxItem(p.stacksTo(16).rarity(Rarity.UNCOMMON)
-							.component(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(GIFT_BOX_LOOT, 0L))))
+							.component(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(GiftBoxLootGen.GIFT_BOX_LOOT, 0L))))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/gift/" + ctx.getName())))
 					.lang("Gift Box").register();
 		}
@@ -588,6 +612,21 @@ public class GLItems {
 			NITORI_WRENCH = reg.item("nitori_wrench", NitoriWrenchItem::new)
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
 					.lang("Nitori's Wrench").tab(TAB.key())
+					.register();
+
+			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
+							p -> new MystiaFishingRodItem(p.durability(256)))
+					.model((ctx, pvd) -> {
+						var base = pvd.withExistingParent("item/" + ctx.getName(), "item/handheld_rod")
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName()));
+						base.override()
+								.predicate(GensokyoLegacy.loc("cast"), 1)
+								.model(pvd.withExistingParent("item/" + ctx.getName() + "_cast", "item/handheld_rod")
+										.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_cast")))
+								.end();
+					})
+					.tag(GLTagGen.WRENCH_REPAIRABLE, ItemTags.FISHING_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE)
+					.lang("Night Sparrow's Fishing Rod").tab(TAB.key())
 					.register();
 
 			TREASURE_TOWER = reg.item("treasure_tower", TreasureTower::new)
@@ -839,7 +878,7 @@ public class GLItems {
 
 			DEVILS_SCROLL = reg.item("devils_scroll", DevilScrollItem::new)
 					.model(DevilScrollModel::model)
-					.tag(ItemTags.WEAPON_ENCHANTABLE, ItemTags.SHARP_WEAPON_ENCHANTABLE, L2ISTagGen.SELECTABLE)
+					.tag(ItemTags.WEAPON_ENCHANTABLE, ItemTags.SHARP_WEAPON_ENCHANTABLE, GLTagGen.SPIRITUAL_TOOLS)
 					.lang("Devil's Scroll").tab(TAB.key())
 					.register();
 
@@ -1024,6 +1063,10 @@ public class GLItems {
 	 */
 	private static FoodProperties gourd(MobEffectInstance... effects) {
 		return sake(false, effects);
+	}
+
+	private static FoodProperties food(int nutrition, float saturation) {
+		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
 	}
 
 	private static FoodProperties sake(boolean leavesBottle, MobEffectInstance... effects) {

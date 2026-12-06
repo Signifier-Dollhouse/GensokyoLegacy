@@ -1,0 +1,259 @@
+==============================================================================
+圣白莲   (gensokyolegacy:hijiri_byakuren)
+语言：简体中文（zh_cn）
+图例：`玩家：“…”` 与 `> “…”` 为玩家的按钮文本，其余每段缩进内容均为角色台词。
+        `条件：` 表示何时可用，`效果：` 表示点击后的结果，`[动作]` 表示动画，
+        `[按钮“X”]` 表示与 X 组内其他条目共用同一个按钮。
+        闲聊与任务均按注册表（字母）顺序排列。
+        交易不在本导出范围内，参见 doc/quest/<char>.md。
+==============================================================================
+
+
+## 对话动画选项
+
+  每条对话可带 `animations`，内容是触发名列表。台词出现时会从中随机
+  取出一个播放，每次出现都重新抽取。**不写该字段并不等于没有动画**：
+  留空（列表为空）会自动随机播放一段 `talk_*` 交谈动画。枚举槽名
+  （如 `THINK`）同样有效。触发名按角色分别解析：若该角色的资源中
+  没有对应片段，则什么也不会播放；同一触发名在不同角色身上
+  也可能对应不同的片段。下表中每个触发名对应的片段，均由
+  `ByakurenEntity.java` 与 `assets/gensokyolegacy/animations/byakuren.animation.json` 直接解析得出。
+
+  动画资源：ByakurenEntity -> assets/gensokyolegacy/animations/byakuren.animation.json
+
+  触发名                  枚举槽           时长        骨骼  使用  片段
+  skill_04                SKILL_04         （无时长）  -     0     （该资源上没有此片段）
+  skill_05                SKILL_05         （无时长）  -     0     （该资源上没有此片段）
+  shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
+  shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
+  dialog_greet            GREET            1.58 秒     25    0     hello
+  dialog_talk_01          TALK_01          2.08 秒     15    3     talk_01
+  dialog_talk_02          TALK_02          2.00 秒     14    3     talk_02
+  dialog_talk_03          TALK_03          2.00 秒     14    3     talk_03
+  dialog_talk_04          TALK_04          1.96 秒     15    3     talk_04
+  dialog_talk_05          TALK_05          2.00 秒     14    3     talk_03
+  dialog_think            THINK            1.79 秒     24    4     think_01
+  dialog_think_02         THINK_02         1.79 秒     24    4     think_02
+  dialog_agree            AGREE            1.50 秒     12    8     agree
+  dialog_decline          DECLINE          1.25 秒     12    2     refuse
+  dialog_confused         CONFUSED         1.50 秒     25    0     puzzle
+  dialog_like             LIKE             1.50 秒     12    0     agree
+  dialog_dislike          DISLIKE          1.25 秒     12    0     refuse
+  dialog_talk_special_01  TALK_SPECIAL_01  （无时长）  -     0     （该资源上没有此片段）
+  dialog_talk_special_02  TALK_SPECIAL_02  （无时长）  -     0     （该资源上没有此片段）
+
+  以下由代码触发，不能写进对话数据：
+  use_mainhand            USE_MAINHAND     0.38 秒     2     0     swing
+  idle_outdoor            OUTDOOR_IDLE     （无时长）  -     0     （该资源上没有此片段）
+  skill_01                SKILL_01         （无时长）  -     0     （该资源上没有此片段）
+  skill_02                SKILL_02         （无时长）  -     0     （该资源上没有此片段）
+  skill_03                SKILL_03         （无时长）  -     0     （该资源上没有此片段）
+  eat                     EAT              2.25 秒     13    0     eat
+  hurt                    HURT             1.00 秒     0     0     hurt
+  问候语由代码直接播放 hello。
+
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_confused, dialog_like, dialog_dislike, dialog_talk_special_01, dialog_talk_special_02
+  她的 18 条对话中，33 条指定了动画，其余 -15 条使用随机交谈动画。
+
+## 问候
+  在自己家中:
+    “欢迎来到命莲寺。若只是歇脚，尽管在这里坐到什么时候都好。”
+  作为客人来访时:
+    “在这里也能见到熟悉的面孔。寺门对所有人敞开。”
+  在宴会中:
+    “多谢邀请。既然来了，我便不会辜负这顿饭。”
+  交易按钮:
+    “我想看看寺院结缘的物品。”
+
+## 送礼反应
+
+  （未定义送礼反应）
+
+## 闲聊（4）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:byakuren/chat
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“寺院比我想象中要安静。”
+  圣白莲:
+    “安静在这里可是稀客——住在这屋檐下的妖怪们少有安分的时候。但这正是这座寺院的意义：人与妖怪学着同住一个屋檐下、同吃一桌饭，而谁都不必先伸手去拿武器。”
+      [动作] dialog_think -> think_01  1.79 秒  24 根骨骼
+      > “听起来是个很难的课题。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:byakuren/chat_scroll
+  权重 100（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  条件：已完成任务 gensokyolegacy:byakuren/devil_scroll＝“魔神卷轴”
+  玩家：“这张卷轴的力量让人不安。”
+  圣白莲:
+    “魔神卷轴本身并非邪恶，它只是一场试炼。它回应的是意志，也消耗它借给你的东西。该用的时候再用，绝不要因为能用而用。”
+      [动作] dialog_think -> think_01  1.79 秒  24 根骨骼
+      > “我会记住的。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:byakuren/chat_sutra
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：仅在自己的家中
+  玩家：“修行最重要的是什么？”
+  圣白莲:
+    “心怀慈悲，戒除妄念。无论人类还是妖怪，若能先放下成见去倾听彼此，世上便能少许多无谓的争斗。”
+      [动作] dialog_think_02 -> think_02  1.79 秒  24 根骨骼
+      > “受教了。”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:byakuren/chat_youkai
+  权重 30（1 = 默认问候，30 杂谈，100 情报，1000 特殊事件）
+  条件：无（始终可用）
+  玩家：“大家在命莲寺相处得怎么样？”
+  圣白莲:
+    “虽然每天都热闹得让人头疼，大家偶尔也会闯点小祸，但看着他们各自找到安身之处，我便觉得一切辛苦都值得了。”
+      [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+      > “能感受到你对大家的关心。”
+        （对话结束）
+
+
+## 任务（2）
+
+------------------------------------------------------------------------------
+任务 gensokyolegacy:byakuren/devil_scroll
+  一次性任务
+  条件：仅在自己的家中
+  条件：已完成任务 gensokyolegacy:byakuren/spiritual_practice＝“修行”
+  标题：
+    “魔神卷轴”
+  描述：
+    “为圣白莲带回 1 颗下界之星、9 颗恶魂之泪和 27 份烈焰粉，让她为你封制一张魔神卷轴。”
+  需求：
+    [a-materials] 交给角色：
+        - Nether Star   [minecraft:nether_star] x1
+        - Ghast Tear   [minecraft:ghast_tear] x9
+        - Blaze Powder   [minecraft:blaze_powder] x27
+  奖励：
+    - 300 经验
+    - 好感 +30（超过 300 后收益减半，上限 +20，最多 300）
+    - 战利品：gensokyolegacy:byakuren/devil_scroll
+  开始（玩家询问，角色不知道进度）:
+    > “下一步该做什么？”
+      ->
+        “仅凭功德并不能武装你。有一张以魔神之力封缄的卷轴——我可以为你制作，但封印需要一颗下界之星、九颗恶魂之泪和二十七份烈焰粉。”
+          [动作] 以下随机播放其一：
+            [动作] dialog_think -> think_01  1.79 秒  24 根骨骼
+            [动作] dialog_think_02 -> think_02  1.79 秒  24 根骨骼
+          > “魔神卷轴？还是算了。”
+            ->
+              “那么，选择权在你。卷轴是工具，不是诱惑——但只有你能决定。”
+                [动作] dialog_decline -> refuse  1.25 秒  12 根骨骼
+                > “（离开）”
+                  （对话结束）
+          > “我去收集。”
+            效果：开始任务
+            ->
+              “把它们带来。我会亲自完成封印，而这张卷轴只会回应通过试炼的人。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “我会回来的。”
+                  （对话结束）
+  跟进（任务进行中）:
+    > “我回来了。”
+      ->
+        “封印仍在等待。我要的东西，你集齐了吗？”
+          [动作] 以下随机播放其一：
+            [动作] dialog_talk_01 -> talk_01  2.08 秒  15 根骨骼
+            [动作] dialog_talk_02 -> talk_02  2.00 秒  14 根骨骼
+            [动作] dialog_talk_03 -> talk_03  2.00 秒  14 根骨骼
+            [动作] dialog_talk_04 -> talk_04  1.96 秒  15 根骨骼
+            [动作] dialog_talk_05 -> talk_03  2.00 秒  14 根骨骼
+          > “再说一遍材料。”
+            ->
+              “一颗下界之星、九颗恶魂之泪、二十七份烈焰粉。少一样都封不住。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “我继续找。”
+                  （对话结束）
+  完成（交付）:
+    > “我照你说的做了。”
+      ->
+        “你回来了。把材料放在我面前。”
+          [动作] 以下随机播放其一：
+            [动作] dialog_talk_01 -> talk_01  2.08 秒  15 根骨骼
+            [动作] dialog_talk_02 -> talk_02  2.00 秒  14 根骨骼
+            [动作] dialog_talk_03 -> talk_03  2.00 秒  14 根骨骼
+            [动作] dialog_talk_04 -> talk_04  1.96 秒  15 根骨骼
+            [动作] dialog_talk_05 -> talk_03  2.00 秒  14 根骨骼
+          > “（交出材料）”
+            效果：完成任务
+            ->
+              “封印成了……拿去吧。从今日起，卷轴会回应你的手。别让它的力量替你作答。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “我会好好使用的。”
+                  （对话结束）
+
+------------------------------------------------------------------------------
+任务 gensokyolegacy:byakuren/spiritual_practice
+  一次性任务
+  条件：仅在自己的家中
+  标题：
+    “修行”
+  描述：
+    “为圣白莲积攒功德：击杀 27 只僵尸类怪物、27 只骷髅类怪物和 27 名袭击者。伤害和平的村民或动物会使功德清零。”
+  需求：
+    [a-zombie] {"type": "gensokyolegacy:merit_kill", "count": 27, "target": {"type": "#minecraft:zombies"}, "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/zombie"}
+    [b-skeleton] {"type": "gensokyolegacy:merit_kill", "count": 27, "target": {"type": "#minecraft:skeletons"}, "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/skeleton"}
+    [c-raider] {"type": "gensokyolegacy:merit_kill", "count": 27, "target": {"type": "#minecraft:raiders"}, "text": "gensokyolegacy/byakuren/spiritual_practice/requirement/raider"}
+  奖励：
+    - 200 经验
+    - 好感 +20（超过 300 后收益减半，上限 +10，最多 300）
+  开始（玩家询问，角色不知道进度）:
+    > “要怎样才能变强？”
+      ->
+        “强大并不只在于臂力。你为保护生者而除掉的每一只怪物，都会化为功德——但功德也会因残忍而耗尽。若伤害了和平的村民或动物，一切都会失去。”
+          [动作] 以下随机播放其一：
+            [动作] dialog_think -> think_01  1.79 秒  24 根骨骼
+            [动作] dialog_think_02 -> think_02  1.79 秒  24 根骨骼
+          > “这工作量可不小。”
+            ->
+              “功德非一日可成。等你愿意开始时，再来找我。”
+                [动作] dialog_decline -> refuse  1.25 秒  12 根骨骼
+                > “（离开）”
+                  （对话结束）
+          > “我明白了。”
+            效果：开始任务
+            ->
+              “那就去吧。二十七只行尸、二十七具枯骨，还有二十七名袭击者。功德圆满后再回来。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “我这就开始。”
+                  （对话结束）
+  跟进（任务进行中）:
+    > “我回来了。”
+      ->
+        “你回来了。让我看看你的修行进展。”
+          [动作] 以下随机播放其一：
+            [动作] dialog_talk_01 -> talk_01  2.08 秒  15 根骨骼
+            [动作] dialog_talk_02 -> talk_02  2.00 秒  14 根骨骼
+            [动作] dialog_talk_03 -> talk_03  2.00 秒  14 根骨骼
+            [动作] dialog_talk_04 -> talk_04  1.96 秒  15 根骨骼
+            [动作] dialog_talk_05 -> talk_03  2.00 秒  14 根骨骼
+          > “看看我的功德。”
+            ->
+              “数目尚未圆满。不要动摇，也别对手无寸铁者出手。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “我会继续的。”
+                  （对话结束）
+  完成（交付）:
+    > “我照你说的做了。”
+      ->
+        “你的功德有所增长。让我看看。”
+          [动作] 以下随机播放其一：
+            [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+            [动作] dialog_think_02 -> think_02  1.79 秒  24 根骨骼
+          > “（让她查看你的功德）”
+            效果：完成任务
+            ->
+              “不错……每样二十七。功德已圆满。你成长了，而且不止是力量。”
+                [动作] dialog_agree -> agree  1.50 秒  12 根骨骼
+                > “谢谢你，白莲。”
+                  （对话结束）
+

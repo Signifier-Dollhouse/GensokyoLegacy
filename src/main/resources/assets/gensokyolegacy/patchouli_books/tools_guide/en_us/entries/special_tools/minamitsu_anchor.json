@@ -9,19 +9,19 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:minamitsu_anchor",
       "title": "The Anchor",
-      "text": "Minamitsu's anchor both breaks blocks and deals damage. Hold the selection key to open the mode wheel (X by default): the current mode decides what a throw does, and the hotbar icon changes with it. Only storm mode spends spiritual power."
+      "text": "Minamitsu's anchor can both break blocks and deal damage. Hold the selection key to open the mode wheel (X by default). The selected mode determines what happens when you throw the anchor, and the hotbar icon changes to match. Only Storm mode consumes spiritual power."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Destroy$()$(br)An empty left click throws the anchor: a creature takes the hit and the anchor flies back to your hand, while a block hit breaks nothing and the anchor simply returns; mining still works as usual. Left-clicking a creature swings the anchor instead of a normal attack, hurting everything within 3 blocks of it. Right click is a charge: hold it for 1–2 seconds, then release to throw an anchor that breaks blocks and damages creatures in a sphere of 3–4 blocks around the impact — the longer the charge, the wider the blast.$(br2)$(bold)Voyage$()$(br)An empty left click grabs a creature and drags it to you. Right click throws the anchor into a wall: if it hits a block it stays stuck there, pulls you over and holds you; right click to retrieve it, or sneak to let go. A throw that hits nothing pulls you from its furthest point and then returns."
+      "text": "$(bold)Destroy$()$(br)Left-click with an empty hand to throw the anchor. If it hits a creature, it deals damage and returns to your hand. If it hits a block, it simply returns without breaking anything; normal mining still works as usual. Left-clicking a creature swings the anchor instead of performing a normal attack, damaging everything within 3 blocks. Right-click and hold for 1–2 seconds to charge, then release to throw an anchor that breaks blocks and damages creatures in a 3–4-block radius around the impact. The longer you charge, the wider the blast.$(br2)$(bold)Voyage$()$(br)Left-click with an empty hand to grab a creature and drag it toward you. Right-click to throw the anchor at a wall. If it hits a block, it sticks there, pulls you toward it, and holds you in place. Right-click to retrieve it, or sneak to let go. If the anchor hits nothing, it pulls you toward the furthest point of its flight before returning."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Storm$()$(br)Left click throws one unbound anchor that deals area damage on impact, at 5 spiritual power. Right click is a charge: hold it for one second while a ring of water spirals in, then the anchor releases itself and calls down a rain of anchors on every enemy that can see you or is hunting you within 32 blocks, at 20 spiritual power.$(br2)$(bold)Storm danmaku$()$(br)A storm anchor always takes the water-anchor form: it sheds a falling danmaku every tick along its flight and bursts into a spray of danmaku when it lands."
+      "text": "$(bold)Storm$()$(br)Left-click to throw an unbound anchor that deals area damage on impact, at a cost of 5 spiritual power. Right-click and hold for one second as a ring of water spirals inward. The anchor then releases itself and calls down a rain of anchors on every enemy within 32 blocks that can see you or is hunting you. This costs 20 spiritual power.$(br2)$(bold)Storm danmaku$()$(br)A storm anchor always takes the form of a water anchor. It sheds falling danmaku every tick while in flight and bursts into a spray of danmaku when it lands."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)One at a time$()$(br)While the anchor is out or stuck, you cannot throw it again.$(br2)$(bold)Gaining power$()$(br)Killing undead restores spiritual power; a Jizo consumes experience and turns it into power in the anchor."
+      "text": "$(bold)One at a time$()$(br)You cannot throw another anchor while one is in flight or stuck in place.$(br2)$(bold)Gaining power$()$(br)Killing undead restores spiritual power. A Jizo can also consume experience and convert it into power stored in the anchor."
     }
   ]
 }

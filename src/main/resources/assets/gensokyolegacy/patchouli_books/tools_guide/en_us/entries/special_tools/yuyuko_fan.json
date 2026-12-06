@@ -9,25 +9,25 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:yuyuko_fan",
       "title": "Yuyuko's Fan",
-      "text": "Yuyuko's fan stores the spiritual power it draws from ghosts, and spends it to command ghosts or to fire butterfly danmaku."
+      "text": "Yuyuko's Fan stores the spiritual power it absorbs from ghosts and uses it to command ghosts or fire butterfly danmaku."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Summon / Refill$()$(br)Right-click to refill every summoned ghost and summon any missing kind.$(br)$(bold)Absorb All$()$(br)Right-click to absorb every summoned ghost.$(br)$(bold)Butterfly Scatter$()$(br)Right-click to spend 10 spiritual power on a butterfly fan.$(br)$(bold)Ghost Butterfly$()$(br)Right-click to spend 1000 spiritual power to send a Ghost Butterfly at the target under your crosshair."
+      "text": "$(bold)Summon / Refill$()$(br)Right-click to refill all summoned ghosts and summon any missing types.$(br)$(bold)Absorb All$()$(br)Right-click to absorb all summoned ghosts.$(br)$(bold)Butterfly Scatter$()$(br)Right-click to spend 10 spiritual power and release a fan of butterflies.$(br)$(bold)Ghost Butterfly$()$(br)Right-click to spend 1000 spiritual power and send a Ghost Butterfly toward the target under your crosshair."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The power pool$()$(br)Right-click a ghost to absorb its spiritual power; this works in every mode.$(br2)$(bold)A full fan$()$(br)When the fan is full, any extra power dissipates and the ghost is released instead.$(br2)A Jizo will trade one experience level for spiritual power stored in the fan."
+      "text": "$(bold)The power pool$()$(br)Right-click a ghost to absorb its spiritual power. This works in every mode.$(br2)$(bold)A full fan$()$(br)When the fan is full, any excess power dissipates and the ghost is released instead.$(br2)A Jizo can exchange one experience level for spiritual power stored in the fan."
     },
     {
       "type": "patchouli:text",
       "title": "Summonable Ghosts",
-      "text": "$(bold)Curios Ghost$(): Spends 10 of its power to cleanse your longest-lasting harmful effect.$(br)$(bold)Foodie Ghost$(): Above 16 hunger, turns 1 hunger into 1 saturation per second, and lets you eat twice as fast.$(br)$(bold)Lively Ghost$(): Grants Haste II and Speed II, and item cooldowns run 20% faster.$(br)$(bold)Dual Ghost$(): Needs no upkeep. When you would die, it sacrifices itself, leaving you at one heart with brief resistance, fire resistance and regeneration."
+      "text": "$(bold)Curios Ghost$(): Spends 10 power to remove your harmful effect with the longest remaining duration.$(br)$(bold)Foodie Ghost$(): When your hunger is above 16, converts 1 hunger point into 1 saturation point per second and lets you eat twice as fast.$(br)$(bold)Lively Ghost$(): Grants Haste II and Speed II, and makes item cooldowns run 20% faster.$(br)$(bold)Dual Ghost$(): Requires no upkeep. When you would die, it sacrifices itself, leaving you with one heart and briefly granting Resistance, Fire Resistance, and Regeneration."
     },
     {
       "type": "patchouli:text",
       "title": "Ghost Butterfly",
-      "text": "The Ghost Butterfly flies at its target and spends 10 power to burst into a ring of butterfly danmaku. The danmaku spread out, then contract back into the Ghost Butterfly, which resumes the hunt. With no target left, it returns to your side."
+      "text": "The Ghost Butterfly flies toward its target and spends 10 power to burst into a ring of butterfly danmaku. The danmaku spread out, then contract back into the Ghost Butterfly, which resumes its pursuit. If no target remains, it returns to your side."
     }
   ]
 }

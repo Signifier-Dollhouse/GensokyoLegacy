@@ -55,6 +55,11 @@ public class GLBrains {
 	 */
 	public static final Val<MemoryModuleType<GlobalPos>> MEM_PARTY = MEMORIES.reg("party", () -> new MemoryModuleType<>(Optional.empty()));
 	/**
+	 * Where Mystia is catering. Its presence is what puts her in {@link #PARTY_HELPER} instead of following
+	 * her schedule. Like {@link #MEM_PARTY} it carries no codec and {@code PartyHelperModule} re-asserts it.
+	 */
+	public static final Val<MemoryModuleType<GlobalPos>> MEM_HELPER = MEMORIES.reg("party_helper", () -> new MemoryModuleType<>(Optional.empty()));
+	/**
 	 * Whoever last hurt her, kept only until the scare wears off. Its presence is
 	 * what puts a plain fairy in {@link #FEAR}.
 	 */
@@ -85,6 +90,8 @@ public class GLBrains {
 	 *     100  FEAR      a plain fairy running: beats eating and talking, not a fight
 	 *     200  FEAST     being fed: beats a conversation, not a panic, not a fight
 	 *     300  TALK      a conversation: no guest is too busy to talk, but a fight ends one
+	 *     350  PARTY_HELPER  Mystia catering at somebody's party: still answers a conversation,
+	 *                    but never wanders off to visit, sleep or go home
 	 *     400  PARTY     eating at somebody's party: as TALK, and never wanders off to
 	 *                    visit, and never sleeps or goes home
 	 *     500  NAP       lying down doing nothing: gets up for a fight or a party - a
@@ -139,6 +146,11 @@ public class GLBrains {
 	 * VISITING, so she never wanders off while the party is going on; and above everything scheduled.
 	 */
 	public static final Val<Activity> PARTY = ACTIVITIES.reg("party", () -> new Activity("party"));
+	/**
+	 * Catering at somebody's party. Above {@link #PARTY}, so a hired Mystia keeps working when the
+	 * party machine would otherwise claim her; still below {@link #TALK}, so she can be talked to.
+	 */
+	public static final Val<Activity> PARTY_HELPER = ACTIVITIES.reg("party_helper", () -> new Activity("party_helper"));
 	/**
 	 * Running from whatever just hit her. Outranks eating, so a snack offered mid-panic
 	 * waits for her to stop running rather than stopping her - see the scale above.

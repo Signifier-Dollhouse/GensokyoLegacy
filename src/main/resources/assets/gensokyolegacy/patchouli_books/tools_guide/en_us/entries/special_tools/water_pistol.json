@@ -1,0 +1,15 @@
+{
+  "name": "Water Pistol",
+  "icon": "gensokyolegacy:water_pistol",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_water_pistol",
+  "sortnum": 24,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:water_pistol",
+      "title": "Water Danmaku",
+      "text": "A reusable danmaku sidearm that fires water droplets. Its tank holds 1000 mB, enough for 100 shots at 10 mB each. Right-click a water source to refill it."
+    }
+  ]
+}

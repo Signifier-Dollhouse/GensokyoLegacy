@@ -18,6 +18,18 @@
       "trade": "gensokyolegacy/reimu/chat/trade",
       "visitGreeting": "gensokyolegacy/reimu/chat/visit_greeting"
     },
+    "gensokyolegacy:hijiri_byakuren": {
+      "greeting": "gensokyolegacy/byakuren/chat/greeting",
+      "partyGreeting": "gensokyolegacy/byakuren/chat/party_greeting",
+      "trade": "gensokyolegacy/byakuren/chat/trade",
+      "visitGreeting": "gensokyolegacy/byakuren/chat/visit_greeting"
+    },
+    "gensokyolegacy:houjuu_nue": {
+      "greeting": "gensokyolegacy/nue/chat/greeting",
+      "partyGreeting": "gensokyolegacy/nue/chat/party_greeting",
+      "trade": "gensokyolegacy/nue/chat/trade",
+      "visitGreeting": "gensokyolegacy/nue/chat/visit_greeting"
+    },
     "gensokyolegacy:ibuki_suika": {
       "greeting": "gensokyolegacy/suika/chat/greeting",
       "partyGreeting": "gensokyolegacy/suika/chat/party_greeting",
@@ -54,6 +66,12 @@
       "trade": "gensokyolegacy/minamitsu/chat/trade",
       "visitGreeting": "gensokyolegacy/minamitsu/chat/visit_greeting"
     },
+    "gensokyolegacy:mystia_lorelei": {
+      "greeting": "gensokyolegacy/mystia/chat/greeting",
+      "partyGreeting": "gensokyolegacy/mystia/chat/party_greeting",
+      "trade": "gensokyolegacy/mystia/chat/trade",
+      "visitGreeting": "gensokyolegacy/mystia/chat/visit_greeting"
+    },
     "gensokyolegacy:nazrin": {
       "greeting": "gensokyolegacy/nazrin/chat/greeting",
       "partyGreeting": "gensokyolegacy/nazrin/chat/party_greeting",
@@ -64,7 +82,7 @@
       "greeting": "gensokyolegacy/yuyuko/chat/greeting",
       "partyGreeting": "gensokyolegacy/yuyuko/chat/party_greeting",
       "trade": "",
-      "visitGreeting": ""
+      "visitGreeting": "gensokyolegacy/yuyuko/chat/visit_greeting"
     }
   }
 }

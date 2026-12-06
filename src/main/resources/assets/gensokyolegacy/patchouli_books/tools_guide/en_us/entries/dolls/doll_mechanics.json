@@ -7,11 +7,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Your dolls$(br2)A doll has 20 health and is bound to you. You can have up to 8 dolls active at once. They follow you, fight with the equipment in their loadouts when ordered, and can heal their own allies while holding a talisman — but attacks and other orders still have to come from you."
+      "text": "Your dolls$(br2)Each doll has 20 health and is bound to you. You can have up to 8 dolls active at once. They follow you and, when ordered, fight using the equipment in their loadouts. A doll holding a talisman can also heal its allies, but you must give the orders for attacks and other actions."
     },
     {
       "type": "patchouli:text",
-      "text": "They won't be lost$(br2)If you log out or die, your active dolls are safely put away and restored with you later."
+      "text": "They won't be lost$(br2)If you log out or die, your active dolls are safely put away and restored when you return."
     }
   ]
 }

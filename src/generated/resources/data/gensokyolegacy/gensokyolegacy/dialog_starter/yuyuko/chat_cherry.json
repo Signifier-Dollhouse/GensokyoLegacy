@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:saigyouji_yuyuko",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_02"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/yuyuko/chat_cherry/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/yuyuko/chat_cherry/dialog/yuyuko/chat_cherry/talk"
+  },
+  "text": "gensokyolegacy/yuyuko/chat_cherry/starter/start",
+  "weight": 30
+}

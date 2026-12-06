@@ -5,8 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
- * The open scroll model worn on the player's back. The devil mode reuses the superhuman art until it
- * gets its own.
+ * The open scroll model worn on the player's back. The enabled scroll uses the superhuman art.
  */
 public class DevilScrollLayerModel extends GeoModel<DevilScrollAnimatable> {
 

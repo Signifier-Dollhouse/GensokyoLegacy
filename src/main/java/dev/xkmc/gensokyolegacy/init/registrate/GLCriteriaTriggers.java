@@ -1,6 +1,9 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
 import dev.xkmc.gensokyolegacy.content.trigger.FeedCharacterTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.JoonLotteryTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.PartyAppealTrigger;
+import dev.xkmc.gensokyolegacy.content.trigger.PartyStartTrigger;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.init.reg.simple.SR;
 import dev.xkmc.l2core.init.reg.simple.Val;
@@ -26,6 +29,9 @@ public class GLCriteriaTriggers {
 	public static final Val<PlayerTrigger> GRAVESTONE_SUMMON = CT.reg("gravestone_summon", PlayerTrigger::new);
 	public static final Val<PlayerTrigger> BIND_GHOST = CT.reg("bind_ghost", PlayerTrigger::new);
 	public static final Val<PlayerTrigger> JIZO_RESTORE = CT.reg("jizo_restore", PlayerTrigger::new);
+	public static final Val<PartyStartTrigger> PARTY_START = CT.reg("party_start", PartyStartTrigger::new);
+	public static final Val<PartyAppealTrigger> PARTY_APPEAL = CT.reg("party_appeal", PartyAppealTrigger::new);
+	public static final Val<JoonLotteryTrigger> JOON_LOTTERY_WIN = CT.reg("joon_lottery_win", JoonLotteryTrigger::new);
 
 	public static void register() {
 

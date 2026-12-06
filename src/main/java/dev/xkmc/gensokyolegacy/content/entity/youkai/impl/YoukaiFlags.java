@@ -29,5 +29,20 @@ public enum YoukaiFlags {
 	/**
 	 * Standing at a trade menu. Synced because the shop loop is a client-side state.
 	 */
-	TRADING
+	TRADING,
+    /**
+	 * Mystia is working at her grill. Synced because the work clip is a client-side state.
+	 */
+	HELPING,
+	/**
+	 * Mystia is on hired party duty, from the walk in to the walk out. Synced because the renderer
+	 * keeps her work outfit on for the whole job, and the client cannot read the brain's
+	 * {@code PARTY_HELPER} activity.
+	 */
+	CATERING,
+	/**
+	 * Mystia is at her own grill during her daily work activity. Synced because the work clip and
+	 * the work outfit are client-side decisions.
+	 */
+	WORKING
 }

@@ -11,7 +11,6 @@ import dev.xkmc.gensokyolegacy.content.dimension.GLDimensionGen;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNodeEvaluatorRegistry;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
-import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
@@ -31,6 +30,7 @@ import dev.xkmc.gensokyolegacy.init.data.biome.biomes.*;
 import dev.xkmc.gensokyolegacy.init.data.loot.GLGLMProvider;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftBoxLootGen;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftLootGen;
+import dev.xkmc.gensokyolegacy.init.data.loot.JoonLotteryLootGen;
 import dev.xkmc.gensokyolegacy.init.data.rpg.*;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureLootGen;
@@ -40,6 +40,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.*;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.mixin.ItemAccessor;
 import dev.xkmc.l2core.compat.patchouli.PatchouliHelper;
+import dev.xkmc.l2core.init.L2TagGen;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate;
 import dev.xkmc.l2core.init.reg.simple.Reg;
 import dev.xkmc.l2damagetracker.contents.attack.AttackEventHandler;
@@ -75,7 +76,7 @@ public class GensokyoLegacy {
 	public static final String MODID = "gensokyolegacy";
 	public static final Reg REG = new Reg(MODID);
 	public static final L2Registrate REGISTRATE = new L2Registrate(MODID);
-	public static final PacketHandler HANDLER = GLPackets.create(5);
+	public static final PacketHandler HANDLER = GLPackets.create(7);
 
 	public GensokyoLegacy() {
 
@@ -143,7 +144,6 @@ public class GensokyoLegacy {
 			YuyukoFanSelectionListener.register();
 			InteriorWandSelectionListener.register();
 			AnchorSelectionListener.register();
-			DevilScrollSelectionListener.register();
 			CooldownRates.register(new LivelySource());
 
 			DispenserBlock.registerProjectileBehavior(GLItems.FROZEN_FROG_COLD.get());
@@ -167,6 +167,7 @@ public class GensokyoLegacy {
 		REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, GLTagGen::onBlockTagGen);
 		REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, GLTagGen::onItemTagGen);
 		REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, GLTagGen::onEntityTagGen);
+		REGISTRATE.addDataGenerator(L2TagGen.EFF_TAGS, GLTagGen::onEffectTagGen);
 		REGISTRATE.addDataGenerator(GLBiomeGen.BIOME_TAG, GLBiomeGen::genBiomeTag);
 		REGISTRATE.addDataGenerator(GLStructureTagGen.STRUCTURE_TAG, GLStructureTagGen::genStructureTag);
 		REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, GLDataMapGen::dataMapGen);
@@ -174,6 +175,7 @@ public class GensokyoLegacy {
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GLStructureLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GiftLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.LOOT, GiftBoxLootGen::genLoot);
+		REGISTRATE.addDataGenerator(ProviderType.LOOT, JoonLotteryLootGen::genLoot);
 		REGISTRATE.addDataGenerator(ProviderType.ADVANCEMENT, GLAdvGen::genAdv);
 		REGISTRATE.addDataGenerator(ProviderType.LANG, GLLang::genLang);
 		var init = REGISTRATE.getDataGenInitializer();
@@ -184,6 +186,7 @@ public class GensokyoLegacy {
 		GLBiomeGen.init(init);
 		GLBiomeModifierGen.init(init);
 		GLStructureGen.init(init);
+		TradeSpeechGen.init(REGISTRATE);
 		new GLDamageTypes(REGISTRATE).generate();
 
 		var gen = event.getGenerator();
@@ -204,8 +207,11 @@ public class GensokyoLegacy {
 		var minamitsu = new MinamitsuQDGen();
 		var nazrin = new NazrinQDGen();
 		var nitori = new NitoriQDGen();
+		var mystia = new MystiaQDGen();
+		var byakuren = new ByakurenQDGen();
+		var nue = new NueQDGen();
 		QuestDialogData.build(REGISTRATE, reimu, marisa, morichika, alice, sakuya, suika, cirno, yuyuko,
-				minamitsu, nazrin, nitori, new GiftQDGen());
+				minamitsu, nazrin, nitori, mystia, byakuren, nue, new GiftQDGen());
 
 		ReportBlocksInStructure.report();
 	}

@@ -9,15 +9,15 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:doll_lance",
       "title": "The Lance Charge",
-      "text": "The Doll Lance is the only weapon that arms a doll for melee — a doll cannot hold a sword. On the attack order the doll flies at its target at twice its usual speed, then flies back to the player."
+      "text": "The Doll Lance is the only weapon that allows a doll to fight in melee; dolls cannot wield swords. When given the attack order, a doll flies toward its target at twice its normal speed, then returns to the player."
     },
     {
       "type": "patchouli:text",
-      "text": "Special cases$(br2)When a doll holds nothing that can attack and has at least one hand free, it slaps instead, and the slap is the doll's own 1 damage.$(br2)Danmaku outranks the lance$(br2)A doll holding any danmaku item keeps shooting and never charges."
+      "text": "Special cases$(br2)If a doll has no weapon and at least one free hand, it slaps its target instead. The slap deals 1 damage.$(br2)Danmaku takes priority$(br2)A doll holding any danmaku item will keep firing instead of charging with the lance."
     },
     {
       "type": "patchouli:text",
-      "text": "Charge limits$(br2)A charge only starts from within 16 blocks of its target and never carries the doll more than 20 blocks from where it began — past that it turns back, and a target that keeps pulling away is simply dropped. An attack order no doll could reach is refused outright."
+      "text": "Charge limits$(br2)A charge can begin only when the target is within 16 blocks, and the doll will never travel more than 20 blocks from its starting point. Beyond that distance, it turns back; if the target keeps moving away, the doll abandons the attack. An attack order is rejected if no doll can reach the target."
     }
   ]
 }

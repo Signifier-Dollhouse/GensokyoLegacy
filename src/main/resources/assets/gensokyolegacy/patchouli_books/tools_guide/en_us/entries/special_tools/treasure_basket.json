@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:treasure_basket",
       "title": "Lost and Found",
-      "text": "It keeps dropped items within its range from vanishing.$(br2)By default a basket reaches seven chunks in every direction — a square fifteen chunks across — and a basket cannot be placed inside another's area. Where two areas meet at the edges, the nearer basket takes the item."
+      "text": "The basket prevents dropped items within its range from disappearing.$(br2)By default, it reaches 7 chunks in every direction, covering a square 15 chunks across. A basket cannot be placed inside another basket's area. Where two areas meet at their edges, the nearer basket claims the item."
     },
     {
       "type": "patchouli:text",
-      "text": "Right-click the basket to open it; it holds a large chest's worth of slots, and breaking the basket spills everything on the ground.$(br2)Around a basket, dropped items age faster, so a lost stack is caught sooner instead of waiting out its full lifetime; items that never expire are left alone.$(br2)Wear $(l:special_tools/strange_glasses)Strange Glasses$(/l), or hold a basket in either hand, to see its range."
+      "text": "Right-click the basket to open it. It has as many slots as a large chest, and breaking it drops everything inside onto the ground.$(br2)Dropped items age faster near a basket, allowing it to catch them sooner instead of waiting for their full lifetime to expire. Items that never expire are unaffected.$(br2)Wear $(l:special_tools/strange_glasses)Strange Glasses$(/l), or hold a basket in either hand, to see its range."
     }
   ]
 }

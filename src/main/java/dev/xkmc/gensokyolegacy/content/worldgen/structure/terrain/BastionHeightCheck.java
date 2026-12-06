@@ -17,20 +17,24 @@ import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Bastion rule: the anchor piece (the gate) sits on the terrain and may not deviate more than the tolerance;
  * under every other rigid piece the terrain must stay below {@code ground + tolerance}: the piece may float
- * any distance above it, but may not be buried deeper than the tolerance. {@link #afterPlace} fills the gap.
+ * any distance above it, but may not be buried deeper than the tolerance. {@link #afterPlace} fills the gap and
+ * clears terrain above every piece whose top lies below {@code ground + minClearance}, up to that plane.
  */
-public record BastionHeightCheck(ResourceLocation anchor, int tolerance, BlockState fill) implements TerrainPredicate {
+public record BastionHeightCheck(ResourceLocation anchor, int tolerance, int minClearance,
+								 BlockState fill) implements TerrainPredicate {
 
 	public static final ResourceLocation ID = GensokyoLegacy.loc("bastion_height");
 
 	public static final MapCodec<BastionHeightCheck> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			ResourceLocation.CODEC.fieldOf("anchor").forGetter(BastionHeightCheck::anchor),
 			Codec.intRange(1, 128).optionalFieldOf("height_tolerance", 4).forGetter(BastionHeightCheck::tolerance),
+			Codec.intRange(0, 128).optionalFieldOf("min_clearance", 0).forGetter(BastionHeightCheck::minClearance),
 			BlockState.CODEC.optionalFieldOf("fill", Blocks.DIRT.defaultBlockState()).forGetter(BastionHeightCheck::fill)
 	).apply(i, BastionHeightCheck::new));
 
@@ -126,6 +130,77 @@ public record BastionHeightCheck(ResourceLocation anchor, int tolerance, BlockSt
 	}
 
 	/**
+	 * Clears terrain above a piece whose box top lies below the anchor's {@code ground + minClearance}, up to that
+	 * clearance plane. A template's saved air clears terrain inside its own box, so only terrain above the top can
+	 * cover it; the fit bounds burial at piece centres only, not at the edges. Scanning stops at the first position
+	 * inside another piece, so the cut never removes structure blocks. Each piece tests only the boxes that overlap
+	 * its xz footprint and reach into the clearance band, not all pieces per block.
+	 */
+	private void clearAbove(WorldGenLevel level, BoundingBox chunk, PiecesContainer pieces, int groundY) {
+		if (minClearance <= 0) {
+			return;
+		}
+		int clearTop = Math.min(chunk.maxY(), groundY + minClearance);
+		List<StructurePiece> all = pieces.pieces();
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (StructurePiece p : all) {
+			if (!(p instanceof PoolElementStructurePiece pool)) {
+				continue;
+			}
+			BoundingBox b = pool.getBoundingBox();
+			int from = b.maxY() + 1;
+			if (from > clearTop) {
+				continue;
+			}
+			int x0 = Math.max(b.minX(), chunk.minX()), x1 = Math.min(b.maxX(), chunk.maxX());
+			int z0 = Math.max(b.minZ(), chunk.minZ()), z1 = Math.min(b.maxZ(), chunk.maxZ());
+			List<BoundingBox> blockers = blockersOf(pool, all, x0, z0, x1, z1, from, clearTop);
+			for (int x = x0; x <= x1; x++) {
+				for (int z = z0; z <= z1; z++) {
+					for (int y = from; y <= clearTop; y++) {
+						cursor.set(x, y, z);
+						if (isInsideAny(blockers, cursor)) {
+							break;
+						}
+						if (!level.isEmptyBlock(cursor)) {
+							level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Boxes of the other pieces that share the xz region and reach into {@code [from, clearTop]}; a box outside
+	 * either range can never contain a cleared position.
+	 */
+	private static List<BoundingBox> blockersOf(StructurePiece self, List<StructurePiece> all,
+												int x0, int z0, int x1, int z1, int from, int clearTop) {
+		List<BoundingBox> ans = new ArrayList<>();
+		for (StructurePiece other : all) {
+			if (other == self) {
+				continue;
+			}
+			BoundingBox o = other.getBoundingBox();
+			if (o.maxY() < from || o.minY() > clearTop || !o.intersects(x0, z0, x1, z1)) {
+				continue;
+			}
+			ans.add(o);
+		}
+		return ans;
+	}
+
+	private static boolean isInsideAny(List<BoundingBox> boxes, BlockPos pos) {
+		for (BoundingBox box : boxes) {
+			if (box.isInside(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Vanilla-mansion fill: from the anchor group's bottom layer down to the first non-air block, air only.
 	 * The scan is bounded only by the build height, because a piece may float any distance.
 	 */
@@ -142,6 +217,7 @@ public record BastionHeightCheck(ResourceLocation anchor, int tolerance, BlockSt
 		if (groundY == Integer.MIN_VALUE) {
 			return;
 		}
+		clearAbove(level, chunk, pieces, groundY);
 		int top = groundY - 1;
 		int minBuild = level.getMinBuildHeight();
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

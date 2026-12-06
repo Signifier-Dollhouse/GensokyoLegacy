@@ -39,6 +39,7 @@ public class GLStructureTagGen {
 	public static final TagKey<Structure> MORICHIKA_SHOP_STRUCTURE = structureTag("morichika_shop");
 	public static final TagKey<Structure> ALICE_HOUSE_STRUCTURE = structureTag("alice_house");
 	public static final TagKey<Structure> MYOUREN_TEMPLE_STRUCTURE = structureTag("myouren_temple");
+	public static final TagKey<Structure> MYSTIA_HOUSE_STRUCTURE = structureTag("mystia_house");
 
 	/**
 	 * Every character home at once, so a lookup answers "which of them is closest" (what the catch-all flower in
@@ -59,6 +60,8 @@ public class GLStructureTagGen {
 	public static final TagKey<Block> ALICE_FIX = blockTag("structure_fix/alice_house/would_fix");
 	public static final TagKey<Block> MYOUREN_PRIMARY = blockTag("structure_fix/myouren_temple/primary");
 	public static final TagKey<Block> MYOUREN_FIX = blockTag("structure_fix/myouren_temple/would_fix");
+	public static final TagKey<Block> MYSTIA_PRIMARY = blockTag("structure_fix/mystia_house/primary");
+	public static final TagKey<Block> MYSTIA_FIX = blockTag("structure_fix/mystia_house/would_fix");
 
 	public static TagKey<Structure> structureTag(String name) {
 		return TagKey.create(Registries.STRUCTURE, GensokyoLegacy.loc(name));
@@ -75,13 +78,15 @@ public class GLStructureTagGen {
 		pvd.addTag(MORICHIKA_SHOP_STRUCTURE).add(structureKey(GLStructureGen.MORICHIKA_SHOP));
 		pvd.addTag(ALICE_HOUSE_STRUCTURE).add(structureKey(GLStructureGen.ALICE_HOUSE));
 		pvd.addTag(MYOUREN_TEMPLE_STRUCTURE).add(structureKey(GLStructureGen.MYOUREN_TEMPLE));
+		pvd.addTag(MYSTIA_HOUSE_STRUCTURE).add(structureKey(GLStructureGen.MYSTIA_HOUSE));
 		pvd.addTag(CHARACTER_HOMES)
 				.addTag(CIRNO_NEST_STRUCTURE)
 				.addTag(HAKUREI_SHRINE_STRUCTURE)
 				.addTag(MARISA_HOUSE_STRUCTURE)
 				.addTag(MORICHIKA_SHOP_STRUCTURE)
 				.addTag(ALICE_HOUSE_STRUCTURE)
-				.addTag(MYOUREN_TEMPLE_STRUCTURE);
+				.addTag(MYOUREN_TEMPLE_STRUCTURE)
+				.addTag(MYSTIA_HOUSE_STRUCTURE);
 	}
 
 	private static ResourceKey<Structure> structureKey(ResourceLocation id) {
@@ -162,6 +167,39 @@ public class GLStructureTagGen {
 		pvd.addTag(REIMU_FIX).addOptional(GensokyoLegacy.loc("spruce_large_table"));
 		pvd.addTag(REIMU_FIX).addOptional(GensokyoLegacy.loc("spruce_large_chair"));
 		pvd.addTag(REIMU_FIX).addOptional(GensokyoLegacy.loc("dark_oak_large_table"));
+
+		// Mystia's house in the sakura forest (root 12x9x11, path 4x3x4, food cart 11x7x7): spruce-plank
+		// wall shell, gray-tile roof, tatami floor, and the cart's stall timber
+		pvd.addTag(MYSTIA_PRIMARY).add(
+				Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG,
+				Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG,
+				Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS,
+				Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_STAIRS,
+				Blocks.SPRUCE_FENCE, Blocks.OAK_TRAPDOOR,
+				Blocks.STONE_SLAB, Blocks.COBBLESTONE_SLAB,
+				Blocks.DIORITE, Blocks.ANDESITE
+		);
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("spruce_plank_wall"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("gray_tiles"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("gray_tiles_slab"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("gray_tiles_stairs"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("tatami_block"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("paper_window_pane"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("oak_sliding_door"));
+		pvd.addTag(MYSTIA_PRIMARY).addOptional(GensokyoLegacy.loc("blue_long_noren"));
+		pvd.addTag(MYSTIA_FIX).add(
+				Blocks.FURNACE, Blocks.SMOKER, Blocks.LANTERN, Blocks.COMPOSTER,
+				Blocks.DECORATED_POT, Blocks.POTTED_DEAD_BUSH,
+				Blocks.CHEST, Blocks.SOUL_CAMPFIRE, Blocks.WHITE_SHULKER_BOX, Blocks.SEA_PICKLE,
+				Blocks.WHITE_WALL_BANNER, Blocks.OAK_WALL_SIGN
+		);
+		pvd.addTag(MYSTIA_FIX).add(
+				GLFurniture.CRATE.get(), GLFurniture.DRAWER_CABINET.get(), GLFurniture.TEA_TABLE.get(),
+				GLFurniture.BOOK_SHELF.get(), GLFurniture.CARTON_WHITE.get(),
+				GLFurniture.LETTERED_RED_LANTERN.get(), GLBlocks.PLATE.get(), GLBlocks.GRILL.get()
+		);
+		pvd.addTag(MYSTIA_FIX).addOptional(GensokyoLegacy.loc("spruce_large_table"));
+		pvd.addTag(MYSTIA_FIX).addOptional(GensokyoLegacy.loc("cyan_cushion"));
 
 		// Kourindou (Morichika's shop) in the magical forest (33x18x33): shop shell + goods
 		pvd.addTag(MORICHIKA_PRIMARY).add(

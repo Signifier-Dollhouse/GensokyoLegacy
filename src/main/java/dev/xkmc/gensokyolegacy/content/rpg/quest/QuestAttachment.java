@@ -65,6 +65,13 @@ public class QuestAttachment extends PlayerCapabilityTemplate<QuestAttachment> {
 			for (var req : quest.requirements().entrySet()) {
 				var prog = e.getValue().progress;
 				var key = req.getKey();
+				if (req.getValue().reset(trigger)) {
+					if (prog.getOrDefault(key, 0) > 0) {
+						prog.put(key, 0);
+						updated = true;
+					}
+					continue;
+				}
 				if (prog.getOrDefault(key, 0) >= req.getValue().getMaxProgress())
 					continue;
 				int add = req.getValue().rawMatch(trigger);

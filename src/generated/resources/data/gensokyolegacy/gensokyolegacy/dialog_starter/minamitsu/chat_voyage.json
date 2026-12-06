@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:murasa_minamitsu",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_02"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/minamitsu/chat_voyage/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/minamitsu/chat_voyage/dialog/minamitsu/chat_voyage/talk"
+  },
+  "text": "gensokyolegacy/minamitsu/chat_voyage/starter/start",
+  "weight": 30
+}

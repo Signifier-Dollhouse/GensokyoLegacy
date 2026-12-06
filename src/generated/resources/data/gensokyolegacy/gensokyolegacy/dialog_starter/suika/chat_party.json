@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:ibuki_suika",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_agree"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/suika/chat_party/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/suika/chat_party/dialog/suika/chat_party/talk"
+  },
+  "text": "gensokyolegacy/suika/chat_party/starter/start",
+  "weight": 30
+}

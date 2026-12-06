@@ -1,0 +1,168 @@
+{
+	"-slash": true,
+	"gensokyolegacy": {
+		"byakuren": {
+			"chat": {
+				"greeting": "欢迎来到命莲寺。若只是歇脚，尽管在这里坐到什么时候都好。",
+				"visit_greeting": "在这里也能见到熟悉的面孔。寺门对所有人敞开。",
+				"party_greeting": "多谢邀请。既然来了，我便不会辜负这顿饭。",
+				"trade": "我想看看寺院结缘的物品。",
+				"starter": {
+					"start": "寺院比我想象中要安静。"
+				},
+				"dialog": {
+					"byakuren": {
+						"chat": {
+							"hi": "安静在这里可是稀客——住在这屋檐下的妖怪们少有安分的时候。但这正是这座寺院的意义：人与妖怪学着同住一个屋檐下、同吃一桌饭，而谁都不必先伸手去拿武器。"
+						}
+					}
+				},
+				"option": {
+					"hi/end": "听起来是个很难的课题。"
+				}
+			},
+			"chat_scroll": {
+				"starter": {
+					"start": "这张卷轴的力量让人不安。"
+				},
+				"dialog": {
+					"byakuren": {
+						"chat_scroll": {
+							"talk": "魔神卷轴本身并非邪恶，它只是一场试炼。它回应的是意志，也消耗它借给你的东西。该用的时候再用，绝不要因为能用而用。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "我会记住的。"
+				}
+			},
+			"chat_sutra": {
+				"starter": {
+					"start": "修行最重要的是什么？"
+				},
+				"dialog": {
+					"byakuren": {
+						"chat_sutra": {
+							"talk": "心怀慈悲，戒除妄念。无论人类还是妖怪，若能先放下成见去倾听彼此，世上便能少许多无谓的争斗。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "受教了。"
+				}
+			},
+			"chat_youkai": {
+				"starter": {
+					"start": "大家在命莲寺相处得怎么样？"
+				},
+				"dialog": {
+					"byakuren": {
+						"chat_youkai": {
+							"talk": "虽然每天都热闹得让人头疼，大家偶尔也会闯点小祸，但看着他们各自找到安身之处，我便觉得一切辛苦都值得了。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "能感受到你对大家的关心。"
+				}
+			},
+			"spiritual_practice": {
+				"quest": {
+					"title": "修行",
+					"desc": "为圣白莲积攒功德：击杀 27 只僵尸类怪物、27 只骷髅类怪物和 27 名袭击者。伤害和平的村民或动物会使功德清零。"
+				},
+				"requirement": {
+					"zombie": "僵尸类怪物",
+					"skeleton": "骷髅类怪物",
+					"raider": "袭击者"
+				},
+				"option": {
+					"start": "要怎样才能变强？",
+					"start/reject": "这工作量可不小。",
+					"start/reject/end": "（离开）",
+					"start/accept": "我明白了。",
+					"start/accept/end": "我这就开始。",
+					"follow_up": "我回来了。",
+					"follow_up/end": "看看我的功德。",
+					"follow_up/end/end": "我会继续的。",
+					"complete": "我照你说的做了。",
+					"complete/handover": "（让她查看你的功德）",
+					"complete/handover/end": "谢谢你，白莲。"
+				},
+				"dialog": {
+					"byakuren": {
+						"spiritual_practice": {
+							"start": {
+								"dialog_1": "强大并不只在于臂力。你为保护生者而除掉的每一只怪物，都会化为功德——但功德也会因残忍而耗尽。若伤害了和平的村民或动物，一切都会失去。",
+								"accept": {
+									"dialog_1": "那就去吧。二十七只行尸、二十七具枯骨，还有二十七名袭击者。功德圆满后再回来。"
+								},
+								"reject": {
+									"dialog_1": "功德非一日可成。等你愿意开始时，再来找我。"
+								}
+							},
+							"follow_up": {
+								"dialog_1": "你回来了。让我看看你的修行进展。",
+								"end": {
+									"dialog_1": "数目尚未圆满。不要动摇，也别对手无寸铁者出手。"
+								}
+							},
+							"complete": {
+								"dialog_1": "你的功德有所增长。让我看看。",
+								"handover": {
+									"dialog_1": "不错……每样二十七。功德已圆满。你成长了，而且不止是力量。"
+								}
+							}
+						}
+					}
+				}
+			},
+			"devil_scroll": {
+				"quest": {
+					"title": "魔神卷轴",
+					"desc": "为圣白莲带回 1 颗下界之星、9 颗恶魂之泪和 27 份烈焰粉，让她为你封制一张魔神卷轴。"
+				},
+				"option": {
+					"start": "下一步该做什么？",
+					"start/reject": "魔神卷轴？还是算了。",
+					"start/reject/end": "（离开）",
+					"start/accept": "我去收集。",
+					"start/accept/end": "我会回来的。",
+					"follow_up": "我回来了。",
+					"follow_up/end": "再说一遍材料。",
+					"follow_up/end/end": "我继续找。",
+					"complete": "我照你说的做了。",
+					"complete/handover": "（交出材料）",
+					"complete/handover/end": "我会好好使用的。"
+				},
+				"dialog": {
+					"byakuren": {
+						"devil_scroll": {
+							"start": {
+								"dialog_1": "仅凭功德并不能武装你。有一张以魔神之力封缄的卷轴——我可以为你制作，但封印需要一颗下界之星、九颗恶魂之泪和二十七份烈焰粉。",
+								"accept": {
+									"dialog_1": "把它们带来。我会亲自完成封印，而这张卷轴只会回应通过试炼的人。"
+								},
+								"reject": {
+									"dialog_1": "那么，选择权在你。卷轴是工具，不是诱惑——但只有你能决定。"
+								}
+							},
+							"follow_up": {
+								"dialog_1": "封印仍在等待。我要的东西，你集齐了吗？",
+								"end": {
+									"dialog_1": "一颗下界之星、九颗恶魂之泪、二十七份烈焰粉。少一样都封不住。"
+								}
+							},
+							"complete": {
+								"dialog_1": "你回来了。把材料放在我面前。",
+								"handover": {
+									"dialog_1": "封印成了……拿去吧。从今日起，卷轴会回应你的手。别让它的力量替你作答。"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

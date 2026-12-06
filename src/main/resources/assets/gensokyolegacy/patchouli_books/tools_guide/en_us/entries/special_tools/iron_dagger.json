@@ -8,11 +8,11 @@
     {
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:iron_dagger",
-      "text": "Right-click to throw one iron dagger down your view. It strikes what is in the way for 6 damage and then comes back to you — the dagger leaves your stack for the throw, not out of your life."
+      "text": "Right-click to throw an iron dagger in the direction you are looking. It deals 6 damage to the first thing it hits, then returns to you. The dagger is temporarily removed from your stack while thrown, but you do not lose it."
     },
     {
       "type": "patchouli:text",
-      "text": "Each throw spends one dagger, and it is back in your hand a second later. The $(bold)Dagger Glove$() is the same blade with more ways to throw it.$(br2)A thrown dagger returns to your inventory, or drops at your feet when you have no room for it, as soon as it hits a block, hits a creature, or has flown its full two seconds. The throw itself never costs you the dagger."
+      "text": "Each throw uses one dagger, which returns to your hand a second later. The $(bold)Dagger Glove$() uses the same blade but offers more ways to throw it.$(br2)A thrown dagger returns to your inventory as soon as it hits a block or creature, or after flying for two seconds. If your inventory is full, it drops at your feet instead. Throwing it never consumes the dagger."
     }
   ]
 }

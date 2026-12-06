@@ -40,6 +40,21 @@
       "cooldown": 1000,
       "favor": 4
     },
+    "gensokyolegacy:grilled_lamprey": {
+      "type": "FOOD",
+      "cooldown": 1000,
+      "favor": 5
+    },
+    "gensokyolegacy:grilled_mushroom": {
+      "type": "FOOD",
+      "cooldown": 1000,
+      "favor": 3
+    },
+    "gensokyolegacy:grilled_squid": {
+      "type": "FOOD",
+      "cooldown": 1000,
+      "favor": 4
+    },
     "gensokyolegacy:kappa_bento": {
       "type": "FOOD",
       "cooldown": 1000,

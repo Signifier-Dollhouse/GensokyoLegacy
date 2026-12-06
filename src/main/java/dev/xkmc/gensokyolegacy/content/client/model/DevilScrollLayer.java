@@ -3,7 +3,6 @@ package dev.xkmc.gensokyolegacy.content.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
-import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollMode;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -15,15 +14,13 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 
 /**
- * Draws the open scroll on a player holding a superhuman scroll in the main hand, or a devil scroll in
- * either hand. The passive scroll and the superhuman offhand scroll stay closed in the hand instead;
- * the hands the open scroll covers are empty item models.
+ * Draws the open scroll on a player holding an enabled scroll in either hand. The passive scroll
+ * stays closed in the hand instead; the hands the open scroll covers are empty item models.
  *
  * @see "doc/design/item/devils_scroll.md"
  */
@@ -41,8 +38,7 @@ public class DevilScrollLayer<T extends LivingEntity, M extends EntityModel<T>> 
 	public void render(PoseStack pose, MultiBufferSource buffer, int light, T entity, float limbSwing,
 					   float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
 					   float headPitch) {
-		DevilScrollMode mode = layerMode(entity);
-		if (mode == null) return;
+		if (!layerActive(entity)) return;
 		if (entity.isInvisible() && !Minecraft.getInstance().shouldEntityAppearGlowing(entity)) return;
 		// baked first: this is what hands the bones to the animation processor
 		BakedGeoModel baked = model.getBakedModel(model.getModelResource(animatable));
@@ -55,7 +51,7 @@ public class DevilScrollLayer<T extends LivingEntity, M extends EntityModel<T>> 
 		// own z = 0 plane pushed out to the back like the wings' z = 4 rig
 		pose.translate(0, 0, 4 / 16D);
 		pose.mulPose(Axis.ZN.rotationDegrees(180));
-		ResourceLocation texture = texture(mode);
+		ResourceLocation texture = GensokyoLegacy.loc("textures/geo/devils_scroll_superhuman.png");
 		RenderType renderType = getRenderType(animatable, texture, buffer, partialTick);
 		this.actuallyRender(pose, animatable, baked, renderType, buffer, buffer.getBuffer(renderType),
 				false, partialTick, light, LivingEntityRenderer.getOverlayCoords(entity, 0), 0xFFFFFFFF);
@@ -63,27 +59,15 @@ public class DevilScrollLayer<T extends LivingEntity, M extends EntityModel<T>> 
 	}
 
 	/**
-	 * Superhuman only shows from the main hand; the devil's open scroll answers either hand.
+	 * The enabled open scroll answers either hand: the off hand still fires the distant lasers.
 	 */
-	@Nullable
-	private static DevilScrollMode layerMode(LivingEntity entity) {
+	private static boolean layerActive(LivingEntity entity) {
 		ItemStack main = entity.getMainHandItem();
-		if (main.getItem() instanceof DevilScrollItem) {
-			DevilScrollMode mode = DevilScrollItem.getMode(main);
-			if (mode == DevilScrollMode.SUPERHUMAN || mode == DevilScrollMode.DEVIL) return mode;
+		if (main.getItem() instanceof DevilScrollItem && DevilScrollItem.isActive(main)) {
+			return true;
 		}
 		ItemStack off = entity.getOffhandItem();
-		if (off.getItem() instanceof DevilScrollItem && DevilScrollItem.getMode(off) == DevilScrollMode.DEVIL) {
-			return DevilScrollMode.DEVIL;
-		}
-		return null;
-	}
-
-	/**
-	 * Devil mode reuses the superhuman open scroll until it gets art of its own.
-	 */
-	private static ResourceLocation texture(DevilScrollMode mode) {
-		return GensokyoLegacy.loc("textures/geo/devils_scroll_superhuman.png");
+		return off.getItem() instanceof DevilScrollItem && DevilScrollItem.isActive(off);
 	}
 
 	@Override

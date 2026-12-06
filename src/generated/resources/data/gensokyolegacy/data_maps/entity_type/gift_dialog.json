@@ -70,6 +70,12 @@
       "returnTable": "gensokyolegacy:gift_return/murasa_minamitsu",
       "threshold": 10
     },
+    "gensokyolegacy:mystia_lorelei": {
+      "dislike": "gensokyolegacy:mystia/gift/dislike",
+      "like": "gensokyolegacy:mystia/gift/like",
+      "neutral": "gensokyolegacy:mystia/gift/neutral",
+      "threshold": 0
+    },
     "gensokyolegacy:nazrin": {
       "dislike": "gensokyolegacy:nazrin/gift/dislike",
       "like": "gensokyolegacy:nazrin/gift/like",

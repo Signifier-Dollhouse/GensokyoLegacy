@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * @see "doc/design/structure/gift.md"
  */
 public record GiftDialogData(Holder<Dialog> like, Holder<Dialog> neutral, Holder<Dialog> dislike,
-							 int threshold, ResourceLocation returnTable) {
+							 int threshold, @Nullable ResourceLocation returnTable) {
 
 	@Nullable
 	public static GiftDialogData of(EntityType<?> key) {

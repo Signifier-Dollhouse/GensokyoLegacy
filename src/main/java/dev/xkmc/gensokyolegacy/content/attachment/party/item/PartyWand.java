@@ -93,7 +93,7 @@ public class PartyWand extends Item implements IDebugOverlayWand {
 				.map(PartyPlanner.Candidate::type)
 				.toList());
 		return new PartyWandData(table, area.tables(), area.seats(), area.food(),
-				plan.capacity(), plan.appeal(), guests);
+				plan.capacity(), plan.appeal(), guests, area.grillComponent().size());
 	}
 
 	/**
@@ -195,8 +195,8 @@ public class PartyWand extends Item implements IDebugOverlayWand {
 		var bound = data.bound();
 		lines.add(GLLang.ItemDebug.PARTY_WAND_PARTY.get(bound.getX(), bound.getY(), bound.getZ())
 				.withStyle(ChatFormatting.GOLD));
-		lines.add(GLLang.ItemDebug.PARTY_WAND_COUNTS.get(data.tables().size(), data.seats().size(), data.foods().size())
-				.withStyle(ChatFormatting.GRAY));
+		lines.add(GLLang.ItemDebug.PARTY_WAND_COUNTS.get(data.tables().size(), data.seats().size(),
+				data.foods().size(), data.grills()).withStyle(ChatFormatting.GRAY));
 		lines.add(GLLang.ItemDebug.PARTY_WAND_TOTALS.get(data.hunger(), data.appeal())
 				.withStyle(ChatFormatting.GRAY));
 		if (data.empty()) {

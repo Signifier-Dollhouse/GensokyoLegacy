@@ -109,7 +109,8 @@ public final class GLLang {
 		TAB("Active Quests"),
 		CHARACTER("For %s", 1),
 		ITEM_SUBMIT_PASS("All criteria are met", 0, ChatFormatting.GREEN),
-		ITEM_SUBMIT_FAIL("Some criteria are not met or used overlapped items");
+		ITEM_SUBMIT_FAIL("Some criteria are not met or used overlapped items"),
+		NEED_COINS("You need %s coins", 1, ChatFormatting.RED);
 
 		private final String def;
 		private final int argn;
@@ -283,7 +284,9 @@ public final class GLLang {
 		INFO_SERVED("Served %s of %s hunger", 2),
 		INFO_APPEAL("Appeal served: %s", 1),
 		INFO_GUESTS("Guests present: %s", 1),
-		LETTER_HINT("Right-click a table to send it out");
+		LETTER_HINT("Right-click a table to send it out"),
+		AID_NO_GRILL("Mystia was hired, but three grills are not set out near this party"),
+		AID_DONE("Mystia has finished helping at the party");
 
 		private final String def;
 		private final int argn;
@@ -330,6 +333,22 @@ public final class GLLang {
 		FILTER_TRADE("Buy"),
 		FILTER_BUYING("Sell"),
 		FILTER_PROCESSING("Processing"),
+		BUBBLE_TRADE_1("This one's rare. I wouldn't sell it to just anyone!"),
+		BUBBLE_TRADE_2("Thanks for your patronage!"),
+		BUBBLE_TRADE_3("Wow, you're getting a bargain! Want to look at anything else?"),
+		BUBBLE_BUYING_1("These are nice goods. Bring me some more next time!"),
+		BUBBLE_BUYING_2("Have you got any more of what you brought last time?"),
+		BUBBLE_BUYING_3("I can't go any higher. That's my best price!"),
+		BUBBLE_PROCESSING_1("Bring the materials and I can make it for you."),
+		BUBBLE_PROCESSING_2("Pretty good quality, right? Give it a try!"),
+		BUBBLE_PROCESSING_3("You can count on my craftsmanship."),
+		BUBBLE_MONEY_1("There's not much I can do if you don't have enough money."),
+		BUBBLE_MONEY_2("I don't sell on credit."),
+		BUBBLE_MONEY_3("How about treating me to a meal next time to make up for it?"),
+		BUBBLE_MONEY_4("I'm not running a charity!"),
+		BUBBLE_MATERIALS_1("I can't conjure up the missing materials out of thin air."),
+		BUBBLE_MATERIALS_2("You clearly haven't brought enough."),
+		BUBBLE_MATERIALS_3("The quality is good, but don't forget about quantity!"),
 		OPTION("Trade");
 
 		private final String def;
@@ -515,7 +534,7 @@ public final class GLLang {
 		PARTY_WAND_TOTAL_HUNGER("hunger total: %s", 1),
 		PARTY_WAND_ATTRACTION("attraction: %s", 1),
 		PARTY_WAND_PARTY("Party simulated at (%s, %s, %s)", 3),
-		PARTY_WAND_COUNTS("tables: %s   seats: %s   food: %s", 3),
+		PARTY_WAND_COUNTS("tables: %s   seats: %s   food: %s   grills: %s", 4),
 		PARTY_WAND_TOTALS("hunger: %s   appeal: %s", 2),
 		PARTY_WAND_NOBODY("Nobody would come"),
 		PARTY_WAND_GUEST("  %s", 1),
@@ -1165,6 +1184,53 @@ public final class GLLang {
 		}
 	}
 
+	// ========== Grill ==========
+	public enum Grill implements LangEntry {
+		PRICE("Price: ¥%s for %s", 2),
+		NOT_ENOUGH("Not enough coins", 0, ChatFormatting.RED),
+		SHORT_STOCK("Not enough stock", 0, ChatFormatting.RED);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Grill(String def) {
+			this(def, 0);
+		}
+
+		Grill(String def, int argn) {
+			this(def, argn, null);
+		}
+
+		Grill(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".grill." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	// ========== Doll ==========
 
 	/**
@@ -1457,13 +1523,13 @@ public final class GLLang {
 	}
 
 	public enum ItemDevilScroll implements LangEntry {
-		MODE("Mode: %s", 1, ChatFormatting.GRAY),
-		MODE_PASSIVE("Passive"),
-		MODE_SUPERHUMAN("Superhuman"),
-		MODE_DEVIL("Devil"),
-		DESC_PASSIVE("Only the attributes of the hand holding it apply.", 0, ChatFormatting.GRAY),
-		DESC_SUPERHUMAN("Main hand: unstoppable melee, a permanent leap, and a dashing strike.", 0, ChatFormatting.GRAY),
-		DESC_DEVIL("Either hand: every hit calls four orange lasers.", 0, ChatFormatting.GRAY);
+		STATE("State: %s", 1, ChatFormatting.GRAY),
+		STATE_PASSIVE("Passive"),
+		STATE_ENABLED("Enabled"),
+		DESC_PASSIVE("Right-click to enable. The attributes of the holding hand always apply.", 0, ChatFormatting.GRAY),
+		DESC_ENABLED("Superhuman melee; hits from over 6 blocks call four orange lasers. Drains 1 spiritual power per tick.", 0, ChatFormatting.GRAY),
+		LOCKED("The scroll is sealed — finish Byakuren's trial before it will answer you.", 0, ChatFormatting.RED),
+		NO_POWER("The scroll has no spiritual power", 0, ChatFormatting.RED);
 
 		private final String def;
 		private final int argn;
@@ -1773,7 +1839,7 @@ public final class GLLang {
 				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
-				ItemDevilScroll.values(),
+				ItemDevilScroll.values(), Grill.values(),
 				Jizo.values(), Gravestone.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());

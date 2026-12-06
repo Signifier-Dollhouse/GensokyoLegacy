@@ -33,7 +33,7 @@ public class NitoriQDGen extends QuestDialogData {
 				"A human? You startled me. I'm Nitori Kawashiro — kappa engineer, the best in Gensokyo.",
 				"Oh, it's you. I'm just showing Rinnosuke my newest gadget — don't touch it, it's delicate.",
 				"I brought cucumbers. What? Kappa love them. Try one.",
-				"Kappa-made gadgets, guaranteed to work. Probably.");
+				"Show me your kappa gadgets.");
 		chats();
 		trades();
 	}
@@ -42,12 +42,26 @@ public class NitoriQDGen extends QuestDialogData {
 		prefix("nitori/visit_morichika_shop");
 		chat("nitori/visit_morichika_shop_greet", GLEntities.KAWASHIRO_NITORI.get(),
 				List.of(visitingAt(GLStructureGen.MORICHIKA_SHOP)),
-				starterText("greet", "Rinnosuke, this one is a masterpiece, I tell you!"),
+				starterText("greet", "Showing Rinnosuke another new invention?"),
 				dialog("greet", "See this? A water-powered lamp. No fire, no fuel — just a stream and a clever little wheel. ...You want one? It's not for sale. Yet.", TALKS,
 						option("greet/why", "Why not?",
 								dialog("greet/why_ans", "Because it keeps exploding. Give me a week and a bigger bucket.", TALKS,
-										option("greet/end", "I'll come back then.")))),
+										option("greet/end", "I'll check back then.")))),
 				CHAT_DEFAULT);
+
+		prefix("nitori/chat_cucumber");
+		chat("nitori/chat_cucumber", GLEntities.KAWASHIRO_NITORI.get(), List.of(),
+				starterText("start", "Do kappa really love cucumbers that much?"),
+				dialog("talk", "Of course! Crisp, refreshing, and packed with water — one bite after a long day of tinkering and the ideas start flowing again. If you ever have spare cucumbers, I'll gladly take them off your hands!", AGREE_ANIMS,
+						option("talk/end", "Good to know.")),
+				CHAT_MISC);
+
+		prefix("nitori/chat_tech");
+		chat("nitori/chat_tech", GLEntities.KAWASHIRO_NITORI.get(), List.of(homeBound()),
+				starterText("start", "Did you build all these contraptions yourself?"),
+				dialog("talk", "Every last one is a marvel of kappa engineering! From optical camouflage to hydro-powered turbines, there's nothing we can't build — provided it doesn't start belching black smoke during testing.", THINK_ANIMS,
+						option("talk/end", "That doesn't sound entirely reassuring...")),
+				CHAT_MISC);
 	}
 
 	private void trades() {
