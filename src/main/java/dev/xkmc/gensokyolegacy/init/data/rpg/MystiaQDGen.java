@@ -46,37 +46,37 @@ public class MystiaQDGen extends QuestDialogData {
 	private void chats() {
 		prefix("mystia/chat");
 		defaultDialog(GLEntities.MYSTIA_LORELEI.get(),
-				"Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets.",
-				"Back for more? The grill is still warm.",
-				"A party? I could use a night off from the stand... if the food is good.",
-				"Let's see what you've got at your stand.");
+				"Welcome! What can I do for you?",
+				"I'm learning about everyone's food preferences so I can keep all my customers happy~",
+				"Leave it to me! I've been through much tougher trials than this!",
+				"Let's see what's on the menu.");
 
 		prefix("mystia/chat_lamprey");
 		chat("mystia/chat_lamprey", GLEntities.MYSTIA_LORELEI.get(), List.of(),
 				starterText("start", "Why is grilled lamprey so popular at night?"),
-				dialog("talk", "Lamprey works wonders for night blindness! Though honestly, most folks just follow the charcoal smoke and my singing — after walking dark roads all night, who wouldn't want somewhere warm and bright to rest?", List.of(YoukaiAnim.TALK_01.trigger()),
-						option("talk/end", "That does sound pretty tempting.")),
+				dialog("talk", "Lamprey is great for night blindness! Most people just follow the smell of charcoal smoke and the sound of my singing. After wandering along dark roads all night, who wouldn't want a warm, brightly lit place to rest?", List.of(YoukaiAnim.TALK_01.trigger()),
+						option("talk/end", "That does sound tempting.")),
 				CHAT_MISC);
 
 		prefix("mystia/chat_night");
 		chat("mystia/chat_night", GLEntities.MYSTIA_LORELEI.get(), List.of(homeBound()),
 				starterText("start", "Isn't it dangerous running a food stand after dark?"),
-				dialog("talk", "I'm a night sparrow — the dark is my stage! As long as my lanterns are lit and I'm singing, even the rowdiest monsters outside think twice before bothering my stall.", AGREE_ANIMS,
-						option("talk/end", "Spoken like a true night sparrow.")),
+				dialog("talk", "I'm a youkai too, you know! The night is my territory. Even with monsters roaming around outside, I can take care of my own stall just fine.", AGREE_ANIMS,
+						option("talk/end", "That's impressive.")),
 				CHAT_MISC);
 
 		prefix("mystia/chat_singing");
 		chat("mystia/chat_singing", GLEntities.MYSTIA_LORELEI.get(), List.of(),
-				starterText("start", "Does your singing have any special effect?"),
-				dialog("talk", "Hehe, my songs can lift your spirits or make you lose your way completely — it all depends on my mood. Don't worry, for regulars I stick to the cheerful tunes!", List.of(YoukaiAnim.TALK_02.trigger()),
-						option("talk/end", "Better make sure I stay a regular, then.")),
+				starterText("start", "Does your singing have any special magic?"),
+				dialog("talk", "Hehe! My songs can lift your spirits or lead you hopelessly astray. It all depends on my mood! But don't worry, I only sing cheerful tunes for my regulars!", List.of(YoukaiAnim.TALK_02.trigger()),
+						option("talk/end", "Then I'd better be a good regular.")),
 				CHAT_MISC);
 
 		prefix("mystia/chat_ingredients");
 		chat("mystia/chat_ingredients", GLEntities.MYSTIA_LORELEI.get(), List.of(),
 				starterText("start", "Where do you usually get your ingredients?"),
-				dialog("talk", "Lampreys from the streams, mushrooms and wild herbs deep in the woods — though the nights have gotten rough lately. If you've got spare meat or fish, I'll always pay good coin for it.", THINK_ANIMS,
-						option("talk/end", "I'll keep an eye out.")),
+				dialog("talk", "Usually, I go fishing in streams or forage deep in the forest. But ever since the incident, the undead roaming the wilderness have been getting more and more restless. If you have any spare ingredients, I'd be happy to pay a good price for them.", THINK_ANIMS,
+						option("talk/end", "I'll take a look.")),
 				CHAT_MISC);
 	}
 
@@ -117,7 +117,7 @@ public class MystiaQDGen extends QuestDialogData {
 		quest("mystia/party_aid", new Quest(GLEntities.MYSTIA_LORELEI.get(),
 				List.of(),
 				questTitle("Party Aid"),
-				questDesc("Hire Mystia to bring a spread and work the grills at your next party."),
+				questDesc("Hire Mystia to prepare a feast and tend the grills at your next party."),
 				Optional.of(new QuestRecurrence(200)),
 				new TreeMap<>(Map.of("a-aid",
 						new PartyAidRequirement(reqText("aid", "Let Mystia help at your next party")))),
@@ -128,36 +128,36 @@ public class MystiaQDGen extends QuestDialogData {
 	private SimpleDialogOption start() {
 		return option("start", "Hire Mystia for the next party (16 coins)",
 				dialog("start/dialog_1",
-						"You want me to cater? Set out three grills near the table, and I'll bring a full spread — beef, mutton, pork, potatoes, fish, and a few things only I know how to grill. Sixteen coins, and the food is free for your guests to take.",
+						"You want me to cater your party? Just set up three grills near the table, and I'll bring the ingredients. I'll grill anything I know how to make, all for just sixteen coins! And your guests can help themselves to the food.",
 						THINK_ANIMS,
-						option("start/reject", "Not right now.",
+						option("start/reject", "I see. I was just asking.",
 								dialog("start/reject/dialog_1",
-										"Suit yourself. The lampreys aren't going anywhere.",
+										"No worries! Come find me whenever you're ready to place an order.",
 										List.of(), option("start/reject/end", "(Leave)"))),
 						new SimpleDialogOption(
 								List.of(new HasCoinsCondition(PartyAid.COST)),
-								optionText("start/accept", "Here's 16 coins."),
+								optionText("start/accept", "Here's the deposit."),
 								List.of(new StartQuestPaidAction(PartyAid.COST)),
 								Optional.of(dialog("start/accept/dialog_1",
-										"Pleasure doing business! Three grills by the table, and I'll be there when the party starts. Don't leave me with nowhere to work.",
+										"Sounds like a deal! Just set up three grills near the table, and I'll be there when the party starts. I won't be able to come if there's nowhere for me to cook!",
 										AGREE_ANIMS, option("start/accept/end", "(Leave)")))),
 						new SimpleDialogOption(
 								List.of(new HasCoinsCondition(PartyAid.COST, true)),
-								optionText("start/accept/poor", "I don't have enough cash on me right now, maybe next time."),
+								optionText("start/accept/poor", "I don't have enough money on me right now. Maybe next time."),
 								List.of(), Optional.empty())));
 	}
 
 	private SimpleDialogOption followUp() {
 		return option("follow", "About the party...",
 				dialog("follow/dialog_1",
-						"Have you set out three grills near the table? I need somewhere to work. I'll find them when the party starts.",
+						"Have you set up the three grills near the table yet? I'll head over when the party starts.",
 						THINK_ANIMS, option("follow/end", "(Leave)")));
 	}
 
 	private SimpleDialogOption complete() {
-		return option("complete", "The party's over.",
+		return option("complete", "The party went well.",
 				dialog("complete/dialog_1",
-						"That was a good spread, wasn't it? Come back when you need me again.",
+						"My cooking's pretty good, huh? Come find me again whenever you need me!",
 						AGREE_ANIMS, option("complete/end", "(Leave)", new CompleteQuestAction())));
 	}
 
