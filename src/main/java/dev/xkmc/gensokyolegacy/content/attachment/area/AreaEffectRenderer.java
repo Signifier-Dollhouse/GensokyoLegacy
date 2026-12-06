@@ -2,9 +2,12 @@ package dev.xkmc.gensokyolegacy.content.attachment.area;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
+import dev.xkmc.gensokyolegacy.content.item.character.StrangeGlassesItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -26,6 +29,20 @@ import java.util.Map;
 public class AreaEffectRenderer {
 
 	private static final float TILE = 16F;
+	private static final float[] OWNER_COLOUR = {1f, 1f, 1f, 1f};
+
+	/**
+	 * Boxes each area effect's owner block while the viewer wears strange glasses.
+	 */
+	public static void renderOwnerHighlight(PoseStack pose, Vec3 camera) {
+		Player viewer = Minecraft.getInstance().player;
+		if (viewer == null || !StrangeGlassesItem.isWearing(viewer)) return;
+		List<BlockPos> owners = new ArrayList<>();
+		for (AreaEffectEntry entry : ClientAreaEffectTracker.getTracked()) {
+			owners.add(entry.ownerPos);
+		}
+		StructureOutlineRenderer.renderPosSet(pose, camera, owners, OWNER_COLOUR);
+	}
 
 	public static void onRenderLevel(Level level, RenderLevelStageEvent event) {
 		Frustum frustum = event.getFrustum();

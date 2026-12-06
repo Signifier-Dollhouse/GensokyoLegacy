@@ -16,7 +16,10 @@ import java.util.List;
 
 /**
  * Strange glasses: worn in the head armor slot (right-click to equip).
- * While worn, sealing-pot borders render and every entity glows white (client side only).
+ * While worn, area effect borders and owner blocks render, every entity glows white, and the
+ * hovered character shows reputation and party appeal (client side only).
+ *
+ * @see "doc/design/item/strange_glasses.md"
  */
 public class StrangeGlassesItem extends Item {
 
