@@ -175,6 +175,8 @@ public class GLItems {
 
 	public static final ItemEntry<DollLanceItem> DOLL_LANCE;
 
+	public static final ItemEntry<ZunTrumpetItem> ZUN_TRUMPET;
+
 	public static final ItemEntry<MiniShieldItem> MINI_SHIELD;
 
 	public static final ItemEntry<StarDanmakuItem> STAR;
@@ -734,6 +736,24 @@ public class GLItems {
 								.end().guiLight(BlockModel.GuiLight.FRONT);
 					})
 					.lang("Doll Lance").tab(TAB.key())
+					.register();
+
+			// The trumpet is another hand-authored Blockbench model with real elements, so the same split: the
+			// model in the hand, the 16x16 icon in the gui.
+			ZUN_TRUMPET = reg.item("zun_trumpet", p -> new ZunTrumpetItem(p.stacksTo(1)))
+					.model((ctx, pvd) -> {
+						var base = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
+						var guiModel = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(base)
+								.perspective(ItemDisplayContext.GUI, guiModel)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
+					.lang("Zun Trumpet").tab(TAB.key())
 					.register();
 
 			// The mini shield is a Blockbench model too, and the same split: the modelled shield in the hand, the
