@@ -1,0 +1,18 @@
+{
+  "base": {
+    "parent": "gensokyolegacy:custom/border_umbrella",
+    "textures": {
+      "0": "gensokyolegacy:item/border_umbrella/border_umbrella_model_open_upgraded"
+    }
+  },
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/border_umbrella/border_umbrella_upgraded_open"
+      }
+    }
+  }
+}

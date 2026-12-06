@@ -58,30 +58,30 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
 
 ## GREETINGS
   at her own home:
-    "Grilled lamprey! Fresh off the grill — well, as fresh as lamprey gets."
+    "Welcome! What can I do for you?"
   while visiting:
-    "Back for more? The grill is still warm."
+    "I'm learning about everyone's food preferences so I can keep all my customers happy~"
   as a party guest:
-    "A party? I could use a night off from the stand... if the food is good."
+    "Leave it to me! I've been through much tougher trials than this!"
   trade button:
-    "Let's see what you've got at your stand."
+    "Let's see what's on the menu."
 
 ## GIFTS
 
   likes it (factor above the category's neutral): gensokyolegacy:mystia/gift/like
-    "Whoa, this is good stuff! Gives me ideas for tonight's menu — thanks!"
+    "I never expected to be on the receiving end of a gift! This makes me so happy. Thank you~"
       [anim] dialog_like -> agree  1.50s  10 bones
-      > "(Leave)"
+      > "Glad you like it."
         (dialog ends)
   takes it at face value (any other accepted gift): gensokyolegacy:mystia/gift/neutral
-    "For me? Hehe, don't mind if I do!"
+    "This is for me? And I don't have to pay? You're so kind~"
       [anim] dialog_agree -> agree  1.50s  10 bones
-      > "(Leave)"
+      > "It's a gift."
         (dialog ends)
   turns it down (favor <= 0): gensokyolegacy:mystia/gift/dislike
-    "I can't grill this and I can't sing to it. Better keep it yourself."
+    "Hmm... It's nice, but it's not really my kind of thing."
       [anim] dialog_dislike -> refuse  1.25s  10 bones
-      > "(Leave)"
+      > "All right."
         (dialog ends)
 
 ## CHATS (4)
@@ -92,9 +92,9 @@ chat gensokyolegacy:mystia/chat_ingredients
   gate: none (always available)
   player: "Where do you usually get your ingredients?"
   Mystia Lorelei:
-    "Lampreys from the streams, mushrooms and wild herbs deep in the woods — though the nights have gotten rough lately. If you've got spare meat or fish, I'll always pay good coin for it."
+    "Usually, I go fishing in streams or forage deep in the forest. But ever since the incident, the undead roaming the wilderness have been getting more and more restless. If you have any spare ingredients, I'd be happy to pay a good price for them."
       [anim] dialog_think -> think_01  1.67s  11 bones
-      > "I'll keep an eye out."
+      > "I'll take a look."
         (dialog ends)
 
 ------------------------------------------------------------------------------
@@ -103,9 +103,9 @@ chat gensokyolegacy:mystia/chat_lamprey
   gate: none (always available)
   player: "Why is grilled lamprey so popular at night?"
   Mystia Lorelei:
-    "Lamprey works wonders for night blindness! Though honestly, most folks just follow the charcoal smoke and my singing — after walking dark roads all night, who wouldn't want somewhere warm and bright to rest?"
+    "Lamprey is great for night blindness! Most people just follow the smell of charcoal smoke and the sound of my singing. After wandering along dark roads all night, who wouldn't want a warm, brightly lit place to rest?"
       [anim] dialog_talk_01 -> talk_01  1.88s  15 bones
-      > "That does sound pretty tempting."
+      > "That does sound tempting."
         (dialog ends)
 
 ------------------------------------------------------------------------------
@@ -114,20 +114,20 @@ chat gensokyolegacy:mystia/chat_night
   gate: only at her own home
   player: "Isn't it dangerous running a food stand after dark?"
   Mystia Lorelei:
-    "I'm a night sparrow — the dark is my stage! As long as my lanterns are lit and I'm singing, even the rowdiest monsters outside think twice before bothering my stall."
+    "I'm a youkai too, you know! The night is my territory. Even with monsters roaming around outside, I can take care of my own stall just fine."
       [anim] dialog_agree -> agree  1.50s  10 bones
-      > "Spoken like a true night sparrow."
+      > "That's impressive."
         (dialog ends)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:mystia/chat_singing
   weight 30   (1 = default greeting, 30 misc, 100 info, 1000 special)
   gate: none (always available)
-  player: "Does your singing have any special effect?"
+  player: "Does your singing have any special magic?"
   Mystia Lorelei:
-    "Hehe, my songs can lift your spirits or make you lose your way completely — it all depends on my mood. Don't worry, for regulars I stick to the cheerful tunes!"
+    "Hehe! My songs can lift your spirits or lead you hopelessly astray. It all depends on my mood! But don't worry, I only sing cheerful tunes for my regulars!"
       [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
-      > "Better make sure I stay a regular, then."
+      > "Then I'd better be a good regular."
         (dialog ends)
 
 
@@ -140,7 +140,7 @@ quest gensokyolegacy:mystia/party_aid
   title:
     "Party Aid"
   description:
-    "Hire Mystia to bring a spread and work the grills at your next party."
+    "Hire Mystia to prepare a feast and tend the grills at your next party."
   requirements:
     [a-aid] {"type": "gensokyolegacy:party_aid", "text": "gensokyolegacy/mystia/party_aid/requirement/aid"}
   rewards:
@@ -149,35 +149,35 @@ quest gensokyolegacy:mystia/party_aid
   START (player asks, no progress known):
     > "Hire Mystia for the next party (16 coins)"
       ->
-        "You want me to cater? Set out three grills near the table, and I'll bring a full spread — beef, mutton, pork, potatoes, fish, and a few things only I know how to grill. Sixteen coins, and the food is free for your guests to take."
+        "You want me to cater your party? Just set up three grills near the table, and I'll bring the ingredients. I'll grill anything I know how to make, all for just sixteen coins! And your guests can help themselves to the food."
           [anim] dialog_think -> think_01  1.67s  11 bones
-          > "Not right now."
+          > "I see. I was just asking."
             ->
-              "Suit yourself. The lampreys aren't going anywhere."
+              "No worries! Come find me whenever you're ready to place an order."
                 > "(Leave)"
                   (dialog ends)
-          > "Here's 16 coins."
+          > "Here's the deposit."
             gate: {"type": "gensokyolegacy:has_coins", "coins": 16}
             action: {"type": "gensokyolegacy:start_quest_paid", "coins": 16}
             ->
-              "Pleasure doing business! Three grills by the table, and I'll be there when the party starts. Don't leave me with nowhere to work."
+              "Sounds like a deal! Just set up three grills near the table, and I'll be there when the party starts. I won't be able to come if there's nowhere for me to cook!"
                 [anim] dialog_agree -> agree  1.50s  10 bones
                 > "(Leave)"
                   (dialog ends)
-          > "I don't have enough cash on me right now, maybe next time."
+          > "I don't have enough money on me right now. Maybe next time."
             gate: {"type": "gensokyolegacy:has_coins", "coins": 16, "invert": true}
             (dialog ends)
   FOLLOW-UP (quest in progress):
     > "About the party..."
       ->
-        "Have you set out three grills near the table? I need somewhere to work. I'll find them when the party starts."
+        "Have you set up the three grills near the table yet? I'll head over when the party starts."
           [anim] dialog_think -> think_01  1.67s  11 bones
           > "(Leave)"
             (dialog ends)
   COMPLETE (handover):
-    > "The party's over."
+    > "The party went well."
       ->
-        "That was a good spread, wasn't it? Come back when you need me again."
+        "My cooking's pretty good, huh? Come find me again whenever you need me!"
           [anim] dialog_agree -> agree  1.50s  10 bones
           > "(Leave)"
             action: completes the quest

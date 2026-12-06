@@ -50,6 +50,7 @@ import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.item.tool.*;
 import dev.xkmc.gensokyolegacy.content.item.treasure.TreasureTower;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
+import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaModel;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaMode;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaSlots;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaTravelData;
@@ -618,23 +619,7 @@ public class GLItems {
 					.register();
 
 			BORDER_UMBRELLA = reg.item("border_umbrella", BorderUmbrellaItem::new)
-					.model((ctx, pvd) -> {
-						var base = pvd.handheld(ctx, pvd.modLoc("item/border_umbrella/" + ctx.getName()));
-						base.override().predicate(GensokyoLegacy.loc("umbrella_open"), 1)
-								.model(pvd.withExistingParent("item/" + ctx.getName() + "_open", "item/handheld").
-										texture("layer0", pvd.modLoc("item/border_umbrella/" + ctx.getName() + "_open")))
-								.end();
-						// icon variants for the wheel display stacks (cf. glove_display): vanilla reverses the
-						// override list at bake time, so emit ascending values; plain stacks keep value 0
-						var modes = BorderUmbrellaMode.values();
-						for (int i = 0; i < modes.length; i++) {
-							base.override()
-									.predicate(GensokyoLegacy.loc("umbrella_display"), i + 1)
-									.model(pvd.withExistingParent("item/umbrella_icon_" + modes[i].iconName(), "item/generated")
-											.texture("layer0", pvd.modLoc("item/border_umbrella/border_umbrella_icon_" + modes[i].iconName())))
-									.end();
-						}
-					})
+					.model(BorderUmbrellaModel::model)
 					.lang("Border Umbrella").tab(TAB.key(), BorderUmbrellaItem::fillCreativeModeTab)
 					.tag(L2ISTagGen.SELECTABLE)
 					.register();

@@ -1,10 +1,30 @@
 {
-  "parent": "minecraft:item/handheld",
+  "base": {
+    "parent": "gensokyolegacy:custom/border_umbrella",
+    "textures": {
+      "0": "gensokyolegacy:item/border_umbrella/border_umbrella_model_closed"
+    }
+  },
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
   "overrides": [
     {
       "model": "gensokyolegacy:item/border_umbrella_open",
       "predicate": {
         "gensokyolegacy:umbrella_open": 1.0
+      }
+    },
+    {
+      "model": "gensokyolegacy:item/border_umbrella_upgraded",
+      "predicate": {
+        "gensokyolegacy:umbrella_upgraded": 1.0
+      }
+    },
+    {
+      "model": "gensokyolegacy:item/border_umbrella_upgraded_open",
+      "predicate": {
+        "gensokyolegacy:umbrella_open": 1.0,
+        "gensokyolegacy:umbrella_upgraded": 1.0
       }
     },
     {
@@ -32,7 +52,12 @@
       }
     }
   ],
-  "textures": {
-    "layer0": "gensokyolegacy:item/border_umbrella/border_umbrella"
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/border_umbrella/border_umbrella"
+      }
+    }
   }
 }

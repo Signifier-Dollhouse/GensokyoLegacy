@@ -38,4 +38,16 @@ public class DebugCharacterTooltip {
 		return false;
 	}
 
+	/**
+	 * Reputation and party appeal only, as shown by the strange glasses.
+	 */
+	public static boolean addBrief(Player player, List<Component> lines, long gameTime) {
+		if (Minecraft.getInstance().hitResult instanceof EntityHitResult ehit
+				&& ehit.getEntity() instanceof YoukaiEntity youkai) {
+			CharacterInfoClientManager.briefTooltip(lines, gameTime, youkai);
+			return true;
+		}
+		return false;
+	}
+
 }

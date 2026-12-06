@@ -1,3 +1,11 @@
+1.0.8.4
+- mystia, her house, and fishing rod. You can hire her to help catering at party
+- strange glasses can see reputation to character and owner block of area effect now
+- fix myouren temple sometimes have the yard buried a bit
+- add devil's scroll and related quests
+- general optimization of patchouli and dialog
+- border umbrella model and arm pose
+
 1.0.8.3
 - fix sealing pot / treasure basket crash
 - nitori, wrench, water pistol
@@ -26,14 +34,6 @@
 - fix trade stock limit not working
 - tweak portal gap and chat bubble rendering
 - trade gui overhaul: add filter buttons
-
-1.0.7.4
-- Fix server connection
-
-1.0.7.3
-- Fix gap portal crash
-- Fix some food might be left untouched in party
-- Fix biomes being too small and structures taking too long to locate
 - Fix animation transition
 
 1.0.7.2

@@ -88,6 +88,7 @@ public class GLClientEventHandlers {
 			PartyAreaRenderer.renderOutline(event.getPoseStack(), event.getCamera().getPosition());
 			StructureMirrorOutlineRenderer.render(event.getPoseStack(), event.getCamera().getPosition());
 			InteriorWandOutlineRenderer.render(event.getPoseStack(), event.getCamera().getPosition());
+			AreaEffectRenderer.renderOwnerHighlight(event.getPoseStack(), event.getCamera().getPosition());
 		}
 		// no tick handler: the renderer holds no state of its own, it reads the held
 		// wand's component every frame

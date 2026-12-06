@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.item.umbrella;
 
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.util.CreativeModeTabModifier;
+import dev.xkmc.gensokyolegacy.content.client.render.UmbrellaArmPose;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderSlot;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaMode;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaSlots;
@@ -23,13 +24,20 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class BorderUmbrellaItem extends Item {
 
 	public BorderUmbrellaItem(Properties props) {
 		super(props.stacksTo(1));
+	}
+
+	@Override
+	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+		consumer.accept(UmbrellaArmPose.INSTANCE);
 	}
 
 	public static BorderSlot getSelectedSlotData(ItemStack stack) {
@@ -53,6 +61,14 @@ public class BorderUmbrellaItem extends Item {
 	public static float displayPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
 		if (!GLItems.ICON.has(stack)) return 0;
 		return GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD).ordinal() + 1;
+	}
+
+	/**
+	 * Model-override value for {@code gensokyolegacy:umbrella_upgraded}: 1 once the umbrella has
+	 * both unlockable modes, which selects the upgraded skins.
+	 */
+	public static float upgradedPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
+		return GLItems.UMBRELLA_UNLOCK.getOrDefault(stack, BorderUmbrellaUnlock.DEFAULT).fullyUnlocked() ? 1 : 0;
 	}
 
 	/**
@@ -147,11 +163,15 @@ public class BorderUmbrellaItem extends Item {
 		super.releaseUsing(stack, level, entity, timeLeft);
 	}
 
-	public static float isOpen(ItemStack stack, Level level, LivingEntity user, int index) {
+	public static boolean isOpen(ItemStack stack) {
 		// icon display stacks always resolve through umbrella_display, never the open model:
 		// display takes priority over the open flag by construction, not by override order
-		if (GLItems.ICON.has(stack)) return 0;
-		return GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD) == BorderUmbrellaMode.RECORD ? 0 : 1;
+		if (GLItems.ICON.has(stack)) return false;
+		return GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD) != BorderUmbrellaMode.RECORD;
+	}
+
+	public static float isOpen(ItemStack stack, Level level, LivingEntity user, int index) {
+		return isOpen(stack) ? 1 : 0;
 	}
 
 }
