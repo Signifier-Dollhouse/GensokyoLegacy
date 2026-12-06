@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/enter_alice_house",
+  "parent": "gensokyolegacy:main/obtain_doll_glove",
   "criteria": {
     "0": {
       "conditions": {

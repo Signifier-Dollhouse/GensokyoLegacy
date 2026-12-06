@@ -177,17 +177,17 @@ public class GLAdvGen {
 						CriterionBuilder.one(new PlayerTrigger.TriggerInstance(GLCriteriaTriggers.SUWAKO_WEAR.id(), ContextAwarePredicate.ANY)),
 						"Suwako Hat", "Give a frog a straw hat")
 				.type(FrameType.TASK, false, false, true);
-		// Entry.create() parents to the builder it is called on, so both hang off alchemy
-		// itself - chaining them off one another would bury the broom under the sealing pot.
+		// Entry.create() parents to the builder it is called on: the sealing pot hangs under
+		// alchemy, the broom under the sealing pot, and Mr. Hat under the broom.
 		var alchemy = marisaHouse.create("alchemy", GLBlocks.ALCHEMY_POT.asItem(),
 						CriterionBuilder.item(GLBlocks.ALCHEMY_POT.asItem()),
 						"Alchemy Pot", "Obtain an Alchemy Pot")
 				.type(FrameType.TASK, false, false, false);
-		alchemy.create("obtain_sealing_pot", GLBlocks.SEALING_POT.asItem(),
+		var sealingPot = alchemy.create("obtain_sealing_pot", GLBlocks.SEALING_POT.asItem(),
 						CriterionBuilder.item(GLBlocks.SEALING_POT.asItem()),
 						"Sealing Pot", "Obtain a Sealing Pot")
 				.type(FrameType.TASK, false, false, false);
-		var broom = alchemy.create("obtain_broom", GLItems.BROOM.get(),
+		var broom = sealingPot.create("obtain_broom", GLItems.BROOM.get(),
 						CriterionBuilder.item(GLItems.BROOM.get()),
 						"Flying Broom", "Obtain a Flying Broom")
 				.type(FrameType.TASK, false, false, false);
@@ -202,13 +202,13 @@ public class GLAdvGen {
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.inStructure(structure("alice_house")))),
 				"Margatroid Cottage", "Enter Alice's house in the Magical Forest");
-		aliceHouse.create("obtain_doll_glove", GLItems.DOLL_GLOVE.get(),
+		var dollGlove = aliceHouse.create("obtain_doll_glove", GLItems.DOLL_GLOVE.get(),
 						CriterionBuilder.item(GLItems.DOLL_GLOVE.get()),
 						"Doll Glove", "Obtain the Seven-Colored Doll Glove")
 				.type(FrameType.TASK, false, false, false);
-		// The head is Alice's first gadget, so it hangs beside the glove rather than opening a
+		// The head is Alice's first gadget, so it hangs under the glove rather than opening a
 		// branch of its own; the book entry it unlocks is filed under the special items instead.
-		aliceHouse.create("obtain_sekibanki_head", GLItems.SEKIBANKI_HEAD.get(),
+		dollGlove.create("obtain_sekibanki_head", GLItems.SEKIBANKI_HEAD.get(),
 						CriterionBuilder.item(GLItems.SEKIBANKI_HEAD.get()),
 						"Sekibanki's Head", "Obtain Sekibanki's Head")
 				.type(FrameType.TASK, false, false, false);
@@ -220,13 +220,13 @@ public class GLAdvGen {
 				.type(FrameType.TASK, true, true, false);
 		// Ice wings are cut from crystals and fairy wings from dust, so either one answers the same question
 		// and there is nothing to hang the other under. The icon is the ice pair: it is the better one.
-		feedFairy.create("obtain_wings", GLItems.ICE_WINGS.get(),
+		var wings = feedFairy.create("obtain_wings", GLItems.ICE_WINGS.get(),
 						anyItem(GLItems.ICE_WINGS.asItem(), GLItems.FAIRY_WINGS.asItem()),
 						"Wings", "Obtain a pair of wings")
 				.type(FrameType.TASK, false, false, false);
 		// Feeding a Cirno a cake buys the crystal, and the crystal is what freezes a frog - so the frog hangs
-		// under the crystal rather than beside it, and both of them under feeding, the step that needs a fairy.
-		feedFairy.create("obtain_fairy_ice_crystal", GLItems.FAIRY_ICE_CRYSTAL.get(),
+		// under the crystal, the crystal under the wings, and the wings under feeding, the step that needs a fairy.
+		wings.create("obtain_fairy_ice_crystal", GLItems.FAIRY_ICE_CRYSTAL.get(),
 						CriterionBuilder.item(GLItems.FAIRY_ICE_CRYSTAL.get()),
 						"Fairy Ice Crystal", "Obtain a Fairy Ice Crystal")
 				.type(FrameType.TASK, false, false, false)
@@ -272,11 +272,11 @@ public class GLAdvGen {
 						CriterionBuilder.item(GLTagGen.SPIRITUAL_TOOLS),
 						"Spiritual Tool", "Obtain a tool that holds spiritual power")
 				.type(FrameType.TASK, true, true, false);
-		spiritualTool.create("jizo_restore", GLFurniture.JIZO.asItem(),
+		var jizoRestore = spiritualTool.create("jizo_restore", GLFurniture.JIZO.asItem(),
 						CriterionBuilder.one(new PlayerTrigger.TriggerInstance(GLCriteriaTriggers.JIZO_RESTORE.id(), ContextAwarePredicate.ANY)),
 						"Jizo's Blessing", "Restore spiritual power at a Jizo statue")
 				.type(FrameType.TASK, true, true, false);
-		spiritualTool.create("gain_spiritual", GLItems.GOLDEN_LOTUS_TEA.get(),
+		jizoRestore.create("gain_spiritual", GLItems.GOLDEN_LOTUS_TEA.get(),
 						CriterionBuilder.one(EffectsChangedTrigger.TriggerInstance.hasEffects(
 								MobEffectsPredicate.effects().and(GLEffects.SPIRITUAL.get()))),
 						"Spiritual Surge", "Gain the Spiritual effect")

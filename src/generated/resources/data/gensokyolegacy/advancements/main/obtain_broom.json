@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/alchemy",
+  "parent": "gensokyolegacy:main/obtain_sealing_pot",
   "criteria": {
     "0": {
       "conditions": {
