@@ -105,25 +105,27 @@ public class GiftQDGen extends QuestDialogData {
 				"What am I supposed to do with this? You keep it.",
 				"Here — I made this myself. Don't tell anyone I gave it away.",
 				"Really? Thanks!");
-		reactions("mystia", GLEntities.MYSTIA_LORELEI.get(), leave,
-				"Whoa, this is good stuff! Gives me ideas for tonight's menu — thanks!",
-				"For me? Hehe, don't mind if I do!",
-				"I can't grill this and I can't sing to it. Better keep it yourself.");
+		reactions("mystia", GLEntities.MYSTIA_LORELEI.get(),
+				"Glad you like it.", "It's a gift.", "All right.",
+				"I never expected to be on the receiving end of a gift! This makes me so happy. Thank you~",
+				"This is for me? And I don't have to pay? You're so kind~",
+				"Hmm... It's nice, but it's not really my kind of thing.");
 	}
 
 	/**
 	 * A character who answers a gift but never owes one back: the three reactions without the return
-	 * chat or a table, which is what a threshold of zero means to the gift module.
+	 * chat or a table, which is what a threshold of zero means to the gift module. Each reaction has
+	 * its own leave line, so the player's answer can match what she just said.
 	 */
-	private void reactions(String name, EntityType<?> type, SimpleDialogOption leave,
-						   String like, String neutral, String dislike) {
+	private void reactions(String name, EntityType<?> type, String likeLeave, String neutralLeave,
+						   String dislikeLeave, String like, String neutral, String dislike) {
 		prefix(name + "/gift");
 		var liked = namedDialogKey("like", rawText(name + "/gift/dialog/like", like),
-				List.of(YoukaiAnim.LIKE.trigger()), leave);
+				List.of(YoukaiAnim.LIKE.trigger()), option("like/leave", likeLeave));
 		var plain = namedDialogKey("neutral", rawText(name + "/gift/dialog/neutral", neutral),
-				List.of(YoukaiAnim.AGREE.trigger()), leave);
+				List.of(YoukaiAnim.AGREE.trigger()), option("neutral/leave", neutralLeave));
 		var disliked = namedDialogKey("dislike", rawText(name + "/gift/dialog/dislike", dislike),
-				List.of(YoukaiAnim.DISLIKE.trigger()), leave);
+				List.of(YoukaiAnim.DISLIKE.trigger()), option("dislike/leave", dislikeLeave));
 		giftDialog(type, liked, plain, disliked, 0, null);
 	}
 
