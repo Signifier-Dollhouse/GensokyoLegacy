@@ -54,9 +54,13 @@ public class ZunTrumpetItem extends Item {
 		return 72000;
 	}
 
+	/**
+	 * The bow pose rather than the horn's: both arms come up as if drawing, and the first-person pull eases
+	 * in over the first second and holds while the button is down.
+	 */
 	@Override
 	public UseAnim getUseAnimation(ItemStack stack) {
-		return UseAnim.TOOT_HORN;
+		return UseAnim.BOW;
 	}
 
 	@Override
