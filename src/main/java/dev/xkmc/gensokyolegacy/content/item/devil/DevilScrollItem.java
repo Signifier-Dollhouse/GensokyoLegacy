@@ -218,6 +218,7 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 			sp.swing(hand, true);
 			return InteractionResultHolder.sidedSuccess(stack, false);
 		}
+		if (hand == InteractionHand.OFF_HAND) return InteractionResultHolder.pass(stack);
 		if (level.isClientSide()) {
 			// the server bends the dash; this turns the camera so the player sees the same lock
 			DevilScrollAim.lockView(player, stack);
