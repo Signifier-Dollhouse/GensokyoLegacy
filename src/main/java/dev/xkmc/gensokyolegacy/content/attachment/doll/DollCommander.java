@@ -33,10 +33,11 @@ import java.util.*;
 public class DollCommander {
 
 	/**
-	 * One roll in this many per second: how often an idle doll with a trumpet decides to play. Tuned so
-	 * a pair of dolls reads as a song now and then, not a jukebox.
+	 * One roll in this many per second, for the whole ledger: how often the dolls perform at all, so one
+	 * doll or ten have the same chance. A performance lasts ten seconds, so 110 idle seconds plus that
+	 * run put the average interval between two performances at two minutes.
 	 */
-	private static final int PERFORM_CHANCE = 30;
+	private static final int PERFORM_CHANCE = 110;
 
 	private final DollLedger ledger;
 
@@ -106,8 +107,8 @@ public class DollCommander {
 		for (DollData data : ledger.dolls()) {
 			if (!data.isSummoned()) continue;
 			maybeAutoHeal(owner, data);
-			maybeAutoPerform(owner, data);
 		}
+		maybeAutoPerform(owner);
 		guardIterative(owner);
 		if (owner.level().getGameTime() % 20 == 0) pruneHealMarks(owner);
 		updateFormationAnchor(owner);
@@ -453,18 +454,29 @@ public class DollCommander {
 	}
 
 	/**
-	 * The scheduler-issued performance: an idle doll holding the trumpet may play a short tune, at a low
-	 * rate so it reads as a whim rather than a loop. The ticket is an auto one, so any command cuts it.
+	 * The scheduler-issued performance, rolled once for the whole ledger per second rather than once per
+	 * doll: the chance is the same with one doll or ten. At most one performance runs at a time — a doll
+	 * already playing makes the whole pass stand down — and the pick among the idle ones is uniform. The
+	 * ticket is an auto one, so any command cuts it.
 	 */
-	private void maybeAutoPerform(LivingEntity owner, DollData data) {
-		if (!(resolveEntity(owner, data) instanceof DollEntity doll)) return;
-		if (doll.actions.isActive()) return;
+	private void maybeAutoPerform(LivingEntity owner) {
 		long now = owner.level().getGameTime();
 		if (now % 20 != 0) return;
-		if (doll.actions.isSuppressed(now)) return;
+		List<DollEntity> idle = new ArrayList<>();
+		for (DollData data : ledger.dolls()) {
+			if (!data.isSummoned()) continue;
+			if (!(resolveEntity(owner, data) instanceof DollEntity doll)) continue;
+			DollAction current = doll.actions.getCurrent();
+			if (current != null && current.type() == DollActionType.PERFORM) return;
+			if (current != null) continue;
+			if (doll.actions.isSuppressed(now)) continue;
+			if (DollBehaviorRegistry.findHand(doll, DollActionType.PERFORM).isEmpty()) continue;
+			idle.add(doll);
+		}
+		if (idle.isEmpty()) return;
 		if (owner.getRandom().nextInt(PERFORM_CHANCE) != 0) return;
-		if (DollBehaviorRegistry.findHand(doll, DollActionType.PERFORM).isEmpty()) return;
-		doll.actions.tryStart(DollAction.auto(DollActionType.PERFORM, null), now);
+		idle.get(owner.getRandom().nextInt(idle.size()))
+				.actions.tryStart(DollAction.auto(DollActionType.PERFORM, null), now);
 	}
 
 	/**

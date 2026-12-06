@@ -176,7 +176,7 @@ Blocking runs through the regular `LivingEntity.hurt` shield path, not a custom 
 
 ### 5.7 `PERFORM` — toy trumpet, scheduler-issued auto
 
-The doll plays a tune of its own. `DollCommander.tick` hands an idle doll holding the trumpet an auto ticket at a low random rate (one roll in 30 per second), so it reads as a whim rather than a loop; any command aborts it like any other auto ticket.
+The doll plays a tune of its own. `DollCommander.tick` rolls once per second for the whole ledger — the chance is the same however many dolls are out — and hands one idle doll holding the trumpet an auto ticket, so it reads as a whim rather than a loop. One roll in 110 gives a performance about every two minutes on average once the ten-second tune is counted in; only one doll performs at a time, since a performance already running makes the whole pass stand down, and the pick among the idle ones is uniform. Any command aborts it like any other auto ticket.
 
 - Capability: either hand holds the zun trumpet. The binding is also what admits the trumpet to a loadout hand (§1).
 - The performance is a score asset, `assets/gensokyolegacy/trumpet/th07_07.json`: the first eighty seconds of `th07_07`, converted by `tools/midi_to_score.py` (tools.md). Each performance plays a random ten-second stretch of it, opened on a note and only from a note that still leaves a full window, so an excerpt begins on a phrase rather than a rest.
