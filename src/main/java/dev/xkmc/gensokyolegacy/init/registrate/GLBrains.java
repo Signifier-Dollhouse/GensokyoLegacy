@@ -65,7 +65,7 @@ public class GLBrains {
 	 */
 	public static final Val<MemoryModuleType<LivingEntity>> MEM_FEAR = MEMORIES.reg("fear", () -> new MemoryModuleType<>(Optional.empty()));
 	/**
-	 * The player she is about to put a garland on, offered by {@code FairyGarlandModule} on a welcomed meal.
+	 * The player she is about to put a garland on, offered by {@code FairyFeedModule} on a welcomed meal.
 	 * Its presence starts {@code FairyGarlandTask}; the TTL keeps a target that walks away from holding her up.
 	 */
 	public static final Val<MemoryModuleType<Player>> MEM_GARLAND =

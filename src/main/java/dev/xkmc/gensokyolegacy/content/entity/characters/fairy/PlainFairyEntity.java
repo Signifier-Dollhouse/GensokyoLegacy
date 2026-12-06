@@ -356,7 +356,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	 */
 	@Override
 	protected List<AbstractYoukaiModule> createModules() {
-		return List.of(new FairyFeedModule(this), new FairyGarlandModule(this), new GiftModule(this));
+		return List.of(new FairyFeedModule(this), new GiftModule(this));
 	}
 
 	/**

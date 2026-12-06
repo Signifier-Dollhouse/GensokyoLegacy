@@ -22,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -83,6 +84,16 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	 * longer than the eating animation, so it only catches a behavior that never started.
 	 */
 	private static final int FEED_TTL = 200;
+
+	/**
+	 * One meal in four.
+	 */
+	private static final int GARLAND_CHANCE = 4;
+
+	/**
+	 * How long the offer survives: the chew plus a walk, since FEAST holds the offer until the meal ends.
+	 */
+	private static final int GARLAND_TTL = 400;
 
 	/**
 	 * The handoff into {@link GLBrains#MEM_FEED}: who was fed, the single dish she holds while
@@ -276,10 +287,30 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		// a stack of nine cakes hands over a cake, not all of them
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_FEED.get(),
 				new Fed(sp, stack.copyWithCount(1), dish.gift().get()), FEED_TTL);
-		// a welcomed meal may also earn a wreath; the odds live in the garland module, and a fairy without
-		// one (Cirno) simply never rolls
-		self.getModule(FairyGarlandModule.class).ifPresent(e -> e.onFed(sp, welcomed));
+		// a welcomed meal may also earn a wreath; the odds live here, and a fairy without a garland task
+		// (Cirno) never rolls
+		offerGarland(sp, welcomed);
 		return welcomed;
+	}
+
+	/**
+	 * Only a welcomed dish counts - food thrown at an enemy is no occasion for a present - and only a
+	 * bare head can be dressed. There is no per-player record: the roll is the only limit, so a player
+	 * may collect as many wreaths as fairies are willing to hand out.
+	 */
+	private void offerGarland(ServerPlayer player, boolean welcomed) {
+		if (!welcomed || !mayOfferGarland()) return;
+		if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
+		if (self.getRandom().nextInt(GARLAND_CHANCE) != 0) return;
+		BrainUtils.setForgettableMemory(self, GLBrains.MEM_GARLAND.get(), player, GARLAND_TTL);
+	}
+
+	/**
+	 * Whether a meal can be answered with a wreath. Cirno has no garland task on her board, so she
+	 * overrides this rather than offering one that would never be handed over.
+	 */
+	protected boolean mayOfferGarland() {
+		return true;
 	}
 
 	/**

@@ -56,4 +56,12 @@ public class CirnoFeedModule extends FairyFeedModule {
 		return COOKIE_GIFT.getFirst();
 	}
 
+	/**
+	 * No garland task on her board, so a wreath offered here would never be handed over.
+	 */
+	@Override
+	protected boolean mayOfferGarland() {
+		return false;
+	}
+
 }
