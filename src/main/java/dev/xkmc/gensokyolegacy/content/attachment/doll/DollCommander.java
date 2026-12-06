@@ -32,6 +32,12 @@ import java.util.*;
  */
 public class DollCommander {
 
+	/**
+	 * One roll in this many per second: how often an idle doll with a trumpet decides to play. Tuned so
+	 * a pair of dolls reads as a song now and then, not a jukebox.
+	 */
+	private static final int PERFORM_CHANCE = 30;
+
 	private final DollLedger ledger;
 
 	/**
@@ -98,7 +104,9 @@ public class DollCommander {
 
 	public void tick(LivingEntity owner) {
 		for (DollData data : ledger.dolls()) {
-			if (data.isSummoned()) maybeAutoHeal(owner, data);
+			if (!data.isSummoned()) continue;
+			maybeAutoHeal(owner, data);
+			maybeAutoPerform(owner, data);
 		}
 		guardIterative(owner);
 		if (owner.level().getGameTime() % 20 == 0) pruneHealMarks(owner);
@@ -442,6 +450,21 @@ public class DollCommander {
 		}
 		if (target == null) return;
 		doll.actions.tryStart(DollAction.auto(DollActionType.HEAL, target.getUUID()), now);
+	}
+
+	/**
+	 * The scheduler-issued performance: an idle doll holding the trumpet may play a short tune, at a low
+	 * rate so it reads as a whim rather than a loop. The ticket is an auto one, so any command cuts it.
+	 */
+	private void maybeAutoPerform(LivingEntity owner, DollData data) {
+		if (!(resolveEntity(owner, data) instanceof DollEntity doll)) return;
+		if (doll.actions.isActive()) return;
+		long now = owner.level().getGameTime();
+		if (now % 20 != 0) return;
+		if (doll.actions.isSuppressed(now)) return;
+		if (owner.getRandom().nextInt(PERFORM_CHANCE) != 0) return;
+		if (DollBehaviorRegistry.findHand(doll, DollActionType.PERFORM).isEmpty()) return;
+		doll.actions.tryStart(DollAction.auto(DollActionType.PERFORM, null), now);
 	}
 
 	/**

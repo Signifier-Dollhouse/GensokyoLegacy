@@ -1,6 +1,6 @@
 # Doll Control — item behaviors, commands, iterations
 
-"Player-hosted dolls have behaviors which depend on the items they hold." Commands come only from the host — a doll **never acts or switches items on its own**. For a player that host is the glove; for a character it is their own ledger (see §14). Two things escape the command path without breaking that rule: a shield held in the off hand blocks projectiles reactively (blocking never moves items), and `HEAL` is scheduler-issued (ordered by the ledger tick, never by the doll itself).
+"Player-hosted dolls have behaviors which depend on the items they hold." Commands come only from the host — a doll **never acts or switches items on its own**. For a player that host is the glove; for a character it is their own ledger (see §14). Three things escape the command path without breaking that rule: a shield held in the off hand blocks projectiles reactively (blocking never moves items), `HEAL` is scheduler-issued, and `PERFORM` (the toy trumpet) is too — both ordered by the ledger tick, never by the doll itself.
 
 > Status: framework implemented (registry, behaviors, ticket queue, shield, scheduled heal, iteration, revival). Glove (`glove.md`) planned — it will call `commands.issueVolley` / `commands.issueOneTime` / `commands.stopAll`.
 
@@ -15,7 +15,7 @@ Deliberate divergences from MobWeaponAPI / ModularGolems:
 
 - **No dependency**: GensokyoLegacy does not jarJar MobWeaponAPI; the pattern is mirrored doll-side. Reasons: hard-dep weight for every player; the API assumes vanilla equipment slots and ground movers; and its switch policy (`AbstractWeaponManager.checkSwitch`) is exactly what dolls must not do.
 - **No auto-switch, ever**: `checkSwitch`-style reassignment is banned. The only item movement in the system is the command-driven sticky swap (§2) plus the future arming system (loadout.md §4).
-- **Closed command vocabulary, open item set**: `DollActionType` stays an enum because the glove speaks it (fixed UI), while *which items satisfy each type* is registry-open. A future core action adds an enum value + goal + glove mode.
+- **Closed command vocabulary, open item set**: `DollActionType` stays an enum because the glove speaks it (fixed UI), while *which items satisfy each type* is registry-open. A future core action adds an enum value + goal + glove mode; one the scheduler issues (`HEAL`, `PERFORM`) needs no glove mode at all.
 
 ## 2. Hands, active hand, and the sticky swap
 
@@ -32,11 +32,12 @@ Deliberate divergences from MobWeaponAPI / ModularGolems:
 | `SUPER_ATTACK` | `LaserItem` anywhere, else throwable `HexBrewBottleItem` (cf. `HexBrewBottleItem.use`) anywhere | one laser / one bottle |
 | `REGULAR_ATTACK` | `DanmakuItem` in either hand, else a `DollLanceItem` in either hand, else a bare hand (§5.1b) | nothing |
 | `HEAL` | folded heal talisman in either hand, with remaining durability | nothing — talisman durability wears instead (§5.5; scheduler-issued auto only) |
+| `PERFORM` | zun trumpet in either hand | nothing — a random tune (§5.7; scheduler-issued auto only) |
 | shield block | off hand shield | nothing — shield durability wears instead (§5.6, reactive — never queued) |
 
 The consumes column is what the loadout reads as its stacking rule: the three spenders (TNT, laser, hexbrew) are **ammunition** and may sit stacked in a hand, while everything else is one item per hand however large its own stack is (loadout.md §4).
 
-There is no priority between types: each doll holds a single ticket (§4). Within a type the entry priority picks the item: the laser outranks hexbrew (10 vs 0) for `SUPER_ATTACK`, danmaku outranks the lance (0 vs −1) for `REGULAR_ATTACK` — the shot has no range limit while the charge gives up past 16 blocks (§5.1b), so a doll holding both keeps shooting and the lance is what a doll with no danmaku item does instead. `HEAL` is never player-queued; the scheduler issues it as an auto order.
+There is no priority between types: each doll holds a single ticket (§4). Within a type the entry priority picks the item: the laser outranks hexbrew (10 vs 0) for `SUPER_ATTACK`, danmaku outranks the lance (0 vs −1) for `REGULAR_ATTACK` — the shot has no range limit while the charge gives up past 16 blocks (§5.1b), so a doll holding both keeps shooting and the lance is what a doll with no danmaku item does instead. `HEAL` and `PERFORM` are never player-queued; the scheduler issues them as auto orders.
 
 A doll with **no loadout at all** resolves through a third form, keyed on its class rather than a stack: `DollBehaviorRegistry.registerIntrinsic`, consulted after the item table and before the bare hand so that a summon's one declared move is not overridden by the bare-handed charge. See [summon.md](summon.md) §4.
 
@@ -173,6 +174,16 @@ Apply the talisman's own effect on the scheduled target (§6). There is no glove
 
 Blocking runs through the regular `LivingEntity.hurt` shield path, not a custom hook: `DollEntity` overrides `isBlocking()` (off-hand loadout shield present and block cooldown ready), `isDamageSourceBlocked()` (projectile-only on top of vanilla bypass/pierce/front gating), and `hurtCurrentlyUsedShield()` (wears the live ledger shield in place + mirror refresh + cooldown stamp). Blocked hits never reach `actuallyHurt`, so the pairing pipeline and combat tracker stay silent; melee and explosions are never blocked, and the axe-disable branch can't fire (it requires a melee blocker). What counts as a shield is `DollShieldItem.isShield` — the vanilla shield, or the mini shield (item.md §10) — and a shield with no durability to spend is never worn down, so the mini shield blocks for good. No modded-shield support for now (open question: tag-based match).
 
+### 5.7 `PERFORM` — toy trumpet, scheduler-issued auto
+
+The doll plays a tune of its own. `DollCommander.tick` hands an idle doll holding the trumpet an auto ticket at a low random rate (one roll in 30 per second), so it reads as a whim rather than a loop; any command aborts it like any other auto ticket.
+
+- Capability: either hand holds the zun trumpet. The binding is also what admits the trumpet to a loadout hand (§1).
+- The performance is a score asset, `assets/gensokyolegacy/trumpet/th07_07.json`: the first eighty seconds of `th07_07`, converted by `tools/midi_to_score.py` (tools.md). Each performance plays a random ten-second stretch of it, opened on a note and only from a note that still leaves a full window, so an excerpt begins on a phrase rather than a rest.
+- Notes are `[tick, midi]` at 20 TPS, and `base` is the MIDI note that plays at pitch 1.0, so playback is `2^((midi - base)/12)` — re-keying the piece is one number, and the score fits the `0.5..2.0` window the sample reaches.
+- Each note is the `trumpet` sound at the doll plus one `NOTE` particle at its bell. `sendParticles` with a count of 0 is how a server-side note gets a colour at all: the client reads the colour out of the offset fields, the same trick vanilla's note block uses client-side.
+- The doll halts and plays from where it stands — no target, no movement — and `ensureMainHand` parks the trumpet in the main hand for the duration.
+
 ## 6. Heal scheduling and heal marks
 
 `HEAL` is issued by the scheduler tick as a one-time order, never by the glove or the doll. In `DollCommander.tick` (server, per player, via the attachment tick), a cheap pass over idle `SUMMONED` dolls holding a usable heal talisman (and not suppressed by a recent stop):
@@ -224,19 +235,19 @@ All loadout items live in data (`DollData.inventory` ↔ `DOLL_LOADOUT`). The on
 
 Created (`content/entity/dolls/action/`, behaviors in `.../behavior/`, all goals in `.../goals/`) — follow/look goals carry vanilla-standard flags (`MOVE`+`LOOK` / `LOOK`) so the single command goal outranks them in the selector:
 
-- `DollActionType.java` — closed command enum (SUICIDE, SUPER_ATTACK, REGULAR_ATTACK, HEAL; no priority — single ticket)
+- `DollActionType.java` — closed command enum (SUICIDE, SUPER_ATTACK, REGULAR_ATTACK, HEAL, PERFORM; no priority — single ticket)
 - `DollActionMode.java` — `ONE_TIME`, `ITERATIVE`, `AUTO` (§3)
 - `DollAction.java` — `record DollAction(DollActionType type, DollActionMode mode, @Nullable UUID target, Set<UUID> done)` (shared-mutable `done` for `ITERATIVE`, §8)
 - `DollActionHandler.java` — single-ticket state + cooldowns + suppress stamp + KAMIKAZE flag (§4)
 - `DollBehaviorRegistry.java` (`behavior/`) — `(id, predicate, type, priority, factory)` entries plus `registerBareHand` for the bare-handed fallback (§5.1b) and `registerIntrinsic` for a loadout-free doll's own move (summon.md §4); `findHand` for capability, `createFor` for per-execution construction (§1–2)
-- `DollBehaviors.java` — built-in registration (danmaku / laser / hexbrew / TNT / heal-talis­man / shield-offhand)
+- `DollBehaviors.java` — built-in registration (danmaku / laser / hexbrew / TNT / heal-talis­man / trumpet / shield-offhand)
 - `DollCardHolder.java` — `implements CardHolder` for the doll (§5)
-- `DollBehavior.java` + `DollDanmakuBehavior`, `DollLaserBehavior`, `DollThrowBehavior`, `DollSuicideBehavior`, `DollHealBehavior`, `DollMeleeBehavior` (`behavior/`, §5; laser before throw for super, danmaku before lance for regular). `ensureMainHand` is also the single place a spend is recorded, so every behavior holds its item for the swing without repeating it; `selfDriven` is how one outlives its ticket and `canReach` is the ticket-free reach gate (§5, §5.1b)
+- `DollBehavior.java` + `DollDanmakuBehavior`, `DollLaserBehavior`, `DollThrowBehavior`, `DollSuicideBehavior`, `DollHealBehavior`, `DollMeleeBehavior`, `DollTrumpetBehavior` (`behavior/`, §5; laser before throw for super, danmaku before lance for regular). `ensureMainHand` is also the single place a spend is recorded, so every behavior holds its item for the swing without repeating it; `selfDriven` is how one outlives its ticket and `canReach` is the ticket-free reach gate (§5, §5.1b)
 - `DollFriendlyFire.java` (`behavior/`) — ally lanes, blockage test, leash-clamped strafe (§5)
 - `DollHandLock.java` (`impl/`) — per-doll 10-tick post-spend hold on both hands, stamped by `ensureMainHand` (§5, §5.5)
 - `goals/DollCommandGoal.java` — the single delegating `Goal`: behavior cache, start timeouts, stop completes the still-held ticket, self-driven tails (§5)
 
-- `DollCommander.java` (`content/attachment/doll/`, one per `DollLedger`) — volley/one-time/stop, handoff, stall guard, heal scheduling + 1-second mark prune, transient heal marks, the follow-formation anchor, and the reach pre-flight `canAttack` that answers "could anyone actually hit that" before an order is issued (§6/§8). Every entry point takes the commanding `LivingEntity`, so a player and a character share one fan-out.
+- `DollCommander.java` (`content/attachment/doll/`, one per `DollLedger`) — volley/one-time/stop, handoff, stall guard, heal scheduling + perform scheduling, 1-second mark prune, transient heal marks, the follow-formation anchor, and the reach pre-flight `canAttack` that answers "could anyone actually hit that" before an order is issued (§6/§8). Every entry point takes the commanding `LivingEntity`, so a player and a character share one fan-out.
 - `DollShootUtils.java` (`util/`) — trimmed copy of MobWeaponAPI's `ShootUtils` aim helpers (target lead, gravity arcs; arrow/infinity parts dropped), used for danmaku aim and hexbrew throws
 
 Modify (all done):
