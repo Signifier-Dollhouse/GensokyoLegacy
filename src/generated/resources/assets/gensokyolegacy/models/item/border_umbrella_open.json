@@ -1,6 +1,18 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "gensokyolegacy:item/border_umbrella/border_umbrella_open"
+  "base": {
+    "parent": "gensokyolegacy:custom/border_umbrella",
+    "textures": {
+      "0": "gensokyolegacy:item/border_umbrella/border_umbrella_model_open"
+    }
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/border_umbrella/border_umbrella_open"
+      }
+    }
   }
 }

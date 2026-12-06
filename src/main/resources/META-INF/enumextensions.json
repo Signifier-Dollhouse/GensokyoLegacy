@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "GENSOKYOLEGACY_HOLD_UMBRELLA",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "dev/xkmc/gensokyolegacy/content/client/render/GLArmPoses",
+        "field": "HOLD_UMBRELLA"
+      }
+    }
+  ]
+}
