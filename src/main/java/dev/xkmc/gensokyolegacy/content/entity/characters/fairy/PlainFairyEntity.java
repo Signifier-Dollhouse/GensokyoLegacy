@@ -356,7 +356,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	 */
 	@Override
 	protected List<AbstractYoukaiModule> createModules() {
-		return List.of(new FairyFeedModule(this), new GiftModule(this));
+		return List.of(new FairyFeedModule(this), new FairyGarlandModule(this), new GiftModule(this));
 	}
 
 	/**
@@ -386,6 +386,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		board.addPrioritizedActivity(GLBrains.FEAR.get(), GLBrains.MEM_FEAR.get(), 100);
 		board.addAlways(new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS), Activity.CORE);
 		board.addExclusive(50, new FairyFollowTask(), Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get());
+		board.addAlways(new FairyGarlandTask(), Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get());
 		board.addSensor(new FairyInterestSensor());
 	}
 

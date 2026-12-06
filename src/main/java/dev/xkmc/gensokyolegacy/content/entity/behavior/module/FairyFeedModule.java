@@ -31,8 +31,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -205,12 +206,15 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	 * poppy is the fallback, not an exception.
 	 */
 	public static List<ItemStack> flowerGifts() {
-		List<ItemStack> flowers = new ArrayList<>();
-		for (var item : BuiltInRegistries.ITEM) {
-			if (item.builtInRegistryHolder().is(ItemTags.FLOWERS)) flowers.add(new ItemStack(item));
-		}
+		List<ItemStack> flowers = Arrays.stream(Ingredient.of(ItemTags.FLOWERS).getItems())
+				.filter(idDefaultNamespace())
+				.toList();
 		if (flowers.isEmpty()) return List.of(new ItemStack(Items.POPPY));
 		return flowers;
+	}
+
+	private static Predicate<ItemStack> idDefaultNamespace() {
+		return itemStack -> BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getNamespace().equals("minecraft");
 	}
 
 	@Override
@@ -272,6 +276,9 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		// a stack of nine cakes hands over a cake, not all of them
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_FEED.get(),
 				new Fed(sp, stack.copyWithCount(1), dish.gift().get()), FEED_TTL);
+		// a welcomed meal may also earn a wreath; the odds live in the garland module, and a fairy without
+		// one (Cirno) simply never rolls
+		self.getModule(FairyGarlandModule.class).ifPresent(e -> e.onFed(sp, welcomed));
 		return welcomed;
 	}
 
@@ -293,10 +300,9 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	private static void aim(ItemEntity gift, Vec3 from, Vec3 to) {
 		int ticks = (int) Mth.clamp(Math.sqrt(from.distanceToSqr(to)) * 5.0, 10.0, 40.0);
 		var delta = to.subtract(from);
-		double time = ticks;
-		// 0.015 is half the item's per-tick gravity, i.e. the lead that would carry
+        // 0.015 is half the item's per-tick gravity, i.e. the lead that would carry
 		// it level to the target over that flight time.
-		gift.setDeltaMovement(delta.x / time, delta.y / time + 0.015 * time, delta.z / time);
+		gift.setDeltaMovement(delta.x / (double) ticks, delta.y / (double) ticks + 0.015 * (double) ticks, delta.z / (double) ticks);
 		gift.hasImpulse = true;
 	}
 
