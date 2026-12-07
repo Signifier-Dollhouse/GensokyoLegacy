@@ -1,5 +1,5 @@
 {
-    "vertex": "gensokyolegacy:gap_portal",
+    "vertex": "gensokyolegacy:gap_field",
     "fragment": "gensokyolegacy:gap_portal",
     "samplers": [
         { "name": "Sampler0" },
@@ -11,6 +11,7 @@
         { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
         { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
         { "name": "GameTime", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "GapLayers", "type": "int", "count": 1, "values": [ 24 ] }
+        { "name": "GapLayers", "type": "int", "count": 1, "values": [ 8 ] },
+        { "name": "SkyPass", "type": "int", "count": 1, "values": [ 0 ] }
     ]
 }
