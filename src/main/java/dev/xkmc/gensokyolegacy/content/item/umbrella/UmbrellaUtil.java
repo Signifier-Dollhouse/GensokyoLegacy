@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.entity.foundation.IDimensionBoundEntity;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderSlot;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaSlots;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.network.BorderUmbrellaOpenRenamePacket;
+import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -20,6 +21,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 public class UmbrellaUtil {
+
+	/**
+	 * The gap a waypoint or a capture leaves at the place the thing was torn from.
+	 */
+	private static final float TELEPORT_GAP_SIZE = 4;
 
 	public static void recordPosition(ServerPlayer sp, ItemStack stack, BlockPos pos) {
 		int idx = GLItems.UMBRELLA_SLOT_SELECTED.getOrDefault(stack, 0);
@@ -49,6 +55,7 @@ public class UmbrellaUtil {
 		// teleport to slot position, nudged into a free space
 		Vec3 dst = Vec3.atBottomCenterOf(slot.pos());
 		dst = TravelModeUtil.adjustToFreeSpace(targetLevel, sp, dst);
+		leaveGap(sp.serverLevel(), sp.position().add(0, sp.getBbHeight() / 2, 0));
 		TravelModeUtil.teleportPlayer(sp, targetLevel, dst);
 		sp.displayClientMessage(GLLang.ItemUmbrella.WAYPOINT.get(slot.name()), true);
 	}
@@ -67,6 +74,7 @@ public class UmbrellaUtil {
 		}
 		Vec3 dst = Vec3.atBottomCenterOf(slot.pos());
 		dst = TravelModeUtil.adjustToFreeSpace(targetLevel, target, dst);
+		leaveGap((ServerLevel) target.level(), target.getBoundingBox().getCenter());
 		// if entity is in different dimension, need to teleport across dimensions
 		if (target.level() != targetLevel) {
 			target.teleportTo(targetLevel, dst.x, dst.y, dst.z, Set.of(), target.getYRot(), target.getXRot());
@@ -77,6 +85,11 @@ public class UmbrellaUtil {
 			}
 		}
 		sp.displayClientMessage(GLLang.ItemUmbrella.CAPTURED.get(target.getDisplayName(), slot.name()), true);
+	}
+
+	private static void leaveGap(ServerLevel level, Vec3 pos) {
+		level.sendParticles(new GapParticleOptions(TELEPORT_GAP_SIZE),
+				pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
 	}
 
 	// Called by server when renaming slot

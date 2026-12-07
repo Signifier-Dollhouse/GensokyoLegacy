@@ -32,6 +32,7 @@ import dev.xkmc.gensokyolegacy.content.item.hakkero.ClientHakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.content.item.tool.Dowser;
+import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaGap;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 import dev.xkmc.gensokyolegacy.content.ui.quest.QuestOverlay;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -123,6 +124,8 @@ public class GLClient {
 		// after the level tick, so the head under a possessed camera reports the frame it
 		// just flew rather than the keys it has not pressed yet
 		HeadPossession.tick();
+		// an open umbrella keeps tearing gaps under its canopy
+		BorderUmbrellaGap.tick();
 	}
 
 	@SubscribeEvent

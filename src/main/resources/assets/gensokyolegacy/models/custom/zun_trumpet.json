@@ -192,8 +192,7 @@
 	],
 	"display": {
 		"thirdperson_righthand": {
-			"rotation": [50, 25, 25],
-			"translation": [-2, 2.5, 4.25]
+			"translation": [0.5, 5.75, 0]
 		},
 		"thirdperson_lefthand": {
 			"rotation": [50, 25, 25],

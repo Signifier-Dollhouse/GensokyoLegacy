@@ -5,6 +5,7 @@ import dev.xkmc.gensokyolegacy.content.item.umbrella.TravelModeUtil;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaMode;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaTravelData;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
+import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -104,6 +106,7 @@ public class TravelMode extends UmbrellaMode {
 	public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration, BorderUmbrellaItem item) {
 		if (level.isClientSide) {
 			if (entity instanceof Player player) {
+				spawnChargeGaps(level, player, stack);
 				var data = stack.get(GLItems.UMBRELLA_TRAVEL.get());
 				if (data != null) {
 					Vec3 eye = player.getEyePosition();
@@ -175,6 +178,28 @@ public class TravelMode extends UmbrellaMode {
 			}
 		}
 		sp.stopUsingItem();
+	}
+
+	/**
+	 * Tears gaps where the fold is heading: one per distance step per tick, scattered in a one-block sphere
+	 * three blocks ahead of the eye so they read as the destination being ripped open.
+	 */
+	private static void spawnChargeGaps(Level level, Player player, ItemStack stack) {
+		int dist = stack.getOrDefault(GLItems.UMBRELLA_DISTANCE.get(), 1000);
+		int count = dist >= 10000 ? 4 : dist >= 1000 ? 3 : dist >= 100 ? 2 : 1;
+		Vec3 center = player.getEyePosition().add(player.getLookAngle().normalize().scale(3));
+		RandomSource random = player.getRandom();
+		for (int i = 0; i < count; i++) {
+			double radius = Math.cbrt(random.nextDouble());
+			double theta = random.nextDouble() * Mth.TWO_PI;
+			double z = random.nextDouble() * 2 - 1;
+			double ring = Math.sqrt(1 - z * z) * radius;
+			level.addParticle(new GapParticleOptions(2),
+					center.x + Math.cos(theta) * ring,
+					center.y + z * radius,
+					center.z + Math.sin(theta) * ring,
+					0, 0, 0);
+		}
 	}
 
 	@Override
