@@ -114,7 +114,9 @@ public class GLClient {
 	@SubscribeEvent
 	public static void registerShaders(RegisterShadersEvent event) throws IOException {
 		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_portal"),
-				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setInstance);
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setPortal);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_field"),
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setSky);
 	}
 
 	@SubscribeEvent

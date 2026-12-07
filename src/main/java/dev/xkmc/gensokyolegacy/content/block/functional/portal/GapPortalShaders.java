@@ -11,8 +11,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * The portal surface is drawn by a custom shader, not a mesh: {@code shaders/core/gap_portal} layers copies of the
- * gap particle frames into the rim's oval hole and animates them.
+ * The gap surface is drawn by a custom shader, not a mesh: {@code shaders/core/gap_field} lays copies of the
+ * gap particle frames over the screen, and the portal layer clips them to the rim's oval hole.
  *
  * @see "doc/design/item/gap_portal.md"
  */
@@ -29,21 +29,41 @@ public class GapPortalShaders {
 			GensokyoLegacy.loc("textures/particle/gap_04.png"),
 	};
 
-	private static ShaderInstance instance;
+	private static final RenderStateShard.MultiTextureStateShard FRAME_TEXTURES = RenderStateShard.MultiTextureStateShard.builder()
+			.add(FRAMES[0], true, false)
+			.add(FRAMES[1], true, false)
+			.add(FRAMES[2], true, false)
+			.add(FRAMES[3], true, false)
+			.build();
 
+	private static ShaderInstance portal;
+	private static ShaderInstance field;
+
+	/**
+	 * The portal surface: additive, so the gaps glow over the dark back instead of hiding each other, and
+	 * colour-only, because the quad also covers the rim's transparent corners.
+	 */
 	public static final RenderType PORTAL = RenderType.create(GensokyoLegacy.loc("gap_portal").toString(),
 			DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
-					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getInstance))
-					.setTextureState(RenderStateShard.MultiTextureStateShard.builder()
-							.add(FRAMES[0], true, false)
-							.add(FRAMES[1], true, false)
-							.add(FRAMES[2], true, false)
-							.add(FRAMES[3], true, false)
-							.build())
-					// additive, so the layers glow over the dark back instead of hiding each other
+					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getPortal))
+					.setTextureState(FRAME_TEXTURES)
 					.setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
-					// the quad covers the rim's corners; it must not write depth over the world behind them
+					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+					.setCullState(RenderStateShard.NO_CULL)
+					.createCompositeState(false));
+
+	/**
+	 * The gap dimension's sky: the same field without the rim mask, drawn as an opaque backdrop over the
+	 * vanilla sky of the void.
+	 */
+	public static final RenderType SKY = RenderType.create(GensokyoLegacy.loc("gap_sky").toString(),
+			DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
+			RenderType.CompositeState.builder()
+					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getSky))
+					.setTextureState(FRAME_TEXTURES)
+					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+					.setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
 					.setCullState(RenderStateShard.NO_CULL)
 					.createCompositeState(false));
@@ -51,12 +71,20 @@ public class GapPortalShaders {
 	/**
 	 * Registered from {@code GLClient.registerShaders}; the loader hands over the compiled shader once per reload.
 	 */
-	public static void setInstance(ShaderInstance shader) {
-		instance = shader;
+	public static void setPortal(ShaderInstance shader) {
+		portal = shader;
 	}
 
-	private static ShaderInstance getInstance() {
-		return instance;
+	public static void setSky(ShaderInstance shader) {
+		field = shader;
+	}
+
+	private static ShaderInstance getPortal() {
+		return portal;
+	}
+
+	private static ShaderInstance getSky() {
+		return field;
 	}
 
 }
