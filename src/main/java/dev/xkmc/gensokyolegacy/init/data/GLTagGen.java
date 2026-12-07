@@ -238,7 +238,7 @@ public class GLTagGen {
 	}
 
 	public static void onEffectTagGen(RegistrateTagsProvider.IntrinsicImpl<MobEffect> pvd) {
-		pvd.addTag(L2TagGen.TRACKED_EFFECTS).add(GLEffects.STUN.get());
+		pvd.addTag(L2TagGen.TRACKED_EFFECTS).add(GLEffects.STUN.get(), GLEffects.BAKA.get());
 	}
 
 	public static TagKey<Item> item(String id) {

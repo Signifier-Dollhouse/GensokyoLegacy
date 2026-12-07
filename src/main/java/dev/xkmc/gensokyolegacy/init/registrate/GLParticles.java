@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.init.registrate;
 
 import dev.xkmc.gensokyolegacy.content.particle.AngryParticle;
 import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.BakaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.BlackSmokeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.ButterflyTrailParticle;
 import dev.xkmc.gensokyolegacy.content.particle.FallingLeafParticle;
@@ -25,6 +26,10 @@ public class GLParticles {
 	public static final Val<StunParticleOptions.Type> STUN = GensokyoLegacy.REGISTRATE.particle("stun",
 			StunParticleOptions.Type::new,
 			() -> ParticleSupplier.spriteSet(() -> StunParticle.Provider::new));
+
+	public static final Val<SimpleParticleType> BAKA = GensokyoLegacy.REGISTRATE.particle("baka",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> BakaParticle.Provider::new));
 
 	public static final Val<SimpleParticleType> SLEEP = GensokyoLegacy.REGISTRATE.particle("sleep",
 			() -> new SimpleParticleType(false),

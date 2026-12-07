@@ -26,7 +26,7 @@ public class IceWingsItem extends WingItem {
 
 	@Override
 	protected void tick(Player player) {
-		EffectUtil.refreshEffect(player, new MobEffectInstance(GLEffects.BAKA, DURATION, 0, true, true), player);
+		EffectUtil.refreshEffect(player, new MobEffectInstance(GLEffects.BAKA, DURATION, 0, true, false, true), player);
 		EffectUtil.refreshEffect(player, new MobEffectInstance(GLEffects.FLOATING, DURATION, 1, true, true), player);
 	}
 

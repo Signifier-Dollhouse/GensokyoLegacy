@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.area.ChunkAreaAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.area.LevelAreaAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterConfig;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.content.attachment.doll.DollAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.glove.GloveTargetAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.StructureAttachment;
@@ -99,6 +100,8 @@ public class GLMeta {
 			GensokyoLegacy.REG.dataMap("party_taste", Registries.ENTITY_TYPE, PartyTaste.class);
 	public static final DataMapReg<EntityType<?>, CharacterConfig> ENTITY_DATA =
 			GensokyoLegacy.REG.dataMap("character_config", Registries.ENTITY_TYPE, CharacterConfig.class);
+	public static final DataMapReg<EntityType<?>, CharacterSkins> SKIN_DATA =
+			GensokyoLegacy.REG.dataMap("character_skins", Registries.ENTITY_TYPE, CharacterSkins.CODEC, CharacterSkins.CODEC);
 	public static final DataMapReg<EntityType<?>, DialogConfig> DIALOG_DATA =
 			GensokyoLegacy.REG.dataMap("default_dialog", Registries.ENTITY_TYPE, DialogConfig.class);
 	public static final DataMapReg<Structure, StructureConfig> STRUCTURE_DATA =
