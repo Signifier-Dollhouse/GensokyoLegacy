@@ -84,7 +84,7 @@ void main() {
         }
 
         // the sprite body is the same colour as the backdrop, so lift it into a glow
-        vec3 tint = GAP_GLOW * 0.45 + sprite.rgb * 1.00;
+        vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
         sum += tint * sprite.a * weight * mask;
     }
 
