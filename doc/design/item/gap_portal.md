@@ -91,13 +91,15 @@ their cells are painted:
 - **Per gap** — a hashed presence, size, tilt of ±34° and phase; the gap is jittered inside its cell
   so the grid does not read as a grid. Presence is `fract(h1 * 7.31 + h2 * 3.17)` against
   `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them.
-- **Animation** — the particle's 12-step open/close is a triangle wave over its four frames, with
-  the two neighbouring frames crossfaded. The particle cycle is 12 frames × 2 ticks = 24 ticks,
-  which is 1000 cycles per in-game day; `GameTime` is the day fraction, so
-  `fract(GameTime * 1000.0 + phase)` loops seamlessly and every gap breathes with its own phase.
+- **Animation** — the particle's 12-step sequence is a triangle wave over its four frames, held at
+  the fully open frame for the middle third, with the two neighbouring frames crossfaded. One cycle
+  is 48 ticks — twice the particle's own 24, so the gaps open, linger, then close — which is 500
+  cycles per in-game day; `GameTime` is the day fraction, so `fract(GameTime * 500.0 + phase)` loops
+  seamlessly and every gap breathes with its own phase.
 - **Colour** — the particle body is the same navy as the backdrop, so it would disappear against
   it. Each sample is lifted: `GAP_GLOW * 0.45 + sprite.rgb`. The additive sum then gives a violet
-  field with the red bows and white eye highlights of the art on top.
+  field with the red bows and white eye highlights of the art on top. The sky multiplies the sum by
+  0.65, since it covers the whole background instead of a small opening.
 
 ## 4. Render types
 

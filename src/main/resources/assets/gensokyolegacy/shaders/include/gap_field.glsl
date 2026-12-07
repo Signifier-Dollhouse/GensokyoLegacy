@@ -39,6 +39,14 @@ vec4 gapSprite(float frame, vec2 uv) {
     return texture(Sampler3, uv);
 }
 
+// Open, linger at the widest, then close. 500 cycles a day is 48 ticks per cycle, twice the
+// particle's own 24, so a gap holds open for the middle of its life instead of flipping shut.
+float gapFrame(float life) {
+    return life < 0.35 ? life / 0.35 * 3.0
+            : life < 0.65 ? 3.0
+            : (1.0 - life) / 0.35 * 3.0;
+}
+
 /**
  * The field of floating gaps over a square of the surface it is drawn on: each layer is a grid of gap
  * sprites, each of them jittered, tilted and breathing on its own phase.
@@ -80,9 +88,7 @@ vec3 gapField(vec2 p, float seed) {
             continue;
         }
 
-        // the particle sequence opens and closes; 1000 cycles a day is the particle's 24 ticks
-        float life = fract(GameTime * 1000.0 + h1);
-        float frame = 3.0 * (1.0 - abs(life * 2.0 - 1.0));
+        float frame = gapFrame(fract(GameTime * 500.0 + h1));
         float frame0 = floor(frame);
         float mixFrame = frame - frame0;
         vec4 sprite = gapSprite(frame0, suv);
@@ -141,9 +147,7 @@ vec3 gapFieldDir(vec3 dir, float seed) {
             continue;
         }
 
-        // the particle sequence opens and closes; 1000 cycles a day is the particle's 24 ticks
-        float life = fract(GameTime * 1000.0 + centre.x);
-        float frame = 3.0 * (1.0 - abs(life * 2.0 - 1.0));
+        float frame = gapFrame(fract(GameTime * 500.0 + centre.x));
         float frame0 = floor(frame);
         float mixFrame = frame - frame0;
         vec4 sprite = gapSprite(frame0, suv);

@@ -25,7 +25,7 @@ public class GapSkyRenderer {
 
 	public static void render(RenderLevelStageEvent event) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.level.dimension() != GLDimensionGen.GAP) return;
+		if (mc.level == null || !mc.level.dimension().location().equals(GLDimensionGen.GAP.location())) return;
 
 		RenderType type = GapPortalShaders.SKY;
 		// at this stage RenderSystem still holds the previous frame's model view; the shader needs the
