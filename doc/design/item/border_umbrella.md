@@ -69,6 +69,7 @@ dark. See `content/particle/GapParticle.java`.
 
 The same particle marks a Travel-mode charge: every client tick `TravelMode.onUseTick` tears 1 to 4 of
 them (one per distance step — 10, 100, 1000 or 10000 blocks) in a one-block sphere three blocks ahead
-of the eye. A Waypoint teleport or a Capture leaves a single size-4 gap where the player or entity
-was torn from. `GapParticleOptions` carries the scale (default 1, the current size): the quad is
-`0.1 × size` wide and `0.2 × size` tall, so the 1:2 aspect holds at every size.
+of the eye. A Waypoint teleport or a Capture tears a single size-6 gap at each end of the fold — where
+the player or entity left, and where it arrives. `GapParticleOptions` carries the scale (default 1,
+the current size): the quad is `0.1 × size` wide and `0.2 × size` tall, so the 1:2 aspect holds at
+every size.

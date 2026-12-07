@@ -23,9 +23,9 @@ import java.util.Set;
 public class UmbrellaUtil {
 
 	/**
-	 * The gap a waypoint or a capture leaves at the place the thing was torn from.
+	 * The gap a waypoint or a capture tears open at both ends of the fold.
 	 */
-	private static final float TELEPORT_GAP_SIZE = 4;
+	private static final float TELEPORT_GAP_SIZE = 6;
 
 	public static void recordPosition(ServerPlayer sp, ItemStack stack, BlockPos pos) {
 		int idx = GLItems.UMBRELLA_SLOT_SELECTED.getOrDefault(stack, 0);
@@ -57,6 +57,8 @@ public class UmbrellaUtil {
 		dst = TravelModeUtil.adjustToFreeSpace(targetLevel, sp, dst);
 		leaveGap(sp.serverLevel(), sp.position().add(0, sp.getBbHeight() / 2, 0));
 		TravelModeUtil.teleportPlayer(sp, targetLevel, dst);
+		// after the teleport so the arriving player is already in the packet's range
+		leaveGap(targetLevel, dst.add(0, sp.getBbHeight() / 2, 0));
 		sp.displayClientMessage(GLLang.ItemUmbrella.WAYPOINT.get(slot.name()), true);
 	}
 
@@ -84,6 +86,7 @@ public class UmbrellaUtil {
 				tp.connection.resetPosition();
 			}
 		}
+		leaveGap(targetLevel, dst.add(0, target.getBbHeight() / 2, 0));
 		sp.displayClientMessage(GLLang.ItemUmbrella.CAPTURED.get(target.getDisplayName(), slot.name()), true);
 	}
 
