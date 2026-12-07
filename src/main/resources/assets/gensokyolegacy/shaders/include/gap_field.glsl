@@ -31,7 +31,7 @@ vec3 rotateAxis(vec3 v, vec3 axis, float ang) {
     return v * c + cross(axis, v) * sin(ang) + axis * dot(axis, v) * (1.0 - c);
 }
 
-// One frame of the gap particle. The four frames are the four particle sprites.
+// One frame of the eye animation. Frame 0 is closed, frame 3 fully open.
 vec4 gapSprite(float frame, vec2 uv) {
     if (frame < 0.5) return texture(Sampler0, uv);
     if (frame < 1.5) return texture(Sampler1, uv);
@@ -39,12 +39,12 @@ vec4 gapSprite(float frame, vec2 uv) {
     return texture(Sampler3, uv);
 }
 
-// Open, linger at the widest, then close. 500 cycles a day is 48 ticks per cycle, twice the
-// particle's own 24, so a gap holds open for the middle of its life instead of flipping shut.
+// 0 closed, 1 open, 2 wider, 3 fully open. Frame 3 is held for three quarters of the cycle, and
+// the remaining eighth each side walks 0-1-2 so the open state really is 75% of the time.
 float gapFrame(float life) {
-    return life < 0.35 ? life / 0.35 * 3.0
-            : life < 0.65 ? 3.0
-            : (1.0 - life) / 0.35 * 3.0;
+    return life < 0.125 ? life / 0.125 * 3.0
+            : life < 0.875 ? 3.0
+            : (1.0 - life) / 0.125 * 3.0;
 }
 
 /**
@@ -58,8 +58,8 @@ vec3 gapField(vec2 p, float seed) {
         // golden-ratio bunching of cell size and opacity, so the layers read as distances
         float r1 = fract(fi * 0.6180339887 + seed * 0.37);
         float r2 = hash11(fi * 1.37 + seed * 11.0 + 5.0);
-        float cellSize = mix(0.060, 0.350, r1 * r1);
-        float weight = mix(0.90, 0.35, r1);
+        float cellSize = mix(0.025, 0.150, r1 * r1);
+        float weight = mix(0.30, 1.0, r1);
 
         // the layer's own grid of gaps, turned and drifting so no two layers line up
         float layer = r2 * 6.28318530718;
@@ -77,28 +77,26 @@ vec3 gapField(vec2 p, float seed) {
         if (fract(h1 * 7.31 + h2 * 3.17) > GapDensity * mix(0.6, 1.0, r1)) {
             continue;
         }
-        float size = mix(0.55, 0.95, h2);
+        float size = mix(0.45, 0.78, h2);
+        float dim = mix(0.35, 1.0, (size - 0.45) / 0.33);
         float ang = (h2 - 0.5) * 1.2;
         float ca = cos(ang);
         float sa = sin(ang);
         vec2 q = vec2(f.x * ca - f.y * sa, f.x * sa + f.y * ca);
         q += (vec2(h1, h2) - 0.5) * 0.5 * (1.0 - size);
-        vec2 suv = q / vec2(0.5 * size, size) + 0.5;
+        vec2 suv = q / vec2(17.0 / 32.0 * size, size) + 0.5;
         if (suv.x <= 0.0 || suv.x >= 1.0 || suv.y <= 0.0 || suv.y >= 1.0) {
             continue;
         }
-
-        float frame = gapFrame(fract(GameTime * 500.0 + h1));
-        float frame0 = floor(frame);
-        float mixFrame = frame - frame0;
-        vec4 sprite = gapSprite(frame0, suv);
-        if (mixFrame > 0.0 && frame0 < 3.0) {
-            sprite = mix(sprite, gapSprite(frame0 + 1.0, suv), mixFrame);
+        vec4 sprite = gapSprite(floor(gapFrame(fract(GameTime * 500.0 + h1))), suv);
+        // cutout: an eye pixel is either fully drawn or gone
+        if (sprite.a < 0.5) {
+            continue;
         }
 
-        // the sprite body is the same colour as the backdrop, so lift it into a glow
+        // the eye's dark centre would sink into the backdrop, so lift it into a glow
         vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
-        sum += tint * sprite.a * weight;
+        sum += tint * dim * weight;
     }
     return sum;
 }
@@ -115,8 +113,8 @@ vec3 gapFieldDir(vec3 dir, float seed) {
         float fi = float(i);
         float r1 = fract(fi * 0.6180339887 + seed * 0.37);
         float r2 = hash11(fi * 1.37 + seed * 11.0 + 5.0);
-        float cellSize = mix(6.0, 16.0, r1 * r1);
-        float weight = mix(0.90, 0.35, r1);
+        float cellSize = mix(9.0, 22.0, r1 * r1);
+        float weight = mix(1.0, 0.30, r1);
 
         // the layer turns about its own axis, so the shell drifts as a whole without a pole
         vec3 axis = normalize(vec3(hash11(fi * 2.71 + seed),
@@ -137,26 +135,24 @@ vec3 gapFieldDir(vec3 dir, float seed) {
         vec3 b = cross(c, t);
         vec2 q = vec2(dot(d, t), dot(d, b)) * cellSize / dot(d, c);
 
-        float size = mix(0.40, 0.70, centre.y);
+        float size = mix(0.32, 0.56, centre.y);
+        float dim = mix(0.35, 1.0, (size - 0.32) / 0.24);
         float ang = (h3 - 0.5) * 1.2;
         float ca = cos(ang);
         float sa = sin(ang);
         q = vec2(q.x * ca - q.y * sa, q.x * sa + q.y * ca);
-        vec2 suv = q / vec2(0.5 * size, size) + 0.5;
+        vec2 suv = q / vec2(17.0 / 32.0 * size, size) + 0.5;
         if (suv.x <= 0.0 || suv.x >= 1.0 || suv.y <= 0.0 || suv.y >= 1.0) {
             continue;
         }
-
-        float frame = gapFrame(fract(GameTime * 500.0 + centre.x));
-        float frame0 = floor(frame);
-        float mixFrame = frame - frame0;
-        vec4 sprite = gapSprite(frame0, suv);
-        if (mixFrame > 0.0 && frame0 < 3.0) {
-            sprite = mix(sprite, gapSprite(frame0 + 1.0, suv), mixFrame);
+        vec4 sprite = gapSprite(floor(gapFrame(fract(GameTime * 500.0 + centre.x))), suv);
+        // cutout: an eye pixel is either fully drawn or gone
+        if (sprite.a < 0.5) {
+            continue;
         }
 
         vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
-        sum += tint * sprite.a * weight;
+        sum += tint * dim * weight;
     }
     return sum;
 }

@@ -28,7 +28,7 @@ overlapping particles brighten rather than hide each other.
 | `gap_field` | `core/gap_field.fsh` | the view direction, on a shell of cells | the gap dimension's sky |
 
 Both use `core/gap_field.vsh` and `include/gap_field.glsl`, so the sprite, the layers, the
-animation and the colour lift have one implementation.
+open/close and the colour lift have one implementation.
 
 `gapField(vec2 p, float seed)` knows nothing about projection or dimension: the caller hands
 it an **isotropic 2D coordinate**, meaning equal steps along `p.x` and `p.y` are equally long on
@@ -79,32 +79,37 @@ harness:
 
 ## 3. The field
 
-`GapLayers` layers (`JSON` default 8); `GapDensity` (0.85 portal, 0.45 sky) decides how many of
+`GapLayers` layers (`JSON` default 8); `GapDensity` (0.92 portal, 0.50 sky) decides how many of
 their cells are painted:
 
 - **Layer scale** — the layer index walks the golden ratio, giving a cell size and an opacity per
-  layer (`mix(0.060, 0.350, r1 * r1)` and `mix(0.90, 0.35, r1)`), so the layers read as distances.
-  The sky counts cells across the shell instead (`mix(6.0, 16.0, r1 * r1)`, sprites of about 3°–7°);
-  there the sprite's angular size is `size / scale` wherever its cell lies.
+  layer, so the layers read as distances. The portal's cells are `mix(0.025, 0.150, r1 * r1)` with
+  opacity `mix(0.30, 1.0, r1)`, so a large cell is brighter. The sky counts cells across the shell
+  instead (`mix(9.0, 22.0, r1 * r1)`, sprites of about 1°–4°) and dims the finest layers with
+  `mix(1.0, 0.30, r1)`; there the sprite's angular size is `size / scale` wherever its cell lies.
 - **Grid** — each layer turns its own grid (portal) or rotates the sampling direction about its own
   axis (sky), and drifts it with `GameTime`, so no two layers line up and no gap stays put.
 - **Per gap** — a hashed presence, size, tilt of ±34° and phase; the gap is jittered inside its cell
   so the grid does not read as a grid. Presence is `fract(h1 * 7.31 + h2 * 3.17)` against
-  `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them.
-- **Animation** — the particle's 12-step sequence is a triangle wave over its four frames, held at
-  the fully open frame for the middle third, with the two neighbouring frames crossfaded. One cycle
-  is 48 ticks — twice the particle's own 24, so the gaps open, linger, then close — which is 500
-  cycles per in-game day; `GameTime` is the day fraction, so `fract(GameTime * 500.0 + phase)` loops
-  seamlessly and every gap breathes with its own phase.
-- **Colour** — the particle body is the same navy as the backdrop, so it would disappear against
-  it. Each sample is lifted: `GAP_GLOW * 0.45 + sprite.rgb`. The additive sum then gives a violet
-  field with the red bows and white eye highlights of the art on top. The sky multiplies the sum by
-  0.65, since it covers the whole background instead of a small opening.
+  `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them. A
+  smaller sprite is also dimmed (`mix(0.35, 1.0, sizeT)`), so the dense small ones stay in the
+  background.
+- **Open/close** — four eye frames (`textures/particle/gap_eye_0..3.png`): frame 0 is closed and
+  frame 3 fully open. The first and last eighths of the cycle walk 0-1-2 and 2-1-0, so frame 3 is
+  held for three quarters of the cycle. One cycle is 48 ticks, which is 500 cycles per in-game day;
+  `GameTime` is the day fraction, so `fract(GameTime * 500.0 + phase)` loops seamlessly and every
+  gap breathes with its own phase.
+- **Colour** — the eye's dark centre would sink into the backdrop, so each hit is lifted:
+  `GAP_GLOW * 0.45 + sprite.rgb`. Samples with `sprite.a < 0.5` are discarded, so every eye is a
+  hard cutout rather than a soft-transparent sprite. The additive sum then gives a violet field
+  with the eye's red body and light rim on top. The sky multiplies the sum by 0.65, since it
+  covers the whole background instead of a small opening.
 
 ## 4. Render types
 
-`GapPortalShaders.PORTAL` — no culling, additive, colour-only write, `MultiTextureStateShard` over
-the four frames (`blur = true, mipmap = false`: `TextureManager.getTexture` loads mip 0 only).
+`GapPortalShaders.PORTAL` — no culling, additive, colour-only write, a `MultiTextureStateShard`
+over the four eye frames (`blur = false, mipmap = false`, with the shader's own alpha discard: a
+nearest-sampled hard cutout, mip 0 only).
 
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
 it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
@@ -125,13 +130,13 @@ reads that matrix for `ModelViewMat`.
 
 ## 5. Open items
 
-- **Sprite size vs mipmaps.** The frames are 16×32 at mip 0, so a sprite minified below ~30 px
+- **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.
 - **Tuning surface** — the harness renders the real shaders offscreen; use it instead of launching
   the game for constant changes. It lives at `.../opencode/tex/fieldsim.py` +
   `render_field.py` (venv `.../opencode/glenv`), inlines `#moj_import` (including vanilla's
-  `projection.glsl` out of the client-extra jar), binds the four frames to `Sampler0..3`, and
+  `projection.glsl` out of the client-extra jar), binds the four eye frames to `Sampler0..3`, and
   composes the portal over the back and rim art at several distances and the sky at several camera
   angles. Programs are built from `core/*.json`, so every uniform default (`GapLayers`,
   `GapDensity`, `SkyPass`) is applied as the game would apply it.

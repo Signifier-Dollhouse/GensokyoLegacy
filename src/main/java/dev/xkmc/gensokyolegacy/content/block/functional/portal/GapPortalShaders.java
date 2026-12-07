@@ -12,7 +12,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The gap surface is drawn by a custom shader, not a mesh: {@code shaders/core/gap_field} lays copies of the
- * gap particle frames over the screen, and the portal layer draws them on the hexagon the old end-portal mesh used.
+ * eye animation over the screen, and the portal layer draws them on the hexagon the old end-portal mesh used.
  *
  * @see "doc/design/item/gap_portal.md"
  */
@@ -20,21 +20,22 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class GapPortalShaders {
 
 	/**
-	 * The four frames of {@code particles/gap.json}, bound as Sampler0..3 in that order.
+	 * The eye animation, closed to open, bound as Sampler0..3 in that order.
 	 */
-	public static final ResourceLocation[] FRAMES = {
-			GensokyoLegacy.loc("textures/particle/gap_01.png"),
-			GensokyoLegacy.loc("textures/particle/gap_02.png"),
-			GensokyoLegacy.loc("textures/particle/gap_03.png"),
-			GensokyoLegacy.loc("textures/particle/gap_04.png"),
+	public static final ResourceLocation[] EYES = {
+			GensokyoLegacy.loc("textures/particle/gap_eye_0.png"),
+			GensokyoLegacy.loc("textures/particle/gap_eye_1.png"),
+			GensokyoLegacy.loc("textures/particle/gap_eye_2.png"),
+			GensokyoLegacy.loc("textures/particle/gap_eye_3.png"),
 	};
 
-	private static final RenderStateShard.MultiTextureStateShard FRAME_TEXTURES = RenderStateShard.MultiTextureStateShard.builder()
-			.add(FRAMES[0], true, false)
-			.add(FRAMES[1], true, false)
-			.add(FRAMES[2], true, false)
-			.add(FRAMES[3], true, false)
-			.build();
+	private static final RenderStateShard.MultiTextureStateShard EYE_TEXTURES =
+			RenderStateShard.MultiTextureStateShard.builder()
+					.add(EYES[0], false, false)
+					.add(EYES[1], false, false)
+					.add(EYES[2], false, false)
+					.add(EYES[3], false, false)
+					.build();
 
 	private static ShaderInstance portal;
 	private static ShaderInstance field;
@@ -47,7 +48,7 @@ public class GapPortalShaders {
 			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getPortal))
-					.setTextureState(FRAME_TEXTURES)
+					.setTextureState(EYE_TEXTURES)
 					.setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
 					.setCullState(RenderStateShard.NO_CULL)
@@ -61,7 +62,7 @@ public class GapPortalShaders {
 			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getSky))
-					.setTextureState(FRAME_TEXTURES)
+					.setTextureState(EYE_TEXTURES)
 					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
 					.setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
