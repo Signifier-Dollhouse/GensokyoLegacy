@@ -47,6 +47,14 @@ public class TouhouHatItem extends Item implements Equipable, ICurioItem {
 		DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
 	}
 
+	/**
+	 * Damageable hats: 1.20.1 throws on {@code stacksTo} once a durability is set, so it is skipped.
+	 */
+	protected TouhouHatItem(Properties properties, int durability) {
+		super(properties.durability(durability));
+		DispenserBlock.registerBehavior(this, ArmorItem.DISPENSE_ITEM_BEHAVIOR);
+	}
+
 	protected void addModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> builder) {
 	}
 

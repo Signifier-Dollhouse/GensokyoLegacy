@@ -188,6 +188,10 @@ by NBT. Components map as follows:
 `ItemStack.set/get(DataComponentType, T)` and `MutableDataComponentHolder` do
 not exist. `ItemStack.OPTIONAL_CODEC` → NBT.
 
+Item `Properties` differ too: 1.21 allows `durability(n)` followed by `stacksTo(1)`,
+1.20.1 throws `Unable to have damage AND stack.` at construction — a damageable item has
+to keep the stack size at 1 instead of restating it.
+
 ## 7. Data maps
 
 `DataMapReg` wraps a `ConfigTypeEntry` and keeps the 1.21 read API:

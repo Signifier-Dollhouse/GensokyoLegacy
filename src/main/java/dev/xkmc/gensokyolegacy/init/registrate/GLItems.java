@@ -106,6 +106,7 @@ public class GLItems {
 	public static final ItemEntry<StrawHatItem> STRAW_HAT;
 	public static final ItemEntry<SuwakoHatItem> SUWAKO_HAT;
 	public static final ItemEntry<KoishiHatItem> KOISHI_HAT;
+	public static final ItemEntry<FairyGarlandItem> FAIRY_GARLAND_HAT;
 
 	public static final ItemEntry<HakkeroPrototype> MINI_HAKKERO_PROTOTYPE;
 	public static final ItemEntry<Hakkero> MINI_HAKKERO;
@@ -765,6 +766,25 @@ public class GLItems {
 								.customLoader(SeparateTransformsModelBuilder::begin)
 								.base(base)
 								.perspective(ItemDisplayContext.HEAD, headModel)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
+					.tag(head, GLTagGen.TOUHOU_HAT)
+					.register();
+
+			FAIRY_GARLAND_HAT = reg
+					.item("fairy_garland_hat", p -> new FairyGarlandItem(p.rarity(Rarity.UNCOMMON)))
+					.model((ctx, pvd) -> {
+						var base = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/curio/fairy_garland"));
+						// the hat itself comes from the ModelPart layer: an empty head model keeps
+						// CustomHeadLayer from drawing the flat icon through the hollow ring
+						var garland = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("block/block"));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(base)
+								.perspective(ItemDisplayContext.HEAD, garland)
 								.end().guiLight(BlockModel.GuiLight.FRONT);
 					})
 					.tag(head, GLTagGen.TOUHOU_HAT)

@@ -54,13 +54,15 @@ Measured against the ranges in `GLOverworldRegion`:
 | undeclared band | width of the gap from the declared hull | shell share at 0.01 |
 |---|---|---|
 | coast (continentalness) | 0.08 | 12.5% |
-| hot (temperature) | 0.45 | 2.2% |
-| peaks (weirdness `PEAK_NORMAL`) | 0.20 | 5.0% |
-| high erosion | 0.95 | 1.1% |
+| cold and flat (temperature ≤ 0, erosion ≥ 0) | 0 on the two edges touching our points, 1.0 in the far corner | under 1% |
 
-The coast is the narrowest, so `FALLBACK_OFFSET` must stay below 0.08 to never reach the ocean; 0.01
-eats 12.5% of the coast band and less of everything else. The shell is a 6-D ball, not a per-axis strip,
-so a column far outside on one axis is never rescued because it is close on another.
+The three points tile temperature and erosion in every other combination, and humidity and weirdness
+are declared full range, so the coast and that one quadrant are the only gaps left. The coast is the
+narrowest, so `FALLBACK_OFFSET` must stay below 0.08 to never reach the ocean; 0.01 eats 12.5% of the
+coast band and less of everything else. The cold-and-flat quadrant is left empty on purpose — a later
+biome takes it, see the commented-out `start` — and its shell only widens our biomes just inside the
+myouren and sakura edges. The shell is a 6-D ball, not a per-axis strip, so a column far outside on one
+axis is never rescued because it is close on another.
 
 Depth is declared `span(-1.0, 0.3)`. Depth reads 0 at the column surface and one unit per 128 blocks,
 so this covers the air above it and about 38 blocks below, and the surface band has depth distance 0

@@ -1,7 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.deco.donation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -36,8 +35,6 @@ public class DonationBoxRenderer implements BlockEntityRenderer<DonationBoxBlock
 			float fall = t * t;
 			pose.pushPose();
 			pose.translate(0.5F + drop.offX(), Mth.lerp(fall, FROM_Y, TO_Y), 0.5F + drop.offZ());
-			pose.mulPose(Axis.YP.rotationDegrees(180 * t));
-			pose.mulPose(Axis.XP.rotationDegrees(90));
 			pose.scale(0.5F, 0.5F, 0.5F);
 			ItemStack stack = new ItemStack(drop.coins() > 1 ? GLItems.COIN_STACK.get() : GLItems.COIN.get());
 			Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffer, level, 0);
