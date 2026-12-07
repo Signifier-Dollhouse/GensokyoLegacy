@@ -1,3 +1,6 @@
+- fairy garland and zun trumpet
+- border umbrella particle
+
 1.0.9
 - mystia, her house, and fishing rod. You can hire her to help catering at party
 - strange glasses can see reputation to character and owner block of area effect now
