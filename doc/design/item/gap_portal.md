@@ -1,0 +1,137 @@
+# The Gap Portal
+
+The portal block (`gap_portal`) is a billboarded 1×2 plane that always turns to face the player
+(`GapPortalRenderer`). Its rim is artwork; its opening is a shader. The same field, without the
+rim, fills the gap dimension's sky.
+
+## 1. What is drawn
+
+| layer | texture | notes |
+|---|---|---|
+| dark back | `textures/block/utensil/gap_portal_back.png` | filled oval silhouette. Emitted twice at `z = -0.01`, once per winding, so the interior is dark from both faces instead of showing the world through the opening |
+| surface | none | `gap_portal` shader, the two quads that form the hexagon opening, at `z = 0` |
+| rim | `textures/block/utensil/gap_portal.png` | oval frame with a transparent hole, at `z = +0.01`, front face only |
+
+A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
+reads as a closed gap. The surface is added once the mapping is complete.
+
+Draw order matters: the back is requested first so its depth is written behind the surface. The
+surface layer uses `COLOR_WRITE` (no depth write), like `rendertype_end_portal`, because it is a
+window and must not occlude the world behind it. It is additive (`LIGHTNING_TRANSPARENCY`), so
+overlapping particles brighten rather than hide each other.
+
+## 2. Two shaders, one field
+
+| shader | fragment | coordinate | drawn where |
+|---|---|---|---|
+| `gap_portal` | `core/gap_portal.fsh` | screen space, from `texProj0` | the portal surface |
+| `gap_field` | `core/gap_field.fsh` | the view direction, on a shell of cells | the gap dimension's sky |
+
+Both use `core/gap_field.vsh` and `include/gap_field.glsl`, so the sprite, the layers, the
+animation and the colour lift have one implementation.
+
+`gapField(vec2 p, float seed)` knows nothing about projection or dimension: the caller hands
+it an **isotropic 2D coordinate**, meaning equal steps along `p.x` and `p.y` are equally long on
+screen. That is what keeps a gap sprite upright instead of sheared, and it is the only contract
+between the phases:
+
+- **phase 2, portal window** (`gap_portal.fsh`) — the field coordinate is the projected position
+  (`texProj0` = `projection_from_position(gl_Position)`, the vanilla end portal trick), divided by
+  the aspect `ProjMat[1][1] / ProjMat[0][0]` so the units are square. No mask: the renderer emits
+  the opening as the same two quads the old end-portal mesh hardcoded (apex `(0, 0)`, corners
+  `(±6/16, 9/16)` and `(±6/16, 23/16)`, apex `(0, 2)`), so rasterisation cuts the field at the rim's
+  inner edge and nothing spills over the frame.
+- **phase 1, sky** (`gap_field.fsh`) — no `texProj0`: the coordinate is the direction the eye looks
+  at, fed to `gapFieldDir`, which places one gap per cell of a 3D shell around the eye (§3).
+
+### Why screen space for the portal
+
+The old panel-space version addressed the field by the quad's UV, so walking past the portal slid
+the particles with it: it read as a picture on a board, not as a space behind the board. Addressing
+the field by *where a pixel lands on screen* makes the quad a window — move the character, and the
+field stays put at an unreachable distance, exactly like `rendertype_end_portal`. The quad's shape
+still decides *where* the field is visible (the hexagon) and *when* it is drawn, but not what it shows.
+
+### Why a shell for the sky
+
+The sky has to rotate with the camera, so its coordinate must come from the view direction, and a
+direction has to be turned into sprites somehow. Three approaches were tried, all in the offscreen
+harness:
+
+- **Octahedral (`octEncode`)** — one square for the whole sphere, seam-free by construction, but its
+  six ±axis directions are singular (infinite stretch), and the four triangles meeting at the
+  square's corner fold back on themselves. Rotating the fold so the forward view lands on a face
+  centre puts every singular axis 54.7° away — the best any fixed fold can do — yet the fold lines
+  still run through the middle of a 70° view and swirl the grid visibly. Rejected.
+- **Cube face** — pick the dominant axis, divide the other two by it, and give each face its own
+  patch of the grid. No pole, and only the cosine stretch towards a face rim — but the layout jumps
+  at a face edge. At yaw 45° the view runs exactly along the `+x`/`+z` edge and the harness shows a
+  hard vertical line down the middle of the screen, with sprites cut on both sides. Rejected.
+- **Shell of cells (chosen)** — `cell = floor(dir * scale)` on a 3D grid, one gap per cell on the
+  cell's own centre direction, projected onto its tangent plane: the coordinate never jumps, because
+  there is no face and no pole. The grid is a cube lattice cut by the sphere, and a lattice makes
+  rows of present cells read as chains, so the gap is jittered by up to half a cell and is small
+  against the cell (0.40–0.70 of it); the chains then read as random clumps. Each layer drifts by
+  rotating the sampling direction about its own random axis (`rotateAxis`), which has no pole
+  either.
+
+`OCT_FRAME`, the octahedral code and `cubeFace` were removed with the rejections.
+
+## 3. The field
+
+`GapLayers` layers (`JSON` default 8); `GapDensity` (0.85 portal, 0.45 sky) decides how many of
+their cells are painted:
+
+- **Layer scale** — the layer index walks the golden ratio, giving a cell size and an opacity per
+  layer (`mix(0.060, 0.350, r1 * r1)` and `mix(0.90, 0.35, r1)`), so the layers read as distances.
+  The sky counts cells across the shell instead (`mix(6.0, 16.0, r1 * r1)`, sprites of about 3°–7°);
+  there the sprite's angular size is `size / scale` wherever its cell lies.
+- **Grid** — each layer turns its own grid (portal) or rotates the sampling direction about its own
+  axis (sky), and drifts it with `GameTime`, so no two layers line up and no gap stays put.
+- **Per gap** — a hashed presence, size, tilt of ±34° and phase; the gap is jittered inside its cell
+  so the grid does not read as a grid. Presence is `fract(h1 * 7.31 + h2 * 3.17)` against
+  `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them.
+- **Animation** — the particle's 12-step sequence is a triangle wave over its four frames, held at
+  the fully open frame for the middle third, with the two neighbouring frames crossfaded. One cycle
+  is 48 ticks — twice the particle's own 24, so the gaps open, linger, then close — which is 500
+  cycles per in-game day; `GameTime` is the day fraction, so `fract(GameTime * 500.0 + phase)` loops
+  seamlessly and every gap breathes with its own phase.
+- **Colour** — the particle body is the same navy as the backdrop, so it would disappear against
+  it. Each sample is lifted: `GAP_GLOW * 0.45 + sprite.rgb`. The additive sum then gives a violet
+  field with the red bows and white eye highlights of the art on top. The sky multiplies the sum by
+  0.65, since it covers the whole background instead of a small opening.
+
+## 4. Render types
+
+`GapPortalShaders.PORTAL` — no culling, additive, colour-only write, `MultiTextureStateShard` over
+the four frames (`blur = true, mipmap = false`: `TextureManager.getTexture` loads mip 0 only).
+
+`GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
+it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
+is bright, mean rgb ≈ `0.45/0.34/0.61`).
+
+Both shader instances are nullable until the first shader load and replaced on every resource
+reload; `GLClient.registerShaders` registers both and hands them to `setPortal` / `setSky`.
+
+`GapSkyRenderer.render` is called from `GLClientEventHandlers.renderStageEvent` at `AFTER_SKY`,
+which is the one point where the vanilla sky has been drawn and the terrain has not. It draws a
+screen quad: the `SkyPass = 1` branch of the vertex shader takes `Position.xy` as clip space, so the
+quad is built in NDC and its model matrix does not matter. The view *direction* still needs the
+camera rotation, though, and at this stage `RenderSystem`'s model view matrix is still the previous
+frame's — `LevelRenderer` only multiplies the frustum matrix into it later, before entities. The
+pass therefore pushes `event.getModelViewMatrix()` (the camera rotation) onto
+`RenderSystem.getModelViewStack()`, applies it, draws and pops; `BufferUploader.drawWithShader`
+reads that matrix for `ModelViewMat`.
+
+## 5. Open items
+
+- **Sprite size vs mipmaps.** The frames are 16×32 at mip 0, so a sprite minified below ~30 px
+  speckles instead of softening. Keep the smallest visible cell large enough (or accept the
+  aliasing) — part of the same tuning as the density.
+- **Tuning surface** — the harness renders the real shaders offscreen; use it instead of launching
+  the game for constant changes. It lives at `.../opencode/tex/fieldsim.py` +
+  `render_field.py` (venv `.../opencode/glenv`), inlines `#moj_import` (including vanilla's
+  `projection.glsl` out of the client-extra jar), binds the four frames to `Sampler0..3`, and
+  composes the portal over the back and rim art at several distances and the sky at several camera
+  angles. Programs are built from `core/*.json`, so every uniform default (`GapLayers`,
+  `GapDensity`, `SkyPass`) is applied as the game would apply it.
