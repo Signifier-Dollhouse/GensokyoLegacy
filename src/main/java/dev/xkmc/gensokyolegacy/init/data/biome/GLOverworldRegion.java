@@ -37,9 +37,10 @@ public class GLOverworldRegion extends Region {
 	@Override
 	public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
 		var builder = new VanillaParameterOverlayBuilder();
-		start(builder, 0, 1, -1, -0.375f, SakuraForestBiomeGen.KEY);
-		start(builder, 0, 1, -0.375f, 0.05f, MagicalForestBiomeGen.KEY);
-		start(builder, -1, 0, -1, -0.375f, MyourenTempleBarrensBiomeGen.KEY);
+		start(builder, 0, 1, 0, 1, SakuraForestBiomeGen.KEY);
+		start(builder, 0, 1, -1, 0, MagicalForestBiomeGen.KEY);
+		start(builder, -1, 0, -1, 0, MyourenTempleBarrensBiomeGen.KEY);
+		//start(builder, -1, 0, 0, 1, NewBiome.KEY); cold, flat
 		builder.build().forEach(mapper);
 		mapper.accept(Pair.of(Climate.parameters(FULL_RANGE, FULL_RANGE, FULL_RANGE, FULL_RANGE,
 				FULL_RANGE, FULL_RANGE, FALLBACK_OFFSET), Region.DEFERRED_PLACEHOLDER));
