@@ -106,7 +106,6 @@ public class TravelMode extends UmbrellaMode {
 	public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration, BorderUmbrellaItem item) {
 		if (level.isClientSide) {
 			if (entity instanceof Player player) {
-				spawnChargeGaps(level, player, stack);
 				var data = stack.get(GLItems.UMBRELLA_TRAVEL.get());
 				if (data != null) {
 					Vec3 eye = player.getEyePosition();
@@ -124,6 +123,7 @@ public class TravelMode extends UmbrellaMode {
 						TravelModeUtil.restoreOrientation(player, data.yRot(), data.xRot());
 						return;
 					}
+					spawnChargeGaps(level, player, stack);
 					double dx = diff.x;
 					double dy = diff.y;
 					double dz = diff.z;
