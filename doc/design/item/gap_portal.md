@@ -17,8 +17,8 @@ reads as a closed gap. The surface is added once the mapping is complete.
 
 Draw order matters: the back is requested first so its depth is written behind the surface. The
 surface layer uses `COLOR_WRITE` (no depth write), like `rendertype_end_portal`, because it is a
-window and must not occlude the world behind it. It is additive (`LIGHTNING_TRANSPARENCY`), so
-overlapping particles brighten rather than hide each other.
+window and must not occlude the world behind it. It does not blend (`NO_TRANSPARENCY`): empty
+pixels are discarded, so the back shows between the eyes and every eye is opaque.
 
 ## 2. Two shaders, one field
 
@@ -85,7 +85,7 @@ their cells are painted:
 - **Layer scale** — the layer index walks the golden ratio, giving a cell size and an opacity per
   layer, so the layers read as distances. The portal's cells are `mix(0.025, 0.150, r1 * r1)` with
   opacity `mix(0.30, 1.0, r1)`, so a large cell is brighter. The sky counts cells across the shell
-  instead (`mix(9.0, 22.0, r1 * r1)`, sprites of about 1°–4°) and dims the finest layers with
+  instead (`mix(4.5, 12.0, r1 * r1)`, sprites of about 2°–9°) and dims the finest layers with
   `mix(1.0, 0.30, r1)`; there the sprite's angular size is `size / scale` wherever its cell lies.
 - **Grid** — each layer turns its own grid (portal) or rotates the sampling direction about its own
   axis (sky), and drifts it with `GameTime`, so no two layers line up and no gap stays put.
@@ -101,13 +101,13 @@ their cells are painted:
   gap breathes with its own phase.
 - **Colour** — the eye's dark centre would sink into the backdrop, so each hit is lifted:
   `GAP_GLOW * 0.45 + sprite.rgb`. Samples with `sprite.a < 0.5` are discarded, so every eye is a
-  hard cutout rather than a soft-transparent sprite. The additive sum then gives a violet field
-  with the eye's red body and light rim on top. The sky multiplies the sum by 0.65, since it
-  covers the whole background instead of a small opening.
+  hard cutout rather than a soft-transparent sprite. Overlaps are opaque too: the nearest eye
+  replaces the ones behind it instead of adding to them. The sky multiplies the result by 0.65,
+  since it covers the whole background instead of a small opening.
 
 ## 4. Render types
 
-`GapPortalShaders.PORTAL` — no culling, additive, colour-only write, a `MultiTextureStateShard`
+`GapPortalShaders.PORTAL` — no culling, no blending, colour-only write, a `MultiTextureStateShard`
 over the four eye frames (`blur = false, mipmap = false`, with the shader's own alpha discard: a
 nearest-sampled hard cutout, mip 0 only).
 

@@ -41,7 +41,7 @@ public class GapPortalShaders {
 	private static ShaderInstance field;
 
 	/**
-	 * The portal surface: additive, so the gaps glow over the dark back instead of hiding each other, and
+	 * The portal surface: opaque cutout, so an eye hides what is behind it instead of adding to it, and
 	 * colour-only, because the layer is a window and must not write depth.
 	 */
 	public static final RenderType PORTAL = RenderType.create(GensokyoLegacy.loc("gap_portal").toString(),
@@ -49,7 +49,7 @@ public class GapPortalShaders {
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getPortal))
 					.setTextureState(EYE_TEXTURES)
-					.setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
 					.setCullState(RenderStateShard.NO_CULL)
 					.createCompositeState(false));

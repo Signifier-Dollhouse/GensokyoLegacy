@@ -15,9 +15,14 @@ uniform mat4 ProjMat;
  */
 void main() {
     vec2 screen = texProj0.xy / texProj0.w;
-    // square the units, so a gap sprite keeps its 1:2 aspect at any resolution
+    // square the units, so a gap sprite keeps its aspect at any resolution
     float aspect = ProjMat[1][1] / ProjMat[0][0];
     vec2 p = vec2(screen.x, screen.y / aspect);
 
-    fragColor = vec4(gapField(p, seed), 1.0);
+    vec3 field = gapField(p, seed);
+    // no blending: an empty pixel has to vanish so the dark back shows through
+    if (max(field.r, max(field.g, field.b)) <= 0.0) {
+        discard;
+    }
+    fragColor = vec4(field, 1.0);
 }

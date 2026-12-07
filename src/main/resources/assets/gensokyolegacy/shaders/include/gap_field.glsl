@@ -52,7 +52,8 @@ float gapFrame(float life) {
  * sprites, each of them jittered, tilted and breathing on its own phase.
  */
 vec3 gapField(vec2 p, float seed) {
-    vec3 sum = vec3(0.0);
+    vec3 field = vec3(0.0);
+    float nearest = -1.0;
     for (int i = 0; i < GapLayers; i++) {
         float fi = float(i);
         // golden-ratio bunching of cell size and opacity, so the layers read as distances
@@ -93,12 +94,18 @@ vec3 gapField(vec2 p, float seed) {
         if (sprite.a < 0.5) {
             continue;
         }
+        // opaque: the nearest eye replaces whatever is behind it, so overlaps do not add
+        float near = cellSize * size;
+        if (near <= nearest) {
+            continue;
+        }
 
         // the eye's dark centre would sink into the backdrop, so lift it into a glow
         vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
-        sum += tint * dim * weight;
+        field = tint * dim * weight;
+        nearest = near;
     }
-    return sum;
+    return field;
 }
 
 /**
@@ -108,12 +115,13 @@ vec3 gapField(vec2 p, float seed) {
  * @see "doc/design/item/gap_portal.md"
  */
 vec3 gapFieldDir(vec3 dir, float seed) {
-    vec3 sum = vec3(0.0);
+    vec3 field = vec3(0.0);
+    float nearest = -1.0;
     for (int i = 0; i < GapLayers; i++) {
         float fi = float(i);
         float r1 = fract(fi * 0.6180339887 + seed * 0.37);
         float r2 = hash11(fi * 1.37 + seed * 11.0 + 5.0);
-        float cellSize = mix(9.0, 22.0, r1 * r1);
+        float cellSize = mix(4.5, 12.0, r1 * r1);
         float weight = mix(1.0, 0.30, r1);
 
         // the layer turns about its own axis, so the shell drifts as a whole without a pole
@@ -135,8 +143,8 @@ vec3 gapFieldDir(vec3 dir, float seed) {
         vec3 b = cross(c, t);
         vec2 q = vec2(dot(d, t), dot(d, b)) * cellSize / dot(d, c);
 
-        float size = mix(0.32, 0.56, centre.y);
-        float dim = mix(0.35, 1.0, (size - 0.32) / 0.24);
+        float size = mix(0.38, 0.68, centre.y);
+        float dim = mix(0.35, 1.0, (size - 0.38) / 0.30);
         float ang = (h3 - 0.5) * 1.2;
         float ca = cos(ang);
         float sa = sin(ang);
@@ -150,9 +158,15 @@ vec3 gapFieldDir(vec3 dir, float seed) {
         if (sprite.a < 0.5) {
             continue;
         }
+        // opaque: the nearest eye replaces whatever is behind it, so overlaps do not add
+        float near = size / cellSize;
+        if (near <= nearest) {
+            continue;
+        }
 
         vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
-        sum += tint * dim * weight;
+        field = tint * dim * weight;
+        nearest = near;
     }
-    return sum;
+    return field;
 }
