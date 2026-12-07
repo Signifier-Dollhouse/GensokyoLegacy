@@ -15,10 +15,10 @@ import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.RumiaModel;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.fluid.ClientGLFluid;
 import dev.xkmc.gensokyolegacy.content.fluid.GLFluidType;
+import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.common.ClientInvTooltip;
 import dev.xkmc.gensokyolegacy.content.item.common.InvTooltip;
 import dev.xkmc.gensokyolegacy.content.item.common.client.GloveTargetCache;
-import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
@@ -32,7 +32,6 @@ import dev.xkmc.gensokyolegacy.content.item.hakkero.ClientHakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.content.item.tool.Dowser;
-import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaGap;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 import dev.xkmc.gensokyolegacy.content.ui.quest.QuestOverlay;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -124,8 +123,6 @@ public class GLClient {
 		// after the level tick, so the head under a possessed camera reports the frame it
 		// just flew rather than the keys it has not pressed yet
 		HeadPossession.tick();
-		// an open umbrella keeps tearing gaps under its canopy
-		BorderUmbrellaGap.tick();
 	}
 
 	@SubscribeEvent
