@@ -21,14 +21,16 @@ import java.util.Map;
 
 /**
  * Walks up to the player in {@link GLBrains#MEM_GARLAND} with a wreath in her hand and puts it on their
- * head, once she is within reach and the slot is still empty. The wreath is conjured rather than taken
- * from anywhere: a fairy's flower crown is made of flowers, so a player may collect as many as she is
- * willing to give.
+ * head, once she is within reach and the slot is still empty. The wreath is the one she is wearing:
+ * it leaves her head on the same tick it lands on the player's, so a bare fairy cannot hand one over
+ * and a garlanded one is bare again afterwards.
  * <p>
  * Registered on her own free time only, so the walk is abandoned the moment anything outranks it; the
  * offer memory is cleared here rather than left to expire, so a second offer can follow at once.
+ *
+ * @see "doc/design/youkai/fairy_garland.md"
  */
-public class FairyGarlandTask extends Behavior<FairyEntity> {
+public class FairyGarlandTask extends Behavior<PlainFairyEntity> {
 
 	/**
 	 * How close she has to be to reach over, flat: she hovers, so the vertical gap is not distance.
@@ -56,7 +58,12 @@ public class FairyGarlandTask extends Behavior<FairyEntity> {
 	}
 
 	@Override
-	protected void start(ServerLevel level, FairyEntity entity, long gameTime) {
+	protected boolean checkExtraStartConditions(ServerLevel level, PlainFairyEntity entity) {
+		return entity.hasGarland();
+	}
+
+	@Override
+	protected void start(ServerLevel level, PlainFairyEntity entity, long gameTime) {
 		reachedAt = -1;
 		// she carries the wreath over rather than conjuring it at the player, so the hand says what she
 		// is about to do. Vanilla equipment sync carries it to the client, which is what the held-item
@@ -65,7 +72,8 @@ public class FairyGarlandTask extends Behavior<FairyEntity> {
 	}
 
 	@Override
-	protected boolean canStillUse(ServerLevel level, FairyEntity entity, long gameTime) {
+	protected boolean canStillUse(ServerLevel level, PlainFairyEntity entity, long gameTime) {
+		if (!entity.hasGarland()) return false;
 		Player player = BrainUtils.getMemory(entity, GLBrains.MEM_GARLAND.get());
 		if (player == null || !player.isAlive()) return false;
 		if (entity.distanceTo(player) > GIVE_UP_RANGE) return false;
@@ -73,7 +81,7 @@ public class FairyGarlandTask extends Behavior<FairyEntity> {
 	}
 
 	@Override
-	protected void tick(ServerLevel level, FairyEntity entity, long gameTime) {
+	protected void tick(ServerLevel level, PlainFairyEntity entity, long gameTime) {
 		if (!(BrainUtils.getMemory(entity, GLBrains.MEM_GARLAND.get()) instanceof ServerPlayer sp)) return;
 		BrainUtils.setMemory(entity, MemoryModuleType.LOOK_TARGET, new EntityTracker(sp, true));
 		if (entity.distanceTo(sp) > REACH) {
@@ -94,12 +102,13 @@ public class FairyGarlandTask extends Behavior<FairyEntity> {
 		if (!sp.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
 		entity.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		sp.setItemSlot(EquipmentSlot.HEAD, GLItems.FAIRY_GARLAND_HAT.asStack());
+		entity.setGarland(false);
 		entity.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1f, 1.2f);
 		BrainUtils.clearMemory(entity, GLBrains.MEM_GARLAND.get());
 	}
 
 	@Override
-	protected void stop(ServerLevel level, FairyEntity entity, long gameTime) {
+	protected void stop(ServerLevel level, PlainFairyEntity entity, long gameTime) {
 		reachedAt = -1;
 		entity.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		BrainUtils.clearMemory(entity, GLBrains.MEM_GARLAND.get());

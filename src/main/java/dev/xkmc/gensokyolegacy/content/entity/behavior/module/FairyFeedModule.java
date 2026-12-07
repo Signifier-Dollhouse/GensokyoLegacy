@@ -3,6 +3,8 @@ package dev.xkmc.gensokyolegacy.content.entity.behavior.module;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterData;
 import dev.xkmc.gensokyolegacy.content.attachment.character.ReputationConstants;
 import dev.xkmc.gensokyolegacy.content.client.debug.InfoUpdateClientManager;
+import dev.xkmc.gensokyolegacy.content.entity.characters.fairy.FairyGarlandModule;
+import dev.xkmc.gensokyolegacy.content.entity.characters.fairy.PlainFairyEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -244,6 +246,8 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		if (dish == null) return InteractionResult.FAIL;
 		boolean welcomed = feed(sp, stack, dish);
 		stack.shrink(1);
+		// a fed fairy looks harder for flowers for a minute, whether or not she counts it as a present
+		self.getModule(FairyGarlandModule.class).ifPresent(FairyGarlandModule::onFed);
 		// only a welcomed dish starts the timer: a player working their way back out
 		// of the hole must keep feeding, or one cake every twenty seconds is a long walk
 		if (welcomed) feedCoolDown += COOL_DOWN;
@@ -287,30 +291,23 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		// a stack of nine cakes hands over a cake, not all of them
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_FEED.get(),
 				new Fed(sp, stack.copyWithCount(1), dish.gift().get()), FEED_TTL);
-		// a welcomed meal may also earn a wreath; the odds live here, and a fairy without a garland task
-		// (Cirno) never rolls
+		// a welcomed meal may also earn a wreath; the odds live here, and only a fairy already
+		// wearing one can offer it
 		offerGarland(sp, welcomed);
 		return welcomed;
 	}
 
 	/**
 	 * Only a welcomed dish counts - food thrown at an enemy is no occasion for a present - and only a
-	 * bare head can be dressed. There is no per-player record: the roll is the only limit, so a player
-	 * may collect as many wreaths as fairies are willing to hand out.
+	 * bare head can be dressed. The garland itself is the limit: there is no per-player record, but a
+	 * fairy can only give away the one she is wearing, so the roll cannot mint wreaths.
 	 */
 	private void offerGarland(ServerPlayer player, boolean welcomed) {
-		if (!welcomed || !mayOfferGarland()) return;
+		if (!welcomed) return;
+		if (!(self instanceof PlainFairyEntity fairy) || !fairy.hasGarland()) return;
 		if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
 		if (self.getRandom().nextInt(GARLAND_CHANCE) != 0) return;
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_GARLAND.get(), player, GARLAND_TTL);
-	}
-
-	/**
-	 * Whether a meal can be answered with a wreath. Cirno has no garland task on her board, so she
-	 * overrides this rather than offering one that would never be handed over.
-	 */
-	protected boolean mayOfferGarland() {
-		return true;
 	}
 
 	/**
