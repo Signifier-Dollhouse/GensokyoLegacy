@@ -3,7 +3,6 @@
 #moj_import <projection.glsl>
 
 in vec3 Position;
-in vec2 UV0;
 in vec4 Color;
 
 uniform mat4 ModelViewMat;
@@ -12,7 +11,6 @@ uniform int SkyPass;
 
 out vec4 texProj0;
 out vec3 viewDir;
-out vec2 texCoord;
 out float seed;
 
 void main() {
@@ -29,6 +27,5 @@ void main() {
     viewDir = transpose(mat3(ModelViewMat)) * vec3(ndc.x / ProjMat[0][0], ndc.y / ProjMat[1][1], -1.0);
     // vanilla end portal trick: the portal field is addressed by the projected position, not by the quad
     texProj0 = projection_from_position(clip);
-    texCoord = UV0;
     seed = Color.r;
 }

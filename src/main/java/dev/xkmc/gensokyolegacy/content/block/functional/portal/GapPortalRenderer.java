@@ -80,13 +80,18 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 				vc.addVertex(mat, -0.5f, 0, -0.01f).setColor(-1).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
 			}
 			{
-				// v runs downwards, so the particle frames stand upright
+				// the opening is the two quads the old end-portal mesh drew: they meet on the centre line,
+				// and the rim art at a closer z hides their outer edge
 				float seed = phase(e.getBlockPos());
 				var vc = source.getBuffer(GapPortalShaders.PORTAL);
-				vc.addVertex(mat, -0.5f, 0, 0).setUv(0, 1).setColor(seed, 0, 0, 1);
-				vc.addVertex(mat, 0.5f, 0, 0).setUv(1, 1).setColor(seed, 0, 0, 1);
-				vc.addVertex(mat, 0.5f, 2, 0).setUv(1, 0).setColor(seed, 0, 0, 1);
-				vc.addVertex(mat, -0.5f, 2, 0).setUv(0, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, -6 / 16f, 9 / 16f, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 0, 0, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 0, 2, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, -6 / 16f, 23 / 16f, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 6 / 16f, 23 / 16f, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 0, 2, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 0, 0, 0).setColor(seed, 0, 0, 1);
+				vc.addVertex(mat, 6 / 16f, 9 / 16f, 0).setColor(seed, 0, 0, 1);
 			}
 			{
 				var vc = source.getBuffer(RenderType.entityCutout(FRAME));

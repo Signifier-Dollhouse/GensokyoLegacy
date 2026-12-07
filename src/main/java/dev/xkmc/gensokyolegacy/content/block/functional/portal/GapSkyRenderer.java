@@ -36,11 +36,11 @@ public class GapSkyRenderer {
 		RenderSystem.applyModelViewMatrix();
 
 		type.setupRenderState();
-		BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-		buf.addVertex(-1, -1, 0).setUv(0, 0).setColor(0, 0, 0, 255);
-		buf.addVertex(1, -1, 0).setUv(1, 0).setColor(0, 0, 0, 255);
-		buf.addVertex(1, 1, 0).setUv(1, 1).setColor(0, 0, 0, 255);
-		buf.addVertex(-1, 1, 0).setUv(0, 1).setColor(0, 0, 0, 255);
+		BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		buf.addVertex(-1, -1, 0).setColor(0, 0, 0, 255);
+		buf.addVertex(1, -1, 0).setColor(0, 0, 0, 255);
+		buf.addVertex(1, 1, 0).setColor(0, 0, 0, 255);
+		buf.addVertex(-1, 1, 0).setColor(0, 0, 0, 255);
 		BufferUploader.drawWithShader(buf.buildOrThrow());
 		type.clearRenderState();
 

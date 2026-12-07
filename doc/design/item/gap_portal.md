@@ -9,38 +9,38 @@ rim, fills the gap dimension's sky.
 | layer | texture | notes |
 |---|---|---|
 | dark back | `textures/block/utensil/gap_portal_back.png` | filled oval silhouette. Emitted twice at `z = -0.01`, once per winding, so the interior is dark from both faces instead of showing the world through the opening |
-| surface | none | `gap_portal` shader, quad at `z = 0`, 1 block wide, 2 tall |
+| surface | none | `gap_portal` shader, the two quads that form the hexagon opening, at `z = 0` |
 | rim | `textures/block/utensil/gap_portal.png` | oval frame with a transparent hole, at `z = +0.01`, front face only |
 
 A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
 reads as a closed gap. The surface is added once the mapping is complete.
 
 Draw order matters: the back is requested first so its depth is written behind the surface. The
-surface layer uses `COLOR_WRITE` (no depth write) because its quad also covers the rim's corners,
-which are transparent and must not occlude the world. It is additive (`LIGHTNING_TRANSPARENCY`), so
+surface layer uses `COLOR_WRITE` (no depth write), like `rendertype_end_portal`, because it is a
+window and must not occlude the world behind it. It is additive (`LIGHTNING_TRANSPARENCY`), so
 overlapping particles brighten rather than hide each other.
 
 ## 2. Two shaders, one field
 
 | shader | fragment | coordinate | drawn where |
 |---|---|---|---|
-| `gap_portal` | `core/gap_portal.fsh` | screen space, from `texProj0` | the portal's opening |
+| `gap_portal` | `core/gap_portal.fsh` | screen space, from `texProj0` | the portal surface |
 | `gap_field` | `core/gap_field.fsh` | the view direction, on a shell of cells | the gap dimension's sky |
 
 Both use `core/gap_field.vsh` and `include/gap_field.glsl`, so the sprite, the layers, the
 animation and the colour lift have one implementation.
 
-`gapField(vec2 p, float seed)` knows nothing about projection, mask or dimension: the caller hands
+`gapField(vec2 p, float seed)` knows nothing about projection or dimension: the caller hands
 it an **isotropic 2D coordinate**, meaning equal steps along `p.x` and `p.y` are equally long on
 screen. That is what keeps a gap sprite upright instead of sheared, and it is the only contract
 between the phases:
 
-- **phase 2, portal mask** (`gap_portal.fsh`) — the field coordinate is the projected position
+- **phase 2, portal window** (`gap_portal.fsh`) — the field coordinate is the projected position
   (`texProj0` = `projection_from_position(gl_Position)`, the vanilla end portal trick), divided by
-  the aspect `ProjMat[1][1] / ProjMat[0][0]` so the units are square. The rim's hole is an ellipse
-  fitted to the artwork (`0.20 × 0.30` UV radius about `(0.49, 0.50)`), feathered outwards; `UV0`
-  carries the quad's own UV for it. Nothing is drawn outside the ellipse, so no particle spills
-  over the frame.
+  the aspect `ProjMat[1][1] / ProjMat[0][0]` so the units are square. No mask: the renderer emits
+  the opening as the same two quads the old end-portal mesh hardcoded (apex `(0, 0)`, corners
+  `(±6/16, 9/16)` and `(±6/16, 23/16)`, apex `(0, 2)`), so rasterisation cuts the field at the rim's
+  inner edge and nothing spills over the frame.
 - **phase 1, sky** (`gap_field.fsh`) — no `texProj0`: the coordinate is the direction the eye looks
   at, fed to `gapFieldDir`, which places one gap per cell of a 3D shell around the eye (§3).
 
@@ -50,7 +50,7 @@ The old panel-space version addressed the field by the quad's UV, so walking pas
 the particles with it: it read as a picture on a board, not as a space behind the board. Addressing
 the field by *where a pixel lands on screen* makes the quad a window — move the character, and the
 field stays put at an unreachable distance, exactly like `rendertype_end_portal`. The quad's shape
-still decides *where* the field is visible (the mask) and *when* it is drawn, but not what it shows.
+still decides *where* the field is visible (the hexagon) and *when* it is drawn, but not what it shows.
 
 ### Why a shell for the sky
 

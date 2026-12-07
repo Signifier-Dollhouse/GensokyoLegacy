@@ -12,7 +12,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The gap surface is drawn by a custom shader, not a mesh: {@code shaders/core/gap_field} lays copies of the
- * gap particle frames over the screen, and the portal layer clips them to the rim's oval hole.
+ * gap particle frames over the screen, and the portal layer draws them on the hexagon the old end-portal mesh used.
  *
  * @see "doc/design/item/gap_portal.md"
  */
@@ -41,10 +41,10 @@ public class GapPortalShaders {
 
 	/**
 	 * The portal surface: additive, so the gaps glow over the dark back instead of hiding each other, and
-	 * colour-only, because the quad also covers the rim's transparent corners.
+	 * colour-only, because the layer is a window and must not write depth.
 	 */
 	public static final RenderType PORTAL = RenderType.create(GensokyoLegacy.loc("gap_portal").toString(),
-			DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
+			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getPortal))
 					.setTextureState(FRAME_TEXTURES)
@@ -54,11 +54,11 @@ public class GapPortalShaders {
 					.createCompositeState(false));
 
 	/**
-	 * The gap dimension's sky: the same field without the rim mask, drawn as an opaque backdrop over the
+	 * The gap dimension's sky: the same field without the portal's rim, drawn as an opaque backdrop over the
 	 * vanilla sky of the void.
 	 */
 	public static final RenderType SKY = RenderType.create(GensokyoLegacy.loc("gap_sky").toString(),
-			DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
+			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getSky))
 					.setTextureState(FRAME_TEXTURES)
