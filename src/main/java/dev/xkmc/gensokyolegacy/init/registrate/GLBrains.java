@@ -71,6 +71,12 @@ public class GLBrains {
 	public static final Val<MemoryModuleType<Player>> MEM_GARLAND =
 			MEMORIES.reg("garland", () -> new MemoryModuleType<>(Optional.empty()));
 	/**
+	 * The player whose toy trumpet she is dancing to. Its presence starts {@code FairyDanceTask}; every note
+	 * refreshes it, so it outlives one note and lapses with the music.
+	 */
+	public static final Val<MemoryModuleType<Player>> MEM_DANCE =
+			MEMORIES.reg("dance", () -> new MemoryModuleType<>(Optional.empty()));
+	/**
 	 * How long she still intends to lie down. Its presence is what puts her in {@link #NAP}, and its expiry ends
 	 * that - the nap has no other reason to stop, so the memory is the clock, not a flag. <p> No codec, so a nap
 	 * does not survive a save; she wakes up on reload rather than being found lying there.
@@ -89,6 +95,7 @@ public class GLBrains {
 	 *       0  FIGHT     vanilla, added by TaskBoard#build; everything else yields
 	 *     100  FEAR      a plain fairy running: beats eating and talking, not a fight
 	 *     200  FEAST     being fed: beats a conversation, not a panic, not a fight
+	 *     250  DANCE     dancing to a trumpet: a dish still cuts in, a conversation waits
 	 *     300  TALK      a conversation: no guest is too busy to talk, but a fight ends one
 	 *     350  PARTY_HELPER  Mystia catering at somebody's party: still answers a conversation,
 	 *                    but never wanders off to visit, sleep or go home
@@ -167,6 +174,11 @@ public class GLBrains {
 	 * does. Above VISITING and the schedule: a nap is her own free time, not a guest's house.
 	 */
 	public static final Val<Activity> NAP = ACTIVITIES.reg("nap", () -> new Activity("nap"));
+	/**
+	 * Dancing to a toy trumpet nearby. Below {@link #FEAST}, so a dish still gets eaten mid-dance, and above
+	 * {@link #TALK}, since a fairy has nothing to say that cannot wait for the music.
+	 */
+	public static final Val<Activity> DANCE = ACTIVITIES.reg("dance", () -> new Activity("dance"));
 
 	public static void register() {
 	}

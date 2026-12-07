@@ -1,7 +1,11 @@
 package dev.xkmc.gensokyolegacy.content.item.tool;
 
+import dev.xkmc.gensokyolegacy.content.entity.characters.fairy.PlainFairyEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
+import dev.xkmc.gensokyolegacy.util.BrainUtils;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -35,6 +39,11 @@ public class ZunTrumpetItem extends Item {
 	 * Straight down is the bottom of the range, straight up the top - vanilla's note block range.
 	 */
 	private static final float MIN_PITCH = 0.5F, MAX_PITCH = 2.0F;
+	/**
+	 * How far the tune reaches, and how long a fairy keeps dancing after the last note she heard.
+	 */
+	private static final double ATTRACT_RANGE = 8.0;
+	private static final int DANCE_TICKS = 40;
 
 	public ZunTrumpetItem(Properties properties) {
 		super(properties);
@@ -70,12 +79,26 @@ public class ZunTrumpetItem extends Item {
 			if (remaining % PUFF_INTERVAL == 0) puff(level, player);
 		} else if (remaining % NOTE_TICKS == 0) {
 			play(level, player);
+			if (level instanceof ServerLevel server) attract(server, player);
 		}
 	}
 
 	private static void play(Level level, Player player) {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				GLSounds.TRUMPET.get(), SoundSource.PLAYERS, 1.0F, pitchOf(player));
+	}
+
+	/**
+	 * Leaves the player in {@link GLBrains#MEM_DANCE} on every plain fairy in earshot. The memory is what
+	 * puts her in the dance activity, and it is refreshed per note, so the dance outlives one note and
+	 * lapses shortly after the music stops.
+	 */
+	private static void attract(ServerLevel level, Player player) {
+		for (var fairy : level.getEntitiesOfClass(PlainFairyEntity.class,
+				player.getBoundingBox().inflate(ATTRACT_RANGE))) {
+			if (fairy.distanceToSqr(player) > ATTRACT_RANGE * ATTRACT_RANGE) continue;
+			BrainUtils.setForgettableMemory(fairy, GLBrains.MEM_DANCE.get(), player, DANCE_TICKS);
+		}
 	}
 
 	/**

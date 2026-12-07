@@ -111,6 +111,10 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 
 	protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 	protected static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+	/**
+	 * Dancing to a nearby trumpet, on a loop for as long as the synced flag holds.
+	 */
+	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("dance");
 
 	private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("fly");
 	private static final RawAnimation CRYING_FLOAT = RawAnimation.begin().thenLoop("cry_fly");
@@ -307,6 +311,20 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		return FEATURES;
 	}
 
+	// ---------- dancing ----------
+
+	/**
+	 * The flag is saved with the entity data but the brain memory that raised it is not, so a save
+	 * reloaded mid-dance would keep the pose for ever. The absence of the memory is what ends it.
+	 */
+	@Override
+	protected void customServerAiStep() {
+		super.customServerAiStep();
+		if (getFlag(YoukaiFlags.DANCING) && BrainUtils.getMemory(this, GLBrains.MEM_DANCE.get()) == null) {
+			setFlag(YoukaiFlags.DANCING, false);
+		}
+	}
+
 	// ---------- a beating ----------
 
 	/**
@@ -387,6 +405,8 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		board.addPrioritizedActivity(GLBrains.FEAST.get(), GLBrains.MEM_FEED.get(), 200);
 		board.addExclusive(0, new FairyFleeTask(), GLBrains.FEAR.get());
 		board.addPrioritizedActivity(GLBrains.FEAR.get(), GLBrains.MEM_FEAR.get(), 100);
+		board.addPrioritizedActivity(GLBrains.DANCE.get(), GLBrains.MEM_DANCE.get(), 250);
+		board.addExclusive(0, new FairyDanceTask(), GLBrains.DANCE.get());
 		board.addAlways(new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS), Activity.CORE);
 		board.addExclusive(50, new FairyFollowTask(), Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get());
 		board.addExclusive(60, new FairyFindFlowerTask(), Activity.IDLE, Activity.PLAY);
@@ -402,6 +422,9 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		}
 		if (getFlag(YoukaiFlags.FLEEING)) {
 			return event.setAndContinue(CRYING_FLOAT);
+		}
+		if (getFlag(YoukaiFlags.DANCING)) {
+			return event.setAndContinue(DANCE);
 		}
 		if (event.isMoving()) {
 			return event.setAndContinue(FLOAT);
