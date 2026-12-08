@@ -9,7 +9,7 @@ rim, fills the gap dimension's sky.
 | layer | texture | notes |
 |---|---|---|
 | dark back | `textures/block/utensil/gap_portal_back.png` | filled oval silhouette. Emitted twice at `z = -0.01`, once per winding, so the interior is dark from both faces instead of showing the world through the opening |
-| surface | none (shader), `textures/block/utensil/gap_portal_field.png` (shader pack) | `gap_portal` shader at `z = 0`; a baked still of it takes over when a shader pack is active |
+| surface | none (shader), `textures/block/utensil/gap_portal_field.png` (masked shader pack) | `gap_portal` shader at `z = 0`; a baked still of it takes over when a shader pack is active and does not allow unknown shaders |
 | rim | `textures/block/utensil/gap_portal.png` | oval frame with a transparent hole, at `z = +0.01`, front face only |
 
 A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
@@ -27,15 +27,25 @@ discarded, so every eye is opaque and overlaps replace instead of adding.
 ### Shader packs
 
 Iris only lets its own shader programs draw while a pack is active; any other core shader is
-skipped (`MixinShaderInstance`, gated on the `allowUnknownShaders` config, default off). The field
-shader would disappear, so when `IrisApi.isShaderPackInUse()` is true the renderer draws
-`gap_portal_field.png` instead with a render type that uses the vanilla `entity_cutout_no_cull`
-shader — one the pack replaces. The still was baked from `gap_portal.fsh` at a 2.6-block view: it
-already contains the glow lift and the per-layer dimming, and its alpha is the hexagon silhouette,
-so the cutout reproduces the opening and the gaps still show the dark back. The cost is that the
-fallback is a picture on the quad rather than a window, and it does not animate; the shader path
-returns as soon as the pack is disabled. The sky has no such shortcut — a full-sphere still would
-not turn with the camera — so `GapSkyRenderer` stands down and leaves the dimension its pack sky.
+masked (`MixinShaderInstance`, gated on the `allowUnknownShaders` config, default off). There are
+two paths:
+
+- **Unknown shaders allowed** — Iris's hidden Ctrl+G toggle in its shader pack screen, or
+  `allowUnknownShaders` in `config/iris.properties`. Iris then binds its default target for the
+  draw, and the real `gap_portal` shader runs and animates exactly as it does without a pack. The
+  option is global, so it also lets other mods' unknown core shaders through; Iris describes it as
+  a compatibility escape hatch.
+- **Not allowed** (the default) — the field shader would be masked, so the renderer draws
+  `gap_portal_field.png` instead with a render type that uses the vanilla `entity_cutout_no_cull`
+  shader — one the pack replaces. The still was baked from `gap_portal.fsh` at a 2.6-block view: it
+  already contains the glow lift and the per-layer dimming, and its alpha is the hexagon
+  silhouette, so the cutout reproduces the opening and the gaps still show the dark back. The cost
+  is that the fallback is a picture on the quad rather than a window, and it does not animate; the
+  shader path returns as soon as the pack is disabled or unknown shaders are enabled.
+
+`GapSkyRenderer` always stands down under a pack: the dimension sky is drawn at `AFTER_SKY` into
+the pack's default target, where its own sky has already won, and a full-sphere still would not
+turn with the camera.
 
 ## 2. Two shaders, one field
 
@@ -158,9 +168,10 @@ reads that matrix for `ModelViewMat`.
 ## 5. Open items
 
 - **Shader-pack fallback is a still.** `gap_portal_field.png` does not animate and is addressed by
-  the quad's UV instead of the screen, so under a pack the portal reads as a picture rather than a
-  window. Re-bake it from `gap_portal.fsh` whenever the field changes; it was rendered at a
-  2.6-block view, seed 0.25, `GameTime = 0`.
+  the quad's UV instead of the screen, so when a pack masks unknown shaders the portal reads as a
+  picture rather than a window. Enabling Iris's allow-unknown-shaders option restores the shader
+  path; re-bake the still from `gap_portal.fsh` whenever the field changes (2.6-block view, seed
+  0.25, `GameTime = 0`).
 - **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.

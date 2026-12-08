@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.compat.iris;
 
+import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -17,17 +18,30 @@ public class IrisCompat {
 	private static final boolean LOADED = ModList.get().isLoaded("iris");
 
 	/**
-	 * True while a shader pack drives the world, where Iris skips any core shader it does not know.
-	 * The portal swaps to its baked texture then; see gap_portal.md §1.
+	 * True while a shader pack drives the world, where Iris masks any core shader it does not know
+	 * unless {@link #canUseCustomShader()} says otherwise.
 	 */
 	public static boolean isShaderPackActive() {
 		return LOADED && Api.isShaderPackInUse();
+	}
+
+	/**
+	 * True when the portal's own shader can draw. A pack normally masks unknown core shaders, but
+	 * Iris's {@code allowUnknownShaders} option lets them through.
+	 */
+	public static boolean canUseCustomShader() {
+		if (!LOADED) return true;
+		return !Api.isShaderPackInUse() || Api.allowsUnknownShaders();
 	}
 
 	private static class Api {
 
 		private static boolean isShaderPackInUse() {
 			return IrisApi.getInstance().isShaderPackInUse();
+		}
+
+		private static boolean allowsUnknownShaders() {
+			return Iris.getIrisConfig().shouldAllowUnknownShaders();
 		}
 
 	}

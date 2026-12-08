@@ -82,19 +82,7 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 				vc.addVertex(mat, -0.5f, 0, -0.01f).setColor(-1).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
 			}
 			{
-				if (IrisCompat.isShaderPackActive()) {
-					// a pack skips unknown core shaders, so draw the baked still instead; the cutout keeps
-					// the hexagon silhouette and the transparent gaps show the dark back
-					var vc = source.getBuffer(GapPortalShaders.FIELD);
-					float[] xs = {-6 / 16f, 6 / 16f, 6 / 16f, -6 / 16f};
-					float[] ys = {0, 0, 2, 2};
-					float[] us = {0, 1, 1, 0};
-					float[] vs = {1, 1, 0, 0};
-					for (int i = 0; i < 4; i++) {
-						vc.addVertex(mat, xs[i], ys[i], 0).setColor(-1).setUv(us[i], vs[i])
-								.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
-					}
-				} else {
+				if (IrisCompat.canUseCustomShader()) {
 					// the opening is the two quads the old end-portal mesh drew: they meet on the centre line,
 					// and the rim art at a closer z hides their outer edge
 					float seed = phase(e.getBlockPos());
@@ -107,6 +95,18 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 					vc.addVertex(mat, 0, 2, 0).setColor(seed, 0, 0, 1);
 					vc.addVertex(mat, 0, 0, 0).setColor(seed, 0, 0, 1);
 					vc.addVertex(mat, 6 / 16f, 9 / 16f, 0).setColor(seed, 0, 0, 1);
+				} else {
+					// the pack masks unknown core shaders, so draw the baked still instead; the cutout keeps
+					// the hexagon silhouette and the transparent gaps show the dark back
+					var vc = source.getBuffer(GapPortalShaders.FIELD);
+					float[] xs = {-6 / 16f, 6 / 16f, 6 / 16f, -6 / 16f};
+					float[] ys = {0, 0, 2, 2};
+					float[] us = {0, 1, 1, 0};
+					float[] vs = {1, 1, 0, 0};
+					for (int i = 0; i < 4; i++) {
+						vc.addVertex(mat, xs[i], ys[i], 0).setColor(-1).setUv(us[i], vs[i])
+								.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+					}
 				}
 			}
 			{
