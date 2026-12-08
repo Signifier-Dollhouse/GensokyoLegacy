@@ -20,13 +20,14 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class GapPortalShaders {
 
 	/**
-	 * The eye animation, closed to open, bound as Sampler0..3 in that order.
+	 * The eye animation, closed to open, bound as Sampler0..4 in that order.
 	 */
 	public static final ResourceLocation[] EYES = {
 			GensokyoLegacy.loc("textures/particle/gap_eye_0.png"),
 			GensokyoLegacy.loc("textures/particle/gap_eye_1.png"),
 			GensokyoLegacy.loc("textures/particle/gap_eye_2.png"),
 			GensokyoLegacy.loc("textures/particle/gap_eye_3.png"),
+			GensokyoLegacy.loc("textures/particle/gap_eye_4.png"),
 	};
 
 	private static final RenderStateShard.MultiTextureStateShard EYE_TEXTURES =
@@ -35,6 +36,7 @@ public class GapPortalShaders {
 					.add(EYES[1], false, false)
 					.add(EYES[2], false, false)
 					.add(EYES[3], false, false)
+					.add(EYES[4], false, false)
 					.build();
 
 	private static ShaderInstance portal;

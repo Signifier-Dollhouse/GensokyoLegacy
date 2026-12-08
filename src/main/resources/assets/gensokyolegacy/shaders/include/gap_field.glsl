@@ -2,6 +2,7 @@ uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 uniform sampler2D Sampler2;
 uniform sampler2D Sampler3;
+uniform sampler2D Sampler4;
 
 uniform float GameTime;
 uniform int GapLayers;
@@ -31,20 +32,21 @@ vec3 rotateAxis(vec3 v, vec3 axis, float ang) {
     return v * c + cross(axis, v) * sin(ang) + axis * dot(axis, v) * (1.0 - c);
 }
 
-// One frame of the eye animation. Frame 0 is closed, frame 3 fully open.
+// One frame of the eye animation. Frame 0 is closed, frame 4 fully open.
 vec4 gapSprite(float frame, vec2 uv) {
     if (frame < 0.5) return texture(Sampler0, uv);
     if (frame < 1.5) return texture(Sampler1, uv);
     if (frame < 2.5) return texture(Sampler2, uv);
-    return texture(Sampler3, uv);
+    if (frame < 3.5) return texture(Sampler3, uv);
+    return texture(Sampler4, uv);
 }
 
-// 0 closed, 1 open, 2 wider, 3 fully open. Frame 3 is held for three quarters of the cycle, and
-// the remaining eighth each side walks 0-1-2 so the open state really is 75% of the time.
+// 0 closed, 1-3 opening, 4 fully open. Frame 4 is held for three quarters of the cycle, and the
+// remaining eighth each side walks 0-1-2-3-4 so the open state really is 75% of the time.
 float gapFrame(float life) {
-    return life < 0.125 ? life / 0.125 * 3.0
-            : life < 0.875 ? 3.0
-            : (1.0 - life) / 0.125 * 3.0;
+    return life < 0.125 ? life / 0.125 * 4.0
+            : life < 0.875 ? 4.0
+            : (1.0 - life) / 0.125 * 4.0;
 }
 
 /**
