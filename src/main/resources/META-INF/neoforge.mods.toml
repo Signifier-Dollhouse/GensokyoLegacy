@@ -11,9 +11,6 @@ logoFile="logo.png" #optional
 enumExtensions="META-INF/enumextensions.json"
 [[mixins]]
 config="${mod_id}.mixins.json"
-[[mixins]]
-config="${mod_id}.iris.mixins.json"
-requiredMods=["iris"]
 [[dependencies.${ mod_id }]] #optional
 modId = "neoforge" #mandatory
 type = "required" #mandatory
