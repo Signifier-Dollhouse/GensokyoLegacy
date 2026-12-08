@@ -245,6 +245,7 @@ off the two datamaps rather than guessed, so that no single gift buys a return o
 | murasa_minamitsu | ghost_sake | 2.0 | 10 |
 | morichika_rinnosuke | magic_book | 1.5 | 9 |
 | izayoi_sakuya | lucky_tea | 2.0 | 8 |
+| mystia_lorelei | ghost_dango | 1.0 | 10 |
 
 It is per character rather than one figure for the mod because a gift is worth a *factor* times a base
 favor, and the factors differ enough for a shared number to be out of reach for one character or
@@ -262,6 +263,10 @@ bottom rung is what she leaves on a table after a whole visit and a return gift 
 than that to read as one; not higher, because the top of her ladder should stay something a visit
 earns rather than something patience buys. The rung's `AppealConsumedCondition` is dropped, since the
 band it answers for is appeal and this roll never sets any.
+
+Mystia is the one character whose return is not cut from a single rung: hers is her whole menu, the
+three skewers plus the plain rice ball she keeps behind the counter, so a gift back is always
+something from her stand (`GiftLootGen.mystiaReturn`).
 
 The bank is cleared *before* the roll, so a table a datapack has emptied costs the player nothing
 rather than leaving them having paid and owed the next one as well.

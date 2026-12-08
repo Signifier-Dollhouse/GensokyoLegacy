@@ -1,0 +1,31 @@
+{
+  "character": "gensokyolegacy:mystia_lorelei",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:gift_return"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_01",
+      "dialog_talk_02",
+      "dialog_talk_03",
+      "dialog_talk_04",
+      "dialog_talk_05"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [
+          {
+            "type": "gensokyolegacy:gift_return"
+          }
+        ],
+        "conditions": [],
+        "text": "gensokyolegacy/mystia/gift/option/return/take"
+      }
+    ],
+    "text": "gensokyolegacy/mystia/gift/dialog/return"
+  },
+  "override": true
+}
