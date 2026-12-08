@@ -1,6 +1,7 @@
 {
     "vertex": "gensokyolegacy:gap_bake",
     "fragment": "gensokyolegacy:gap_bake",
+    "attributes": [],
     "samplers": [
         { "name": "Sampler0" }
     ],

@@ -1,6 +1,9 @@
 {
     "vertex": "gensokyolegacy:gap_field",
     "fragment": "gensokyolegacy:gap_portal",
+    "attributes": [
+        "Color"
+    ],
     "samplers": [
         { "name": "Sampler0" }
     ],

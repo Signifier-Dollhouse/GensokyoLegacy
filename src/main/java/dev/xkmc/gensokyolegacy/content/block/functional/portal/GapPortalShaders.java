@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -115,10 +116,18 @@ public class GapPortalShaders {
 	 */
 	public static void setPortal(ShaderInstance shader) {
 		portal = shader;
+		logAttributes("gap_portal", shader);
 	}
 
 	public static void setSky(ShaderInstance shader) {
 		sky = shader;
+		logAttributes("gap_field", shader);
+	}
+
+	private static void logAttributes(String name, ShaderInstance shader) {
+		GensokyoLegacy.LOGGER.debug("Gap shader {} attributes: Position={} Color={}", name,
+				Uniform.glGetAttribLocation(shader.getId(), "Position"),
+				Uniform.glGetAttribLocation(shader.getId(), "Color"));
 	}
 
 	public static void setBake(ShaderInstance shader) {
