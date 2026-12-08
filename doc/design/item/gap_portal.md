@@ -9,7 +9,7 @@ rim, fills the gap dimension's sky.
 | layer | texture | notes |
 |---|---|---|
 | dark back | `textures/block/utensil/gap_portal_back.png` | filled oval silhouette. Emitted twice at `z = -0.01`, once per winding, so the interior is dark from both faces instead of showing the world through the opening |
-| surface | none | `gap_portal` shader, the two quads that form the hexagon opening, at `z = 0` |
+| surface | none (shader), `textures/block/utensil/gap_portal_field.png` (shader pack) | `gap_portal` shader at `z = 0`; a baked still of it takes over when a shader pack is active |
 | rim | `textures/block/utensil/gap_portal.png` | oval frame with a transparent hole, at `z = +0.01`, front face only |
 
 A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
@@ -23,6 +23,19 @@ paint over an eye whichever order the flush uses, while discarded pixels leave n
 back still shows between the eyes. The rim at `z = +0.01` is in front either way, so it still
 clips the opening edge. The surface does not blend (`NO_TRANSPARENCY`): empty pixels are
 discarded, so every eye is opaque and overlaps replace instead of adding.
+
+### Shader packs
+
+Iris only lets its own shader programs draw while a pack is active; any other core shader is
+skipped (`MixinShaderInstance`, gated on the `allowUnknownShaders` config, default off). The field
+shader would disappear, so when `IrisApi.isShaderPackInUse()` is true the renderer draws
+`gap_portal_field.png` instead with a render type that uses the vanilla `entity_cutout_no_cull`
+shader — one the pack replaces. The still was baked from `gap_portal.fsh` at a 2.6-block view: it
+already contains the glow lift and the per-layer dimming, and its alpha is the hexagon silhouette,
+so the cutout reproduces the opening and the gaps still show the dark back. The cost is that the
+fallback is a picture on the quad rather than a window, and it does not animate; the shader path
+returns as soon as the pack is disabled. The sky has no such shortcut — a full-sphere still would
+not turn with the camera — so `GapSkyRenderer` stands down and leaves the dimension its pack sky.
 
 ## 2. Two shaders, one field
 
@@ -119,6 +132,12 @@ their cells are painted:
 `TextureStateShard` over the eye atlas (`blur = false, mipmap = false`, with the shader's own alpha
 discard: a nearest-sampled hard cutout, mip 0 only).
 
+`GapPortalShaders.FIELD` — the `entity_cutout_no_cull` shader over `gap_portal_field.png`, the
+shader-pack fallback: a vanilla render type so the pack has a program for it. Same opacity, cutout
+and depth write, but the texture supplies the colour and the silhouette instead of a shader. Its
+texture state asks for linear filtering (`blur = true, mipmap = false`), since the baked still is a
+fixed image rather than screen-sized sprites.
+
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
 it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
 is bright, mean rgb ≈ `0.45/0.34/0.61`).
@@ -138,6 +157,10 @@ reads that matrix for `ModelViewMat`.
 
 ## 5. Open items
 
+- **Shader-pack fallback is a still.** `gap_portal_field.png` does not animate and is addressed by
+  the quad's UV instead of the screen, so under a pack the portal reads as a picture rather than a
+  window. Re-bake it from `gap_portal.fsh` whenever the field changes; it was rendered at a
+  2.6-block view, seed 0.25, `GameTime = 0`.
 - **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.

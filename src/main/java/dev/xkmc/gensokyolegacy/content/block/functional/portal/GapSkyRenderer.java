@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.content.dimension.GLDimensionGen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -26,6 +27,8 @@ public class GapSkyRenderer {
 	public static void render(RenderLevelStageEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || !mc.level.dimension().location().equals(GLDimensionGen.GAP.location())) return;
+		// a pack skips unknown core shaders, so this draw would be discarded; leave the pack its own sky
+		if (IrisCompat.isShaderPackActive()) return;
 
 		RenderType type = GapPortalShaders.SKY;
 		// at this stage RenderSystem still holds the previous frame's model view; the shader needs the

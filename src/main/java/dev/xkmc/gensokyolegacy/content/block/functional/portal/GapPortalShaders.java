@@ -25,6 +25,11 @@ public class GapPortalShaders {
 	 */
 	public static final ResourceLocation EYE_ATLAS = GensokyoLegacy.loc("textures/particle/gap_eye.png");
 
+	/**
+	 * A still of the field, baked from the shader, drawn instead when a shader pack is active.
+	 */
+	public static final ResourceLocation FIELD_TEXTURE = GensokyoLegacy.loc("textures/block/utensil/gap_portal_field.png");
+
 	private static final RenderStateShard.TextureStateShard EYE_TEXTURE =
 			new RenderStateShard.TextureStateShard(EYE_ATLAS, false, false);
 
@@ -59,6 +64,22 @@ public class GapPortalShaders {
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
 					.setCullState(RenderStateShard.NO_CULL)
 					.createCompositeState(false));
+
+	/**
+	 * The shader-pack fallback: the same opening, cut out of {@link #FIELD_TEXTURE} by a vanilla render type
+	 * Iris knows, because a pack skips unknown core shaders. The texture is linearly filtered so the baked
+	 * still does not shimmer when the portal is small on screen.
+	 */
+	public static final RenderType FIELD = RenderType.create(GensokyoLegacy.loc("gap_field_fallback").toString(),
+			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
+			RenderType.CompositeState.builder()
+					.setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+					.setTextureState(new RenderStateShard.TextureStateShard(FIELD_TEXTURE, true, false))
+					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+					.setCullState(RenderStateShard.NO_CULL)
+					.setLightmapState(RenderStateShard.LIGHTMAP)
+					.setOverlayState(RenderStateShard.OVERLAY)
+					.createCompositeState(true));
 
 	/**
 	 * Registered from {@code GLClient.registerShaders}; the loader hands over the compiled shader once per reload.
