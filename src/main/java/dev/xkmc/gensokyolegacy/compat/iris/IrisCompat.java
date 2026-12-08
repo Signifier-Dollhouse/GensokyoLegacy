@@ -15,7 +15,8 @@ import net.neoforged.fml.ModList;
 @OnlyIn(Dist.CLIENT)
 public class IrisCompat {
 
-	private static final boolean LOADED = ModList.get().isLoaded("iris");
+	public static final String MOD_ID = "iris";
+	private static final boolean LOADED = ModList.get().isLoaded(MOD_ID);
 
 	/**
 	 * True while a shader pack drives the world, where Iris masks any core shader it does not know.

@@ -27,17 +27,18 @@ discarded, so every eye is opaque and overlaps replace instead of adding.
 ### Shader packs
 
 Iris only lets its own shader programs draw while a pack is active; any other core shader has its
-colour and depth writes masked (`MixinShaderInstance`, gated on the `allowUnknownShaders` config,
-default off). With a pack, the renderer therefore draws the field through `entity_cutout_no_cull`,
-a render type the pack replaces with its own `gbuffers_entities` program.
+colour and depth writes masked unless the user turns on `allowUnknownShaders` (off by default). With
+a pack, the renderer therefore draws the field through `entity_cutout_no_cull`, a render type the
+pack replaces with its own `gbuffers_entities` program.
 
 The field that render type samples is baked from the real shader once per frame (`GapFieldBaker`).
 During the level pass the portal records that it was visible and draws the previous frame's bake at
 each vertex's own clip-space position. On `RenderGuiEvent.Pre` — after Iris has finalised the level
 and its mask is off — a full-screen quad runs `gap_bake`, which is `gap_portal.fsh` with the
 fragment position fed from `gl_FragCoord.xy / ScreenSize.x` and one fixed seed (`0.25`), because
-the bake is shared by every portal on screen. Empty pixels are discarded, so the texture's alpha is
-the eye silhouette and the cutout leaves the dark back visible between them.
+the bake is shared by every portal on screen. That handler lives in `IrisClientEvents`, which
+`GLClient.clientSetup` registers only when Iris is loaded. Empty pixels are discarded, so the
+texture's alpha is the eye silhouette and the cutout leaves the dark back visible between them.
 
 The bake is still a window: the texture is addressed in screen space, one texel per window pixel,
 so walking past the portal does not slide the field. The opening halves are split into 6×12 cells

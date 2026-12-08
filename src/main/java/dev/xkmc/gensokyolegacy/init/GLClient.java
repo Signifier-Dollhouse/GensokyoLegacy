@@ -3,13 +3,14 @@ package dev.xkmc.gensokyolegacy.init;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.xkmc.fastprojectileapi.render.ProjectileRenderHelper;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisClientEvents;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.compat.touhoulittlemaid.TLMRenderHandler;
 import dev.xkmc.gensokyolegacy.content.block.deco.misc.PlaqueItem;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.AlchemyHintOverlay;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileClientTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOfferOverlay;
-import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapFieldBaker;
 import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapPortalShaders;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
@@ -57,7 +58,6 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 import java.io.IOException;
@@ -69,6 +69,9 @@ public class GLClient {
 	public static void clientSetup(FMLClientSetupEvent event) {
 		if (ModList.get().isLoaded(TouhouLittleMaid.MOD_ID)) {
 			NeoForge.EVENT_BUS.register(TLMRenderHandler.class);
+		}
+		if (ModList.get().isLoaded(IrisCompat.MOD_ID)) {
+			NeoForge.EVENT_BUS.register(IrisClientEvents.class);
 		}
 
 		event.enqueueWork(() -> {
@@ -120,17 +123,6 @@ public class GLClient {
 				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setSky);
 		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_bake"),
 				DefaultVertexFormat.POSITION), GapPortalShaders::setBake);
-	}
-
-	@SubscribeEvent
-	public static void renderGuiPre(RenderGuiEvent.Pre event) {
-		GapFieldBaker.onRenderGui();
-	}
-
-	@SubscribeEvent
-	public static void levelUnload(LevelEvent.Unload event) {
-		// the target is window-sized, so release it with the world that could have used it
-		if (event.getLevel().isClientSide()) GapFieldBaker.reset();
 	}
 
 	@SubscribeEvent

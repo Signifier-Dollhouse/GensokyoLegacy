@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
-import dev.xkmc.gensokyolegacy.compat.iris.IrisShaderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.api.distmarker.Dist;
@@ -38,7 +37,7 @@ public class GapFieldBaker {
 	}
 
 	public static boolean isReady() {
-		return target != null && IrisShaderState.getBake() != null;
+		return target != null && GapPortalShaders.isBakeReady();
 	}
 
 	public static int textureId() {
@@ -60,7 +59,7 @@ public class GapFieldBaker {
 	}
 
 	private static void bake() {
-		if (IrisShaderState.getBake() == null) return;
+		if (!GapPortalShaders.isBakeReady()) return;
 		Minecraft mc = Minecraft.getInstance();
 		Window window = mc.getWindow();
 		int w = window.getWidth();

@@ -3,7 +3,6 @@ package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import dev.xkmc.gensokyolegacy.compat.iris.IrisShaderState;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
@@ -34,6 +33,10 @@ public class GapPortalShaders {
 
 	private static final RenderStateShard.TextureStateShard EYE_TEXTURE =
 			new RenderStateShard.TextureStateShard(EYE_ATLAS, false, false);
+
+	private static ShaderInstance portal;
+	private static ShaderInstance sky;
+	private static ShaderInstance bake;
 
 	/**
 	 * The portal surface: opaque cutout, so an eye hides what is behind it instead of adding to it. It
@@ -115,27 +118,31 @@ public class GapPortalShaders {
 	 * Registered from {@code GLClient.registerShaders}; the loader hands over the compiled shader once per reload.
 	 */
 	public static void setPortal(ShaderInstance shader) {
-		IrisShaderState.setPortal(shader);
+		portal = shader;
 	}
 
 	public static void setSky(ShaderInstance shader) {
-		IrisShaderState.setSky(shader);
+		sky = shader;
 	}
 
 	public static void setBake(ShaderInstance shader) {
-		IrisShaderState.setBake(shader);
+		bake = shader;
+	}
+
+	public static boolean isBakeReady() {
+		return bake != null;
 	}
 
 	private static ShaderInstance getPortal() {
-		return IrisShaderState.getPortal();
+		return portal;
 	}
 
 	private static ShaderInstance getSky() {
-		return IrisShaderState.getSky();
+		return sky;
 	}
 
 	private static ShaderInstance getBake() {
-		return IrisShaderState.getBake();
+		return bake;
 	}
 
 }
