@@ -1,7 +1,10 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
@@ -22,6 +25,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
+
+import java.util.function.Consumer;
 
 /**
  * The rim is two textures on a billboarded quad; the opening between them is filled by {@link GapPortalShaders}.
@@ -64,36 +69,17 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 		pose.mulPose(Axis.YP.rotationDegrees(180 - yawToPlayer(e, pTick)));
 		var mat = pose.last().pose();
 		var normal = pose.last().normal();
+		float seed = phase(e.getBlockPos());
 		if (e.pending) {
-			var vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
-			vc.vertex(mat, -0.5f, 0, 0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-			vc.vertex(mat, 0.5f, 0, 0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-			vc.vertex(mat, 0.5f, 2, 0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-			vc.vertex(mat, -0.5f, 2, 0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-			vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-			vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-			vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-			vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+			drawBack(mat, normal, light, overlay, 0.01f, -0.01f);
 		} else {
 			// the closed back is the dark backdrop the shader glows over; both faces are emitted so the
 			// interior is visible from the front instead of showing the world through the opening
-			{
-				var vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
-				vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-				vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-				vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-				vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-				vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-			}
-			{
-				if (IrisCompat.canUseCustomShader()) {
-					// the opening is the two quads the old end-portal mesh drew: they meet on the centre line,
-					// and the rim art at a closer z hides their outer edge
-					float seed = phase(e.getBlockPos());
-					var vc = source.getBuffer(GapPortalShaders.PORTAL);
+			drawBack(mat, normal, light, overlay, -0.01f, -0.01f);
+			if (IrisCompat.canUseCustomShader()) {
+				// the opening is the two quads the old end-portal mesh drew: they meet on the centre line,
+				// and the rim art at a closer z hides their outer edge
+				drawNow(GapPortalShaders.PORTAL, vc -> {
 					vc.vertex(mat, -6 / 16f, 9 / 16f, 0).color(seed, 0, 0, 1).endVertex();
 					vc.vertex(mat, 0, 0, 0).color(seed, 0, 0, 1).endVertex();
 					vc.vertex(mat, 0, 2, 0).color(seed, 0, 0, 1).endVertex();
@@ -102,27 +88,51 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 					vc.vertex(mat, 0, 2, 0).color(seed, 0, 0, 1).endVertex();
 					vc.vertex(mat, 0, 0, 0).color(seed, 0, 0, 1).endVertex();
 					vc.vertex(mat, 6 / 16f, 9 / 16f, 0).color(seed, 0, 0, 1).endVertex();
-				} else {
-					GapFieldBaker.markSeen();
-					if (GapFieldBaker.isReady()) {
-						// the baked screen texture is sampled at this fragment's own screen position, so the
-						// opening is still a window; the cells keep the perspective interpolation near-affine
-						var mv = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(mat);
-						var proj = RenderSystem.getProjectionMatrix();
-						var vc = source.getBuffer(GapPortalShaders.FIELD_DYNAMIC);
-						emitField(vc, mat, normal, mv, proj, overlay);
-					}
+				});
+			} else {
+				GapFieldBaker.markSeen();
+				if (GapFieldBaker.isReady()) {
+					// the baked screen texture is sampled at this fragment's own screen position, so the
+					// opening is still a window; the cells keep the perspective interpolation near-affine
+					var mv = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(mat);
+					var proj = RenderSystem.getProjectionMatrix();
+					drawNow(GapPortalShaders.FIELD_DYNAMIC, vc -> emitField(vc, mat, normal, mv, proj, overlay));
 				}
 			}
-			{
-				var vc = source.getBuffer(RenderType.entityCutout(FRAME));
+			drawNow(RenderType.entityCutout(FRAME), vc -> {
 				vc.vertex(mat, -0.5f, 0, 0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
 				vc.vertex(mat, 0.5f, 0, 0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
 				vc.vertex(mat, 0.5f, 2, 0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
 				vc.vertex(mat, -0.5f, 2, 0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
-			}
+			});
 		}
 		pose.popPose();
+	}
+
+	/**
+	 * 1.20.1 flushes only a fixed list of block-entity render types after the pass, so a custom type
+	 * buffered through the source would be drawn late; draw the layer here instead.
+	 */
+	private static void drawNow(RenderType type, Consumer<VertexConsumer> emitter) {
+		type.setupRenderState();
+		BufferBuilder buf = Tesselator.getInstance().getBuilder();
+		buf.begin(type.mode(), type.format());
+		emitter.accept(buf);
+		BufferUploader.drawWithShader(buf.end());
+		type.clearRenderState();
+	}
+
+	private static void drawBack(Matrix4f mat, Matrix3f normal, int light, int overlay, float front, float back) {
+		drawNow(RenderType.entityCutout(FRAME_BACK), vc -> {
+			vc.vertex(mat, -0.5f, 0, front).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+			vc.vertex(mat, 0.5f, 0, front).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+			vc.vertex(mat, 0.5f, 2, front).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+			vc.vertex(mat, -0.5f, 2, front).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+			vc.vertex(mat, -0.5f, 2, back).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+			vc.vertex(mat, 0.5f, 2, back).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+			vc.vertex(mat, 0.5f, 0, back).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+			vc.vertex(mat, -0.5f, 0, back).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+		});
 	}
 
 	/**

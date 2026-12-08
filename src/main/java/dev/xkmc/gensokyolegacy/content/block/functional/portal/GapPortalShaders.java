@@ -28,7 +28,8 @@ public class GapPortalShaders {
 	public static final ResourceLocation EYE_ATLAS = GensokyoLegacy.loc("textures/particle/gap_eye.png");
 
 	private static final RenderStateShard.TransparencyStateShard NO_TRANSPARENCY =
-			new RenderStateShard.TransparencyStateShard("no_transparency", () -> {}, () -> {});
+			new RenderStateShard.TransparencyStateShard("no_transparency",
+					RenderSystem::disableBlend, RenderSystem::enableBlend);
 	private static final RenderStateShard.CullStateShard NO_CULL = new RenderStateShard.CullStateShard(false);
 	private static final RenderStateShard.DepthTestStateShard NO_DEPTH_TEST =
 			new RenderStateShard.DepthTestStateShard("always", 519);
