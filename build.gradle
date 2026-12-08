@@ -204,6 +204,8 @@ dependencies {
     implementation fg.deobf("curse.maven:better-advancements-272515:6010300")
     implementation fg.deobf("curse.maven:jade-324717:4654448")
     compileOnly fg.deobf("curse.maven:create-328085:6255513")
+    // Optional: only the gap portal's Iris fallback imports it, guarded by ModList.
+    compileOnly fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
 
     testImplementation "com.mojang:datafixerupper:6.0.8"
     testImplementation "com.google.guava:guava:32.1.2-jre"

@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.content.attachment.area.AreaEffectRenderer;
 import dev.xkmc.gensokyolegacy.content.attachment.area.ClientAreaEffectTracker;
+import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapSkyRenderer;
 import dev.xkmc.gensokyolegacy.content.client.deco.DowserRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.InteriorWandOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.StructureMirrorOutlineRenderer;
@@ -82,6 +83,9 @@ public class GLClientEventHandlers {
 	public static void renderStageEvent(RenderLevelStageEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
+		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+			GapSkyRenderer.render(event);
+		}
 		if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
 			StructureOutlineRenderer.renderOutline(event.getPoseStack(), event.getCamera().getPosition());
 			DowserRenderer.renderOutline(event.getPoseStack(), event.getCamera().getPosition());

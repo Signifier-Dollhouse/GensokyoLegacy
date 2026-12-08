@@ -1,0 +1,23 @@
+{
+  "values": {
+    "gensokyolegacy:hakurei_reimu": {
+      "textures": [
+        "gensokyolegacy:textures/geo/reimu.png",
+        "gensokyolegacy:textures/geo/reimu_th175.png"
+      ]
+    },
+    "gensokyolegacy:izayoi_sakuya": {
+      "textures": [
+        "gensokyolegacy:textures/geo/sakuya.png",
+        "gensokyolegacy:textures/geo/sakuya_th6.png"
+      ]
+    },
+    "gensokyolegacy:kirisame_marisa": {
+      "textures": [
+        "gensokyolegacy:textures/geo/marisa.png",
+        "gensokyolegacy:textures/geo/marisa_th16.png",
+        "gensokyolegacy:textures/geo/marisa_th175.png"
+      ]
+    }
+  }
+}

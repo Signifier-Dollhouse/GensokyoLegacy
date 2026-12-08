@@ -55,3 +55,22 @@ returns it from `IClientItemExtensions#getArmPose` only while `BorderUmbrellaIte
 holds, so the closed Record umbrella keeps the ordinary item pose. On 1.20.1 the constant comes from
 Forge's enum extension, `HumanoidModel.ArmPose.create(...)`, and the item supplies the client
 extension from `initializeClient`; there is no `enumextensions.json` here.
+
+## 5. The gaps under the canopy
+
+An umbrella held open keeps tearing `gensokyolegacy:gap` particles in the air under its canopy.
+`BorderUmbrellaGap` walks every player on the client and, every 8 ticks, drops one gap per open
+umbrella in the air under its canopy. The gaps sit 0.45 blocks behind the body — out of the
+first-person view — and 0.25 blocks toward the arm that holds the umbrella (main hand on the player's
+dominant arm, off hand on the other), scattered in a disc of radius 0.45 between 1.55 and 2.05 blocks
+above the feet. `GapParticle` plays `gap_01..04` as the twelve-frame sequence
+1-2-3-4-4-4-4-4-4-3-2-1, two ticks per frame (one 24-tick lifetime), and never moves; the quad
+keeps the 16×32 sprite's 1:2 aspect and is drawn full-bright so the texture carries the glow in the
+dark. See `content/particle/GapParticle.java`.
+
+The same particle marks a Travel-mode charge: every client tick `TravelMode.onUseTick` tears 1 to 4 of
+them (one per distance step — 10, 100, 1000 or 10000 blocks) in a one-block sphere three blocks ahead
+of the eye. A Waypoint teleport or a Capture tears a single size-6 gap at each end of the fold — where
+the player or entity left, and where it arrives. `GapParticleOptions` carries the scale (default 1,
+the current size): the quad is `0.1 × size` wide and `0.2 × size` tall, so the 1:2 aspect holds at
+every size.

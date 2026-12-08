@@ -39,6 +39,12 @@ public class GLSounds {
 	 */
 	public static final SimpleEntry<SoundEvent> DOLL_SLAP = reg("doll_slap");
 
+	/**
+	 * The toy trumpet's note, a quarter second long: {@code ZunTrumpetItem} retriggers it while the player
+	 * holds the item, so the pitch can follow the look angle.
+	 */
+	public static final SimpleEntry<SoundEvent> TRUMPET = reg("trumpet");
+
 	private static SimpleEntry<SoundEvent> reg(String id) {
 		ResourceLocation rl = GensokyoLegacy.loc(id);
 		return new SimpleEntry<>(GensokyoLegacy.REGISTRATE.simple(id, Registries.SOUND_EVENT, () -> SoundEvent.createVariableRangeEvent(rl)));

@@ -9,7 +9,9 @@ A hat is a plain `Item implements Equipable, ICurioItem` — *not* an `ArmorItem
 `HumanoidArmorLayer` only draws `ArmorItem`s, so the head slot is covered by
 `TouhouHatLayer`, an entity layer swept onto every `LivingEntityRenderer` with a `HumanoidModel`
 (`GLClient.addCharacterLayers`). The curios head slot reuses the same code through
-`TouhouHatRenderer.renderHat`. The `Equipable` half makes the vanilla head slot accept the stack;
+`TouhouHatRenderer.renderHat`, and each hat must be listed in `CuriosRendererRegistry`
+(`GLClient.clientSetup`) — the curios tag only lets it be equipped, it does not draw it. The
+`Equipable` half makes the vanilla head slot accept the stack;
 `ICurioItem` covers curios, and the vanilla slot additionally ticks the item (`inventoryTick`).
 
 ## 1. ModelPart hats

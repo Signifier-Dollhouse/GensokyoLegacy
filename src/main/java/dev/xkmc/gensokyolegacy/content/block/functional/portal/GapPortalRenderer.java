@@ -1,16 +1,18 @@
-// Source recreated from a .class file by IntelliJ IDEA (Fernflower decompiler).
-
 package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -19,11 +21,16 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
+/**
+ * The rim is two textures on a billboarded quad; the opening between them is filled by {@link GapPortalShaders}.
+ *
+ * @see "doc/design/item/gap_portal.md"
+ */
 @OnlyIn(Dist.CLIENT)
 public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEntity> {
-	public static final ResourceLocation END_SKY_LOCATION = new ResourceLocation("minecraft", "textures/environment/end_sky.png");
-	public static final ResourceLocation END_PORTAL_LOCATION = new ResourceLocation("minecraft", "textures/entity/end_portal.png");
+
 	public static final ResourceLocation FRAME = GensokyoLegacy.loc("textures/block/utensil/gap_portal.png");
 	public static final ResourceLocation FRAME_BACK = GensokyoLegacy.loc("textures/block/utensil/gap_portal_back.png");
 
@@ -40,14 +47,23 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 		return (float) Math.toDegrees(Math.atan2(dx, dz));
 	}
 
+	/**
+	 * The animation loops over one in-game day, so the phase only has to be stable for the block.
+	 */
+	private static float phase(BlockPos pos) {
+		return Mth.frac(pos.getX() * 0.618f + pos.getZ() * 0.414f);
+	}
+
 	public void render(GapPortalBlockEntity e, float pTick, PoseStack pose, MultiBufferSource source, int light, int overlay) {
+		// the shadow map renders from the sun, so screen-space field coordinates mean nothing there
+		if (IrisCompat.isShadowPass()) return;
 		if (e.getBlockState().getValue(BlockStateProperties.HALF) == Half.TOP) return;
 		pose.pushPose();
 		pose.translate(0.5f, 0, 0.5f);
 		// face the player, not the camera: the yaw is the horizontal block-to-player direction
 		pose.mulPose(Axis.YP.rotationDegrees(180 - yawToPlayer(e, pTick)));
-		Matrix4f mat = pose.last().pose();
-		Matrix3f normal = pose.last().normal();
+		var mat = pose.last().pose();
+		var normal = pose.last().normal();
 		if (e.pending) {
 			var vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
 			vc.vertex(mat, -0.5f, 0, 0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
@@ -59,6 +75,45 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 			vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
 			vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
 		} else {
+			// the closed back is the dark backdrop the shader glows over; both faces are emitted so the
+			// interior is visible from the front instead of showing the world through the opening
+			{
+				var vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
+				vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+				vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+				vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+				vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
+				vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+				vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+				vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+				vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
+			}
+			{
+				if (IrisCompat.canUseCustomShader()) {
+					// the opening is the two quads the old end-portal mesh drew: they meet on the centre line,
+					// and the rim art at a closer z hides their outer edge
+					float seed = phase(e.getBlockPos());
+					var vc = source.getBuffer(GapPortalShaders.PORTAL);
+					vc.vertex(mat, -6 / 16f, 9 / 16f, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 0, 0, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 0, 2, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, -6 / 16f, 23 / 16f, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 6 / 16f, 23 / 16f, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 0, 2, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 0, 0, 0).color(seed, 0, 0, 1).endVertex();
+					vc.vertex(mat, 6 / 16f, 9 / 16f, 0).color(seed, 0, 0, 1).endVertex();
+				} else {
+					GapFieldBaker.markSeen();
+					if (GapFieldBaker.isReady()) {
+						// the baked screen texture is sampled at this fragment's own screen position, so the
+						// opening is still a window; the cells keep the perspective interpolation near-affine
+						var mv = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(mat);
+						var proj = RenderSystem.getProjectionMatrix();
+						var vc = source.getBuffer(GapPortalShaders.FIELD_DYNAMIC);
+						emitField(vc, mat, normal, mv, proj, overlay);
+					}
+				}
+			}
 			{
 				var vc = source.getBuffer(RenderType.entityCutout(FRAME));
 				vc.vertex(mat, -0.5f, 0, 0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
@@ -66,27 +121,49 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 				vc.vertex(mat, 0.5f, 2, 0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
 				vc.vertex(mat, -0.5f, 2, 0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, 1).endVertex();
 			}
-			{
-				var vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
-				vc.vertex(mat, -0.5f, 2, -0.01f).color(-1).uv(0, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, 0.5f, 2, -0.01f).color(-1).uv(1, 1).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, 0.5f, 0, -0.01f).color(-1).uv(1, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-				vc.vertex(mat, -0.5f, 0, -0.01f).color(-1).uv(0, 0).overlayCoords(overlay).uv2(light).normal(normal, 0, 0, -1).endVertex();
-			}
-			{
-				VertexConsumer vc = source.getBuffer(RenderType.endPortal());
-				vc.vertex(mat, -6 / 16f, 9 / 16f, 0).endVertex();
-				vc.vertex(mat, 0, 0, 0).endVertex();
-				vc.vertex(mat, 0, 2, 0).endVertex();
-				vc.vertex(mat, -6 / 16f, 23 / 16f, 0).endVertex();
-
-				vc.vertex(mat, 6 / 16f, 23 / 16f, 0).endVertex();
-				vc.vertex(mat, 0, 2, 0).endVertex();
-				vc.vertex(mat, 0, 0, 0).endVertex();
-				vc.vertex(mat, 6 / 16f, 9 / 16f, 0).endVertex();
-			}
 		}
 		pose.popPose();
+	}
+
+	/**
+	 * The two quads the old end-portal mesh drew, split so a small cell keeps the perspective-correct
+	 * interpolation of the screen UV near-affine inside it.
+	 */
+	private static void emitField(VertexConsumer vc, Matrix4f mat, Matrix3f normal, Matrix4f mv,
+								  Matrix4f proj, int overlay) {
+		for (int side = -1; side <= 1; side += 2) {
+			// outer low, inner low, inner high, outer high; the inner edge is the shared centre line
+			float ox = side * 6 / 16f;
+			float[] xs = {ox, 0, 0, ox};
+			float[] ys = {9 / 16f, 0, 2, 23 / 16f};
+			for (int i = 0; i < 6; i++) {
+				float u0 = i / 6f;
+				float u1 = (i + 1) / 6f;
+				for (int j = 0; j < 12; j++) {
+					float v0 = j / 12f;
+					float v1 = (j + 1) / 12f;
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u0, v0);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u1, v0);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u1, v1);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u0, v1);
+				}
+			}
+		}
+	}
+
+	private static void addFieldVertex(VertexConsumer vc, Matrix4f mat, Matrix3f normal, Matrix4f mv, Matrix4f proj,
+									   int overlay, float[] xs, float[] ys, float u, float v) {
+		float x0 = (1 - u) * xs[0] + u * xs[1];
+		float y0 = (1 - u) * ys[0] + u * ys[1];
+		float x1 = (1 - u) * xs[3] + u * xs[2];
+		float y1 = (1 - u) * ys[3] + u * ys[2];
+		float x = (1 - v) * x0 + v * x1;
+		float y = (1 - v) * y0 + v * y1;
+		Vector4f p = new Vector4f(x, y, 0, 1).mul(mv).mul(proj);
+		float inv = 1 / p.w;
+		vc.vertex(mat, x, y, 0).color(-1)
+				.uv((p.x * inv + 1) * 0.5f, (p.y * inv + 1) * 0.5f)
+				.overlayCoords(overlay).uv2(LightTexture.FULL_BRIGHT).normal(normal, 0, 0, 1).endVertex();
 	}
 
 }

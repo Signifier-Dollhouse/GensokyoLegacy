@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
 import dev.xkmc.gensokyolegacy.compat.l2lib.datamap.DataMapConfigs;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -19,6 +20,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Emits the 1.20.1 data maps as l2library configs. The file layout is
@@ -89,6 +91,21 @@ public class GLConfigGen extends ConfigDataProvider {
 		grill.values.put(BuiltInRegistries.ITEM.getKey(GLItems.GRILLED_LAMPREY.get()),
 				new GrillPrice(1, 2));
 		collector.add(GLMeta.MYSTIA_GRILL_PRICE.entry(), GensokyoLegacy.loc("main"), grill);
+
+		var skins = new DataMapConfigs.Skins();
+		skins.values.put(BuiltInRegistries.ENTITY_TYPE.getKey(GLEntities.REIMU.get()),
+				skin("reimu", "reimu_th175"));
+		skins.values.put(BuiltInRegistries.ENTITY_TYPE.getKey(GLEntities.MARISA.get()),
+				skin("marisa", "marisa_th16", "marisa_th175"));
+		skins.values.put(BuiltInRegistries.ENTITY_TYPE.getKey(GLEntities.IZAYOI_SAKUYA.get()),
+				skin("sakuya", "sakuya_th6"));
+		collector.add(GLMeta.SKIN_DATA.entry(), GensokyoLegacy.loc("skins"), skins);
+	}
+
+	private static CharacterSkins skin(String... names) {
+		return new CharacterSkins(Stream.of(names)
+				.map(name -> GensokyoLegacy.loc("textures/geo/" + name + ".png"))
+				.toList());
 	}
 
 	private static DonationBoxData.DonationEffect effect(MobEffect effect, int level) {

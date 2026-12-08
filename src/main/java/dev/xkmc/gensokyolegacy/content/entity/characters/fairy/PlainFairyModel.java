@@ -5,9 +5,9 @@ import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The plain fairy rig: one mesh, five recolours, each in a bare and a flower-crowned
+ * The plain fairy rig: one mesh, five recolours, each in a bare and a garlanded
  * twin, picked by {@link PlainFairyEntity#getVariant()} and
- * {@link PlainFairyEntity#hasFlower()}. The flower needs nothing of its own: the
+ * {@link PlainFairyEntity#hasGarland()}. The garland needs nothing of its own: the
  * {@code Flower} bone is in the mesh unconditionally and the crown is what the
  * {@code *_flower.png} sheets paint into the texels the bare sheets leave transparent.
  * <p>
@@ -41,7 +41,7 @@ public class PlainFairyModel extends HeadBoneGeoModel<PlainFairyEntity> {
 	@Override
 	public ResourceLocation getTextureResource(PlainFairyEntity animatable) {
 		return GensokyoLegacy.loc(TEXTURE_PREFIX + animatable.getVariant()
-				+ (animatable.hasFlower() ? FLOWER_SUFFIX : "") + ".png");
+				+ (animatable.hasGarland() ? FLOWER_SUFFIX : "") + ".png");
 	}
 
 	@Override

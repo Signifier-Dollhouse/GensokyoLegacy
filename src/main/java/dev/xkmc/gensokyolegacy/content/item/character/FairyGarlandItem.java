@@ -35,12 +35,12 @@ public class FairyGarlandItem extends TouhouHatItem {
 
 	@Override
 	protected void tick(ItemStack stack, Level level, Player player) {
-		if (level.getGameTime() % 4 == 0) {
+		if (level.getGameTime() % 100 == 0) {
 			stack.hurtAndBreak(1, player, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
 			player.giveExperiencePoints(5);
-			EffectUtil.refreshEffect(player, new MobEffectInstance(GLEffects.SPIRITUAL.get(), 40, 0, true, true),
+			EffectUtil.refreshEffect(player, new MobEffectInstance(GLEffects.SPIRITUAL.get(), 200, 0, true, true),
 					EffectUtil.AddReason.SELF, player);
-			EffectUtil.refreshEffect(player, new MobEffectInstance(MobEffects.REGENERATION, 40, 0, true, true),
+			EffectUtil.refreshEffect(player, new MobEffectInstance(MobEffects.REGENERATION, 200, 0, true, true),
 					EffectUtil.AddReason.SELF, player);
 		}
 		super.tick(stack, level, player);

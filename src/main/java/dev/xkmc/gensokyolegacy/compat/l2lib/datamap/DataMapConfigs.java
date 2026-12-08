@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.compat.l2lib.datamap;
 
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterConfig;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.BedData;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureConfig;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyFood;
@@ -71,6 +72,18 @@ public final class DataMapConfigs {
 
 		@Override
 		public LinkedHashMap<ResourceLocation, CharacterConfig> values() {
+			return values;
+		}
+	}
+
+	@SerialClass
+	public static final class Skins extends DataMapConfig<CharacterSkins> {
+		@SerialClass.SerialField
+		@ConfigCollect(CollectType.MAP_OVERWRITE)
+		public LinkedHashMap<ResourceLocation, CharacterSkins> values = new LinkedHashMap<>();
+
+		@Override
+		public LinkedHashMap<ResourceLocation, CharacterSkins> values() {
 			return values;
 		}
 	}

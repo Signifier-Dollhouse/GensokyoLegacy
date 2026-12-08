@@ -123,6 +123,11 @@ public class MorichikaQDGen extends QuestDialogData {
 				List.of(),
 				new ItemStack(GLItems.STRANGE_GLASSES.get()),
 				new TradeRecurrence(1, 24000), List.of(item(GLItems.COIN.get(), 8))));
+		// A toy, cheap enough to be an impulse buy next to the glasses; no gate, one a day.
+		trade("offer_zun_trumpet", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(),
+				new ItemStack(GLItems.ZUN_TRUMPET.get()),
+				new TradeRecurrence(1, 24000), List.of(item(GLItems.COIN.get(), 5))));
 		// A sealed box of whatever he had spare: one random gift from his shelf stock.
 		trade("offer_gift_box", new TradeOffer(GLEntities.MORICHIKA.get(),
 				List.of(),

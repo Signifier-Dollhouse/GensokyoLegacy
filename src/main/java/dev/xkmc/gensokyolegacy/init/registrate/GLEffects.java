@@ -19,7 +19,7 @@ public class GLEffects {
 			"You won't be targeted by mobs. Terminates when you attack or open loot chests.");
 
 	public static final LegacyHolder<MobEffect> BAKA = genEffect("baka",
-			() -> new EmptyEffect(MobEffectCategory.BENEFICIAL, 0xFF9AC0CD),
+			BakaEffect::new,
 			"You can only count to 9.");
 
 	public static final LegacyHolder<MobEffect> FLOATING = genEffect("floating",

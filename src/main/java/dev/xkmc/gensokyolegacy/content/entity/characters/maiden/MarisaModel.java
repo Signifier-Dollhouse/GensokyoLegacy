@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.characters.maiden;
 
 import dev.xkmc.gensokyolegacy.util.HeadBoneGeoModel;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;
 
@@ -21,7 +22,7 @@ public class MarisaModel extends HeadBoneGeoModel<MarisaEntity> {
 
 	@Override
 	public ResourceLocation getTextureResource(MarisaEntity animatable) {
-		return texture;
+		return CharacterSkins.resolve(animatable, texture);
 	}
 
 	@Override

@@ -61,13 +61,13 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	public static final int VARIANT_COUNT = 5;
 
 	/**
-	 * How likely a spawn is to come out wearing a flower crown, out of {@code 100}.
+	 * How likely a spawn is to come out wearing a garland, out of {@code 100}.
 	 * <p>
 	 * A minority on purpose: the crown is the same sheet with one part painted in
 	 * rather than left transparent, so a crowd of them all wearing one would read as
-	 * everyone having the same face.
+	 * everyone having the same face. A fairy born without one gathers flowers for it.
 	 */
-	private static final int FLOWER_CHANCE = 33;
+	private static final int GARLAND_CHANCE = 10;
 
 	/**
 	 * Ticks she keeps running for after a hit before the scare wears off.
@@ -112,6 +112,10 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 
 	protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 	protected static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+	/**
+	 * Dancing to a nearby trumpet, on a loop for as long as the synced flag holds.
+	 */
+	private static final RawAnimation DANCE = RawAnimation.begin().thenLoop("dance");
 
 	private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("fly");
 	private static final RawAnimation CRYING_FLOAT = RawAnimation.begin().thenLoop("cry_fly");
@@ -120,7 +124,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	protected static final SyncedData PLAIN_FAIRY_DATA = new SyncedData(PlainFairyEntity::defineId, SPELL_DATA);
 
 	private static final EntityDataAccessor<Integer> DATA_VARIANT = PLAIN_FAIRY_DATA.define(SyncedData.INT, 0, "variant");
-	private static final EntityDataAccessor<Integer> DATA_FLOWER = PLAIN_FAIRY_DATA.define(SyncedData.INT, 0, "flower");
+	private static final EntityDataAccessor<Integer> DATA_GARLAND = PLAIN_FAIRY_DATA.define(SyncedData.INT, 0, "garland");
 
 	private static <T> EntityDataAccessor<T> defineId(EntityDataSerializer<T> ser) {
 		return SynchedEntityData.defineId(PlainFairyEntity.class, ser);
@@ -158,17 +162,20 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	}
 
 	/**
-	 * Whether she wears the flower-crowned sheet. Cosmetics only, and independent of
-	 * {@link #getVariant()}: every recolour ships both, so this picks which of a pair to
-	 * draw. It needs no geometry either - the {@code Flower} bone is in the one mesh
-	 * unconditionally and the crown's texels are left transparent in the bare sheets.
+	 * Whether she wears the garlanded sheet. Synced and NBT-backed like the rest of
+	 * her data, and independent of {@link #getVariant()}: every recolour ships both, so
+	 * this picks which of a pair to draw. It needs no geometry either - the {@code Flower}
+	 * bone is in the one mesh unconditionally and the crown's texels are left transparent
+	 * in the bare sheets.
+	 *
+	 * @see "doc/design/youkai/fairy_garland.md"
 	 */
-	public boolean hasFlower() {
-		return entityData.get(DATA_FLOWER) != 0;
+	public boolean hasGarland() {
+		return entityData.get(DATA_GARLAND) != 0;
 	}
 
-	public void setFlower(boolean flower) {
-		entityData.set(DATA_FLOWER, flower ? 1 : 0);
+	public void setGarland(boolean garland) {
+		entityData.set(DATA_GARLAND, garland ? 1 : 0);
 	}
 
 	/**
@@ -180,7 +187,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pTag) {
 		if (!pLevel.isClientSide()) {
 			setVariant(getRandom().nextInt(VARIANT_COUNT));
-			setFlower(getRandom().nextInt(100) < FLOWER_CHANCE);
+			setGarland(getRandom().nextInt(100) < GARLAND_CHANCE);
 		}
 		return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pTag);
 	}
@@ -305,6 +312,20 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		return FEATURES;
 	}
 
+	// ---------- dancing ----------
+
+	/**
+	 * The flag is saved with the entity data but the brain memory that raised it is not, so a save
+	 * reloaded mid-dance would keep the pose for ever. The absence of the memory is what ends it.
+	 */
+	@Override
+	protected void customServerAiStep() {
+		super.customServerAiStep();
+		if (getFlag(YoukaiFlags.DANCING) && BrainUtils.getMemory(this, GLBrains.MEM_DANCE.get()) == null) {
+			setFlag(YoukaiFlags.DANCING, false);
+		}
+	}
+
 	// ---------- a beating ----------
 
 	/**
@@ -357,7 +378,7 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 	 */
 	@Override
 	protected List<AbstractYoukaiModule> createModules() {
-		return List.of(new FairyFeedModule(this), new GiftModule(this));
+		return List.of(new FairyFeedModule(this), new FairyGarlandModule(this), new GiftModule(this));
 	}
 
 	/**
@@ -385,8 +406,12 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		board.addPrioritizedActivity(GLBrains.FEAST.get(), GLBrains.MEM_FEED.get(), 200);
 		board.addExclusive(0, new FairyFleeTask(), GLBrains.FEAR.get());
 		board.addPrioritizedActivity(GLBrains.FEAR.get(), GLBrains.MEM_FEAR.get(), 100);
+		board.addPrioritizedActivity(GLBrains.DANCE.get(), GLBrains.MEM_DANCE.get(), 250);
+		board.addExclusive(0, new FairyDanceTask(), GLBrains.DANCE.get());
 		board.addAlways(new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS), Activity.CORE);
 		board.addExclusive(50, new FairyFollowTask(), Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get());
+		board.addExclusive(60, new FairyFindFlowerTask(), Activity.IDLE, Activity.PLAY);
+		board.addAlways(new FairyGarlandTask(), Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get());
 		board.addSensor(new FairyInterestSensor());
 	}
 
@@ -398,6 +423,9 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		}
 		if (getFlag(YoukaiFlags.FLEEING)) {
 			return event.setAndContinue(CRYING_FLOAT);
+		}
+		if (getFlag(YoukaiFlags.DANCING)) {
+			return event.setAndContinue(DANCE);
 		}
 		if (event.isMoving()) {
 			return event.setAndContinue(FLOAT);

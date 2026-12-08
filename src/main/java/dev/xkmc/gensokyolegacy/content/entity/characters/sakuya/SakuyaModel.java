@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.characters.sakuya;
 
 import dev.xkmc.gensokyolegacy.util.HeadBoneGeoModel;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;
 
@@ -23,7 +24,7 @@ public class SakuyaModel extends HeadBoneGeoModel<SakuyaEntity> {
 
 	@Override
 	public ResourceLocation getTextureResource(SakuyaEntity animatable) {
-		return texture;
+		return CharacterSkins.resolve(animatable, texture);
 	}
 
 	@Override

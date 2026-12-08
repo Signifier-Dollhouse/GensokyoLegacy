@@ -1,11 +1,15 @@
 package dev.xkmc.gensokyolegacy.init;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.xkmc.fastprojectileapi.render.ProjectileRenderHelper;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisClientEvents;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.content.block.deco.misc.PlaqueItem;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.AlchemyHintOverlay;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileClientTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOfferOverlay;
+import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapPortalShaders;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.BlackBallModel;
@@ -33,6 +37,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2tabs.tabs.core.TabRegistry;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.FrogRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -47,18 +52,26 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
+
+import java.io.IOException;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = GensokyoLegacy.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class GLClient {
 
 	@SubscribeEvent
 	public static void clientSetup(FMLClientSetupEvent event) {
+		if (IrisCompat.isLoaded()) {
+			MinecraftForge.EVENT_BUS.register(IrisClientEvents.class);
+		}
 		event.enqueueWork(() -> {
 			QuestTab.TOKEN = TabRegistry.registerTab(3750, QuestTab::new, () -> Items.BOOK, GLLang.Quest.TAB.get());
 			ItemProperties.register(GLItems.BORDER_UMBRELLA.get(), GensokyoLegacy.loc("umbrella_open"), BorderUmbrellaItem::isOpen);
@@ -107,6 +120,16 @@ public class GLClient {
 			GLItems.COIN.get().getTypeForRender();
 			ProjectileRenderHelper.setup();
 		});
+	}
+
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event) throws IOException {
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_portal"),
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setPortal);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_field"),
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setSky);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_bake"),
+				DefaultVertexFormat.POSITION), GapPortalShaders::setBake);
 	}
 
 	@SubscribeEvent
