@@ -72,9 +72,9 @@ unlit until she arrives again.
 
 ## Mystia's daily work
 
-Mystia's own schedule replaces the default one: `AT_HOME` at tick 10, `Activity.WORK` at 2000,
-`AT_HOME` at 11000 and `REST` at 12000. Game time zero is 6am, so she works from 8am to 5pm and is
-home otherwise.
+Mystia's own schedule replaces the default one with a night shift: `REST` at 2000 until 10000,
+`Activity.IDLE` otherwise, and `Activity.WORK` from 18000 to 24000. Game time zero is 6am, so
+she sleeps from 8am to 4pm, works midnight to 6am, and idles the rest.
 
 `HomeBlockKind.GRILL` treats a `GrillBlockEntity` as a grill. `YoukaiHomeBlocksSensor` caches the ones
 near her home, and `MystiaWorkTask` is registered exclusively under `Activity.WORK`; the shared
@@ -91,7 +91,7 @@ blinked onto the spot after 600 ticks. On arrival the task stops navigation, tur
 `YoukaiFlags.WORKING` and lights every grill in the group.
 
 The task lasts the whole shift rather than `Behavior`'s 60-tick default, so she keeps working until a
-requirement fails (no home or grill, or a blocked working block) or the schedule leaves `WORK` at 5pm.
+requirement fails (no home or grill, or a blocked working block) or the schedule leaves `WORK` at 6am.
 While she works, the task holds her on the spot (zeroed movement and a position snap on a shove) and
 turns her body and head to the grill. Every 40 ticks it fills **empty** slots only: for each connected
 grill it takes a random entry from `mystia_grill_price` and calls `GrillBlockEntity.placeOffer`, so the

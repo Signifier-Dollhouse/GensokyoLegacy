@@ -1,13 +1,11 @@
-- fairy garland and zun trumpet
-- border umbrella particle
-
 1.0.9
-- gap portal surface is drawn by a custom shader now: animated gap particles float in the opening
-- the gap dimension's sky is the same field of floating gaps, laid on a 3D shell so no face seam shows
 - mystia, her house, and fishing rod. You can hire her to help catering at party
+- add devil's scroll and related quests
+- fairy garland and zun trumpet
+- gap portal and gap dimension's sky rendering revamp
+- border umbrella particle
 - strange glasses can see reputation to character and owner block of area effect now
 - fix myouren temple sometimes have the yard buried a bit
-- add devil's scroll and related quests
 - general optimization of patchouli and dialog
 
 1.0.8.2
