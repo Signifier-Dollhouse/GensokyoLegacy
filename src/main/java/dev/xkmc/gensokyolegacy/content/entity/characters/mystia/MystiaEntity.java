@@ -89,11 +89,12 @@ public class MystiaEntity extends GeneralYoukaiEntity implements GeoYoukaiAnim {
 		board.addExclusive(0, new MystiaWorkTask<>(), Activity.WORK);
 		board.addSensor(new YoukaiHomeBlocksSensor<>(HomeBlockKind.GRILL));
 		board.addScheduledActivity(Activity.WORK, MemoryModuleType.HOME);
+		// Night shift: sleep through the day, work the whole night, idle in between.
 		board.setSchedule(new ScheduleBuilder(new Schedule())
-				.changeActivityAt(10, GLBrains.AT_HOME.get())
-				.changeActivityAt(2000, Activity.WORK)
-				.changeActivityAt(11000, GLBrains.AT_HOME.get())
-				.changeActivityAt(12000, Activity.REST)
+				.changeActivityAt(0, Activity.IDLE)
+				.changeActivityAt(2000, Activity.REST)
+				.changeActivityAt(10000, Activity.IDLE)
+				.changeActivityAt(18000, Activity.WORK)
 				.build());
 	}
 

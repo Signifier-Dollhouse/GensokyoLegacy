@@ -31,7 +31,7 @@ public class GiftQDGen extends QuestDialogData {
 		var talk05 = List.of(YoukaiAnim.TALK_05.trigger());
 		var talk03 = List.of(YoukaiAnim.TALK_03.trigger());
 		// An accepted gift answered with a talk clip rather than her agree clip
-		var talkNeutral = new Variant(null, null, TALK_ANIMS);
+		var talkNeutral = new Variant(null, null, null, TALK_ANIMS);
 		pair("reimu", GLEntities.REIMU.get(), leave, talkNeutral, talk05, 10,
 				"Why are you giving me things all of a sudden... but I do like it, so I'll keep it.",
 				"Didn't expect a gift. Thanks.",
@@ -51,7 +51,7 @@ public class GiftQDGen extends QuestDialogData {
 				"Thanks for your patronage lately. I picked this out for you — do come again.",
 				"Thank you. I'll be sure to visit.");
 		pair("alice", GLEntities.ALICE.get(), leave,
-				new Variant("I'll be sure to come by.", "All right, then.", TALK_ANIMS), talk05, 12,
+				new Variant("I'll be sure to come by.", null, "All right, then.", TALK_ANIMS), talk05, 12,
 				"What a curious thing. I'll keep it — you must come try my red tea sometime.",
 				"Thank you for the gift. I'll accept it, then.",
 				"Mm, thank you, but I'm afraid I can't accept this one.",
@@ -105,28 +105,14 @@ public class GiftQDGen extends QuestDialogData {
 				"What am I supposed to do with this? You keep it.",
 				"Here — I made this myself. Don't tell anyone I gave it away.",
 				"Really? Thanks!");
-		reactions("mystia", GLEntities.MYSTIA_LORELEI.get(),
-				"Glad you like it.", "It's a gift.", "All right.",
+		pair("mystia", GLEntities.MYSTIA_LORELEI.get(), leave,
+				new Variant("Glad you like it.", "It's a gift.", "All right.", null),
+				TALK_ANIMS, 10,
 				"I never expected to be on the receiving end of a gift! This makes me so happy. Thank you~",
 				"This is for me? And I don't have to pay? You're so kind~",
-				"Hmm... It's nice, but it's not really my kind of thing.");
-	}
-
-	/**
-	 * A character who answers a gift but never owes one back: the three reactions without the return
-	 * chat or a table, which is what a threshold of zero means to the gift module. Each reaction has
-	 * its own leave line, so the player's answer can match what she just said.
-	 */
-	private void reactions(String name, EntityType<?> type, String likeLeave, String neutralLeave,
-						   String dislikeLeave, String like, String neutral, String dislike) {
-		prefix(name + "/gift");
-		var liked = namedDialogKey("like", rawText(name + "/gift/dialog/like", like),
-				List.of(YoukaiAnim.LIKE.trigger()), option("like/leave", likeLeave));
-		var plain = namedDialogKey("neutral", rawText(name + "/gift/dialog/neutral", neutral),
-				List.of(YoukaiAnim.AGREE.trigger()), option("neutral/leave", neutralLeave));
-		var disliked = namedDialogKey("dislike", rawText(name + "/gift/dialog/dislike", dislike),
-				List.of(YoukaiAnim.DISLIKE.trigger()), option("dislike/leave", dislikeLeave));
-		giftDialog(type, liked, plain, disliked, 0, null);
+				"Hmm... It's nice, but it's not really my kind of thing.",
+				"Here, take this — I made a little extra tonight. Don't tell the other customers~",
+				"Thanks, I'll take it.");
 	}
 
 	/**
@@ -134,9 +120,9 @@ public class GiftQDGen extends QuestDialogData {
 	 * reaction, or talk clips instead of her agree clip on a plain acceptance. A null field keeps the
 	 * shared one.
 	 */
-	private record Variant(@Nullable String likeLeave, @Nullable String dislikeLeave,
-						   @Nullable List<String> neutralAnims) {
-		private static final Variant NONE = new Variant(null, null, null);
+	private record Variant(@Nullable String likeLeave, @Nullable String neutralLeave,
+						   @Nullable String dislikeLeave, @Nullable List<String> neutralAnims) {
+		private static final Variant NONE = new Variant(null, null, null, null);
 	}
 
 	/**
@@ -165,6 +151,7 @@ public class GiftQDGen extends QuestDialogData {
 					  String dislike, String giveBack, String takeIt) {
 		prefix(name + "/gift");
 		var likeLeave = variant.likeLeave() == null ? leave : option("like/leave", variant.likeLeave());
+		var neutralLeave = variant.neutralLeave() == null ? leave : option("neutral/leave", variant.neutralLeave());
 		var dislikeLeave = variant.dislikeLeave() == null ? leave : option("dislike/leave", variant.dislikeLeave());
 		var neutralAnims = variant.neutralAnims() == null ? List.of(YoukaiAnim.AGREE.trigger())
 				: variant.neutralAnims();
@@ -173,7 +160,7 @@ public class GiftQDGen extends QuestDialogData {
 		var liked = namedDialogKey("like", rawText(name + "/gift/dialog/like", like),
 				List.of(YoukaiAnim.LIKE.trigger()), likeLeave);
 		var plain = neutral == null ? liked : namedDialogKey("neutral",
-				rawText(name + "/gift/dialog/neutral", neutral), neutralAnims, leave);
+				rawText(name + "/gift/dialog/neutral", neutral), neutralAnims, neutralLeave);
 		var disliked = namedDialogKey("dislike", rawText(name + "/gift/dialog/dislike", dislike),
 				List.of(YoukaiAnim.DISLIKE.trigger()), dislikeLeave);
 		// An override, not a weight: a gift owed is owed whatever the player came to ask about, so she

@@ -27,11 +27,11 @@
   shop_start              SHOP_START       （无时长）  -     0     （该资源上没有此片段）
   shop_end                SHOP_END         （无时长）  -     0     （该资源上没有此片段）
   dialog_greet            GREET            1.29 秒     10    0     hello
-  dialog_talk_01          TALK_01          1.88 秒     15    1     talk_01
-  dialog_talk_02          TALK_02          1.88 秒     14    1     talk_02
-  dialog_talk_03          TALK_03          1.88 秒     13    0     talk_03
-  dialog_talk_04          TALK_04          1.88 秒     15    0     talk_01
-  dialog_talk_05          TALK_05          1.88 秒     14    0     talk_02
+  dialog_talk_01          TALK_01          1.88 秒     15    2     talk_01
+  dialog_talk_02          TALK_02          1.88 秒     14    2     talk_02
+  dialog_talk_03          TALK_03          1.88 秒     13    1     talk_03
+  dialog_talk_04          TALK_04          1.88 秒     15    1     talk_01
+  dialog_talk_05          TALK_05          1.88 秒     14    1     talk_02
   dialog_think            THINK            1.67 秒     11    3     think_01
   dialog_think_02         THINK_02         1.67 秒     7     0     think_02
   dialog_agree            AGREE            1.50 秒     10    4     agree
@@ -52,8 +52,8 @@
   hurt                    HURT             0.50 秒     18    0     hurt
   问候语由代码直接播放 hello。
 
-  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_03, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  她的 12 条对话中，11 条指定了动画，其余 1 条使用随机交谈动画。
+  未被使用的触发名：skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  她的 13 条对话中，12 条指定了动画，其余 1 条使用随机交谈动画。
 
 ## 问候
   在自己家中:
@@ -83,7 +83,7 @@
       > “好吧”
         （对话结束）
 
-## 闲聊（4）
+## 闲聊（5）
 
 ------------------------------------------------------------------------------
 闲聊 gensokyolegacy:mystia/chat_ingredients
@@ -127,6 +127,22 @@
     “哼哼，我的歌既能让人精神百倍，也能让人迷失方向——全看我心情如何，不过放心吧，对熟客我只会唱助兴的小调！”
       [动作] dialog_talk_02 -> talk_02  1.88 秒  14 根骨骼
       > “那我可得当个好熟客”
+        （对话结束）
+
+------------------------------------------------------------------------------
+闲聊 gensokyolegacy:mystia/gift
+  覆盖：见到即进入，不占用话题列表，也没有权重
+  条件：欠着一份回礼
+  米斯蒂亚:
+    “来，这个给你——今晚多做了一点，别告诉别的客人哦~”
+      [动作] 以下随机播放其一：
+        [动作] dialog_talk_01 -> talk_01  1.88 秒  15 根骨骼
+        [动作] dialog_talk_02 -> talk_02  1.88 秒  14 根骨骼
+        [动作] dialog_talk_03 -> talk_03  1.88 秒  13 根骨骼
+        [动作] dialog_talk_04 -> talk_01  1.88 秒  15 根骨骼
+        [动作] dialog_talk_05 -> talk_02  1.88 秒  14 根骨骼
+      > “谢谢，那我就收下了”
+        效果：{"type": "gensokyolegacy:gift_return"}
         （对话结束）
 
 

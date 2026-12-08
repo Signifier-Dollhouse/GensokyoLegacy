@@ -75,6 +75,11 @@
       "cooldown": 1000,
       "favor": 2
     },
+    "gensokyolegacy:rice_ball": {
+      "type": "FOOD",
+      "cooldown": 1000,
+      "favor": 2
+    },
     "gensokyolegacy:star_flower": {
       "type": "MAGIC",
       "cooldown": 1000,

@@ -72,12 +72,14 @@
 				"dialog": {
 					"like": "没想到我也会有收到礼物的时候啊，我好开心，谢谢你~",
 					"neutral": "是给我的吗，不用付钱？你真好~",
-					"dislike": "唔...这个东西是挺不错的，但是好像不太适合我呢。"
+					"dislike": "唔...这个东西是挺不错的，但是好像不太适合我呢。",
+					"return": "来，这个给你——今晚多做了一点，别告诉别的客人哦~"
 				},
 				"option": {
 					"like/leave": "你喜欢就好",
 					"neutral/leave": "是礼物啦",
-					"dislike/leave": "好吧"
+					"dislike/leave": "好吧",
+					"return/take": "谢谢，那我就收下了"
 				}
 			},
 			"party_aid": {

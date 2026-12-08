@@ -28,11 +28,11 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   shop_start              SHOP_START       (no length)  -      0     (no clip on this rig)
   shop_end                SHOP_END         (no length)  -      0     (no clip on this rig)
   dialog_greet            GREET            1.29s        10     0     hello
-  dialog_talk_01          TALK_01          1.88s        15     1     talk_01
-  dialog_talk_02          TALK_02          1.88s        14     1     talk_02
-  dialog_talk_03          TALK_03          1.88s        13     0     talk_03
-  dialog_talk_04          TALK_04          1.88s        15     0     talk_01
-  dialog_talk_05          TALK_05          1.88s        14     0     talk_02
+  dialog_talk_01          TALK_01          1.88s        15     2     talk_01
+  dialog_talk_02          TALK_02          1.88s        14     2     talk_02
+  dialog_talk_03          TALK_03          1.88s        13     1     talk_03
+  dialog_talk_04          TALK_04          1.88s        15     1     talk_01
+  dialog_talk_05          TALK_05          1.88s        14     1     talk_02
   dialog_think            THINK            1.67s        11     3     think_01
   dialog_think_02         THINK_02         1.67s        7      0     think_02
   dialog_agree            AGREE            1.50s        10     4     agree
@@ -53,8 +53,8 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
   hurt                    HURT             0.50s        18     0     hurt
   the greeting line plays hello by itself (code-triggered).
 
-  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_talk_03, dialog_talk_04, dialog_talk_05, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
-  of her 12 dialogs, 11 name an animation and the other 1 fall back to a random talk clip.
+  unused triggers: skill_04, skill_05, shop_start, shop_end, dialog_greet, dialog_think_02, dialog_decline, dialog_confused, dialog_talk_special_01, dialog_talk_special_02
+  of her 13 dialogs, 12 name an animation and the other 1 fall back to a random talk clip.
 
 ## GREETINGS
   at her own home:
@@ -84,7 +84,7 @@ legend: `player: "..."` and `> "..."` are the player's button lines; every other
       > "All right."
         (dialog ends)
 
-## CHATS (4)
+## CHATS (5)
 
 ------------------------------------------------------------------------------
 chat gensokyolegacy:mystia/chat_ingredients
@@ -128,6 +128,22 @@ chat gensokyolegacy:mystia/chat_singing
     "Hehe! My songs can lift your spirits or lead you hopelessly astray. It all depends on my mood! But don't worry, I only sing cheerful tunes for my regulars!"
       [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
       > "Then I'd better be a good regular."
+        (dialog ends)
+
+------------------------------------------------------------------------------
+chat gensokyolegacy:mystia/gift
+  override: entered on sight, no topic and no weight
+  gate: owes a return gift
+  Mystia Lorelei:
+    "Here, take this — I made a little extra tonight. Don't tell the other customers~"
+      [anim] one of these, picked at random:
+        [anim] dialog_talk_01 -> talk_01  1.88s  15 bones
+        [anim] dialog_talk_02 -> talk_02  1.88s  14 bones
+        [anim] dialog_talk_03 -> talk_03  1.88s  13 bones
+        [anim] dialog_talk_04 -> talk_01  1.88s  15 bones
+        [anim] dialog_talk_05 -> talk_02  1.88s  14 bones
+      > "Thanks, I'll take it."
+        action: {"type": "gensokyolegacy:gift_return"}
         (dialog ends)
 
 

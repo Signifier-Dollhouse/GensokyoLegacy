@@ -137,6 +137,7 @@ public class GLItems {
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
 	public static final ItemEntry<Item> LAMPREY;
 	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
+	public static final ItemEntry<Item> RICE_BALL;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
 	public static final ItemEntry<DebugGlasses> DEBUG_GLASSES;
@@ -414,6 +415,10 @@ public class GLItems {
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
 					.lang("Grilled Lamprey").register();
 			GLItemDataMaps.add(GRILLED_LAMPREY, new GiftItemData(5, 1000, GiftType.FOOD), null);
+			// The plain staple she hands back; not on the menu, so no grill price.
+			RICE_BALL = reg.item("rice_ball", p -> new Item(p.food(food(6, 0.6f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.lang("Rice Ball").register();
 		}
 
 		// gifts
@@ -639,6 +644,7 @@ public class GLItems {
 			GLItemDataMaps.add(LUCKY_TEA, new GiftItemData(4, 1000, GiftType.DRINK), null);
 			GLItemDataMaps.add(MAGIC_BOOK, new GiftItemData(6, 1000, GiftType.BOOK), new MorichikaOfferData(12, 24, 1, 1));
 			GLItemDataMaps.add(MAGIC_CANDY, new GiftItemData(2, 1000, GiftType.FOOD), new MorichikaOfferData(2, 4, 3, 6));
+			GLItemDataMaps.add(RICE_BALL, new GiftItemData(2, 1000, GiftType.FOOD), null);
 			GLItemDataMaps.add(MERMAID_PEARL, null, new MorichikaOfferData(4, 6, 3, 5));
 			GLItemDataMaps.add(MINI_HAKKERO_PROTOTYPE, null, new MorichikaOfferData(16, 24, 1, 1));
 			GLItemDataMaps.add(TENGU_SAKE, new GiftItemData(5, 1000, GiftType.ALCOHOL), new MorichikaOfferData(5, 10, 3, 6));

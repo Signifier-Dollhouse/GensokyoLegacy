@@ -74,7 +74,8 @@
       "dislike": "gensokyolegacy:mystia/gift/dislike",
       "like": "gensokyolegacy:mystia/gift/like",
       "neutral": "gensokyolegacy:mystia/gift/neutral",
-      "threshold": 0
+      "returnTable": "gensokyolegacy:gift_return/mystia_lorelei",
+      "threshold": 10
     },
     "gensokyolegacy:nazrin": {
       "dislike": "gensokyolegacy:nazrin/gift/dislike",
