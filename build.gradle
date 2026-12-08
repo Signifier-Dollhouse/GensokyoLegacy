@@ -208,6 +208,8 @@ dependencies {
     implementation fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
     // Oculus needs Embeddium for chunk rendering; neither is jarJar'd into the release jar.
     implementation fg.deobf("maven.modrinth:embeddium:0.3.31+mc1.20.1")
+    // Dev-only profiler: /spark profiler --timeout <seconds>, results land in run/spark/profiler/.
+    runtimeOnly fg.deobf("maven.modrinth:spark:1.10.53-forge")
 
     testImplementation "com.mojang:datafixerupper:6.0.8"
     testImplementation "com.google.guava:guava:32.1.2-jre"
