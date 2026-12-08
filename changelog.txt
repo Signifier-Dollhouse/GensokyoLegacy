@@ -6,6 +6,7 @@
 - border umbrella particle
 - strange glasses can see reputation to character and owner block of area effect now
 - fix myouren temple sometimes have the yard buried a bit
+- fix sakura tree growing on another sakura tree
 - general optimization of patchouli and dialog
 
 1.0.8.2
