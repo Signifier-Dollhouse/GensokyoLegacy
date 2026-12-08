@@ -1,10 +1,13 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
 import com.tterrag.registrate.providers.RegistrateDataMapProvider;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.content.block.deco.donation.DonationBoxData;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillPrice;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
@@ -16,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 public class GLDataMapGen {
 
@@ -23,6 +27,7 @@ public class GLDataMapGen {
 		GLStructureGen.dataMap(pvd);
 		donation(pvd);
 		grill(pvd);
+		skins(pvd);
 		pvd.builder(L2Tabs.ICON.reg())
 				.add(GLMisc.QUEST_TAB.id(), Items.BOOK, false);
 		pvd.builder(L2Tabs.ORDER.reg())
@@ -44,6 +49,22 @@ public class GLDataMapGen {
 
 	private static DonationBoxData.DonationEffect effect(Holder<MobEffect> effect, int level) {
 		return new DonationBoxData.DonationEffect(effect, level, 1);
+	}
+
+	/**
+	 * Outfit sheets a character rolls through, one per game day. The first entry is the default skin.
+	 */
+	private static void skins(RegistrateDataMapProvider pvd) {
+		var reg = pvd.builder(GLMeta.SKIN_DATA.reg());
+		reg.add(GLEntities.REIMU.getKey(), skins("reimu", "reimu_th175"), false);
+		reg.add(GLEntities.MARISA.getKey(), skins("marisa", "marisa_th16", "marisa_th175"), false);
+		reg.add(GLEntities.IZAYOI_SAKUYA.getKey(), skins("sakuya", "sakuya_th6"), false);
+	}
+
+	private static CharacterSkins skins(String... names) {
+		return new CharacterSkins(Stream.of(names)
+				.map(name -> GensokyoLegacy.loc("textures/geo/" + name + ".png"))
+				.toList());
 	}
 
 	/**

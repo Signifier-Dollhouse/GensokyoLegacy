@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.characters.maiden;
 
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
@@ -21,7 +22,7 @@ public class MarisaModel extends DefaultedEntityGeoModel<MarisaEntity> {
 
 	@Override
 	public ResourceLocation getTextureResource(MarisaEntity animatable) {
-		return texture;
+		return CharacterSkins.resolve(animatable, texture);
 	}
 
 	@Override

@@ -1,13 +1,17 @@
 package dev.xkmc.gensokyolegacy.init;
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import dev.xkmc.fastprojectileapi.render.ProjectileRenderHelper;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisClientEvents;
+import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.compat.touhoulittlemaid.TLMRenderHandler;
 import dev.xkmc.gensokyolegacy.content.block.deco.misc.PlaqueItem;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.AlchemyHintOverlay;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileClientTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOfferOverlay;
+import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapPortalShaders;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.BlackBallModel;
@@ -15,10 +19,10 @@ import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.RumiaModel;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.fluid.ClientGLFluid;
 import dev.xkmc.gensokyolegacy.content.fluid.GLFluidType;
+import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.common.ClientInvTooltip;
 import dev.xkmc.gensokyolegacy.content.item.common.InvTooltip;
 import dev.xkmc.gensokyolegacy.content.item.common.client.GloveTargetCache;
-import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
@@ -37,6 +41,7 @@ import dev.xkmc.gensokyolegacy.content.ui.quest.QuestOverlay;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.FrogRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -55,6 +60,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
+import java.io.IOException;
+
 @EventBusSubscriber(value = Dist.CLIENT, modid = GensokyoLegacy.MODID)
 public class GLClient {
 
@@ -62,6 +69,9 @@ public class GLClient {
 	public static void clientSetup(FMLClientSetupEvent event) {
 		if (ModList.get().isLoaded(TouhouLittleMaid.MOD_ID)) {
 			NeoForge.EVENT_BUS.register(TLMRenderHandler.class);
+		}
+		if (ModList.get().isLoaded(IrisCompat.MOD_ID)) {
+			NeoForge.EVENT_BUS.register(IrisClientEvents.class);
 		}
 
 		event.enqueueWork(() -> {
@@ -89,6 +99,7 @@ public class GLClient {
 			CuriosRendererRegistry.register(GLItems.STRAW_HAT.get(), TouhouHatRenderer::new);
 			CuriosRendererRegistry.register(GLItems.SUWAKO_HAT.get(), TouhouHatRenderer::new);
 			CuriosRendererRegistry.register(GLItems.KOISHI_HAT.get(), TouhouHatRenderer::new);
+			CuriosRendererRegistry.register(GLItems.FAIRY_GARLAND_HAT.get(), TouhouHatRenderer::new);
 			CuriosRendererRegistry.register(GLItems.STRANGE_GLASSES.get(), StrangeGlassesRenderer::new);
 
 			GLItems.STAR.get().getTypeForRender();
@@ -102,6 +113,16 @@ public class GLClient {
 			GLItems.COIN.get().getTypeForRender();
 			ProjectileRenderHelper.setup();
 		});
+	}
+
+	@SubscribeEvent
+	public static void registerShaders(RegisterShadersEvent event) throws IOException {
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_portal"),
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setPortal);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_field"),
+				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setSky);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_bake"),
+				DefaultVertexFormat.POSITION), GapPortalShaders::setBake);
 	}
 
 	@SubscribeEvent

@@ -64,6 +64,12 @@ public class GLModConfig {
 
 		public final ModConfigSpec.DoubleValue cooldownMaxRate;
 
+		public final ModConfigSpec.IntValue fairyScanRate;
+		public final ModConfigSpec.IntValue fairyBoostedScanRate;
+		public final ModConfigSpec.IntValue fairyGatherCooldown;
+		public final ModConfigSpec.IntValue fairyFlowerTimeout;
+		public final ModConfigSpec.IntValue fairyFlowersToGarland;
+
 		Server(Builder builder) {
 			markL2();
 			builder.push("reputation", "Reputation");
@@ -181,6 +187,21 @@ public class GLModConfig {
 						.defineInRange("curiosSkillCost", 10, 0, 1000);
 				hauntingSkillCost = builder.text("Power a Ghost Butterfly spends on each butterfly volley")
 						.defineInRange("hauntingSkillCost", 10, 0, 1000);
+			}
+			builder.pop();
+
+			builder.push("fairy_garland", "Fairy Garland");
+			{
+				fairyScanRate = builder.text("Surface columns a plain fairy samples per tick while looking for flowers")
+						.defineInRange("scanRate", 3, 1, 64);
+				fairyBoostedScanRate = builder.text("Surface columns a fed plain fairy samples per tick")
+						.defineInRange("boostedScanRate", 30, 1, 256);
+				fairyGatherCooldown = builder.text("Ticks between gathering one flower and looking for the next")
+						.defineInRange("gatherCooldown", 200, 0, 1000000);
+				fairyFlowerTimeout = builder.text("Ticks without a flower before she gives up and bonemeals grass instead")
+						.defineInRange("flowerTimeout", 200, 1, 1000000);
+				fairyFlowersToGarland = builder.text("Flowers a plain fairy must gather to make a garland")
+						.defineInRange("flowersToGarland", 8, 1, 64);
 			}
 			builder.pop();
 		}
