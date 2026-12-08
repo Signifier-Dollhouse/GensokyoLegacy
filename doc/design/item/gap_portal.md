@@ -26,22 +26,30 @@ discarded, so every eye is opaque and overlaps replace instead of adding.
 
 ### Shader packs
 
-Iris only lets its own shader programs draw while a pack is active; any other core shader is
-masked (`MixinShaderInstance`, gated on the `allowUnknownShaders` config, default off). There are
-two paths:
+Iris only lets its own shader programs draw while a pack is active; any other core shader has its
+colour and depth writes masked (`MixinShaderInstance`, gated on the `allowUnknownShaders` config,
+default off). The mod ships `gensokyolegacy.iris.mixins.json`, a separate config whose plugin
+applies it only when Iris is loaded. It opens that gate for the gap shaders alone:
 
-- **Unknown shaders allowed** — Iris's hidden Ctrl+G toggle in its shader pack screen, or
-  `allowUnknownShaders` in `config/iris.properties`. Iris then binds its default target for the
-  draw, and the real `gap_portal` shader runs and animates exactly as it does without a pack. The
-  option is global, so it also lets other mods' unknown core shaders through; Iris describes it as
-  a compatibility escape hatch.
-- **Not allowed** (the default) — the field shader would be masked, so the renderer draws
-  `gap_portal_field.png` instead with a render type that uses the vanilla `entity_cutout_no_cull`
-  shader — one the pack replaces. The still was baked from `gap_portal.fsh` at a 2.6-block view: it
-  already contains the glow lift and the per-layer dimming, and its alpha is the hexagon
-  silhouette, so the cutout reproduces the opening and the gaps still show the dark back. The cost
-  is that the fallback is a picture on the quad rather than a window, and it does not animate; the
-  shader path returns as soon as the pack is disabled or unknown shaders are enabled.
+- `MixinShaderInstance` (on vanilla `ShaderInstance`) sets `IrisShaderState.customActive` around
+  `apply` / `clear` when the instance is one of the gap shaders.
+- `MixinIrisConfig` (on Iris 1.8.x `IrisConfig.shouldAllowUnknownShaders`) answers `true` only
+  while that window is open, so Iris binds its default target for the draw and the real
+  `gap_portal` shader animates as it does without a pack.
+
+Before trusting the mixin, `IrisCompat` probes it: the three handler methods must be present on
+`ShaderInstance` and `IrisConfig` (reflection), and asking Iris with the window forced open must
+return `true`. If either check fails — Iris absent, the method moved in a later Iris, or the config
+was not applied — the renderer keeps using `gap_portal_field.png`, drawn with a render type that
+uses the vanilla `entity_cutout_no_cull` shader, one the pack replaces. The still was baked from
+`gap_portal.fsh` at a 2.6-block view: it already contains the glow lift and the per-layer
+dimming, and its alpha is the hexagon silhouette, so the cutout reproduces the opening and the
+gaps still show the dark back. The cost is that the fallback is a picture on the quad rather than
+a window, and it does not animate.
+
+A user who enables Iris's own option (the hidden Ctrl+G toggle in its shader pack screen, or
+`allowUnknownShaders` in `config/iris.properties`) skips the probe and gets the shader immediately;
+that option is global, while the mixin window is not.
 
 `GapSkyRenderer` always stands down under a pack: the dimension sky is drawn at `AFTER_SKY` into
 the pack's default target, where its own sky has already won, and a full-sphere still would not
@@ -168,10 +176,10 @@ reads that matrix for `ModelViewMat`.
 ## 5. Open items
 
 - **Shader-pack fallback is a still.** `gap_portal_field.png` does not animate and is addressed by
-  the quad's UV instead of the screen, so when a pack masks unknown shaders the portal reads as a
-  picture rather than a window. Enabling Iris's allow-unknown-shaders option restores the shader
-  path; re-bake the still from `gap_portal.fsh` whenever the field changes (2.6-block view, seed
-  0.25, `GameTime = 0`).
+  the quad's UV instead of the screen, so when the mixin probe fails (Iris absent or its
+  `shouldAllowUnknownShaders` moved) the portal reads as a picture rather than a window. Enabling
+  Iris's allow-unknown-shaders option restores the shader path; re-bake the still from
+  `gap_portal.fsh` whenever the field changes (2.6-block view, seed 0.25, `GameTime = 0`).
 - **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.

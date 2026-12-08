@@ -27,7 +27,8 @@ public class GapSkyRenderer {
 	public static void render(RenderLevelStageEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || !mc.level.dimension().location().equals(GLDimensionGen.GAP.location())) return;
-		// a pack skips unknown core shaders, so this draw would be discarded; leave the pack its own sky
+		// the pack owns the sky stage and composites its own sky later, so a quad here would not sit
+		// behind the world the way it does without a pack
 		if (IrisCompat.isShaderPackActive()) return;
 
 		RenderType type = GapPortalShaders.SKY;
