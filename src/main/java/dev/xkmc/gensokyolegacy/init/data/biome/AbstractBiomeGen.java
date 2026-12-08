@@ -361,6 +361,8 @@ public abstract class AbstractBiomeGen {
 		/**
 		 * A tree run: {@code count} of the feature's trees, spread over the chunk and rooted on the terrain surface.
 		 * The water filter is the one vanilla's own tree placements carry, and it is what keeps a grove out of a lake.
+		 * The dirt check is the other: it refuses a spot on a canopy, since a tree can otherwise root in leaves.
+		 * OCEAN_FLOOR ignores the grass a patch left standing; leaves block motion, so the check still sees a crown.
 		 * Extra filters run on the spread position, before the heightmap picks a surface for it.
 		 */
 		public void trees(ResourceKey<PlacedFeature> key, Holder<ConfiguredFeature<?, ?>> feature,
@@ -370,8 +372,10 @@ public abstract class AbstractBiomeGen {
 			list.add(InSquarePlacement.spread());
 			list.addAll(List.of(filters));
 			list.add(SurfaceWaterDepthFilter.forMaxDepth(0));
-			list.add(PlacementUtils.HEIGHTMAP_WORLD_SURFACE);
+			list.add(PlacementUtils.HEIGHTMAP_OCEAN_FLOOR);
 			list.add(BiomeFilter.biome());
+			list.add(BlockPredicateFilter.forPredicate(
+					BlockPredicate.matchesTag(Direction.DOWN.getNormal(), BlockTags.DIRT)));
 			placed(key, feature, list);
 		}
 
