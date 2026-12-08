@@ -70,10 +70,12 @@ harness:
 - **Shell of cells (chosen)** — `cell = floor(dir * scale)` on a 3D grid, one gap per cell on the
   cell's own centre direction, projected onto its tangent plane: the coordinate never jumps, because
   there is no face and no pole. The grid is a cube lattice cut by the sphere, and a lattice makes
-  rows of present cells read as chains, so the gap is jittered by up to half a cell and is small
-  against the cell (0.40–0.70 of it); the chains then read as random clumps. Each layer drifts by
-  rotating the sampling direction about its own random axis (`rotateAxis`), which has no pole
-  either.
+  rows of present cells read as chains, so each gap is jittered inside its cell and the chains then
+  read as random clumps. A sphere slice through a cell has an inscribed radius of
+  `sqrt(0.25 - off^2)`, `off = scale - |cell + 0.5|`; the gap is shrunk to that radius and a cell with
+  no room is left empty, so no gap reaches a cell face and gets cut by a hard straight edge. Each
+  layer drifts by rotating the sampling direction about its own random axis (`rotateAxis`), which has
+  no pole either.
 
 `OCT_FRAME`, the octahedral code and `cubeFace` were removed with the rejections.
 
@@ -89,8 +91,9 @@ their cells are painted:
   `mix(1.0, 0.30, r1)`; there the sprite's angular size is `size / scale` wherever its cell lies.
 - **Grid** — each layer turns its own grid (portal) or rotates the sampling direction about its own
   axis (sky), and drifts it with `GameTime`, so no two layers line up and no gap stays put.
-- **Per gap** — a hashed presence, size, tilt of ±34° and phase; the gap is jittered inside its cell
-  so the grid does not read as a grid. Presence is `fract(h1 * 7.31 + h2 * 3.17)` against
+- **Per gap** — a hashed presence, size, tilt of ±34° and phase; the jitter only uses the room the
+  sprite leaves inside its cell, so the grid does not read as a grid and no gap is cut by a
+  neighbour. Presence is `fract(h1 * 7.31 + h2 * 3.17)` against
   `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them. A
   smaller sprite is also dimmed (`mix(0.35, 1.0, sizeT)`), so the dense small ones stay in the
   background.

@@ -137,14 +137,21 @@ vec3 gapFieldDir(vec3 dir, float seed) {
             continue;
         }
 
-        // the cell's gap sits on the shell, facing the eye, on its own tangent frame
-        vec3 c = normalize(cell + 0.5 + (vec3(centre, h3) - 0.5));
+        // the cell's sphere slice has an inscribed radius of sqrt(0.25 - off^2) around the cell centre,
+        // so a gap is shrunk to it; a cell with no room is left empty instead of being cut by a neighbour
+        float off = cellSize - length(cell + 0.5);
+        float fit = sqrt(max(0.25 - off * off, 0.0));
+        float size = min(mix(0.38, 0.68, centre.y), fit * 2.0);
+        if (size < 0.30) {
+            continue;
+        }
+
+        // the gap sits on the shell facing the eye; its jitter only uses the room the sprite leaves
+        float room = fit - 0.5 * size;
+        vec3 c = normalize(cell + 0.5 + (vec3(centre, h3) - 0.5) * 0.5 * room);
         vec3 t = normalize(cross(c, abs(c.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
         vec3 b = cross(c, t);
         vec2 q = vec2(dot(d, t), dot(d, b)) * cellSize / dot(d, c);
-
-        float size = mix(0.38, 0.68, centre.y);
-        float dim = mix(0.35, 1.0, (size - 0.38) / 0.30);
         float ang = (h3 - 0.5) * 1.2;
         float ca = cos(ang);
         float sa = sin(ang);
@@ -164,8 +171,8 @@ vec3 gapFieldDir(vec3 dir, float seed) {
             continue;
         }
 
-        vec3 tint = GAP_GLOW * 0.45 + sprite.rgb;
-        field = tint * dim * weight;
+        float dim = mix(0.35, 1.0, clamp((size - 0.38) / 0.30, 0.0, 1.0));
+        field = (GAP_GLOW * 0.45 + sprite.rgb) * dim * weight;
         nearest = near;
     }
     return field;
