@@ -1,14 +1,13 @@
 uniform sampler2D Sampler0;
-uniform sampler2D Sampler1;
-uniform sampler2D Sampler2;
-uniform sampler2D Sampler3;
-uniform sampler2D Sampler4;
 
 uniform float GameTime;
 uniform int GapLayers;
 uniform float GapDensity;
 
 const vec3 GAP_GLOW = vec3(0.20, 0.10, 0.42);
+
+// The eye frames share a 128 px strip; each frame is 17 px wide, so two slots are reserved and empty.
+const float GAP_EYE_STEP = 17.0 / 128.0;
 
 float hash11(float n) {
     return fract(sin(n * 12.9898) * 43758.5453);
@@ -32,13 +31,10 @@ vec3 rotateAxis(vec3 v, vec3 axis, float ang) {
     return v * c + cross(axis, v) * sin(ang) + axis * dot(axis, v) * (1.0 - c);
 }
 
-// One frame of the eye animation. Frame 0 is closed, frame 4 fully open.
+// One frame of the eye animation from the horizontal atlas. Frame 0 is closed, frame 4 fully open;
+// the two slots after it are empty, reserved for further frames.
 vec4 gapSprite(float frame, vec2 uv) {
-    if (frame < 0.5) return texture(Sampler0, uv);
-    if (frame < 1.5) return texture(Sampler1, uv);
-    if (frame < 2.5) return texture(Sampler2, uv);
-    if (frame < 3.5) return texture(Sampler3, uv);
-    return texture(Sampler4, uv);
+    return texture(Sampler0, vec2((uv.x + frame) * GAP_EYE_STEP, uv.y));
 }
 
 // 0 closed, 1-3 opening, 4 fully open. Frame 4 is held for three quarters of the cycle, and the

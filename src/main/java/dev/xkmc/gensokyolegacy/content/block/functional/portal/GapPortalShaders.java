@@ -20,24 +20,13 @@ import net.neoforged.api.distmarker.OnlyIn;
 public class GapPortalShaders {
 
 	/**
-	 * The eye animation, closed to open, bound as Sampler0..4 in that order.
+	 * The eye animation, closed to open, in one horizontal atlas; the slots after the open frame are
+	 * left empty, reserved for further frames.
 	 */
-	public static final ResourceLocation[] EYES = {
-			GensokyoLegacy.loc("textures/particle/gap_eye_0.png"),
-			GensokyoLegacy.loc("textures/particle/gap_eye_1.png"),
-			GensokyoLegacy.loc("textures/particle/gap_eye_2.png"),
-			GensokyoLegacy.loc("textures/particle/gap_eye_3.png"),
-			GensokyoLegacy.loc("textures/particle/gap_eye_4.png"),
-	};
+	public static final ResourceLocation EYE_ATLAS = GensokyoLegacy.loc("textures/particle/gap_eye.png");
 
-	private static final RenderStateShard.MultiTextureStateShard EYE_TEXTURES =
-			RenderStateShard.MultiTextureStateShard.builder()
-					.add(EYES[0], false, false)
-					.add(EYES[1], false, false)
-					.add(EYES[2], false, false)
-					.add(EYES[3], false, false)
-					.add(EYES[4], false, false)
-					.build();
+	private static final RenderStateShard.TextureStateShard EYE_TEXTURE =
+			new RenderStateShard.TextureStateShard(EYE_ATLAS, false, false);
 
 	private static ShaderInstance portal;
 	private static ShaderInstance field;
@@ -50,7 +39,7 @@ public class GapPortalShaders {
 			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getPortal))
-					.setTextureState(EYE_TEXTURES)
+					.setTextureState(EYE_TEXTURE)
 					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
 					.setCullState(RenderStateShard.NO_CULL)
@@ -64,7 +53,7 @@ public class GapPortalShaders {
 			DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
 			RenderType.CompositeState.builder()
 					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getSky))
-					.setTextureState(EYE_TEXTURES)
+					.setTextureState(EYE_TEXTURE)
 					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
 					.setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
 					.setWriteMaskState(RenderStateShard.COLOR_WRITE)

@@ -97,11 +97,12 @@ their cells are painted:
   `GapDensity * mix(0.6, 1.0, r1)`, so most cells stay empty and the void shows between them. A
   smaller sprite is also dimmed (`mix(0.35, 1.0, sizeT)`), so the dense small ones stay in the
   background.
-- **Open/close** — five eye frames (`textures/particle/gap_eye_0..4.png`): frame 0 is closed and
-  frame 4 fully open. The first and last eighths of the cycle walk 0-1-2-3 and 3-2-1-0, so frame 4
-  is held for three quarters of the cycle. One cycle is 48 ticks, which is 500 cycles per in-game
-  day; `GameTime` is the day fraction, so `fract(GameTime * 500.0 + phase)` loops seamlessly and
-  every gap breathes with its own phase.
+- **Open/close** — one horizontal atlas (`textures/particle/gap_eye.png`) holding five frames: frame
+  0 is closed and frame 4 fully open. Its 17 px frames fill a 128x32 strip, and the two slots after
+  the open frame are empty, reserved for further frames. The first and last eighths of the cycle walk
+  0-1-2-3 and 3-2-1-0, so frame 4 is held for three quarters of the cycle. One cycle is 48 ticks,
+  which is 500 cycles per in-game day; `GameTime` is the day fraction, so
+  `fract(GameTime * 500.0 + phase)` loops seamlessly and every gap breathes with its own phase.
 - **Colour** — the eye's dark centre would sink into the backdrop, so each hit is lifted:
   `GAP_GLOW * 0.45 + sprite.rgb`. Samples with `sprite.a < 0.5` are discarded, so every eye is a
   hard cutout rather than a soft-transparent sprite. Overlaps are opaque too: the nearest eye
@@ -110,8 +111,8 @@ their cells are painted:
 
 ## 4. Render types
 
-`GapPortalShaders.PORTAL` — no culling, no blending, colour-only write, a `MultiTextureStateShard`
-over the four eye frames (`blur = false, mipmap = false`, with the shader's own alpha discard: a
+`GapPortalShaders.PORTAL` — no culling, no blending, colour-only write, a single `TextureStateShard`
+over the eye atlas (`blur = false, mipmap = false`, with the shader's own alpha discard: a
 nearest-sampled hard cutout, mip 0 only).
 
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
