@@ -66,11 +66,8 @@ own option (the hidden Ctrl+G toggle in its shader pack screen, or `allowUnknown
 `config/iris.properties`) accepts the risk and gets the real `gap_portal` shader again, with its
 per-portal seed and no frame of lag; that option is global and is the only way to force it.
 
-Before the first bake — and if `gap_bake` failed to load — the renderer samples the still
-`gap_portal_field.png` by the quad's UV instead. It is a bootstrap image, not a second path: it
-does not animate or stay screen-anchored, and it is only visible for the first frame of the first
-portal. Re-bake it from `gap_portal.fsh` whenever the field changes (2.6-block view, seed 0.25,
-`GameTime = 0`).
+Before the first bake — and if `gap_bake` failed to load — the opening is left empty, so the dark
+back shows through for the first frame of the first portal. There is no static fallback image.
 
 `GapSkyRenderer` always stands down under a pack: the dimension sky is drawn at `AFTER_SKY` into
 the pack's default target, where its own sky has already won, and a full-sphere still would not
@@ -182,11 +179,6 @@ the GUI's depth/cull/blend state and shader texture, and binds the main target a
 is an `EmptyTextureStateShard` that binds the baker's current colour texture, so a window resize
 needs no render-type rebuild. Same opacity, cutout and depth write as `PORTAL`.
 
-`GapPortalShaders.FIELD` — the same entity shader over `gap_portal_field.png`, the bootstrap
-fallback. Its alpha is the hexagon silhouette, so the cutout reproduces the opening and the gaps
-still show the dark back. Its texture state asks for linear filtering (`blur = true,
-mipmap = false`), since the still is a fixed image rather than a screen-sized sprite field.
-
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
 it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
 is bright, mean rgb ≈ `0.45/0.34/0.61`).
@@ -209,9 +201,7 @@ reads that matrix for `ModelViewMat`.
 
 - **Masked packs sample a bake.** The bake is a frame behind and is lit by the pack's entity
   program, so the opening is not the custom shader's exact colour: it can pick up the pack's
-  exposure or tonemapping. It stays animated and screen-anchored. The still
-  `gap_portal_field.png` is only the bootstrap; re-bake it from `gap_portal.fsh` whenever the field
-  changes (2.6-block view, seed 0.25, `GameTime = 0`).
+  exposure or tonemapping. It stays animated and screen-anchored.
 - **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.

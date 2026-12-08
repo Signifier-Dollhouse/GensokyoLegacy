@@ -110,18 +110,6 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 						var proj = RenderSystem.getProjectionMatrix();
 						var vc = source.getBuffer(GapPortalShaders.FIELD_DYNAMIC);
 						emitField(vc, mat, normal, mv, proj, overlay);
-					} else {
-						// before the first bake, draw the still; the cutout keeps the hexagon silhouette and
-						// the transparent gaps show the dark back
-						var vc = source.getBuffer(GapPortalShaders.FIELD);
-						float[] xs = {-6 / 16f, 6 / 16f, 6 / 16f, -6 / 16f};
-						float[] ys = {0, 0, 2, 2};
-						float[] us = {0, 1, 1, 0};
-						float[] vs = {1, 1, 0, 0};
-						for (int i = 0; i < 4; i++) {
-							vc.addVertex(mat, xs[i], ys[i], 0).setColor(-1).setUv(us[i], vs[i])
-									.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
-						}
 					}
 				}
 			}

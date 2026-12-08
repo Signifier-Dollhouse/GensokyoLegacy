@@ -26,11 +26,6 @@ public class GapPortalShaders {
 	 */
 	public static final ResourceLocation EYE_ATLAS = GensokyoLegacy.loc("textures/particle/gap_eye.png");
 
-	/**
-	 * A still of the field, baked from the shader, drawn instead when a shader pack is active.
-	 */
-	public static final ResourceLocation FIELD_TEXTURE = GensokyoLegacy.loc("textures/block/utensil/gap_portal_field.png");
-
 	private static final RenderStateShard.TextureStateShard EYE_TEXTURE =
 			new RenderStateShard.TextureStateShard(EYE_ATLAS, false, false);
 
@@ -93,21 +88,6 @@ public class GapPortalShaders {
 					.setTextureState(new RenderStateShard.EmptyTextureStateShard(
 							() -> RenderSystem.setShaderTexture(0, GapFieldBaker.textureId()), () -> {
 					}))
-					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
-					.setCullState(RenderStateShard.NO_CULL)
-					.setLightmapState(RenderStateShard.LIGHTMAP)
-					.setOverlayState(RenderStateShard.OVERLAY)
-					.createCompositeState(true));
-
-	/**
-	 * The bootstrap fallback: the still, for the frames before the first bake and if the bake fails. The
-	 * texture is linearly filtered so the baked still does not shimmer when the portal is small on screen.
-	 */
-	public static final RenderType FIELD = RenderType.create(GensokyoLegacy.loc("gap_field_fallback").toString(),
-			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
-			RenderType.CompositeState.builder()
-					.setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
-					.setTextureState(new RenderStateShard.TextureStateShard(FIELD_TEXTURE, true, false))
 					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
 					.setCullState(RenderStateShard.NO_CULL)
 					.setLightmapState(RenderStateShard.LIGHTMAP)
