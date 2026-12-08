@@ -214,7 +214,8 @@ dependencies {
     implementation "curse.maven:better-advancements-272515:5511371"
     implementation "curse.maven:touhou-little-maid-355044:5896992"
     implementation "curse.maven:jade-324717:5976517"
-    implementation "curse.maven:sodium-394468:6382651"
+    implementation "curse.maven:sodium-394468:6382651" // Sodium 0.6.13
+    implementation "maven.modrinth:iris:1.8.12+1.21.1-neoforge"
     implementation "maven.modrinth:spark:1.10.124-neoforge-1.21.1"
 //    implementation "curse.maven:lootr-361276:8968561"
 

@@ -15,10 +15,14 @@ rim, fills the gap dimension's sky.
 A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
 reads as a closed gap. The surface is added once the mapping is complete.
 
-Draw order matters: the back is requested first so its depth is written behind the surface. The
-surface layer uses `COLOR_WRITE` (no depth write), like `rendertype_end_portal`, because it is a
-window and must not occlude the world behind it. It does not blend (`NO_TRANSPARENCY`): empty
-pixels are discarded, so the back shows between the eyes and every eye is opaque.
+The layers are requested back, surface, rim. Vanilla flushes that order, but a batching renderer
+need not: Iris draws opaque entity render types in reverse first-use order, which puts the back
+last. The surface therefore writes depth (`COLOR_DEPTH_WRITE`) instead of colour only
+(`rendertype_end_portal`'s trick) — the back is at `z = -0.01`, behind the surface, so it cannot
+paint over an eye whichever order the flush uses, while discarded pixels leave no depth and the
+back still shows between the eyes. The rim at `z = +0.01` is in front either way, so it still
+clips the opening edge. The surface does not blend (`NO_TRANSPARENCY`): empty pixels are
+discarded, so every eye is opaque and overlaps replace instead of adding.
 
 ## 2. Two shaders, one field
 
@@ -111,9 +115,9 @@ their cells are painted:
 
 ## 4. Render types
 
-`GapPortalShaders.PORTAL` — no culling, no blending, colour-only write, a single `TextureStateShard`
-over the eye atlas (`blur = false, mipmap = false`, with the shader's own alpha discard: a
-nearest-sampled hard cutout, mip 0 only).
+`GapPortalShaders.PORTAL` — no culling, no blending, colour and depth write, a single
+`TextureStateShard` over the eye atlas (`blur = false, mipmap = false`, with the shader's own alpha
+discard: a nearest-sampled hard cutout, mip 0 only).
 
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
 it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
