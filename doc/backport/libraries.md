@@ -26,6 +26,12 @@ Only libraries the full L2Library does not carry are `jarJar`'d.
 | `com.github.glitchfiend:TerraBlender-forge:1.20.1-3.0.1.10` | `implementation` + `jarJar` | not shipped |
 | `software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9` | `implementation` | external mod |
 | `dev.xkmc.l2harvester:l2harvester:0.1.2` | `implementation` | external mod, `youkaisfeasts` requires it |
+| `maven.modrinth:oculus:1.20.1-1.8.0` | `implementation` | optional Iris compat, dev testing only |
+| `maven.modrinth:embeddium:0.3.31+mc1.20.1` | `implementation` | Oculus's chunk renderer |
+
+Neither Oculus nor Embeddium is jarJar'd. Test shader packs live in the
+gitignored `run/shaderpacks/`; `run/config/iris.properties` selects one, and
+turning shaders off exercises the portal's own shader instead of the bake.
 
 The `dev.kxmc` group on `l2library` is the real coordinate, typo included.
 `mavenRange` in `build.gradle` strips the `+mc` / `+1.20.1` suffix before

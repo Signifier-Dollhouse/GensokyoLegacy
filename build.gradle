@@ -205,7 +205,9 @@ dependencies {
     implementation fg.deobf("curse.maven:jade-324717:4654448")
     compileOnly fg.deobf("curse.maven:create-328085:6255513")
     // Optional: only the gap portal's Iris fallback imports it, guarded by ModList.
-    compileOnly fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
+    implementation fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
+    // Oculus needs Embeddium for chunk rendering; neither is jarJar'd into the release jar.
+    implementation fg.deobf("maven.modrinth:embeddium:0.3.31+mc1.20.1")
 
     testImplementation "com.mojang:datafixerupper:6.0.8"
     testImplementation "com.google.guava:guava:32.1.2-jre"
