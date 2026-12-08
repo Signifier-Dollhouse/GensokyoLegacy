@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.compat.iris;
 
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.api.v0.IrisApi;
+import net.irisshaders.iris.shadows.ShadowRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
@@ -34,10 +35,29 @@ public class IrisCompat {
 		return Api.allowsUnknownShaders();
 	}
 
+	/**
+	 * True when a pack masks the portal's own shader, so the field has to be baked to a texture first.
+	 */
+	public static boolean needsBakedField() {
+		return isShaderPackActive() && !canUseCustomShader();
+	}
+
+	/**
+	 * True while Iris renders its shadow map, where the camera is not the screen and screen-space
+	 * coordinates have no meaning.
+	 */
+	public static boolean isShadowPass() {
+		return LOADED && Api.isShadowPass();
+	}
+
 	private static class Api {
 
 		private static boolean isShaderPackInUse() {
 			return IrisApi.getInstance().isShaderPackInUse();
+		}
+
+		private static boolean isShadowPass() {
+			return ShadowRenderer.ACTIVE;
 		}
 
 		private static boolean allowsUnknownShaders() {

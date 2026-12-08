@@ -12,6 +12,7 @@ public class IrisShaderState {
 
 	private static ShaderInstance portal;
 	private static ShaderInstance sky;
+	private static ShaderInstance bake;
 
 	public static ShaderInstance getPortal() {
 		return portal;
@@ -27,6 +28,14 @@ public class IrisShaderState {
 
 	public static void setSky(ShaderInstance shader) {
 		sky = shader;
+	}
+
+	public static ShaderInstance getBake() {
+		return bake;
+	}
+
+	public static void setBake(ShaderInstance shader) {
+		bake = shader;
 	}
 
 }

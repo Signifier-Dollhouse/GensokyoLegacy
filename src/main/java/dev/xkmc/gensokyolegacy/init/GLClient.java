@@ -9,6 +9,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.Alche
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileClientTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.overlay.TileTooltip;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOfferOverlay;
+import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapFieldBaker;
 import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapPortalShaders;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
@@ -56,6 +57,7 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 import java.io.IOException;
@@ -116,6 +118,19 @@ public class GLClient {
 				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setPortal);
 		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_field"),
 				DefaultVertexFormat.POSITION_TEX_COLOR), GapPortalShaders::setSky);
+		event.registerShader(new ShaderInstance(event.getResourceProvider(), GensokyoLegacy.loc("gap_bake"),
+				DefaultVertexFormat.POSITION), GapPortalShaders::setBake);
+	}
+
+	@SubscribeEvent
+	public static void renderGuiPre(RenderGuiEvent.Pre event) {
+		GapFieldBaker.onRenderGui();
+	}
+
+	@SubscribeEvent
+	public static void levelUnload(LevelEvent.Unload event) {
+		// the target is window-sized, so release it with the world that could have used it
+		if (event.getLevel().isClientSide()) GapFieldBaker.reset();
 	}
 
 	@SubscribeEvent

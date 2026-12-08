@@ -1,6 +1,8 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -17,6 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 /**
  * The rim is two textures on a billboarded quad; the opening between them is filled by {@link GapPortalShaders}.
@@ -50,6 +54,8 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 	}
 
 	public void render(GapPortalBlockEntity e, float pTick, PoseStack pose, MultiBufferSource source, int light, int overlay) {
+		// the shadow map renders from the sun, so screen-space field coordinates mean nothing there
+		if (IrisCompat.isShadowPass()) return;
 		if (e.getBlockState().getValue(BlockStateProperties.HALF) == Half.TOP) return;
 		pose.pushPose();
 		pose.translate(0.5f, 0, 0.5f);
@@ -96,16 +102,26 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 					vc.addVertex(mat, 0, 0, 0).setColor(seed, 0, 0, 1);
 					vc.addVertex(mat, 6 / 16f, 9 / 16f, 0).setColor(seed, 0, 0, 1);
 				} else {
-					// the pack masks unknown core shaders, so draw the baked still instead; the cutout keeps
-					// the hexagon silhouette and the transparent gaps show the dark back
-					var vc = source.getBuffer(GapPortalShaders.FIELD);
-					float[] xs = {-6 / 16f, 6 / 16f, 6 / 16f, -6 / 16f};
-					float[] ys = {0, 0, 2, 2};
-					float[] us = {0, 1, 1, 0};
-					float[] vs = {1, 1, 0, 0};
-					for (int i = 0; i < 4; i++) {
-						vc.addVertex(mat, xs[i], ys[i], 0).setColor(-1).setUv(us[i], vs[i])
-								.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+					GapFieldBaker.markSeen();
+					if (GapFieldBaker.isReady()) {
+						// the baked screen texture is sampled at this fragment's own screen position, so the
+						// opening is still a window; the cells keep the perspective interpolation near-affine
+						var mv = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(mat);
+						var proj = RenderSystem.getProjectionMatrix();
+						var vc = source.getBuffer(GapPortalShaders.FIELD_DYNAMIC);
+						emitField(vc, mat, normal, mv, proj, overlay);
+					} else {
+						// before the first bake, draw the still; the cutout keeps the hexagon silhouette and
+						// the transparent gaps show the dark back
+						var vc = source.getBuffer(GapPortalShaders.FIELD);
+						float[] xs = {-6 / 16f, 6 / 16f, 6 / 16f, -6 / 16f};
+						float[] ys = {0, 0, 2, 2};
+						float[] us = {0, 1, 1, 0};
+						float[] vs = {1, 1, 0, 0};
+						for (int i = 0; i < 4; i++) {
+							vc.addVertex(mat, xs[i], ys[i], 0).setColor(-1).setUv(us[i], vs[i])
+									.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+						}
 					}
 				}
 			}
@@ -118,6 +134,47 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 			}
 		}
 		pose.popPose();
+	}
+
+	/**
+	 * The two quads the old end-portal mesh drew, split so a small cell keeps the perspective-correct
+	 * interpolation of the screen UV near-affine inside it.
+	 */
+	private static void emitField(VertexConsumer vc, Matrix4f mat, PoseStack.Pose normal, Matrix4f mv,
+								  Matrix4f proj, int overlay) {
+		for (int side = -1; side <= 1; side += 2) {
+			// outer low, inner low, inner high, outer high; the inner edge is the shared centre line
+			float ox = side * 6 / 16f;
+			float[] xs = {ox, 0, 0, ox};
+			float[] ys = {9 / 16f, 0, 2, 23 / 16f};
+			for (int i = 0; i < 6; i++) {
+				float u0 = i / 6f;
+				float u1 = (i + 1) / 6f;
+				for (int j = 0; j < 12; j++) {
+					float v0 = j / 12f;
+					float v1 = (j + 1) / 12f;
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u0, v0);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u1, v0);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u1, v1);
+					addFieldVertex(vc, mat, normal, mv, proj, overlay, xs, ys, u0, v1);
+				}
+			}
+		}
+	}
+
+	private static void addFieldVertex(VertexConsumer vc, Matrix4f mat, PoseStack.Pose normal, Matrix4f mv, Matrix4f proj,
+									   int overlay, float[] xs, float[] ys, float u, float v) {
+		float x0 = (1 - u) * xs[0] + u * xs[1];
+		float y0 = (1 - u) * ys[0] + u * ys[1];
+		float x1 = (1 - u) * xs[3] + u * xs[2];
+		float y1 = (1 - u) * ys[3] + u * ys[2];
+		float x = (1 - v) * x0 + v * x1;
+		float y = (1 - v) * y0 + v * y1;
+		Vector4f p = new Vector4f(x, y, 0, 1).mul(mv).mul(proj);
+		float inv = 1 / p.w;
+		vc.addVertex(mat, x, y, 0).setColor(-1)
+				.setUv((p.x * inv + 1) * 0.5f, (p.y * inv + 1) * 0.5f)
+				.setLight(LightTexture.FULL_BRIGHT).setOverlay(overlay).setNormal(normal, 0, 0, 1);
 	}
 
 }

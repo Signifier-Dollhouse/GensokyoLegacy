@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.portal;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisShaderState;
@@ -64,9 +65,40 @@ public class GapPortalShaders {
 					.createCompositeState(false));
 
 	/**
-	 * The shader-pack fallback: the same opening, cut out of {@link #FIELD_TEXTURE} by a vanilla render type
-	 * Iris knows, because a pack skips unknown core shaders. The texture is linearly filtered so the baked
-	 * still does not shimmer when the portal is small on screen.
+	 * The bake pass: a full-screen quad into the screen-sized field target, with the eye atlas as
+	 * {@code Sampler0}. It is drawn from {@link GapFieldBaker} during the GUI phase, outside Iris's mask.
+	 */
+	public static final RenderType BAKE = RenderType.create(GensokyoLegacy.loc("gap_bake").toString(),
+			DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 256, false, false,
+			RenderType.CompositeState.builder()
+					.setShaderState(new RenderStateShard.ShaderStateShard(GapPortalShaders::getBake))
+					.setTextureState(EYE_TEXTURE)
+					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+					.setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
+					.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+					.setCullState(RenderStateShard.NO_CULL)
+					.createCompositeState(false));
+
+	/**
+	 * The baked field, sampled by the fragment's screen position through a vanilla entity render type the
+	 * pack replaces. The texture state binds the baker's current target, which changes on resize.
+	 */
+	public static final RenderType FIELD_DYNAMIC = RenderType.create(GensokyoLegacy.loc("gap_field_dynamic").toString(),
+			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
+			RenderType.CompositeState.builder()
+					.setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+					.setTextureState(new RenderStateShard.EmptyTextureStateShard(
+							() -> RenderSystem.setShaderTexture(0, GapFieldBaker.textureId()), () -> {
+					}))
+					.setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+					.setCullState(RenderStateShard.NO_CULL)
+					.setLightmapState(RenderStateShard.LIGHTMAP)
+					.setOverlayState(RenderStateShard.OVERLAY)
+					.createCompositeState(true));
+
+	/**
+	 * The bootstrap fallback: the still, for the frames before the first bake and if the bake fails. The
+	 * texture is linearly filtered so the baked still does not shimmer when the portal is small on screen.
 	 */
 	public static final RenderType FIELD = RenderType.create(GensokyoLegacy.loc("gap_field_fallback").toString(),
 			DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
@@ -90,12 +122,20 @@ public class GapPortalShaders {
 		IrisShaderState.setSky(shader);
 	}
 
+	public static void setBake(ShaderInstance shader) {
+		IrisShaderState.setBake(shader);
+	}
+
 	private static ShaderInstance getPortal() {
 		return IrisShaderState.getPortal();
 	}
 
 	private static ShaderInstance getSky() {
 		return IrisShaderState.getSky();
+	}
+
+	private static ShaderInstance getBake() {
+		return IrisShaderState.getBake();
 	}
 
 }

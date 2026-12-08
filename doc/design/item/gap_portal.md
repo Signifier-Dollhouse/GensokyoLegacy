@@ -9,7 +9,7 @@ rim, fills the gap dimension's sky.
 | layer | texture | notes |
 |---|---|---|
 | dark back | `textures/block/utensil/gap_portal_back.png` | filled oval silhouette. Emitted twice at `z = -0.01`, once per winding, so the interior is dark from both faces instead of showing the world through the opening |
-| surface | none (shader), `textures/block/utensil/gap_portal_field.png` (masked shader pack) | `gap_portal` shader at `z = 0`; a baked still of it takes over when a shader pack is active and does not allow unknown shaders |
+| surface | none (shader); a screen-sized bake of it under a masked pack | `gap_portal` shader at `z = 0`; a shader pack that hides unknown shaders samples the per-frame bake instead |
 | rim | `textures/block/utensil/gap_portal.png` | oval frame with a transparent hole, at `z = +0.01`, front face only |
 
 A **pending** portal (placed, but the other end is not bound yet) draws only the dark back, which
@@ -28,11 +28,25 @@ discarded, so every eye is opaque and overlaps replace instead of adding.
 
 Iris only lets its own shader programs draw while a pack is active; any other core shader has its
 colour and depth writes masked (`MixinShaderInstance`, gated on the `allowUnknownShaders` config,
-default off). With a pack, the renderer therefore draws the baked `gap_portal_field.png` through
-`entity_cutout_no_cull`, a render type the pack replaces with its own `gbuffers_entities` program.
-The still was baked from `gap_portal.fsh` at a 2.6-block view: it already contains the glow lift
-and the per-layer dimming, and its alpha is the hexagon silhouette, so the cutout reproduces the
-opening and the gaps still show the dark back.
+default off). With a pack, the renderer therefore draws the field through `entity_cutout_no_cull`,
+a render type the pack replaces with its own `gbuffers_entities` program.
+
+The field that render type samples is baked from the real shader once per frame (`GapFieldBaker`).
+During the level pass the portal records that it was visible and draws the previous frame's bake at
+each vertex's own clip-space position. On `RenderGuiEvent.Pre` — after Iris has finalised the level
+and its mask is off — a full-screen quad runs `gap_bake`, which is `gap_portal.fsh` with the
+fragment position fed from `gl_FragCoord.xy / ScreenSize.x` and one fixed seed (`0.25`), because
+the bake is shared by every portal on screen. Empty pixels are discarded, so the texture's alpha is
+the eye silhouette and the cutout leaves the dark back visible between them.
+
+The bake is still a window: the texture is addressed in screen space, one texel per window pixel,
+so walking past the portal does not slide the field. The opening halves are split into 6×12 cells
+before they are drawn, because the pack's entity program interpolates `UV0` perspective-correctly
+across each triangle and a single quad would bow the screen mapping; the cells keep it near-affine.
+The price is a one-frame lag (the field is baked after the frame that sampled it) and a screen-sized
+target, neither visible because the field is anchored at infinity and moves slowly.
+`IrisCompat.isShadowPass()` skips the portal in the shadow pass entirely: there the camera is the
+sun, not the screen, and screen coordinates are meaningless.
 
 Forcing the custom shader open under a pack is not safe in general. A pack owns where unknown
 shaders write, and the mod cannot see that layout:
@@ -45,26 +59,34 @@ shaders write, and the mod cannot see that layout:
   in their own vertex shaders. An unknown shader bypasses that remap, so the surface is drawn at
   the wrong scale and offset.
 
-The only pack-portable path is the known render type: the pack's own entity program writes the
-still into the right gbuffer and composites it. The cost is that the fallback is a picture on the
-quad rather than a window, and it does not animate. A user who enables Iris's own option (the
-hidden Ctrl+G toggle in its shader pack screen, or `allowUnknownShaders` in
-`config/iris.properties`) accepts the risk and gets the real `gap_portal` shader again; that
-option is global and is the only way to force it.
+The pack's own entity program writes the bake into the right gbuffer and composites it, so the
+downscale and the deferred layout are the pack's problem, not the mod's. A user who enables Iris's
+own option (the hidden Ctrl+G toggle in its shader pack screen, or `allowUnknownShaders` in
+`config/iris.properties`) accepts the risk and gets the real `gap_portal` shader again, with its
+per-portal seed and no frame of lag; that option is global and is the only way to force it.
+
+Before the first bake — and if `gap_bake` failed to load — the renderer samples the still
+`gap_portal_field.png` by the quad's UV instead. It is a bootstrap image, not a second path: it
+does not animate or stay screen-anchored, and it is only visible for the first frame of the first
+portal. Re-bake it from `gap_portal.fsh` whenever the field changes (2.6-block view, seed 0.25,
+`GameTime = 0`).
 
 `GapSkyRenderer` always stands down under a pack: the dimension sky is drawn at `AFTER_SKY` into
 the pack's default target, where its own sky has already won, and a full-sphere still would not
 turn with the camera.
 
-## 2. Two shaders, one field
+## 2. Three shaders, one field
 
 | shader | fragment | coordinate | drawn where |
 |---|---|---|---|
 | `gap_portal` | `core/gap_portal.fsh` | screen space, from `texProj0` | the portal surface |
+| `gap_bake` | `core/gap_bake.fsh` | screen space, from `gl_FragCoord` | the masked-pack bake |
 | `gap_field` | `core/gap_field.fsh` | the view direction, on a shell of cells | the gap dimension's sky |
 
-Both use `core/gap_field.vsh` and `include/gap_field.glsl`, so the sprite, the layers, the
-open/close and the colour lift have one implementation.
+The portal and the sky use `core/gap_field.vsh`; the bake uses `core/gap_bake.vsh`, since its quad is
+already in NDC. All three include `include/gap_field.glsl`, so the sprite, the layers, the
+open/close and the colour lift have one implementation. `gap_bake` is the portal formula evaluated
+over the whole window; the portal only sees it through the baked texture.
 
 `gapField(vec2 p, float seed)` knows nothing about projection or dimension: the caller hands
 it an **isotropic 2D coordinate**, meaning equal steps along `p.x` and `p.y` are equally long on
@@ -151,18 +173,26 @@ their cells are painted:
 `TextureStateShard` over the eye atlas (`blur = false, mipmap = false`, with the shader's own alpha
 discard: a nearest-sampled hard cutout, mip 0 only).
 
-`GapPortalShaders.FIELD` — the `entity_cutout_no_cull` shader over `gap_portal_field.png`, the
-shader-pack path: a vanilla render type so the pack has a program for it. Same opacity, cutout
-and depth write, but the texture supplies the colour and the silhouette instead of a shader. Its
-texture state asks for linear filtering (`blur = true, mipmap = false`), since the baked still is a
-fixed image rather than screen-sized sprites.
+`GapPortalShaders.BAKE` — the full-screen pass into the bake target: `POSITION` only, no depth
+test, colour-only write. `GapFieldBaker` sizes the target to the window, runs the quad, restores
+the GUI's depth/cull/blend state and shader texture, and binds the main target again.
+
+`GapPortalShaders.FIELD_DYNAMIC` — `entity_cutout_no_cull` over the bake target. Its texture state
+is an `EmptyTextureStateShard` that binds the baker's current colour texture, so a window resize
+needs no render-type rebuild. Same opacity, cutout and depth write as `PORTAL`.
+
+`GapPortalShaders.FIELD` — the same entity shader over `gap_portal_field.png`, the bootstrap
+fallback. Its alpha is the hexagon silhouette, so the cutout reproduces the opening and the gaps
+still show the dark back. Its texture state asks for linear filtering (`blur = true,
+mipmap = false`), since the still is a fixed image rather than a screen-sized sprite field.
 
 `GapPortalShaders.SKY` — the same textures, opaque, no depth test, colour-only write, no culling;
 it is drawn over the vanilla end sky of the dimension rather than blended into it (that sky texture
 is bright, mean rgb ≈ `0.45/0.34/0.61`).
 
-Both shader instances are nullable until the first shader load and replaced on every resource
-reload; `GLClient.registerShaders` registers both and hands them to `setPortal` / `setSky`.
+The three shader instances are nullable until the first shader load and replaced on every resource
+reload; `GLClient.registerShaders` registers them and hands them to `setPortal` / `setSky` /
+`setBake`.
 
 `GapSkyRenderer.render` is called from `GLClientEventHandlers.renderStageEvent` at `AFTER_SKY`,
 which is the one point where the vanilla sky has been drawn and the terrain has not. It draws a
@@ -176,13 +206,11 @@ reads that matrix for `ModelViewMat`.
 
 ## 5. Open items
 
-- **Shader-pack fallback is a still.** Whenever a pack is active, `gap_portal_field.png` does not
-  animate and is addressed by the quad's UV instead of the screen, so the portal reads as a picture
-  rather than a window. Iris's allow-unknown-shaders option restores the shader path (and its
-  pack-specific faults); re-bake the still from `gap_portal.fsh` whenever the field changes
-  (2.6-block view, seed 0.25, `GameTime = 0`). An animated or window fallback would need the field
-  rendered to a texture outside the pack's world pipeline and then sampled through a known entity
-  render type.
+- **Masked packs sample a bake.** The bake is a frame behind and is lit by the pack's entity
+  program, so the opening is not the custom shader's exact colour: it can pick up the pack's
+  exposure or tonemapping. It stays animated and screen-anchored. The still
+  `gap_portal_field.png` is only the bootstrap; re-bake it from `gap_portal.fsh` whenever the field
+  changes (2.6-block view, seed 0.25, `GameTime = 0`).
 - **Sprite size vs mipmaps.** The eye frames are 17×32 at mip 0, so a sprite minified below ~30 px
   speckles instead of softening. Keep the smallest visible cell large enough (or accept the
   aliasing) — part of the same tuning as the density.
