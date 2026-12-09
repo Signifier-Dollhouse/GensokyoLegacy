@@ -56,6 +56,10 @@ holds, so the closed Record umbrella keeps the ordinary item pose. On 1.20.1 the
 Forge's enum extension, `HumanoidModel.ArmPose.create(...)`, and the item supplies the client
 extension from `initializeClient`; there is no `enumextensions.json` here.
 
+`GLArmPoses` has to initialise during client setup. `HumanoidModel` caches its `ArmPose` switch map
+on the first humanoid render, and a constant appended after that overflows the cached array instead
+of falling through to `default` — so the extension is touched from `GLClient#clientSetup`.
+
 ## 5. The gaps under the canopy
 
 An umbrella held open keeps tearing `gensokyolegacy:gap` particles in the air under its canopy.
