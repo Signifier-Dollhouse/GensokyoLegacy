@@ -221,6 +221,13 @@ Right-click in the main hand while enabled:
 The dash token carries `@SerialClass`, and every field that must survive a save is `@SerialField`.
 The token form replaces the old `ItemSpell` + `Ticker` container; the dash spawns no danmaku.
 
+On the ground, the dash lifts the player by up to 1.2 blocks using the same collision-resolved move
+as Riptide. For the duration of the token, it uses Riptide's low collision box and eye height, the
+first-person held-item transform for both hands, and the vanilla `trident_riptide` layer. In third
+person the player leans with the look pitch, keeping a fixed roll, grip, and limb pose as the two shells
+turn around them. The closed scroll draws in the hand during the dash, and the open back layer returns
+when it ends. The scroll's dash still starts on a click and uses its own hit and sound rules.
+
 ### 5.5 Aim assist
 
 The dash reads the same crosshair target cache as the glove items, by implementing

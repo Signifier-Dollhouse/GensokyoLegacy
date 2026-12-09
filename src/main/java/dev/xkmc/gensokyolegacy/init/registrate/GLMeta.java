@@ -41,6 +41,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.item.Item;
@@ -52,7 +53,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 public class GLMeta {
@@ -71,6 +74,8 @@ public class GLMeta {
 			KoishiAttackCapability.class, KoishiAttackCapability::new, PlayerCapabilityNetworkHandler::new);
 	public static final AttVal.PlayerVal<DollAttachment> DOLL = ATT.player("doll_data",
 			DollAttachment.class, DollAttachment::new, PlayerCapabilityNetworkHandler::new);
+	public static final DeferredHolder<AttachmentType<?>, AttachmentType<Unit>> DEVILS_SCROLL_DASH =
+			ATT.att().register("devils_scroll_dash", () -> AttachmentType.builder(() -> Unit.INSTANCE).build());
 	// the shared glove target cache (glove.md §2): one ray-trace hint per glove, written by
 	// the client's trace and read by whichever glove is used
 	public static final AttVal.PlayerVal<GloveTargetAttachment> GLOVE_TARGET = ATT.player("glove_target",

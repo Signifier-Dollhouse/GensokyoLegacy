@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.item.devil;
 import dev.xkmc.danmakuapi.api.GrazeHelper;
 import dev.xkmc.gensokyolegacy.event.DevilScrollEventHandlers;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.l2core.capability.conditionals.ConditionalToken;
 import dev.xkmc.l2core.capability.conditionals.TokenKey;
 import dev.xkmc.l2core.init.L2LibReg;
@@ -48,6 +49,8 @@ public class DevilScrollDash extends ConditionalToken {
 	@SerialField
 	private int tick = 0;
 
+	private boolean visualsSynced;
+
 	/**
 	 * Starts (or restarts) the dash on the server. The token's presence is the dash's immunity.
 	 */
@@ -70,12 +73,21 @@ public class DevilScrollDash extends ConditionalToken {
 		player.hasImpulse = true;
 		player.fallDistance = 0;
 		player.hurtMarked = true;
+		liftFromGround(player);
+		token.syncVisuals(player, true);
+	}
+
+	static void liftFromGround(Player player) {
+		if (player.onGround()) player.move(MoverType.SELF, new Vec3(0, 1.2F, 0));
 	}
 
 	/**
-	 * True while the dash token is active; the damage handler reads this to grant immunity.
+	 * Reads the dash token on the server and its synced presence on the client.
 	 */
 	public static boolean isDashing(Player player) {
+		if (player.level().isClientSide()) {
+			return player.isAlive() && player.hasData(GLMeta.DEVILS_SCROLL_DASH.get());
+		}
 		return L2LibReg.CONDITIONAL.type().getExisting(player)
 				.map(e -> e.hasData(KEY)).orElse(false);
 	}
@@ -98,7 +110,14 @@ public class DevilScrollDash extends ConditionalToken {
 			}
 		}
 		from = to;
-		return tick > DURATION || player.getDeltaMovement().dot(dir) < MIN_FORWARD_SPEED;
+		boolean finished = tick > DURATION || player.getDeltaMovement().dot(dir) < MIN_FORWARD_SPEED;
+		if (finished || !visualsSynced) syncVisuals(player, !finished);
+		return finished;
+	}
+
+	private void syncVisuals(Player player, boolean active) {
+		visualsSynced = active;
+		GensokyoLegacy.HANDLER.toTrackingPlayers(new DevilScrollDashSync(player.getId(), active), player);
 	}
 
 	/**
