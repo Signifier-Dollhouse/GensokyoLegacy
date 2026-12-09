@@ -126,8 +126,11 @@ Phase 3 on the ground uses `walk` for these modes instead of the flight loops.
 `MechaBotStateMachine` (`@SerialClass`, held by the entity as a `@SerialField final`), fields:
 `Move move`, `int timer`, `int cooldown`, `boolean fired`, `boolean pendingLandmine`, `int burst`.
 Every missile form is its **own** move with its own count, fan, speed and animation. Each move has
-`CHARGE → ACT → RECOVER` stages encoded in `timer`; charge length is `base / 2` in phase 2 for
-moves 1–3. Server-only, ticked from `aiStep`.
+`CHARGE → ACT → RECOVER` stages encoded in `timer`. All three durations come from
+`MechaAnimTiming`, a hardcoded table mirroring the sheet's `animation_length` values (seconds →
+ticks, rounded up); a handler asks for the clips it actually plays. Phase differences come from the
+same clips: `attack_knockback_start` is the minimum charge and phase 1 adds one loop of
+`attack_knockback_starting`. Server-only, ticked from `aiStep`.
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by count/fan/speed/cloud/arm),
@@ -137,17 +140,19 @@ entity directly through public methods (`fireFan`, `swing`, `throwLandmine`, `sl
 owns only the countdown, move selection and the per-entity flags (`fired`, `burst`) the handlers
 read through accessors — there is no per-move switch anywhere.
 
+Durations in ticks, derived from the sheet's clip lengths (p2 uses the shorter start clip):
+
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 30 | 10 | 20 | p1; 3 missiles from one arm, 14° fan, speed 0.6, alternating side |
-| MISSILE_ROCKET | 30 | 10 | 20 | p2; 4 tight rockets (8°), speed 0.95 |
-| MISSILE_SUSTAIN | 30 | 30 | 20 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 6 act ticks with widening spread |
-| MISSILE_CHEST | 30 | 10 | 20 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
-| LANDMINE | 10 | 6 | 15 | p1–2; throws one mine, then the boss resumes its normal cooldown |
-| SWING | 10 | 6 | 20 | one hit to living entities within 4 blocks in front; knockback; p1–2 only |
-| SLAM | 20 | 24 | 26 | fly over target, drop at act end, radius-4 area damage |
-| DASH | 15 | 20 | 25 | p2–3; locked horizontal charge, forcefield on, one hit per target |
-| STUN | 100 | – | – | driven by `MechaBotEntity.stunTicks`, no attack |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 missiles from one arm, 14° fan, speed 0.6, alternating side |
+| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 tight rockets (8°), speed 0.95 |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
+| LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
+| SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit **after** act |
+| SLAM | 23 / 8 | 15 | 16 | fly over target on `fly_front`, drop at act end, radius-4 area damage |
+| DASH | 8 | 15 | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
+| STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
 Selection when `IDLE` and cooldown expired: dist ≤ 3 ⇒ SWING (p1–2) else DASH (p3); dist ≤ 14 ⇒
 one of the phase's missile moves (occasionally DASH in p2–3); dist > 14 ⇒ SLAM. A missile move sets
@@ -163,8 +168,8 @@ Move → animation:
 | MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyrightarm` / `attack_onlyleftarm` | 1 |
 | MISSILE_ROCKET / MISSILE_SUSTAIN | `attack_rocket` / `attack_sustainedfire` (+ start/end) | 2 |
 | MISSILE_CHEST | `attack_chest` | 3 |
-| LANDMINE | `attack_throwing` | 1–2 |
-| SWING | `attack_knockback` | 1–2 |
+| LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
+| SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
 | SLAM / DASH | flight loop `fly_front` — no dedicated attack clip | all / 2–3 |
 
 ## 7. Projectiles
@@ -172,11 +177,12 @@ Move → animation:
 **MechaMissile** (`ThrowableProjectile`, `ItemSupplier`, `IEntityWithComplexSpawn` not needed):
 spawned with owner, target UUID and speed; gentle homing toward the target for its lifetime, dies on
 block/entity impact. On hit: radius-2 explosion via `MechaExplosion`; in p3 also spawn an
-`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. Renderer =
-`ThrownItemRenderer` with a placeholder item until dedicated assets exist.
+`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. Rendered by
+`ThrownItemRenderer` as a vanilla fire charge until a missile item exists.
 
-**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): right-clicking a grounded mine gives one
-`MechaLandmineItem` (stacksTo(1)); right-clicking the item throws a new mine. Armed after 20 ticks;
+**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered as a kappa bento until a mine
+item exists; right-clicking a grounded mine gives one `MechaLandmineItem` (stacksTo(1)), and
+right-clicking that item throws a new mine. Armed after 20 ticks;
 contact with any living entity or any damage (arrows, explosions) ⇒ owner-less radius-3 explosion
 that hurts everyone including the boss. Auto-explode when farther than 32 blocks from the owner.
 The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID, arming
@@ -192,6 +198,11 @@ Provided assets are installed as `geo/mecha.geo.json`, `animations/mecha.animati
 `textures/geo/mecha_phase_{1,2,3}.png` (one rig and animation sheet, one texture per phase selected
 from the synced phase). The rig has no `Head` bone, so `DefaultedEntityGeoModel` is built without
 head turning.
+
+**Keeping the timing table in sync:** clip lengths are hardcoded in `MechaAnimTiming` rather than
+read from the JSON at runtime. When a clip's `animation_length` in `mecha.animation.json` changes,
+update its entry there too (ceil of seconds × 20); the FSM's charge/act/recover and the held-pose
+release timer both come from that table.
 
 Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
 `fly_left` / `fly_right` (strafe), `fly_back` (retreat), `attack_sustainedfire` (phase 2 sustained

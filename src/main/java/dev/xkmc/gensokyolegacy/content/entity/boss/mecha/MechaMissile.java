@@ -68,7 +68,7 @@ public class MechaMissile extends ThrowableProjectile implements ItemSupplier {
 
 	@Override
 	public ItemStack getItem() {
-		return Items.FIREWORK_ROCKET.getDefaultInstance();
+		return Items.FIRE_CHARGE.getDefaultInstance();
 	}
 
 	@Nullable

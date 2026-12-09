@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,18 +10,18 @@ import org.jetbrains.annotations.Nullable;
 public class DashHandler implements MechaMoveHandler {
 
 	@Override
-	public int charge() {
-		return 15;
+	public int charge(MechaBotEntity bot) {
+		return MechaAnimTiming.ticksOr("fly_start", 8);
 	}
 
 	@Override
 	public int act() {
-		return 20;
+		return Math.max(1, MechaAnimTiming.ticks("fly_front"));
 	}
 
 	@Override
 	public int recover() {
-		return 25;
+		return MechaAnimTiming.ticksOr("attack_knockback_end", 7);
 	}
 
 	@Override

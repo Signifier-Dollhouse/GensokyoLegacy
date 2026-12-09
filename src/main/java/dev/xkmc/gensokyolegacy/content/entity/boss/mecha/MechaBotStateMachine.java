@@ -199,10 +199,9 @@ public class MechaBotStateMachine {
 		return chargeOf(m) + m.handler.act() + m.handler.recover();
 	}
 
-	/** Phase 2 halves moves 1-3 only: every missile form, the landmine and the swing/slam. */
+	/** Each handler derives its charge from the clips it plays, including phase differences. */
 	private int chargeOf(Move m) {
-		int base = m.handler.charge();
-		return bot.phase() == 1 && m != Move.DASH && base > 0 ? base / 2 : base;
+		return Math.max(0, m.handler.charge(bot));
 	}
 
 }

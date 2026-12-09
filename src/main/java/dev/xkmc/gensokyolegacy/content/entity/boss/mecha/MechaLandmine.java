@@ -71,7 +71,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
 	@Override
 	public ItemStack getItem() {
-		return GLItems.MECHA_LANDMINE_ITEM.get().getDefaultInstance();
+		return GLItems.KAPPA_BENTO.get().getDefaultInstance();
 	}
 
 	@Override

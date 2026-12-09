@@ -1,24 +1,25 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 
-/** Phase 2 sustained fire: opens the loop, streams bursts, then closes it. */
+/** Phase 2 sustained fire: start clip, two cycles of the loop clip, then the end clip. */
 public class SustainHandler implements MechaMoveHandler {
 
 	@Override
-	public int charge() {
-		return 30;
+	public int charge(MechaBotEntity bot) {
+		return MechaAnimTiming.ticksOr("attack_sustainedfire_start", 20);
 	}
 
 	@Override
 	public int act() {
-		return 30;
+		return MechaAnimTiming.ticksOr("attack_sustainedfire", 14) * 2;
 	}
 
 	@Override
 	public int recover() {
-		return 20;
+		return MechaAnimTiming.ticksOr("attack_sustainedfire_end", 16);
 	}
 
 	@Override
@@ -32,7 +33,8 @@ public class SustainHandler implements MechaMoveHandler {
 		int start = fsm.charge(), end = start + fsm.act();
 		int e = fsm.elapsed();
 		if (e >= start && e < end) {
-			if (fsm.burst() % 6 == 0) bot.fireSustainBurst(fsm.burst() / 6);
+			int cadence = Math.max(4, MechaAnimTiming.ticksOr("attack_sustainedfire", 14) / 2);
+			if (fsm.burst() % cadence == 0) bot.fireSustainBurst(fsm.burst() / cadence);
 			fsm.setBurst(fsm.burst() + 1);
 		} else if (e >= end && fsm.burst() >= 0) {
 			bot.endSustain();

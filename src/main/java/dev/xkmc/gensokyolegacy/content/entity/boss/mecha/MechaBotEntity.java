@@ -66,7 +66,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			.build();
 
 	public enum Loop {
-		HOVER, WALK, STRAFE_LEFT, STRAFE_RIGHT, RETREAT, SUSTAIN, IDLE
+		HOVER, WALK, STRAFE_LEFT, STRAFE_RIGHT, RETREAT, SUSTAIN, KNOCKBACK_STARTING, IDLE
 	}
 
 	private enum KeepMode {
@@ -87,6 +87,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private static final RawAnimation STRAFE_RIGHT = RawAnimation.begin().thenLoop("fly_right");
 	private static final RawAnimation RETREAT = RawAnimation.begin().thenLoop("fly_back");
 	private static final RawAnimation SUSTAIN = RawAnimation.begin().thenLoop("attack_sustainedfire");
+	private static final RawAnimation KNOCKBACK_STARTING = RawAnimation.begin().thenLoop("attack_knockback_starting");
 	private static final RawAnimation DASH_LOOP = RawAnimation.begin().thenLoop("fly_front");
 	private static final RawAnimation STUN_LOOP = RawAnimation.begin().thenLoop("wrong");
 	private static final String MAIN_CONTROLLER = "main";
@@ -479,7 +480,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	}
 
 	public void swing() {
-		broadcastAnim(MechaBotAnim.SWING);
 		LivingEntity target = getTarget();
 		Vec3 look = target == null ? getLookAngle() : target.position().subtract(position()).normalize();
 		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -561,6 +561,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			case STRAFE_RIGHT -> STRAFE_RIGHT;
 			case RETREAT -> RETREAT;
 			case SUSTAIN -> SUSTAIN;
+			case KNOCKBACK_STARTING -> KNOCKBACK_STARTING;
 			case IDLE -> IDLE;
 			default -> HOVER;
 		});

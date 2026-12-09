@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
@@ -24,18 +25,20 @@ public class MissileHandler implements MechaMoveHandler {
 	}
 
 	@Override
-	public int charge() {
-		return 30;
+	public int charge(MechaBotEntity bot) {
+		int min = MechaAnimTiming.ticksOr("attack_knockback_start", 10);
+		// phase 2 charges for the start clip only; the other phases hold the longer starting loop
+		return bot.phase() == 1 ? min : min + MechaAnimTiming.ticksOr("attack_knockback_starting", 15);
 	}
 
 	@Override
 	public int act() {
-		return 10;
+		return Math.max(1, MechaAnimTiming.ticks(anim.clip()));
 	}
 
 	@Override
 	public int recover() {
-		return 20;
+		return MechaAnimTiming.ticksOr("attack_knockback_end", 7);
 	}
 
 	@Override

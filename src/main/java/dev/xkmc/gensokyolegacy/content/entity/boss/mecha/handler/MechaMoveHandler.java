@@ -8,13 +8,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * One move's behaviour, held by the {@code Move} enum like a brew holds its {@code HexBrewHandler}.
  * Handlers carry no per-entity state: the FSM owns the timers and passes itself in so a handler can
- * fire once, advance a burst or read its phase. The defaults describe the idle/hover case.
+ * fire once, advance a burst or read its phase. Charge depends on phase, so it gets the entity.
+ * The defaults describe the idle/hover case.
  *
  * @see "doc/design/boss/mecha_bot.md"
  */
 public interface MechaMoveHandler {
 
-	default int charge() {
+	default int charge(MechaBotEntity bot) {
 		return 0;
 	}
 
