@@ -12,6 +12,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.grill.overlay.GrillOffer
 import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapPortalShaders;
 import dev.xkmc.gensokyolegacy.content.client.debug.DebugOverlay;
 import dev.xkmc.gensokyolegacy.content.client.model.*;
+import dev.xkmc.gensokyolegacy.content.client.render.GLArmPoses;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.BlackBallModel;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.RumiaModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
@@ -69,6 +70,7 @@ public class GLClient {
 
 	@SubscribeEvent
 	public static void clientSetup(FMLClientSetupEvent event) {
+		GLArmPoses.init();
 		if (IrisCompat.isLoaded()) {
 			MinecraftForge.EVENT_BUS.register(IrisClientEvents.class);
 		}
