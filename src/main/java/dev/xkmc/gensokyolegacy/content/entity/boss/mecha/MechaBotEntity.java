@@ -1,0 +1,574 @@
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Move;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Stage;
+import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
+import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiFeatureSet;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.l2serial.serialization.marker.SerialClass;
+import dev.xkmc.l2serial.serialization.marker.SerialField;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Nitori's three-phase mecha: a hovering gunship, then a faster one with a forcefield dash, then a
+ * ground walker with a permanent shield. Damage, phases and move timing all live here and in
+ * {@link MechaBotStateMachine}; the rig is a plain {@link GeoEntity}, not a youkai dialog rig.
+ *
+ * @see "doc/design/boss/mecha_bot.md"
+ */
+@SerialClass
+public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
+
+	private static final ResourceLocation PHASE_ARMOR = GensokyoLegacy.loc("mecha_phase_armor");
+	private static final ResourceLocation PHASE_TOUGHNESS = GensokyoLegacy.loc("mecha_phase_toughness");
+
+	private static final float BASE_ARMOR = 20, BASE_TOUGHNESS = 12;
+	private static final int BASE_STUN = 100, STUN_TRIGGER = 100;
+	private static final double HOVER_SPEED = 0.12, DASH_SPEED = 0.6, WALK_SPEED = 0.18;
+	private static final double HOVER_SCAN = 16;
+	private static final double KEEP_NEAR = 6, KEEP_FAR = 14;
+	private static final double KEEP_APPROACH = 11, KEEP_RETREAT = 13;
+
+	private static final YoukaiFeatureSet FEATURES = YoukaiFeatureSet.builder()
+			.markBoss().limit(10).dynamicReduction(40).maxSpeed(2)
+			.build();
+
+	public enum Loop {
+		HOVER, WALK, STRAFE_LEFT, STRAFE_RIGHT, RETREAT, SUSTAIN, IDLE
+	}
+
+	private enum KeepMode {
+		NONE, APPROACH, RETREAT, MELEE
+	}
+
+	public static final EntityDataAccessor<Byte> DATA_PHASE =
+			SynchedEntityData.defineId(MechaBotEntity.class, EntityDataSerializers.BYTE);
+	public static final EntityDataAccessor<Byte> DATA_MOVE =
+			SynchedEntityData.defineId(MechaBotEntity.class, EntityDataSerializers.BYTE);
+	public static final EntityDataAccessor<Byte> DATA_LOOP =
+			SynchedEntityData.defineId(MechaBotEntity.class, EntityDataSerializers.BYTE);
+
+	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+	private static final RawAnimation HOVER = RawAnimation.begin().thenLoop("fly_front");
+	private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+	private static final RawAnimation STRAFE_LEFT = RawAnimation.begin().thenLoop("fly_left");
+	private static final RawAnimation STRAFE_RIGHT = RawAnimation.begin().thenLoop("fly_right");
+	private static final RawAnimation RETREAT = RawAnimation.begin().thenLoop("fly_back");
+	private static final RawAnimation SUSTAIN = RawAnimation.begin().thenLoop("attack_sustainedfire");
+	private static final RawAnimation DASH_LOOP = RawAnimation.begin().thenLoop("fly_front");
+	private static final RawAnimation STUN_LOOP = RawAnimation.begin().thenLoop("wrong");
+	private static final String MAIN_CONTROLLER = "main";
+	private static final String ONE_SHOT_CONTROLLER = "one_shot";
+
+	@SerialField
+	private int phase;
+	@SerialField
+	private int stunTicks;
+	@SerialField
+	private float explosionSum;
+	@SerialField
+	public final MechaBotStateMachine state = new MechaBotStateMachine(this);
+
+	private final Set<UUID> hitSet = new HashSet<>();
+	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	private boolean needsAttributeSync = true;
+	private KeepMode keepMode = KeepMode.NONE;
+	private int strafeSign = 1, strafeTimer = 40;
+	private long holdUntil;
+	private boolean tookOff;
+
+	public MechaBotEntity(EntityType<? extends MechaBotEntity> type, Level level) {
+		super(type, level);
+		setNoGravity(true);
+		setPersistenceRequired();
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes()
+				.add(Attributes.MAX_HEALTH, 300)
+				.add(Attributes.ARMOR, BASE_ARMOR)
+				.add(Attributes.ARMOR_TOUGHNESS, BASE_TOUGHNESS)
+				.add(Attributes.ATTACK_DAMAGE, 10)
+				.add(Attributes.MOVEMENT_SPEED, 0.3)
+				.add(Attributes.FLYING_SPEED, 0.4)
+				.add(Attributes.FOLLOW_RANGE, 64)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 0.5);
+	}
+
+	@Override
+	public YoukaiFeatureSet getFeatures() {
+		return FEATURES;
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(DATA_PHASE, (byte) 0);
+		builder.define(DATA_MOVE, (byte) 0);
+		builder.define(DATA_LOOP, (byte) 0);
+	}
+
+	public int phase() {
+		return phase;
+	}
+
+	/** The phase the client is allowed to see; the model picks its texture from this. */
+	public int syncedPhase() {
+		return Math.min(entityData.get(DATA_PHASE), 2);
+	}
+
+	public boolean isStunned() {
+		return stunTicks > 0;
+	}
+
+	public int stunTicks() {
+		return stunTicks;
+	}
+
+	public boolean forcefieldActive() {
+		return phase >= 2 || state.move() == Move.DASH;
+	}
+
+	public int moveCooldown() {
+		return switch (phase) {
+			case 1 -> 40;
+			case 2 -> 50;
+			default -> 60;
+		};
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide() || isRemoved()) return;
+		syncPhase();
+		if (needsAttributeSync) {
+			applyPhaseAttributes();
+			needsAttributeSync = false;
+		}
+		if (stunTicks > 0 && --stunTicks == 0) {
+			explosionSum = 0;
+			applyPhaseAttributes();
+			broadcastHeld(MechaBotAnim.STUN_END);
+		}
+		if (holdUntil > 0 && level().getGameTime() >= holdUntil) {
+			holdUntil = 0;
+			level().broadcastEntityEvent(this, MechaBotAnim.STOP_EVENT);
+		}
+		if (!tookOff && phase < 2) {
+			tookOff = true;
+			broadcastHeld(MechaBotAnim.TAKEOFF);
+		}
+		setBossBarVisible(getTarget() != null);
+	}
+
+	@Override
+	public void aiStep() {
+		super.aiStep();
+		if (level().isClientSide() || isRemoved()) return;
+		LivingEntity target = getTarget();
+		if (target == null || !target.isAlive() || distanceToSqr(target) > 4096) {
+			Player nearest = level().getNearestPlayer(this, 64);
+			setTarget(nearest != null && !nearest.isCreative() && !nearest.isSpectator() ? nearest : null);
+		}
+		state.tick();
+		moveForState();
+	}
+
+	@Override
+	protected void actuallyHurt(DamageSource source, float amount) {
+		if (phase < 2 && !forcefieldActive() && stunTicks == 0 && source.is(DamageTypeTags.IS_EXPLOSION)) {
+			// amount is the raw value at actuallyHurt entry, before armor and forcefield
+			explosionSum += amount;
+			if (explosionSum >= STUN_TRIGGER) {
+				explosionSum = 0;
+				stunTicks = BASE_STUN;
+				applyPhaseAttributes();
+				broadcastHeld(MechaBotAnim.STUN_START);
+			}
+		} else if (phase >= 2 && stunTicks > 0) {
+			stunTicks = 0;
+			applyPhaseAttributes();
+		}
+		if (forcefieldActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			damageContainers.peek().setNewDamage(amount * 0.5f);
+		}
+		if (!isStunned()) broadcastAnim(MechaBotAnim.HURT);
+		super.actuallyHurt(source, amount);
+		// damage taken while stunned must not charge the next stun
+		if (isStunned()) explosionSum = 0;
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		broadcastAnim(MechaBotAnim.DEATH);
+		super.die(source);
+	}
+
+	@Override
+	public void knockback(double strength, double x, double z) {
+		if (forcefieldActive()) return;
+		super.knockback(strength, x, z);
+	}
+
+	@Override
+	public void readAdditionalSaveData(CompoundTag tag) {
+		super.readAdditionalSaveData(tag);
+		needsAttributeSync = true;
+		entityData.set(DATA_PHASE, (byte) phase);
+		tookOff = phase < 2;
+	}
+
+	private void syncPhase() {
+		float hp = getHealth();
+		int next = hp <= 100 ? 2 : hp <= 200 ? 1 : 0;
+		if (next > phase) setPhase(next);
+	}
+
+	private void setPhase(int next) {
+		phase = next;
+		entityData.set(DATA_PHASE, (byte) next);
+		if (next == 2) {
+			stunTicks = 0;
+			explosionSum = 0;
+		}
+		applyPhaseAttributes();
+	}
+
+	/** One id-keyed modifier per phase: no stale values survive a reload or a phase change. */
+	private void applyPhaseAttributes() {
+		var armor = getAttribute(Attributes.ARMOR);
+		var tough = getAttribute(Attributes.ARMOR_TOUGHNESS);
+		if (armor == null || tough == null) return;
+		armor.removeModifier(PHASE_ARMOR);
+		tough.removeModifier(PHASE_TOUGHNESS);
+		float mult = isStunned() ? 0.5f : 1f;
+		float targetArmor = (phase == 0 ? 20 : phase == 1 ? 16 : 0) * mult;
+		float targetTough = (phase == 0 ? 12 : phase == 1 ? 8 : 0) * mult;
+		armor.addPermanentModifier(new AttributeModifier(PHASE_ARMOR,
+				targetArmor - BASE_ARMOR, AttributeModifier.Operation.ADD_VALUE));
+		tough.addPermanentModifier(new AttributeModifier(PHASE_TOUGHNESS,
+				targetTough - BASE_TOUGHNESS, AttributeModifier.Operation.ADD_VALUE));
+	}
+
+	public void syncMove() {
+		entityData.set(DATA_MOVE, (byte) state.move().ordinal());
+	}
+
+	public void setLoop(Loop loop) {
+		entityData.set(DATA_LOOP, (byte) loop.ordinal());
+	}
+
+	public void clearHits() {
+		hitSet.clear();
+	}
+
+	// movement
+
+	private void moveForState() {
+		state.move().handler.motion(state, this, getTarget());
+	}
+
+	public void hoverToward(@Nullable Vec3 target) {
+		hover(target, HOVER_SPEED, 0.12);
+	}
+
+	public void hoverStill() {
+		hover(null, 0, 0.12);
+	}
+
+	/** Distance keeping: approach past 14, retreat under 10, strafe between, melee inside 6. */
+	public void moveIdle(@Nullable LivingEntity target) {
+		if (target == null) {
+			hover(null, HOVER_SPEED, 0.12);
+			setLoop(Loop.HOVER);
+			return;
+		}
+		double dist = distanceTo(target);
+		if (dist <= KEEP_NEAR) keepMode = KeepMode.MELEE;
+		else if (dist > KEEP_FAR) keepMode = KeepMode.APPROACH;
+		else if (dist < 10) keepMode = KeepMode.RETREAT;
+		else if (keepMode == KeepMode.APPROACH && dist <= KEEP_APPROACH) keepMode = KeepMode.NONE;
+		else if (keepMode == KeepMode.RETREAT && dist >= KEEP_RETREAT) keepMode = KeepMode.NONE;
+		else if (keepMode != KeepMode.APPROACH && keepMode != KeepMode.RETREAT) keepMode = KeepMode.NONE;
+
+		Vec3 diff = target.position().subtract(position());
+		double len = Math.max(Math.hypot(diff.x, diff.z), 0.001);
+		double fx = diff.x / len, fz = diff.z / len;
+		double dx, dz;
+		Loop loop;
+		switch (keepMode) {
+			case MELEE, APPROACH -> {
+				dx = fx;
+				dz = fz;
+				loop = Loop.HOVER;
+			}
+			case RETREAT -> {
+				dx = -fx;
+				dz = -fz;
+				loop = Loop.RETREAT;
+			}
+			default -> {
+				if (--strafeTimer <= 0) {
+					strafeSign = -strafeSign;
+					strafeTimer = 40 + getRandom().nextInt(20);
+				}
+				dx = -fz * strafeSign;
+				dz = fx * strafeSign;
+				loop = strafeSign > 0 ? Loop.STRAFE_LEFT : Loop.STRAFE_RIGHT;
+			}
+		}
+		if (phase >= 2 && target.getY() <= getY() + 1 && onGround()) {
+			if (isNoGravity()) setNoGravity(false);
+			setDeltaMovement(dx * WALK_SPEED, getDeltaMovement().y, dz * WALK_SPEED);
+			setLoop(Loop.WALK);
+		} else {
+			if (!isNoGravity()) broadcastHeld(MechaBotAnim.TAKEOFF);
+			hoverWith(dx * HOVER_SPEED, dz * HOVER_SPEED, 0.12);
+			setLoop(loop);
+		}
+	}
+
+	private double groundBelow() {
+		var hit = level().clip(new ClipContext(position(), position().add(0, -HOVER_SCAN, 0),
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().y : getY() - HOVER_SCAN;
+	}
+
+	private void hover(@Nullable Vec3 target, double speed, double stiffness) {
+		double dx = 0, dz = 0;
+		if (target != null) {
+			Vec3 diff = target.subtract(position());
+			double len = Math.hypot(diff.x, diff.z);
+			if (len > 1) {
+				dx = diff.x / len * speed;
+				dz = diff.z / len * speed;
+			}
+		}
+		hoverWith(dx, dz, stiffness);
+	}
+
+	private void hoverWith(double dx, double dz, double stiffness) {
+		if (!isNoGravity()) setNoGravity(true);
+		double low = phase == 0 ? 3 : 2;
+		double high = phase == 0 ? 5 : 3;
+		double center = (low + high) * 0.5;
+		double y = getY() - groundBelow();
+		double dy = y < low ? 0.15 : y > high ? -0.15 : Mth.clamp((center - y) * stiffness, -0.1, 0.1);
+		setDeltaMovement(dx, dy, dz);
+	}
+
+	public void slamStep(@Nullable LivingEntity target) {
+		if (!isNoGravity()) setNoGravity(true);
+		grantOverspeed(state.timer() + 2);
+		Stage stage = state.stage();
+		if (stage != Stage.ACT || target == null) {
+			hover(target == null ? null : target.position(), HOVER_SPEED, 0.12);
+			return;
+		}
+		Vec3 aim = target.position().add(0, 4, 0).subtract(position());
+		double len = aim.length();
+		Vec3 v = len > 0.5 ? aim.scale(0.25 / len) : Vec3.ZERO;
+		if (state.timer() <= 6) v = new Vec3(v.x * 0.2, -0.5, v.z * 0.2);
+		setDeltaMovement(v);
+	}
+
+	public void dashStep(@Nullable LivingEntity target) {
+		if (!isNoGravity()) setNoGravity(true);
+		grantOverspeed(state.timer() + 2);
+		if (state.stage() != Stage.ACT || target == null) {
+			hover(null, 0, 0.12);
+			return;
+		}
+		Vec3 aim = target.getEyePosition().subtract(position());
+		double len = Math.max(aim.length(), 0.001);
+		setDeltaMovement(aim.scale(DASH_SPEED / len));
+	}
+
+	// attacks
+
+	/** A missile form's fan. {@code side} offsets the origin to an arm: +1 right, -1 left, 0 chest. */
+	public void fireFan(int count, float spread, float speed, boolean cloud, int side) {
+		LivingEntity target = getTarget();
+		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
+		Vec3 origin = getEyePosition();
+		if (side != 0) origin = origin.add(new Vec3(-dir.z, 0, dir.x).scale(side * 0.5f));
+		float center = (count - 1) * 0.5f;
+		for (int i = 0; i < count; i++) {
+			spawnMissile(dir.yRot((i - center) * spread), origin, speed, cloud, target);
+		}
+	}
+
+	/** Phase 2 sustained fire: the handler opens the loop, then calls this on each burst. */
+	public void startSustain() {
+		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_START);
+		setLoop(Loop.SUSTAIN);
+	}
+
+	public void fireSustainBurst(int wave) {
+		LivingEntity target = getTarget();
+		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
+		float spread = 16 + wave * 4;
+		for (int i = 0; i < 2; i++) {
+			spawnMissile(dir.yRot((i - 0.5f) * spread), getEyePosition(), 0.5f, false, target);
+		}
+	}
+
+	public void endSustain() {
+		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_END);
+		setLoop(Loop.HOVER);
+	}
+
+	private void spawnMissile(Vec3 dir, Vec3 origin, float speed, boolean cloud, @Nullable LivingEntity target) {
+		MechaMissile missile = new MechaMissile(level(), this);
+		missile.launch(this, target, origin, dir, speed, cloud);
+		level().addFreshEntity(missile);
+	}
+
+	public boolean canThrowLandmine() {
+		int cap = phase == 0 ? 5 : phase == 1 ? 20 : 0;
+		return cap > 0 && countLandmines() < cap;
+	}
+
+	public void throwLandmine() {
+		if (!canThrowLandmine()) return;
+		LivingEntity target = getTarget();
+		if (target == null) return;
+		Vec3 dir = target.getEyePosition().subtract(getEyePosition()).normalize();
+		MechaLandmine mine = new MechaLandmine(level(), this);
+		mine.launch(this, getEyePosition(), dir, 0.5f, 2);
+		level().addFreshEntity(mine);
+		broadcastAnim(MechaBotAnim.LANDMINE);
+	}
+
+	private int countLandmines() {
+		return level().getEntities(EntityTypeTest.forClass(MechaLandmine.class),
+				getBoundingBox().inflate(64), e -> e.isOwnedBy(this)).size();
+	}
+
+	public void swing() {
+		broadcastAnim(MechaBotAnim.SWING);
+		LivingEntity target = getTarget();
+		Vec3 look = target == null ? getLookAngle() : target.position().subtract(position()).normalize();
+		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+		AABB box = getBoundingBox().inflate(4);
+		for (LivingEntity e : level().getEntities(EntityTypeTest.forClass(LivingEntity.class), box,
+				e -> e != this && e.isAlive() && !isAlliedTo(e))) {
+			Vec3 to = e.position().subtract(position());
+			if (to.length() > 4 || to.normalize().dot(look) < 0) continue;
+			e.hurt(damageSources().mobAttack(this), damage);
+			e.knockback(1, -look.x, -look.z);
+			hitSet.add(e.getUUID());
+		}
+	}
+
+	public void slamImpact() {
+		MechaExplosion.explode(level(), position(), this, 4, damageSources().mobAttack(this));
+	}
+
+	public void dashHit() {
+		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5f;
+		AABB box = getBoundingBox().inflate(1.5);
+		for (LivingEntity e : level().getEntities(EntityTypeTest.forClass(LivingEntity.class), box,
+				e -> e != this && e.isAlive() && !isAlliedTo(e))) {
+			if (!hitSet.add(e.getUUID())) continue;
+			e.hurt(damageSources().mobAttack(this), damage);
+		}
+	}
+
+	// rig
+
+	public void broadcastAnim(@Nullable MechaBotAnim anim) {
+		if (anim != null && !level().isClientSide()) level().broadcastEntityEvent(this, anim.event());
+	}
+
+	/** Plays a held clip and releases it after its pose, so the loop can take its bones back. */
+	private void broadcastHeld(MechaBotAnim anim) {
+		broadcastAnim(anim);
+		if (anim.heldTicks() > 0) holdUntil = level().getGameTime() + anim.heldTicks();
+	}
+
+	@Override
+	public void handleEntityEvent(byte id) {
+		if (level().isClientSide()) {
+			if (id == MechaBotAnim.STOP_EVENT) {
+				stopTriggeredAnim(ONE_SHOT_CONTROLLER, null);
+				return;
+			}
+			MechaBotAnim anim = MechaBotAnim.byEvent(id);
+			if (anim != null) {
+				triggerAnim(ONE_SHOT_CONTROLLER, anim.clip());
+				return;
+			}
+		}
+		super.handleEntityEvent(id);
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(this, MAIN_CONTROLLER, 5, this::mainController));
+		var oneShot = new AnimationController<>(this, ONE_SHOT_CONTROLLER, 5,
+				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP);
+		for (var anim : MechaBotAnim.values()) {
+			oneShot.triggerableAnim(anim.clip(), RawAnimation.begin().thenPlay(anim.clip()));
+		}
+		controllers.add(oneShot.receiveTriggeredAnimations());
+	}
+
+	private PlayState mainController(AnimationState<MechaBotEntity> event) {
+		var moves = Move.values();
+		Move move = moves[Math.min(entityData.get(DATA_MOVE), moves.length - 1)];
+		if (move == Move.STUN) return event.setAndContinue(STUN_LOOP);
+		// the drop and the dash both ride the flight loop; neither has its own attack clip
+		if (move == Move.SLAM || move == Move.DASH) return event.setAndContinue(DASH_LOOP);
+		var loops = Loop.values();
+		Loop loop = loops[Math.min(entityData.get(DATA_LOOP), loops.length - 1)];
+		return event.setAndContinue(switch (loop) {
+			case WALK -> WALK;
+			case STRAFE_LEFT -> STRAFE_LEFT;
+			case STRAFE_RIGHT -> STRAFE_RIGHT;
+			case RETREAT -> RETREAT;
+			case SUSTAIN -> SUSTAIN;
+			case IDLE -> IDLE;
+			default -> HOVER;
+		});
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return geoCache;
+	}
+
+}

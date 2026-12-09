@@ -1,0 +1,208 @@
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
+import dev.xkmc.l2serial.serialization.marker.SerialClass;
+import dev.xkmc.l2serial.serialization.marker.SerialField;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * Server-side move selector. Each {@link Move} owns a {@link MechaMoveHandler} that supplies its
+ * timings, attack and motion; the FSM only runs the countdown, picks the next move and keeps the
+ * few per-entity flags the handlers need. Persisted with the boss.
+ *
+ * @see "doc/design/boss/mecha_bot.md"
+ */
+@SerialClass
+public class MechaBotStateMachine {
+
+	public enum Move {
+		IDLE(new IdleHandler()),
+		MISSILE_RIGHT(new MissileHandler(3, 14, 0.6f, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new MissileHandler(3, 14, 0.6f, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_ROCKET(new MissileHandler(4, 8, 0.95f, false, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
+		MISSILE_SUSTAIN(new SustainHandler()),
+		MISSILE_CHEST(new MissileHandler(7, 12, 0.6f, true, 0, MechaBotAnim.MISSILE_P3)),
+		LANDMINE(new LandmineHandler()),
+		SWING(new MeleeHandler()),
+		SLAM(new SlamHandler()),
+		DASH(new DashHandler()),
+		STUN(new StunHandler());
+
+		public final MechaMoveHandler handler;
+
+		Move(MechaMoveHandler handler) {
+			this.handler = handler;
+		}
+
+		public boolean isMissile() {
+			return name().startsWith("MISSILE_");
+		}
+	}
+
+	public enum Stage {
+		NONE, CHARGE, ACT, RECOVER
+	}
+
+	private final MechaBotEntity bot;
+
+	@SerialField
+	private int move = Move.IDLE.ordinal();
+	@SerialField
+	private int timer, duration;
+	@SerialField
+	private boolean fired;
+	@SerialField
+	private boolean pendingLandmine;
+	@SerialField
+	private int burst;
+	@SerialField
+	private int cooldown;
+
+	MechaBotStateMachine(MechaBotEntity bot) {
+		this.bot = bot;
+	}
+
+	public Move move() {
+		var values = Move.values();
+		return values[Math.min(move, values.length - 1)];
+	}
+
+	public int timer() {
+		return timer;
+	}
+
+	/** Ticks since the current move started; handlers use this to place their hits. */
+	public int elapsed() {
+		return duration - timer;
+	}
+
+	public boolean fired() {
+		return fired;
+	}
+
+	public void setFired(boolean value) {
+		fired = value;
+	}
+
+	public int burst() {
+		return burst;
+	}
+
+	public void setBurst(int value) {
+		burst = value;
+	}
+
+	public int charge() {
+		return chargeOf(move());
+	}
+
+	public int act() {
+		return move().handler.act();
+	}
+
+	public Stage stage() {
+		if (move() == Move.IDLE) return Stage.NONE;
+		int e = elapsed();
+		if (e < charge()) return Stage.CHARGE;
+		if (e < charge() + act()) return Stage.ACT;
+		return Stage.RECOVER;
+	}
+
+	public void tick() {
+		if (bot.level().isClientSide()) return;
+		Move current = move();
+		if (bot.isStunned()) {
+			if (current != Move.STUN) {
+				pendingLandmine = false;
+				start(Move.STUN, bot.stunTicks());
+			}
+			if (timer > 0) timer--;
+			current.handler.onTick(this, bot);
+			return;
+		}
+		if (current == Move.STUN) {
+			finish();
+			cooldown = 20;
+			return;
+		}
+		if (current != Move.IDLE) {
+			if (timer > 0) timer--;
+			current.handler.onTick(this, bot);
+			if (timer <= 0) {
+				boolean wasMissile = current.isMissile();
+				finish();
+				if (wasMissile && pendingLandmine && bot.canThrowLandmine()) {
+					pendingLandmine = false;
+					start(Move.LANDMINE, total(Move.LANDMINE));
+					return;
+				}
+				cooldown = bot.moveCooldown();
+			}
+			return;
+		}
+		if (cooldown > 0) cooldown--;
+		if (cooldown <= 0) chooseMove();
+	}
+
+	private void chooseMove() {
+		LivingEntity target = bot.getTarget();
+		if (target == null || !target.isAlive() || bot.isRemoved()) return;
+		double dist = bot.distanceTo(target);
+		Move choice;
+		if (dist <= 3) {
+			choice = bot.phase() < 2 ? Move.SWING : Move.DASH;
+		} else if (dist <= 14) {
+			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < 0.25f ? Move.DASH : randomMissile();
+		} else {
+			choice = Move.SLAM;
+		}
+		if (choice.isMissile() && bot.canThrowLandmine()) {
+			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < 0.5f;
+		}
+		start(choice, total(choice));
+	}
+
+	/** One missile form per phase; p1 alternates arms, p2 alternates rockets and sustained fire. */
+	private Move randomMissile() {
+		return switch (bot.phase()) {
+			case 0 -> bot.getRandom().nextBoolean() ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
+			case 1 -> bot.getRandom().nextBoolean() ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
+			default -> Move.MISSILE_CHEST;
+		};
+	}
+
+	private void start(Move next, int length) {
+		finish();
+		move = next.ordinal();
+		duration = Math.max(1, length);
+		timer = duration;
+		fired = false;
+		burst = 0;
+		bot.clearHits();
+		next.handler.onStart(this, bot);
+		bot.syncMove();
+	}
+
+	private void finish() {
+		Move prev = move();
+		move = Move.IDLE.ordinal();
+		timer = 0;
+		duration = 0;
+		fired = false;
+		burst = 0;
+		if (prev != Move.IDLE) prev.handler.onEnd(this, bot);
+		bot.clearHits();
+		bot.syncMove();
+	}
+
+	private int total(Move m) {
+		return chargeOf(m) + m.handler.act() + m.handler.recover();
+	}
+
+	/** Phase 2 halves moves 1-3 only: every missile form, the landmine and the swing/slam. */
+	private int chargeOf(Move m) {
+		int base = m.handler.charge();
+		return bot.phase() == 1 && m != Move.DASH && base > 0 ? base / 2 : base;
+	}
+
+}
