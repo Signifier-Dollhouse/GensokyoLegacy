@@ -51,9 +51,6 @@ public class MeleeHandler implements MechaMoveHandler {
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		int e = fsm.elapsed(), charge = fsm.charge();
-		if (bot.phase() == 0 && e >= startTicks() && e < charge) {
-			bot.setLoop(Loop.KNOCKBACK_STARTING);
-		}
 		if (e == charge) {
 			bot.setLoop(Loop.HOVER);
 			bot.broadcastAnim(MechaBotAnim.MELEE_ATTACK);

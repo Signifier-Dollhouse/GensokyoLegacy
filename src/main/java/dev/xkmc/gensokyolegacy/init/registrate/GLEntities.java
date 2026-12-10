@@ -565,6 +565,7 @@ public class GLEntities {
 					.attributes(MechaBotEntity::createAttributes)
 					.renderer(() -> MechaBotRenderer::new)
 					.loot(EntityLootGen::noLoot)
+					.tag(GLTagGen.CARRYON_BLACKLIST, EntityTypeTags.FALL_DAMAGE_IMMUNE)
 					.register();
 		}
 

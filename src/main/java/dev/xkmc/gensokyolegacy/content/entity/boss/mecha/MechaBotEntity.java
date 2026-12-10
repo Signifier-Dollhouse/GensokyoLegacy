@@ -74,7 +74,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			.build();
 
 	public enum Loop {
-		HOVER, WALK, STRAFE_LEFT, STRAFE_RIGHT, RETREAT, SUSTAIN, KNOCKBACK_STARTING, IDLE
+		HOVER, WALK, STRAFE_LEFT, STRAFE_RIGHT, RETREAT, IDLE
 	}
 
 	private enum KeepMode {
@@ -110,8 +110,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private static final RawAnimation STRAFE_LEFT = RawAnimation.begin().thenLoop("fly_left");
 	private static final RawAnimation STRAFE_RIGHT = RawAnimation.begin().thenLoop("fly_right");
 	private static final RawAnimation RETREAT = RawAnimation.begin().thenLoop("fly_back");
-	private static final RawAnimation SUSTAIN = RawAnimation.begin().thenLoop("attack_sustainedfire");
-	private static final RawAnimation KNOCKBACK_STARTING = RawAnimation.begin().thenLoop("attack_knockback_starting");
 	private static final RawAnimation DASH_LOOP = RawAnimation.begin().thenLoop("fly_front");
 	private static final RawAnimation STUN_LOOP = RawAnimation.begin().thenLoop("wrong");
 	public static final String MAIN_CONTROLLER = "main";
@@ -263,11 +261,13 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 				explosionSum = 0;
 				stunTicks = BASE_STUN;
 				applyPhaseAttributes();
-				broadcastHeld(MechaBotAnim.STUN_START);
+				broadcastAnim(MechaBotAnim.STUN_START);
 			}
 		} else if (phase >= 2 && stunTicks > 0) {
 			stunTicks = 0;
 			applyPhaseAttributes();
+			// the start+loop stun chain has to be ended or it keeps owning the bones
+			broadcastHeld(MechaBotAnim.STUN_END);
 		}
 		if (forcefieldActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			damageContainers.peek().setNewDamage(amount * 0.5f);
@@ -595,10 +595,9 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		}
 	}
 
-	/** Phase 2 sustained fire: the handler opens the loop, then calls this on each burst. */
+	/** Phase 2 sustained fire: the start one-shot now plays the start clip then loops on its own. */
 	public void startSustain() {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_START);
-		setLoop(Loop.SUSTAIN);
 	}
 
 	public void fireSustainBurst(int wave) {
@@ -612,7 +611,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 
 	public void endSustain() {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_END);
-		setLoop(Loop.HOVER);
 	}
 
 	private void spawnMissile(Vec3 dir, Vec3 origin, float speed, boolean cloud, @Nullable LivingEntity target) {
@@ -718,7 +716,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			}
 			MechaBotAnim anim = MechaBotAnim.byEvent(id);
 			if (anim != null) {
-				triggerAnim(ONE_SHOT_CONTROLLER, anim.clip());
+				triggerAnim(ONE_SHOT_CONTROLLER, anim.name());
 				return;
 			}
 		}
@@ -731,7 +729,12 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		var oneShot = new AnimationController<>(this, ONE_SHOT_CONTROLLER, 5,
 				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP);
 		for (var anim : MechaBotAnim.values()) {
-			oneShot.triggerableAnim(anim.clip(), RawAnimation.begin().thenPlay(anim.clip()));
+			String[] clips = anim.clips();
+			// a non-loop followed by a loop is itself a loop: play the start once, then loop
+			RawAnimation raw = clips.length == 2
+					? RawAnimation.begin().thenPlayXTimes(clips[0], 1).thenLoop(clips[1])
+					: RawAnimation.begin().thenPlay(clips[0]);
+			oneShot.triggerableAnim(anim.name(), raw);
 		}
 		controllers.add(oneShot.receiveTriggeredAnimations());
 	}
@@ -749,8 +752,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			case STRAFE_LEFT -> STRAFE_LEFT;
 			case STRAFE_RIGHT -> STRAFE_RIGHT;
 			case RETREAT -> RETREAT;
-			case SUSTAIN -> SUSTAIN;
-			case KNOCKBACK_STARTING -> KNOCKBACK_STARTING;
 			case IDLE -> IDLE;
 			default -> HOVER;
 		});

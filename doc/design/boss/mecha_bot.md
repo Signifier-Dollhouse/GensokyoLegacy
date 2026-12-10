@@ -349,15 +349,19 @@ update its entry there too (ceil of seconds × 20); the FSM's charge/act/recover
 release timer both come from that table.
 
 Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
-`fly_left` / `fly_right` (strafe), `fly_back` (retreat), `attack_sustainedfire` (phase 2 sustained
-fire), `wrong` (stun hold). One-shots use finite clips, except the four held transitions
-`fly_start`, `wrong_start`, `wrong_end` and `fall_end`: a server-side timer broadcasts `STOP_EVENT`
-(121) so the client calls `stopTriggeredAnim` and the loop takes its bones back.
+`fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
+need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
+clips in `MechaBotAnim` and are registered as *start once, then loop* — a non-loop followed by a loop
+is itself a loop, ended by the matching finite end clip (`MISSILE_P2_SUSTAIN_END`, `MELEE_ATTACK`,
+`STUN_END`). The other one-shots are finite, except the held transitions `fly_start` (takeoff and
+dash tell), `wrong_end` and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the
+client calls `stopTriggeredAnim` and the loop takes its bones back.
 
 Boss implements `GeoEntity` directly (not `GeoYoukaiAnim`, whose vocabulary is dialog/skill slots and
 which casts to `YoukaiEntity`). Two controllers: `main` (loop chosen from phase/move) and
-`one_shot` (triggerables for the enum). Server broadcasts `100 + ordinal` as an entity event;
-client `handleEntityEvent` calls `triggerAnim`. Renderer is a plain `GeoEntityRenderer`.
+`one_shot` (one triggerable per enum entry, keyed by the enum name). Server broadcasts `100 + ordinal`
+as an entity event; client `handleEntityEvent` calls `triggerAnim`. Renderer is a plain
+`GeoEntityRenderer`.
 
 ## 9. Registration and lang
 
