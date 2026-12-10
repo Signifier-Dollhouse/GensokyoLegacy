@@ -26,7 +26,6 @@ public enum MechaBotAnim {
 	TAKEOFF("fly_start", true),
 	STUN_START("wrong_start", true),
 	STUN_END("wrong_end", true),
-	HURT("attack_knockback_end", false),
 	DEATH("fall_end", true);
 
 	public static final byte EVENT_BASE = 100;

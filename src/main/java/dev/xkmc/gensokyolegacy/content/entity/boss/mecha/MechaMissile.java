@@ -2,36 +2,35 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-/**
- * A homing missile from the mecha's fan. It leaves an instant-damage cloud only in phase 3; until
- * dedicated assets exist the held item is a placeholder for the thrown-item renderer.
- */
-public class MechaMissile extends ThrowableProjectile implements ItemSupplier {
+/** A homing missile from the mecha's fan. It leaves an instant-damage cloud only in phase 3. */
+public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 
 	private static final int LIFE = 100;
 
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private @Nullable UUID targetId;
 	private int life = LIFE;
 	private boolean cloud;
@@ -68,8 +67,12 @@ public class MechaMissile extends ThrowableProjectile implements ItemSupplier {
 	}
 
 	@Override
-	public ItemStack getItem() {
-		return Items.FIRE_CHARGE.getDefaultInstance();
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return cache;
 	}
 
 	@Nullable

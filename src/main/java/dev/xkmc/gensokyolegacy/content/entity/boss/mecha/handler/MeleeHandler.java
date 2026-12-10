@@ -11,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 /** The knockback sweep: start, looped wind-up in phase 1, attack, then return to the idle pose. */
 public class MeleeHandler implements MechaMoveHandler {
 
+	private static final int RETREAT_TICKS = 20;
+
 	private static final String START = "attack_knockback_start";
 	private static final String STARTING = "attack_knockback_starting";
 	private static final String ATTACK = "attack_knockback";
@@ -63,6 +65,7 @@ public class MeleeHandler implements MechaMoveHandler {
 				fsm.setFired(true);
 				fsm.setBurst(1);
 				bot.swing();
+				bot.retreatAfterMelee(RETREAT_TICKS);
 				bot.broadcastAnim(MechaBotAnim.MELEE_END);
 			}
 		}

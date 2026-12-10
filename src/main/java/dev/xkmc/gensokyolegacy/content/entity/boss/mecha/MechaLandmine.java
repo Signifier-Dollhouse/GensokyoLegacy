@@ -3,7 +3,10 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.BlockHitResult;
@@ -32,8 +36,12 @@ import java.util.UUID;
  */
 public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
+	public static final EntityDataAccessor<Boolean> DATA_PLAYER =
+			SynchedEntityData.defineId(MechaLandmine.class, EntityDataSerializers.BOOLEAN);
+
 	private static final int ARM_TICKS = 20, LIFE = 600;
 	private static final double MAX_OWNER_DIST = 32;
+	private static final CustomModelData PLAYER_MODEL = new CustomModelData(1);
 
 	private @Nullable UUID ownerId;
 	private int armTicks, life = LIFE;
@@ -50,11 +58,13 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	public MechaLandmine(EntityType<? extends MechaLandmine> type, LivingEntity owner, Level level) {
 		super(type, owner, level);
 		ownerId = owner.getUUID();
+		entityData.set(DATA_PLAYER, owner instanceof Player);
 	}
 
 	public void launch(LivingEntity owner, Vec3 origin, Vec3 dir, float speed, float upward) {
 		setOwner(owner);
 		ownerId = owner.getUUID();
+		entityData.set(DATA_PLAYER, owner instanceof Player);
 		setPos(origin);
 		setDeltaMovement(dir.normalize().scale(speed).add(0, upward, 0));
 		armTicks = ARM_TICKS;
@@ -71,19 +81,28 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		// the arming state is server-side only
+		builder.define(DATA_PLAYER, false);
+		// arming and landing stay server-side
 	}
 
+	/** The thrown-by-player flag drives the alternate item model on the client. */
+	public boolean playerThrown() {
+		return entityData.get(DATA_PLAYER);
+	}
+
+	/** The renderer draws this stack; the model override selects the player-owned variant. */
 	@Override
 	public ItemStack getItem() {
-		return GLItems.KAPPA_BENTO.get().getDefaultInstance();
+		ItemStack stack = GLItems.MECHA_LANDMINE_ITEM.get().getDefaultInstance();
+		if (playerThrown()) stack.set(DataComponents.CUSTOM_MODEL_DATA, PLAYER_MODEL);
+		return stack;
 	}
 
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand) {
 		if (level().isClientSide()) return InteractionResult.SUCCESS;
 		if (!landed || exploding || isRemoved()) return InteractionResult.PASS;
-		ItemStack stack = getItem();
+		ItemStack stack = GLItems.MECHA_LANDMINE_ITEM.get().getDefaultInstance();
 		if (!player.getInventory().add(stack)) player.drop(stack, false);
 		discard();
 		return InteractionResult.CONSUME;
@@ -157,6 +176,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		tag.putInt("Life", life);
 		tag.putBoolean("Armed", armed);
 		tag.putBoolean("Landed", landed);
+		tag.putBoolean("PlayerThrown", playerThrown());
 	}
 
 	@Override
@@ -167,6 +187,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		life = tag.getInt("Life");
 		armed = tag.getBoolean("Armed");
 		landed = tag.getBoolean("Landed");
+		entityData.set(DATA_PLAYER, tag.getBoolean("PlayerThrown"));
 	}
 
 }

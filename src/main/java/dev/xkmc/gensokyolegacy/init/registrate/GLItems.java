@@ -1009,7 +1009,10 @@ public class GLItems {
 		// mecha boss pickup: one item is one mine
 		{
 			MECHA_LANDMINE_ITEM = reg.item("mecha_landmine", p -> new MechaLandmineItem(p.stacksTo(1)))
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/mecha_landmine")))
+					.model((ctx, pvd) -> pvd.withExistingParent(ctx.getName(), pvd.modLoc("block/mecha_landmine"))
+							.override().predicate(ResourceLocation.withDefaultNamespace("custom_model_data"), 1)
+							.model(new ModelFile.UncheckedModelFile(pvd.modLoc("block/mecha_landmine_player")))
+							.end())
 					.defaultLang().register();
 		}
 

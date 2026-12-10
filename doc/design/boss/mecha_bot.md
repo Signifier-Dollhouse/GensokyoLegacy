@@ -157,7 +157,7 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
-| SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed |
+| SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive, radius-4 blast on landing |
 | DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
@@ -167,7 +167,8 @@ the target, and `actTimeout` caps the chase at 40 ticks for both. Either way the
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
 each target once within 3 blocks in 3D and knocks it back at strength 2; the swing uses the same
-knockback.
+knockback. The swing's hit starts a 20-tick retreat that overrides the move's motion, so the boss
+backs off to the range it closed instead of standing over the player.
 
 Selection when `IDLE` and cooldown expired: dist ≤ 3 ⇒ SWING (p1–2) else DASH (p3); dist ≤ 14 ⇒
 one of the phase's missile moves (occasionally DASH in p2–3); dist > 14 ⇒ SLAM only when the player
@@ -297,15 +298,18 @@ stateDiagram-v2
 
 ## 7. Projectiles
 
-**MechaMissile** (`ThrowableProjectile`, `ItemSupplier`, `IEntityWithComplexSpawn` not needed):
-spawned with owner, target UUID and speed; gentle homing toward the target for its lifetime, dies on
-block/entity impact. On hit: radius-2 explosion via `MechaExplosion`; in p3 also spawn an
-`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. A `hurt` override
-lets the missile be shot or swatted out of the air — any attack detonates it like an impact.
-Rendered by `ThrownItemRenderer` as a vanilla fire charge until a missile item exists.
+**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, target UUID and speed;
+gentle homing toward the target for its lifetime, dies on block/entity impact. On hit: radius-2
+explosion via `MechaExplosion`; in p3 also spawn an `AreaEffectCloud` with `MobEffects.HARM` (instant
+damage), duration 200, radius 2. A `hurt` override lets the missile be shot or swatted out of the air
+— any attack detonates it like an impact. Rendered by `MechaMissileRenderer` with its own rig and
+texture; the projectile has no animations.
 
-**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered as a kappa bento until a mine
-item exists; right-clicking a landed mine gives one `MechaLandmineItem` (stacksTo(1)), and
+**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
+item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.
+A mine thrown by a player hands the renderer a stack with `custom_model_data = 1`, which overrides it
+to `mecha_landmine_player`; the synced owner flag selects that variant. Right-clicking a landed mine
+gives one `MechaLandmineItem` (stacksTo(1)), and
 right-clicking that item throws a new mine. Only an upward-facing block impact counts as landing,
 and a settled mine is still polled for walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
@@ -318,7 +322,8 @@ arming, landed state and lifetime are saved to NBT.
 
 **MechaExplosion**: one helper around `ExplosionHandler.explode(new BaseExplosion(...))` with a
 `ModExplosionContext` that spares the owner and allied entities (copy of `ExplosiveHandler` in
-`content/item/hexbrew`, parameterised by radius and damage source).
+`content/item/hexbrew`, parameterised by radius and damage source). Missile and slam blasts also spare
+mines; only a landmine's own blast chains into other mines.
 
 ## 8. Animation rig
 
@@ -347,7 +352,8 @@ client `handleEntityEvent` calls `triggerAnim`. Renderer is a plain `GeoEntityRe
 
 Three entries in `GLEntities`: `MECHA_BOT` (MobCategory.CREATURE, `.attributes(MechaBotEntity::createAttributes)`,
 `.renderer(...)`, `.loot(noLoot)`), `MECHA_MISSILE` and `MECHA_LANDMINE` (MobCategory.MISC, small
-hitboxes, `.renderer(ThrownItemRenderer::new)`). One item in `GLItems`: `MECHA_LANDMINE_ITEM` with
+hitboxes, `.renderer(MechaMissileRenderer::new)` / `.renderer(ThrownItemRenderer::new)`).
+One item in `GLItems`: `MECHA_LANDMINE_ITEM` with
 `stacksTo(1)`; right-clicking a grounded mine gives that item, and
 right-clicking the item throws a new mine. English names are generated from the registry names by
 Registrate; zh_cn strings go in the split `src/test/resources/.../zh_cn/items.json` and are merged

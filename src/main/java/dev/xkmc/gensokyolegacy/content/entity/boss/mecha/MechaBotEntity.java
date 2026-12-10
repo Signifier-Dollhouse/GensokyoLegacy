@@ -108,6 +108,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private boolean needsAttributeSync = true;
 	private KeepMode keepMode = KeepMode.NONE;
 	private int strafeSign = 1, strafeTimer = 40;
+	private int retreatTicks;
 	private long holdUntil;
 	private boolean tookOff;
 
@@ -229,7 +230,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		if (forcefieldActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			damageContainers.peek().setNewDamage(amount * 0.5f);
 		}
-		if (!isStunned()) broadcastAnim(MechaBotAnim.HURT);
 		super.actuallyHurt(source, amount);
 		// damage taken while stunned must not charge the next stun
 		if (isStunned()) explosionSum = 0;
@@ -302,7 +302,36 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	// movement
 
 	private void moveForState() {
+		if (retreatTicks > 0 && !isStunned()) {
+			retreatTicks--;
+			retreatFrom(getTarget());
+			return;
+		}
 		state.move().handler.motion(state, this, getTarget());
+	}
+
+	/** Called after a swing: back off to restore the range the melee closed. */
+	public void retreatAfterMelee(int ticks) {
+		retreatTicks = ticks;
+	}
+
+	public void retreatFrom(@Nullable LivingEntity target) {
+		if (target == null) {
+			hoverStill();
+			return;
+		}
+		Vec3 diff = position().subtract(target.position());
+		double flat = Math.max(Math.hypot(diff.x, diff.z), 0.001);
+		boolean walking = onGround() && !isNoGravity();
+		double speed = walking ? WALK_SPEED : HOVER_SPEED;
+		double dx = diff.x / flat * speed, dz = diff.z / flat * speed;
+		if (walking) {
+			setDeltaMovement(dx, getDeltaMovement().y, dz);
+			setLoop(Loop.WALK);
+		} else {
+			hoverWith(dx, dz, 0.12);
+			setLoop(Loop.RETREAT);
+		}
 	}
 
 	public void hoverToward(@Nullable Vec3 target) {
@@ -557,7 +586,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 
 	public void slamImpact() {
 		if (!onGround()) return;
-		MechaExplosion.explode(level(), position(), this, 4, damageSources().mobAttack(this));
+		MechaExplosion.explode(level(), position(), this, 4, damageSources().mobAttack(this), false);
 	}
 
 	public void dashHit() {
