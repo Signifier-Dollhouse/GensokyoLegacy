@@ -51,14 +51,13 @@ content/entity/boss/mecha/
     MechaBotAnim.java          one-shot vocabulary / event ids
     MechaBotModel.java         DefaultedEntityGeoModel
     MechaBotRenderer.java      GeoEntityRenderer
-    MechaMissile.java          homing projectile, area hit
-    MechaLandmine.java         re-throwable contact mine
     MechaExplosion.java        shared radius damage / cloud helper
     handler/                   one MechaMoveHandler per move (hexbrew-style)
+    projectile/                missile and landmine entities, missile model/renderer
 ```
 
-`boss/`, `boss/mecha/` and `handler/` are new packages; each gets a `package-info.java` with the two
-null annotations. No spawn placement, spawn egg or summon method; loot is `EntityLootGen::noLoot`.
+`boss/`, `boss/mecha/`, `handler/` and `projectile/` are packages; each gets a `package-info.java`
+with the two null annotations. No spawn placement, spawn egg or summon method; loot is `EntityLootGen::noLoot`.
 
 ## 2. Base class and features
 
@@ -106,21 +105,24 @@ phase modifier. On entering phase 3, clear stun and sum. All fields are `@Serial
 ## 5. Movement and distance keeping
 
 Hover (phases 1–2): no gravity, downward `ClipContext` for the floor (same style as
-`StrayFlyingMob.hoverStep`), stiffness toward the band centre, capped rise/fall. Phase 3 walks while
-the player is level or below, and flies when the player is higher; the walk→flight transition plays
-`fly_start`. Overrides `validateData()` speed cap via `grantOverspeed()` for dash/slam frames.
+`StrayFlyingMob.hoverStep`). Height is measured from `max(groundBelow(), target.getY())` and follows a
+min/mid/max band with hysteresis: below min rise until mid, above max fall until mid, otherwise hold
+near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Phase 3 walks while the player is
+level or below, and flies when the player is higher; the walk→flight transition plays `fly_start`.
+Overrides `validateData()` speed cap via `grantOverspeed()` for dash/slam frames.
 
-While `IDLE` the boss keeps station rather than homing (hysteresis on the mode):
+While `IDLE` the boss keeps station rather than homing. Mode is melee when the player is within 6
+blocks and no retreat is active, otherwise ranged; each mode has its own min/mid/max band, with the
+same retreat-to-mid / advance-to-mid hysteresis:
 
-| Player distance | Mode | Motion | Loop |
-|-----------------|------|--------|------|
-| > 14 | approach until ≤ 11 | toward player | `fly_front` |
-| 10–14 | strafe like a skeleton | perpendicular, direction flips every 40–60 ticks | `fly_left` / `fly_right` |
-| 6–10 | retreat until ≥ 13 | away from player | `fly_back` |
-| ≤ 6 | land and approach | toward player; lands if its ground matches the player's, else descends | `walk` / `fly_front` |
+| Mode | Band (min-mid-max) | Behaviour |
+|------|--------------------|-----------|
+| ranged | 11-12-13 | approach past 13, retreat inside 11, hold in between |
+| melee | 3.5-3.7-4 | approach past 4, retreat inside 3.5, hold in between |
 
-Close range overrides the hover band: `canLandAt` allows a landing only when the ground below is
-within 2 blocks of the player's feet; otherwise the boss merely descends toward the player's level.
+Melee mode lands when its ground matches the player's, else merely descends toward the player's
+level; `canLandAt` allows a landing only when the ground below is within 2 blocks of the player's
+feet.
 Melee and dash approach the same way during their charge, and the swing waits until the boss is low
 enough to connect. `fall_*` clips belong to SLAM; the dash tells with `fly_start`.
 
@@ -158,7 +160,7 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
-| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive, radius-4 blast on landing |
+| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
 | DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
@@ -166,24 +168,32 @@ SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the
 the target, and `actTimeout` caps the chase at 40 ticks for both. Either way the FSM fires `onActEnd`
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
-each target once within 3 blocks in 3D and knocks it back at strength 2; the swing uses the same
-knockback. The swing's hit starts a 20-tick retreat that overrides the move's motion, so the boss
-backs off to the range it closed instead of standing over the player.
+within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
+the swing, dash and slam all knock back at strength 3 with
+a 0.4 upward pop. The swing hits within 4 blocks. Both the swing and the slam's landing start the 20-tick
+retreat that overrides the move's motion, so the boss backs off instead of standing over the player.
+Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
+the target is within 3.5 blocks. SLAM and DASH bypass vanilla's
+9% air friction per tick so their set velocities are the ones actually travelled.
 
-Selection when `IDLE` and cooldown expired: dist ≤ 3 ⇒ SWING (p1–2) else DASH (p3); dist ≤ 14 ⇒
-one of the phase's missile moves (occasionally DASH in p2–3); dist > 14 ⇒ SLAM only when the player
-is grounded, otherwise a missile. A missile move sets
+Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
+(p2–3); dist ≤ 16 ⇒ one of the phase's missile moves, or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at
+25% when the player is grounded, otherwise a missile. The cooldown gates missiles and SLAM only:
+SWING and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
+roll repeats every tick), but no move is selected while the 20-tick post-melee retreat is active. A missile move sets
 `pendingLandmine` (always in p2, 50% in p1); after it finishes, a LANDMINE move follows immediately
 if the cap allows. Base cooldown 60 ticks (40 in p2, 50 in p3), applied after recovery. Movement
-during a move lives on the entity (`hover`, `slamStep`, `dashStep`) and reads `state.move()` /
-`state.timer()`. DASH and SWING use `approachStep`, which suspends the hover band near the player so
-the charge and the sweep can connect instead of skimming overhead.
+during a move lives on the entity (`moveIdle`, `hover`, `slamStep`, `dashStep`) and reads
+`state.move()` / `state.timer()`. Missile moves use `moveIdle` to hold the ranged band while firing;
+DASH and SWING use `approachStep`, which suspends the hover band near the player so the charge and
+the sweep can connect instead of skimming overhead. The debug glasses show the synced FSM state
+(move, stage, timer, cooldown, retreat, act-end flag) and the two GeckoLib controller animations.
 
 Move → animation:
 
 | Move | Animation | Phases |
 |------|-----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyrightarm` / `attack_onlyleftarm` | 1 |
+| MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyleftarm` / `attack_onlyrightarm` | 1 |
 | MISSILE_ROCKET / MISSILE_SUSTAIN | `attack_rocket` / `attack_sustainedfire` (+ start/end) | 2 |
 | MISSILE_CHEST | `attack_chest` | 3 |
 | LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
@@ -215,10 +225,10 @@ stateDiagram-v2
     STRAFE --> IDLE: distance changed
     IDLE --> CLOSE_IN: dist <= 6
     CLOSE_IN --> IDLE: dist > 6
-    IDLE --> SWING: ready & dist <= 3
-    IDLE --> MISSILE_RIGHT: ready & 3 < dist <= 14 (coin)
-    IDLE --> MISSILE_LEFT: ready & 3 < dist <= 14 (coin)
-    IDLE --> SLAM: ready & dist > 14
+    IDLE --> SWING: ready & dist <= 4 (p1-2, 70%)
+    IDLE --> MISSILE_RIGHT: ready & 4 < dist <= 16 (coin)
+    IDLE --> MISSILE_LEFT: ready & 4 < dist <= 16 (coin)
+    IDLE --> SLAM: ready & dist > 16 (25%, grounded)
     MISSILE_RIGHT --> LANDMINE: cap ok & 50% chance
     MISSILE_LEFT --> LANDMINE: cap ok & 50% chance
     SWING --> IDLE: cooldown
@@ -247,11 +257,11 @@ stateDiagram-v2
     STRAFE --> IDLE: distance changed
     IDLE --> CLOSE_IN: dist <= 6
     CLOSE_IN --> IDLE: dist > 6
-    IDLE --> SWING: ready & dist <= 3
-    IDLE --> DASH: ready & 3 < dist <= 14 (25%)
-    IDLE --> MISSILE_ROCKET: ready & 3 < dist <= 14 (coin)
-    IDLE --> MISSILE_SUSTAIN: ready & 3 < dist <= 14 (coin)
-    IDLE --> SLAM: ready & dist > 14
+    IDLE --> SWING: ready & dist <= 4 (p1-2, 70%)
+    IDLE --> DASH: ready & 4 < dist <= 16 (25%)
+    IDLE --> MISSILE_ROCKET: ready & 4 < dist <= 16 (coin)
+    IDLE --> MISSILE_SUSTAIN: ready & 4 < dist <= 16 (coin)
+    IDLE --> SLAM: ready & dist > 16 (25%, grounded)
     MISSILE_ROCKET --> LANDMINE: always, if cap ok
     MISSILE_SUSTAIN --> LANDMINE: always, if cap ok
     SWING --> IDLE: cooldown
@@ -282,10 +292,10 @@ stateDiagram-v2
     STRAFE --> IDLE: distance changed
     IDLE --> CLOSE_IN: dist <= 6
     CLOSE_IN --> IDLE: dist > 6
-    IDLE --> DASH: ready & dist <= 3
-    IDLE --> MISSILE_CHEST: ready & 3 < dist <= 14
-    IDLE --> DASH: ready & 3 < dist <= 14 (25%)
-    IDLE --> SLAM: ready & dist > 14
+    IDLE --> DASH: ready & dist <= 4 (p3) or 4 < dist <= 6
+    IDLE --> MISSILE_CHEST: ready & 4 < dist <= 16
+    IDLE --> DASH: ready & 4 < dist <= 16 (25%)
+    IDLE --> SLAM: ready & dist > 16 (25%, grounded)
     DASH --> IDLE: cooldown
     MISSILE_CHEST --> IDLE: cooldown
     SLAM --> IDLE: cooldown
@@ -303,7 +313,8 @@ gentle homing toward the target for its lifetime, dies on block/entity impact. O
 explosion via `MechaExplosion`; in p3 also spawn an `AreaEffectCloud` with `MobEffects.HARM` (instant
 damage), duration 200, radius 2. A `hurt` override lets the missile be shot or swatted out of the air
 — any attack detonates it like an impact. Rendered by `MechaMissileRenderer` with its own rig and
-texture; the projectile has no animations.
+texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
+it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
 item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.

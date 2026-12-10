@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
 import dev.xkmc.l2library.content.explosion.BaseExplosion;
 import dev.xkmc.l2library.content.explosion.BaseExplosionContext;
 import dev.xkmc.l2library.content.explosion.ExplosionHandler;

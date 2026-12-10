@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
 
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;

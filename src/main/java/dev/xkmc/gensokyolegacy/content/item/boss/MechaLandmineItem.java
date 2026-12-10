@@ -1,6 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.boss;
 
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaLandmine;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;

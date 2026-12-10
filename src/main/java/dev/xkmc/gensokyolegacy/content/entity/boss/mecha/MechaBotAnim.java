@@ -10,8 +10,8 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
  */
 public enum MechaBotAnim {
 
-	MISSILE_P1_RIGHT("attack_onlyrightarm", false),
-	MISSILE_P1_LEFT("attack_onlyleftarm", false),
+	MISSILE_P1_RIGHT("attack_onlyleftarm", false),
+	MISSILE_P1_LEFT("attack_onlyrightarm", false),
 	MISSILE_P2_ROCKET("attack_rocket", false),
 	MISSILE_P2_SUSTAIN_START("attack_sustainedfire_start", false),
 	MISSILE_P2_SUSTAIN_END("attack_sustainedfire_end", false),

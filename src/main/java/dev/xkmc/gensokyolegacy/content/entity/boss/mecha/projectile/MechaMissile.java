@@ -1,5 +1,6 @@
-package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;

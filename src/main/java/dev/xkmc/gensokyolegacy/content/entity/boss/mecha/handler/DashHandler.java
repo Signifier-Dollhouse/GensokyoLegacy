@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** A forcefield charge on the flight loop, with one hit per target. */
+/** A forcefield charge on the flight loop, hitting again on each new contact. */
 public class DashHandler implements MechaMoveHandler {
 
 	private static final int TIMEOUT = 40;

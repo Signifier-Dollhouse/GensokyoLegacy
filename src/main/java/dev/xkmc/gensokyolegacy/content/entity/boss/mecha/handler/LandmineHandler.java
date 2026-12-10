@@ -4,6 +4,8 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /** The throw animation in three beats: start, throw, return. */
 public class LandmineHandler implements MechaMoveHandler {
@@ -27,6 +29,11 @@ public class LandmineHandler implements MechaMoveHandler {
 	@Override
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.broadcastAnim(MechaBotAnim.LANDMINE_START);
+	}
+
+	@Override
+	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
+		bot.moveIdle(target);
 	}
 
 	@Override

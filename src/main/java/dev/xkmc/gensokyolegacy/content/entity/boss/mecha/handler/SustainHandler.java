@@ -3,6 +3,8 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /** Phase 2 sustained fire: start clip, two cycles of the loop clip, then the end clip. */
 public class SustainHandler implements MechaMoveHandler {
@@ -26,6 +28,11 @@ public class SustainHandler implements MechaMoveHandler {
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.startSustain();
 		fsm.setBurst(1);
+	}
+
+	@Override
+	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
+		bot.moveIdle(target);
 	}
 
 	@Override

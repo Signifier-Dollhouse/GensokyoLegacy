@@ -4,6 +4,8 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /** A single missile form: count, fan, speed, cloud, arm offset and its own animation. */
 public class MissileHandler implements MechaMoveHandler {
@@ -39,6 +41,11 @@ public class MissileHandler implements MechaMoveHandler {
 	@Override
 	public int recover() {
 		return MechaAnimTiming.ticksOr("attack_knockback_end", 7);
+	}
+
+	@Override
+	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
+		bot.moveIdle(target);
 	}
 
 	@Override

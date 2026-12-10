@@ -10,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
  * Handlers carry no per-entity state: the FSM owns the timers and passes itself in so a handler can
  * fire once, advance a burst or read its phase. Charge depends on phase, so it gets the entity.
  * Fixed-length moves use the clip-derived {@link #act()}; a move with {@link #actTimeout()} runs until
- * {@link #actDone} or that cap, then the FSM calls {@link #onActEnd}. The defaults describe idle.
+ * {@link #actDone} or that cap, then the FSM calls {@link #onActEnd}. Every move declares its own
+ * {@link #motion}; the remaining defaults describe a move with no charge, act or hooks.
  *
  * @see "doc/design/boss/mecha_bot.md"
  */
@@ -50,8 +51,6 @@ public interface MechaMoveHandler {
 	default void onEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
 	}
 
-	default void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
-		bot.hoverToward(target == null ? null : target.position());
-	}
+	void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target);
 
 }

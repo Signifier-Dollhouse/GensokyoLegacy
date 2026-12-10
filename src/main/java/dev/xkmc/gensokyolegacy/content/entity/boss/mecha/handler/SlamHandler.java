@@ -31,6 +31,11 @@ public class SlamHandler implements MechaMoveHandler {
 	}
 
 	@Override
+	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		bot.resetSlamDive();
+	}
+
+	@Override
 	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.slamImpact();
 	}

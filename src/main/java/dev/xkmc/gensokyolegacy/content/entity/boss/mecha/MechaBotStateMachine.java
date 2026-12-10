@@ -73,6 +73,22 @@ public class MechaBotStateMachine {
 		return timer;
 	}
 
+	public int duration() {
+		return duration;
+	}
+
+	public int cooldown() {
+		return cooldown;
+	}
+
+	public boolean actEnded() {
+		return actEnded;
+	}
+
+	public boolean pendingLandmine() {
+		return pendingLandmine;
+	}
+
 	/** Ticks since the current move started; handlers use this to place their hits. */
 	public int elapsed() {
 		return duration - timer;
@@ -153,21 +169,31 @@ public class MechaBotStateMachine {
 			}
 			return;
 		}
+		if (bot.isRetreating()) return;
 		if (cooldown > 0) cooldown--;
-		if (cooldown <= 0) chooseMove();
+		// swing and dash bypass the cooldown; everything else waits for it
+		chooseMove(cooldown <= 0);
 	}
 
-	private void chooseMove() {
+	private void chooseMove(boolean allowAll) {
 		LivingEntity target = bot.getTarget();
 		if (target == null || !target.isAlive() || bot.isRemoved()) return;
 		double dist = bot.distanceTo(target);
 		Move choice;
-		if (dist <= 3) {
-			choice = bot.phase() < 2 ? Move.SWING : Move.DASH;
-		} else if (dist <= 14) {
+		if (dist <= 4) {
+			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
+			choice = bot.phase() > 0 && (bot.phase() == 2 || bot.getRandom().nextFloat() < 0.3f)
+					? Move.DASH : Move.SWING;
+		} else if (dist <= 6 && bot.phase() > 0) {
+			choice = Move.DASH;
+		} else if (!allowAll) {
+			// rolled every tick during cooldown, so the chance has to stay tiny
+			if (dist > 16 || bot.phase() == 0 || bot.getRandom().nextFloat() >= 0.01f) return;
+			choice = Move.DASH;
+		} else if (dist <= 16) {
 			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < 0.25f ? Move.DASH : randomMissile();
 		} else {
-			choice = bot.targetOnGround() ? Move.SLAM : randomMissile();
+			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < 0.25f ? Move.SLAM : randomMissile();
 		}
 		if (choice.isMissile() && bot.canThrowLandmine()) {
 			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < 0.5f;
