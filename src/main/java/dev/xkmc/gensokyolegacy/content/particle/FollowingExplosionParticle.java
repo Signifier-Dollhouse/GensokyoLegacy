@@ -2,10 +2,8 @@ package dev.xkmc.gensokyolegacy.content.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.HugeExplosionParticle;
-import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
@@ -18,14 +16,10 @@ import org.joml.Quaternionf;
 public class FollowingExplosionParticle extends HugeExplosionParticle {
 
 	private final LivingEntity target;
-	private final Vec3 offset;
 
-	private FollowingExplosionParticle(ClientLevel level, LivingEntity target, Vec3 offset,
-									   double progress, SpriteSet sprites) {
-		super(level, target.getX() + offset.x, target.getY(0.5) + offset.y, target.getZ() + offset.z,
-				progress, sprites);
+	private FollowingExplosionParticle(ClientLevel level, LivingEntity target, SpriteSet sprites) {
+		super(level, target.getX(), target.getY(0.5), target.getZ(), 0, sprites);
 		this.target = target;
-		this.offset = offset;
 	}
 
 	@Override
@@ -51,7 +45,7 @@ public class FollowingExplosionParticle extends HugeExplosionParticle {
 	}
 
 	private Vec3 followPosition(float partialTick) {
-		return target.getPosition(partialTick).add(offset.x, offset.y + target.getBbHeight() * 0.5, offset.z);
+		return target.getPosition(partialTick).add(0, target.getBbHeight() * 0.5, 0);
 	}
 
 	public record Provider(SpriteSet sprites) implements ParticleProvider<FollowingExplosionOptions> {
@@ -60,39 +54,7 @@ public class FollowingExplosionParticle extends HugeExplosionParticle {
 		public @Nullable Particle createParticle(FollowingExplosionOptions options, ClientLevel level,
 				double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
 			if (!(level.getEntity(options.targetId()) instanceof LivingEntity target)) return null;
-			return new Emitter(level, target, sprites);
-		}
-
-	}
-
-	private static class Emitter extends NoRenderParticle {
-
-		private final LivingEntity target;
-		private final SpriteSet sprites;
-
-		private Emitter(ClientLevel level, LivingEntity target, SpriteSet sprites) {
-			super(level, target.getX(), target.getY(0.5), target.getZ());
-			this.target = target;
-			this.sprites = sprites;
-			lifetime = 8;
-		}
-
-		@Override
-		public void tick() {
-			if (target.isRemoved()) {
-				remove();
-				return;
-			}
-			var engine = Minecraft.getInstance().particleEngine;
-			for (int i = 0; i < 6; i++) {
-				Vec3 offset = new Vec3(randomOffset(), randomOffset(), randomOffset());
-				engine.add(new FollowingExplosionParticle(level, target, offset, (float) age / lifetime, sprites));
-			}
-			if (++age == lifetime) remove();
-		}
-
-		private double randomOffset() {
-			return (random.nextDouble() - random.nextDouble()) * 4.0;
+			return new FollowingExplosionParticle(level, target, sprites);
 		}
 
 	}

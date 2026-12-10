@@ -106,6 +106,7 @@ public class DevilScrollDash extends ConditionalToken {
 			hit.add(e.getId());
 			if (e.hurt(player.damageSources().playerAttack(player), damage)) {
 				snap(e, player, dir);
+				DevilScrollItem.playHitFeedback(e, true);
 				DevilScrollEventHandlers.applyKnockback(player, e, dir, KNOCK_SPEED);
 			}
 		}

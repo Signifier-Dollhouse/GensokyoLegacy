@@ -9,11 +9,9 @@ import dev.xkmc.l2core.capability.conditionals.TokenKey;
 import dev.xkmc.l2core.init.L2LibReg;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
@@ -76,7 +74,6 @@ public class DevilScrollAttackToken extends ConditionalToken {
 				itr.remove();
 				continue;
 			}
-			endRod(level, target);
 			Vec3 motion = target.getDeltaMovement();
 			if (tracker.stopped(motion)) {
 				if (MaceSmash.at(level, target.position()))
@@ -87,14 +84,6 @@ public class DevilScrollAttackToken extends ConditionalToken {
 			}
 		}
 		return trackers.isEmpty() && pending.isEmpty();
-	}
-
-	private static void endRod(ServerLevel level, LivingEntity target) {
-		AABB box = target.getBoundingBox();
-		double x = box.minX + level.random.nextDouble() * box.getXsize();
-		double y = box.minY + level.random.nextDouble() * box.getYsize();
-		double z = box.minZ + level.random.nextDouble() * box.getZsize();
-		level.sendParticles(ParticleTypes.END_ROD, x, y, z, 1, 0, 0, 0, 0);
 	}
 
 	/**

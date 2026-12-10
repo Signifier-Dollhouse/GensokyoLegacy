@@ -12,6 +12,7 @@ import dev.xkmc.gensokyolegacy.content.particle.GapParticle;
 import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
 import dev.xkmc.gensokyolegacy.content.particle.KnifeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.MiasmaParticle;
+import dev.xkmc.gensokyolegacy.content.particle.ScrollHitParticle;
 import dev.xkmc.gensokyolegacy.content.particle.SleepParticle;
 import dev.xkmc.gensokyolegacy.content.particle.SpearParticle;
 import dev.xkmc.gensokyolegacy.content.particle.StunParticle;
@@ -34,6 +35,14 @@ public class GLParticles {
 	public static final Val<FollowingExplosionOptions.Type> FOLLOWING_EXPLOSION =
 			GensokyoLegacy.REGISTRATE.particle("following_explosion", FollowingExplosionOptions.Type::new,
 					() -> ParticleSupplier.spriteSet(() -> FollowingExplosionParticle.Provider::new));
+
+	public static final Val<SimpleParticleType> DEVIL_SCROLL_PUNCH = GensokyoLegacy.REGISTRATE.particle("devil_scroll_punch",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> ScrollHitParticle.Provider::new));
+
+	public static final Val<SimpleParticleType> DEVIL_SCROLL_SMASH = GensokyoLegacy.REGISTRATE.particle("devil_scroll_smash",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> ScrollHitParticle.Provider::new));
 
 	public static final Val<SimpleParticleType> BAKA = GensokyoLegacy.REGISTRATE.particle("baka",
 			() -> new SimpleParticleType(false),

@@ -9,8 +9,6 @@ import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -124,8 +122,6 @@ public class DevilScrollEventHandlers {
 			z = 0;
 		}
 		setMotion(player, target, new Vec3(x, y, z));
-		target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-				SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 1F, 1F);
 	}
 
 	private static void setMotion(Player player, LivingEntity target, Vec3 v) {

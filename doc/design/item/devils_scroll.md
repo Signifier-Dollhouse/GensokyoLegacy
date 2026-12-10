@@ -178,9 +178,9 @@ Sneaking wins over airborne when both are true. All three variants cancel the ev
 `0.4` and halves the target's existing velocity, so overriding the whole motion ignores the target's
 previous speed. The horizontal direction is kept from the event's ratios, pointing away from the
 player. Each variant flags `hasImpulse` and, for a player target, `hurtMarked` so the server sends
-the motion, applies a 10-tick stun (`STUN_TICKS`), plays `MACE_SMASH_GROUND` once at the target on
-the hit, and registers the target with `DevilScrollAttackToken` (§5.6). The dash knockback (§5.4)
-uses the same 10-tick stun but plays no sound.
+the motion, applies a 10-tick stun (`STUN_TICKS`), and registers the target with
+`DevilScrollAttackToken` (§5.6). A melee hit with the scroll plays the punch sprite and sound at
+the target's center. A dash hit layers the smash sprite and sound over that same punch feedback.
 
 The handler only reacts when the attacker is a player holding the scroll in the main hand in the
 enabled state. The target's own knockback immunity check (§5.2) runs first and returns.
@@ -282,9 +282,8 @@ terrain reads as an impact.
 
 1. `setMotion` builds a `Tracker` from the motion it just wrote and puts it in the token's
    `pending` map, keyed by the target's UUID, whenever the target is not the player. A later hit on
-   the same target overwrites its entry. The first shove per target per tick starts a visual burst
-   with the explosive hexbrew's vanilla explosion sprites. Each frame anchors every surviving
-   sprite to the target's interpolated center, including the ones that outlive the emitter.
+   the same target overwrites its entry. The first shove per target per tick starts one
+   `minecraft:explosion` sprite, anchored to the target's interpolated center for its full animation.
 2. `tick` merges `pending` into the live `trackers` map at the start of the tick. `track` can run
    from inside another token's tick (the dash knocks a target back from its own `tick`), so a new
    tracker waits in `pending` until the next tick instead of mutating the map `tick` walks.
@@ -296,15 +295,13 @@ terrain reads as an impact.
    velocity in the same direction; it falls below `0.3` when the velocity is stopped, reversed or
    reduced to a near-stop. A missing or dead entity is dropped silently, and a tracker expires
    silently 3 seconds (60 ticks) after registration, measured with `level.getGameTime()`.
-4. Every tick a valid tracker also emits one `END_ROD` particle at a random point inside the
-   target's bounding box, so a launched target is visibly marked until the tracker fires or expires.
-5. The token returns `true` once both maps are empty, so `ConditionalData` removes it. A dash or a
+4. The token returns `true` once both maps are empty, so `ConditionalData` removes it. A dash or a
    melee shove that never hits anything therefore leaves no token behind.
 
 `MaceSmash` is the shared dust helper: it sends `LevelEvent.PARTICLES_SMASH_ATTACK` with 750
 particles at the first non-air block below the point, searching down up to 4 blocks. A point with
-nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately; the melee
-knockback plays the scroll's `MACE_SMASH_GROUND` on the hit itself (§5.3), not on the later impact.
+nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately. The
+scroll's punch and smash sounds are played on the hit itself (§5.3).
 
 ## 6. Distant lasers
 
@@ -549,15 +546,13 @@ apply while locked — they are a property of holding the item, not an effect tr
   zombie's hit does not move the player.
 - Knockback: a ground hit shoves hard, a sneaking hit launches up, an airborne hit slams down, and
   a dash hit snaps the target in front of the player and knocks it along the dash direction.
-- Knockback sound: a melee shove (ground, sneaking or airborne) plays `MACE_SMASH_GROUND` once on
-  the hit; a dash hit plays no sound.
+- Hit feedback: a melee hit plays the punch animation and sound at the victim's center. A dash hit
+  also plays the smash animation above the punch and the smash sound at the victim.
 - Knockback stun: a melee or dash hit stuns the target for 10 ticks, and an impact that fires the
   dust (a support block is found) stuns it again for 10.
 - Knockback impact: a shoved target that hits a wall or the floor plays the mace-smash dust at the
   block it stopped against; a bounce or a target that slows to a near-stop drops its tracker and
   fires the dust once this tick's velocity dotted with the previous tick's falls below `0.3`.
-- Tracked targets sparkle: a shoved target emits one end-rod particle from a random point inside
-  its bounding box every tick until the impact fires or the 3-second lifetime runs out.
 - Impact cleanup: after the dust fires, no token is left on the player; a knockback with no valid
   target (dead, despawned) drops its tracker without a particle burst, and a tracker that never
   fires expires silently after 3 seconds of game time.
