@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -100,6 +101,14 @@ public class MechaMissile extends ThrowableProjectile implements ItemSupplier {
 	@Override
 	protected void onHitBlock(BlockHitResult result) {
 		explode();
+	}
+
+	/** A missile can be shot or swatted out of the air; the hit detonates it like any impact. */
+	@Override
+	public boolean hurt(DamageSource source, float amount) {
+		if (level().isClientSide() || isRemoved()) return false;
+		explode();
+		return true;
 	}
 
 	private void explode() {

@@ -52,6 +52,8 @@ public class MechaBotStateMachine {
 	@SerialField
 	private boolean fired;
 	@SerialField
+	private boolean actEnded;
+	@SerialField
 	private boolean pendingLandmine;
 	@SerialField
 	private int burst;
@@ -97,7 +99,11 @@ public class MechaBotStateMachine {
 	}
 
 	public int act() {
-		return move().handler.act();
+		return actOf(move());
+	}
+
+	public int recover() {
+		return move().handler.recover();
 	}
 
 	public Stage stage() {
@@ -128,6 +134,13 @@ public class MechaBotStateMachine {
 		if (current != Move.IDLE) {
 			if (timer > 0) timer--;
 			current.handler.onTick(this, bot);
+			if (stage() == Stage.ACT && current.handler.actDone(this, bot)) {
+				timer = recover();
+			}
+			if (!actEnded && elapsed() >= charge() && timer <= recover()) {
+				actEnded = true;
+				current.handler.onActEnd(this, bot);
+			}
 			if (timer <= 0) {
 				boolean wasMissile = current.isMissile();
 				finish();
@@ -154,7 +167,7 @@ public class MechaBotStateMachine {
 		} else if (dist <= 14) {
 			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < 0.25f ? Move.DASH : randomMissile();
 		} else {
-			choice = Move.SLAM;
+			choice = bot.targetOnGround() ? Move.SLAM : randomMissile();
 		}
 		if (choice.isMissile() && bot.canThrowLandmine()) {
 			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < 0.5f;
@@ -177,6 +190,7 @@ public class MechaBotStateMachine {
 		duration = Math.max(1, length);
 		timer = duration;
 		fired = false;
+		actEnded = false;
 		burst = 0;
 		bot.clearHits();
 		next.handler.onStart(this, bot);
@@ -189,6 +203,7 @@ public class MechaBotStateMachine {
 		timer = 0;
 		duration = 0;
 		fired = false;
+		actEnded = false;
 		burst = 0;
 		if (prev != Move.IDLE) prev.handler.onEnd(this, bot);
 		bot.clearHits();
@@ -196,7 +211,12 @@ public class MechaBotStateMachine {
 	}
 
 	private int total(Move m) {
-		return chargeOf(m) + m.handler.act() + m.handler.recover();
+		return chargeOf(m) + actOf(m) + m.handler.recover();
+	}
+
+	private int actOf(Move m) {
+		int timeout = m.handler.actTimeout();
+		return timeout >= 0 ? timeout : m.handler.act();
 	}
 
 	/** Each handler derives its charge from the clips it plays, including phase differences. */

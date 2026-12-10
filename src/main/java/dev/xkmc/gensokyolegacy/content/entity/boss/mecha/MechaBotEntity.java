@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiFeatureSet;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -204,6 +205,8 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			Player nearest = level().getNearestPlayer(this, 64);
 			setTarget(nearest != null && !nearest.isCreative() && !nearest.isSpectator() ? nearest : null);
 		}
+		target = getTarget();
+		if (target != null) lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
 		state.tick();
 		moveForState();
 	}
@@ -318,8 +321,12 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			return;
 		}
 		double dist = distanceTo(target);
-		if (dist <= KEEP_NEAR) keepMode = KeepMode.MELEE;
-		else if (dist > KEEP_FAR) keepMode = KeepMode.APPROACH;
+		if (dist <= KEEP_NEAR) {
+			// close range: land when the ground matches the player's level, else just descend
+			approachStep(target);
+			return;
+		}
+		if (dist > KEEP_FAR) keepMode = KeepMode.APPROACH;
 		else if (dist < 10) keepMode = KeepMode.RETREAT;
 		else if (keepMode == KeepMode.APPROACH && dist <= KEEP_APPROACH) keepMode = KeepMode.NONE;
 		else if (keepMode == KeepMode.RETREAT && dist >= KEEP_RETREAT) keepMode = KeepMode.NONE;
@@ -391,6 +398,53 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		setDeltaMovement(dx, dy, dz);
 	}
 
+	/** The ground under the bot has to match the player's level before a landing is committed. */
+	public boolean canLandAt(LivingEntity target) {
+		return Math.abs(groundBelow() - target.getY()) <= 2;
+	}
+
+	/** Approach the target: land when its ground level matches, otherwise only descend toward it. */
+	public void approachStep(@Nullable LivingEntity target) {
+		if (target == null) {
+			hoverStill();
+			return;
+		}
+		Vec3 diff = target.position().subtract(position());
+		double flat = Math.max(Math.hypot(diff.x, diff.z), 0.001);
+		double dx = diff.x / flat * HOVER_SPEED, dz = diff.z / flat * HOVER_SPEED;
+		if (canLandAt(target)) {
+			setNoGravity(false);
+			double dy = onGround() ? 0 : Math.min(getDeltaMovement().y, -0.25);
+			setDeltaMovement(dx, dy, dz);
+			setLoop(onGround() ? Loop.WALK : Loop.HOVER);
+		} else {
+			setNoGravity(true);
+			double dy = Mth.clamp((target.getY() + 1.5 - getY()) * 0.2, -0.25, 0.25);
+			setDeltaMovement(dx, dy, dz);
+			setLoop(Loop.HOVER);
+		}
+	}
+
+	/** True once the bot has come down far enough to swing at this target. */
+	public boolean meleeReady(LivingEntity target) {
+		return Math.abs(getY() - target.getY()) <= 2;
+	}
+
+	public void meleeStep(@Nullable LivingEntity target) {
+		if (state.stage() == Stage.ACT) {
+			if (isNoGravity()) setNoGravity(false);
+			setDeltaMovement(0, 0, 0);
+			return;
+		}
+		approachStep(target);
+	}
+
+	/** Flat distance at which the slam stops chasing and drops onto the target. */
+	public boolean slamDiveRange(LivingEntity target) {
+		Vec3 to = target.position().subtract(position());
+		return Math.hypot(to.x, to.z) <= 3;
+	}
+
 	public void slamStep(@Nullable LivingEntity target) {
 		if (!isNoGravity()) setNoGravity(true);
 		grantOverspeed(state.timer() + 2);
@@ -400,20 +454,20 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			return;
 		}
 		Vec3 aim = target.position().add(0, 4, 0).subtract(position());
-		double len = aim.length();
-		Vec3 v = len > 0.5 ? aim.scale(0.25 / len) : Vec3.ZERO;
-		if (state.timer() <= 6) v = new Vec3(v.x * 0.2, -0.5, v.z * 0.2);
+		double len = Math.max(aim.length(), 0.001);
+		Vec3 v = aim.scale(Math.min(2, len) / len);
+		if (slamDiveRange(target)) v = new Vec3(v.x * 0.25, -0.6, v.z * 0.25);
 		setDeltaMovement(v);
 	}
 
 	public void dashStep(@Nullable LivingEntity target) {
-		if (!isNoGravity()) setNoGravity(true);
 		grantOverspeed(state.timer() + 2);
 		if (state.stage() != Stage.ACT || target == null) {
-			hover(null, 0, 0.12);
+			approachStep(target);
 			return;
 		}
-		Vec3 aim = target.getEyePosition().subtract(position());
+		setNoGravity(false);
+		Vec3 aim = target.getEyePosition().subtract(getEyePosition());
 		double len = Math.max(aim.length(), 0.001);
 		setDeltaMovement(aim.scale(DASH_SPEED / len));
 	}
@@ -469,7 +523,8 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		if (target == null) return;
 		Vec3 dir = target.getEyePosition().subtract(getEyePosition()).normalize();
 		MechaLandmine mine = new MechaLandmine(level(), this);
-		mine.launch(this, getEyePosition(), dir, 0.5f, 2);
+		// a shallow arc from in front of the hull: a steep one trips the 32-block auto-blast at once
+		mine.launch(this, getEyePosition().add(dir.scale(1.5)), dir, 1.1f, 0.25f);
 		level().addFreshEntity(mine);
 		broadcastAnim(MechaBotAnim.LANDMINE);
 	}
@@ -477,6 +532,12 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private int countLandmines() {
 		return level().getEntities(EntityTypeTest.forClass(MechaLandmine.class),
 				getBoundingBox().inflate(64), e -> e.isOwnedBy(this)).size();
+	}
+
+	/** Slam is only a ground attack; an airborne player is left to the missiles. */
+	public boolean targetOnGround() {
+		LivingEntity target = getTarget();
+		return target != null && target.onGround();
 	}
 
 	public void swing() {
@@ -489,22 +550,28 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			Vec3 to = e.position().subtract(position());
 			if (to.length() > 4 || to.normalize().dot(look) < 0) continue;
 			e.hurt(damageSources().mobAttack(this), damage);
-			e.knockback(1, -look.x, -look.z);
+			e.knockback(2, -look.x, -look.z);
 			hitSet.add(e.getUUID());
 		}
 	}
 
 	public void slamImpact() {
+		if (!onGround()) return;
 		MechaExplosion.explode(level(), position(), this, 4, damageSources().mobAttack(this));
 	}
 
 	public void dashHit() {
 		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5f;
-		AABB box = getBoundingBox().inflate(1.5);
+		Vec3 eye = getEyePosition();
+		AABB box = getBoundingBox().inflate(3);
 		for (LivingEntity e : level().getEntities(EntityTypeTest.forClass(LivingEntity.class), box,
 				e -> e != this && e.isAlive() && !isAlliedTo(e))) {
+			Vec3 to = e.getEyePosition().subtract(eye);
+			if (to.length() > 3) continue;
 			if (!hitSet.add(e.getUUID())) continue;
 			e.hurt(damageSources().mobAttack(this), damage);
+			Vec3 push = new Vec3(-to.x, 0, -to.z).normalize();
+			e.knockback(2, push.x, push.z);
 		}
 	}
 
@@ -515,7 +582,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	}
 
 	/** Plays a held clip and releases it after its pose, so the loop can take its bones back. */
-	private void broadcastHeld(MechaBotAnim anim) {
+	public void broadcastHeld(MechaBotAnim anim) {
 		broadcastAnim(anim);
 		if (anim.heldTicks() > 0) holdUntil = level().getGameTime() + anim.heldTicks();
 	}

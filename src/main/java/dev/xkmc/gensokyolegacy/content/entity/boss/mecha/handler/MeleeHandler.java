@@ -5,6 +5,8 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity.Loop;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /** The knockback sweep: start, looped wind-up in phase 1, attack, then return to the idle pose. */
 public class MeleeHandler implements MechaMoveHandler {
@@ -40,8 +42,13 @@ public class MeleeHandler implements MechaMoveHandler {
 	}
 
 	@Override
+	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
+		bot.meleeStep(target);
+	}
+
+	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		int e = fsm.elapsed(), charge = fsm.charge(), hit = charge + fsm.act();
+		int e = fsm.elapsed(), charge = fsm.charge();
 		if (bot.phase() == 0 && e >= startTicks() && e < charge) {
 			bot.setLoop(Loop.KNOCKBACK_STARTING);
 		}
@@ -49,13 +56,13 @@ public class MeleeHandler implements MechaMoveHandler {
 			bot.setLoop(Loop.HOVER);
 			bot.broadcastAnim(MechaBotAnim.MELEE_ATTACK);
 		}
-		if (e >= hit) {
-			if (!fsm.fired()) {
+		// the swing waits for the bot to come down; a mid-air sweep would miss
+		if (e >= charge && !fsm.fired()) {
+			LivingEntity target = bot.getTarget();
+			if (target == null || bot.meleeReady(target)) {
 				fsm.setFired(true);
-				bot.swing();
-			}
-			if (fsm.burst() == 0) {
 				fsm.setBurst(1);
+				bot.swing();
 				bot.broadcastAnim(MechaBotAnim.MELEE_END);
 			}
 		}

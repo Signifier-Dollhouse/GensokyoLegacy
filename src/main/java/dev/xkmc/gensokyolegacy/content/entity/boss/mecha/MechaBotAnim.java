@@ -22,6 +22,7 @@ public enum MechaBotAnim {
 	MELEE_START("attack_knockback_start", false),
 	MELEE_ATTACK("attack_knockback", false),
 	MELEE_END("attack_knockback_end", false),
+	DASH_START("fly_start", true),
 	TAKEOFF("fly_start", true),
 	STUN_START("wrong_start", true),
 	STUN_END("wrong_end", true),

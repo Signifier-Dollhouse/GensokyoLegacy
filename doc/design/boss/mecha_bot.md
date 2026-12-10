@@ -117,30 +117,38 @@ While `IDLE` the boss keeps station rather than homing (hysteresis on the mode):
 | > 14 | approach until ≤ 11 | toward player | `fly_front` |
 | 10–14 | strafe like a skeleton | perpendicular, direction flips every 40–60 ticks | `fly_left` / `fly_right` |
 | 6–10 | retreat until ≥ 13 | away from player | `fly_back` |
-| ≤ 6 | melee approach | toward player; melee opens at 3 (hitbox reaches 4) | `fly_front` |
+| ≤ 6 | land and approach | toward player; lands if its ground matches the player's, else descends | `walk` / `fly_front` |
 
-Phase 3 on the ground uses `walk` for these modes instead of the flight loops.
+Close range overrides the hover band: `canLandAt` allows a landing only when the ground below is
+within 2 blocks of the player's feet; otherwise the boss merely descends toward the player's level.
+Melee and dash approach the same way during their charge, and the swing waits until the boss is low
+enough to connect. `fall_*` clips belong to SLAM; the dash tells with `fly_start`.
+
+Phase 3 on the ground uses `walk` for these modes instead of the flight loops. The boss has no look
+goal, so `aiStep` explicitly calls `lookAt(Anchor.EYES, target.getEyePosition())` each tick to face
+the current target; without it the rig keeps its default rotation.
 
 ## 6. Move state machine
 
 `MechaBotStateMachine` (`@SerialClass`, held by the entity as a `@SerialField final`), fields:
-`Move move`, `int timer`, `int cooldown`, `boolean fired`, `boolean pendingLandmine`, `int burst`.
+`Move move`, `int timer`, `int cooldown`, `boolean fired`, `boolean actEnded`,
+`boolean pendingLandmine`, `int burst`.
 Every missile form is its **own** move with its own count, fan, speed and animation. Each move has
-`CHARGE → ACT → RECOVER` stages encoded in `timer`. All three durations come from
-`MechaAnimTiming`, a hardcoded table mirroring the sheet's `animation_length` values (seconds →
-ticks, rounded up); a handler asks for the clips it actually plays. Phase differences come from the
-same clips: `attack_knockback_start` is the minimum charge and phase 1 adds one loop of
+`CHARGE → ACT → RECOVER` stages encoded in `timer`. Charge and recovery come from `MechaAnimTiming`,
+a hardcoded table mirroring the sheet's `animation_length` values (seconds → ticks, rounded up); a
+handler asks for the clips it actually plays. Phase differences come from the same clips:
+`attack_knockback_start` is the minimum charge and phase 1 adds one loop of
 `attack_knockback_starting`. Server-only, ticked from `aiStep`.
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by count/fan/speed/cloud/arm),
 `SustainHandler`, `LandmineHandler`, `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
-The handler supplies `charge/act/recover`, `onStart/onTick/onEnd` and `motion`, and controls the
-entity directly through public methods (`fireFan`, `swing`, `throwLandmine`, `slamStep`, ...). The FSM
-owns only the countdown, move selection and the per-entity flags (`fired`, `burst`) the handlers
-read through accessors — there is no per-move switch anywhere.
+The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
+the entity directly through public methods (`fireFan`, `swing`, `throwLandmine`, `slamStep`, ...).
+The FSM owns only the countdown, move selection and the per-entity flags (`fired`, `actEnded`,
+`burst`) the handlers read through accessors — there is no per-move switch anywhere.
 
-Durations in ticks, derived from the sheet's clip lengths (p2 uses the shorter start clip):
+Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the shorter start clip):
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
@@ -149,17 +157,26 @@ Durations in ticks, derived from the sheet's clip lengths (p2 uses the shorter s
 | MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
-| SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit **after** act |
-| SLAM | 23 / 8 | 15 | 16 | fly over target on `fly_front`, drop at act end, radius-4 area damage |
-| DASH | 8 | 15 | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
+| SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed |
+| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive, radius-4 blast on landing |
+| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
+SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
+the target, and `actTimeout` caps the chase at 40 ticks for both. Either way the FSM fires `onActEnd`
+and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
+when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
+each target once within 3 blocks in 3D and knocks it back at strength 2; the swing uses the same
+knockback.
+
 Selection when `IDLE` and cooldown expired: dist ≤ 3 ⇒ SWING (p1–2) else DASH (p3); dist ≤ 14 ⇒
-one of the phase's missile moves (occasionally DASH in p2–3); dist > 14 ⇒ SLAM. A missile move sets
+one of the phase's missile moves (occasionally DASH in p2–3); dist > 14 ⇒ SLAM only when the player
+is grounded, otherwise a missile. A missile move sets
 `pendingLandmine` (always in p2, 50% in p1); after it finishes, a LANDMINE move follows immediately
 if the cap allows. Base cooldown 60 ticks (40 in p2, 50 in p3), applied after recovery. Movement
 during a move lives on the entity (`hover`, `slamStep`, `dashStep`) and reads `state.move()` /
-`state.timer()`.
+`state.timer()`. DASH and SWING use `approachStep`, which suspends the hover band near the player so
+the charge and the sweep can connect instead of skimming overhead.
 
 Move → animation:
 
@@ -172,21 +189,132 @@ Move → animation:
 | SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
 | SLAM / DASH | flight loop `fly_front` — no dedicated attack clip | all / 2–3 |
 
+### 6.1 State machine per phase
+
+Rendered copies of the three diagrams below are committed next to this file as
+`mecha_bot_state_machine_phase_{1,2,3}.{svg,png}` (exported with Kroki from the Mermaid sources).
+
+`IDLE` is the only decision state; its distance-keeping modes are shown as sub-states. Every attack
+state runs `CHARGE → ACT → RECOVER` (SLAM/DASH's ACT ends on its own condition), then returns to `IDLE` and
+waits out the phase's cooldown (60 / 40 / 50 ticks). HP thresholds latch mid-move: the current move
+finishes, but the next selection uses the new phase's table. Stun interrupts any move immediately.
+
+**Phase 1** (HP 300–200, armor 20/12, cap 5, cooldown 60). No forcefield yet, and damage taken
+while stunned never charges the next stun:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> APPROACH: dist > 14, until <= 11
+    APPROACH --> IDLE: dist <= 11
+    IDLE --> RETREAT: 6 < dist < 10, until >= 13
+    RETREAT --> IDLE: dist >= 13
+    IDLE --> STRAFE: 10 <= dist <= 14
+    STRAFE --> IDLE: distance changed
+    IDLE --> CLOSE_IN: dist <= 6
+    CLOSE_IN --> IDLE: dist > 6
+    IDLE --> SWING: ready & dist <= 3
+    IDLE --> MISSILE_RIGHT: ready & 3 < dist <= 14 (coin)
+    IDLE --> MISSILE_LEFT: ready & 3 < dist <= 14 (coin)
+    IDLE --> SLAM: ready & dist > 14
+    MISSILE_RIGHT --> LANDMINE: cap ok & 50% chance
+    MISSILE_LEFT --> LANDMINE: cap ok & 50% chance
+    SWING --> IDLE: cooldown
+    MISSILE_RIGHT --> IDLE: no mine / cooldown
+    MISSILE_LEFT --> IDLE: no mine / cooldown
+    LANDMINE --> IDLE: cooldown
+    SLAM --> IDLE: cooldown
+    IDLE --> STUN: 100 raw explosion damage
+    SWING --> STUN: 100 raw explosion damage
+    MISSILE_RIGHT --> STUN: 100 raw explosion damage
+    SLAM --> STUN: 100 raw explosion damage
+    STUN --> IDLE: 100 ticks, armor halved meanwhile
+```
+
+**Phase 2** (HP 200–100, armor 16/8, cap 20, cooldown 40):
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> APPROACH: dist > 14, until <= 11
+    APPROACH --> IDLE: dist <= 11
+    IDLE --> RETREAT: 6 < dist < 10, until >= 13
+    RETREAT --> IDLE: dist >= 13
+    IDLE --> STRAFE: 10 <= dist <= 14
+    STRAFE --> IDLE: distance changed
+    IDLE --> CLOSE_IN: dist <= 6
+    CLOSE_IN --> IDLE: dist > 6
+    IDLE --> SWING: ready & dist <= 3
+    IDLE --> DASH: ready & 3 < dist <= 14 (25%)
+    IDLE --> MISSILE_ROCKET: ready & 3 < dist <= 14 (coin)
+    IDLE --> MISSILE_SUSTAIN: ready & 3 < dist <= 14 (coin)
+    IDLE --> SLAM: ready & dist > 14
+    MISSILE_ROCKET --> LANDMINE: always, if cap ok
+    MISSILE_SUSTAIN --> LANDMINE: always, if cap ok
+    SWING --> IDLE: cooldown
+    DASH --> IDLE: cooldown
+    MISSILE_ROCKET --> IDLE: cooldown
+    MISSILE_SUSTAIN --> IDLE: cooldown
+    LANDMINE --> IDLE: cooldown
+    SLAM --> IDLE: cooldown
+    IDLE --> STUN: 100 raw explosion damage
+    DASH --> IDLE: forcefield up — no stun charge
+    note right of STUN
+        Forcefield only during DASH: explosion
+        damage then never charges the stun.
+    end note
+```
+
+**Phase 3** (HP 100–0, no armor, permanent forcefield, no landmines, cooldown 50):
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> APPROACH: dist > 14, until <= 11
+    APPROACH --> IDLE: dist <= 11
+    IDLE --> RETREAT: 6 < dist < 10, until >= 13
+    RETREAT --> IDLE: dist >= 13
+    IDLE --> STRAFE: 10 <= dist <= 14
+    STRAFE --> IDLE: distance changed
+    IDLE --> CLOSE_IN: dist <= 6
+    CLOSE_IN --> IDLE: dist > 6
+    IDLE --> DASH: ready & dist <= 3
+    IDLE --> MISSILE_CHEST: ready & 3 < dist <= 14
+    IDLE --> DASH: ready & 3 < dist <= 14 (25%)
+    IDLE --> SLAM: ready & dist > 14
+    DASH --> IDLE: cooldown
+    MISSILE_CHEST --> IDLE: cooldown
+    SLAM --> IDLE: cooldown
+    note right of IDLE
+        No stun and no landmine. On the ground
+        these modes use walk; if the player is
+        higher, fly_start then the flight loops.
+    end note
+```
+
 ## 7. Projectiles
 
 **MechaMissile** (`ThrowableProjectile`, `ItemSupplier`, `IEntityWithComplexSpawn` not needed):
 spawned with owner, target UUID and speed; gentle homing toward the target for its lifetime, dies on
 block/entity impact. On hit: radius-2 explosion via `MechaExplosion`; in p3 also spawn an
-`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. Rendered by
-`ThrownItemRenderer` as a vanilla fire charge until a missile item exists.
+`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. A `hurt` override
+lets the missile be shot or swatted out of the air — any attack detonates it like an impact.
+Rendered by `ThrownItemRenderer` as a vanilla fire charge until a missile item exists.
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered as a kappa bento until a mine
-item exists; right-clicking a grounded mine gives one `MechaLandmineItem` (stacksTo(1)), and
-right-clicking that item throws a new mine. Armed after 20 ticks;
-contact with any living entity or any damage (arrows, explosions) ⇒ owner-less radius-3 explosion
-that hurts everyone including the boss. Auto-explode when farther than 32 blocks from the owner.
-The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID, arming
-and lifetime are saved to NBT.
+item exists; right-clicking a landed mine gives one `MechaLandmineItem` (stacksTo(1)), and
+right-clicking that item throws a new mine. Only an upward-facing block impact counts as landing,
+and a settled mine is still polled for walk-ins because it has no motion left for the hit callback.
+The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
+throw trips the 32-block auto-blast almost instantly. Armed after 20 ticks; an armed mine detonates
+on contact with any living entity or any damage (arrows, explosions) in an owner-less radius-3 blast
+that hurts everyone including the boss, but **allies (including the owner) can only trigger it after
+it has landed**; enemies can trigger it in flight. Auto-explode when farther than 32 blocks from the
+owner. The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID,
+arming, landed state and lifetime are saved to NBT.
 
 **MechaExplosion**: one helper around `ExplosionHandler.explode(new BaseExplosion(...))` with a
 `ModExplosionContext` that spares the owner and allied entities (copy of `ExplosiveHandler` in

@@ -9,6 +9,8 @@ import org.jetbrains.annotations.Nullable;
 /** Fly over the target on the flight loop, then drop for a radius-4 blast. */
 public class SlamHandler implements MechaMoveHandler {
 
+	private static final int TIMEOUT = 40;
+
 	@Override
 	public int charge(MechaBotEntity bot) {
 		int base = MechaAnimTiming.ticksOr("fly_start", 8);
@@ -16,8 +18,21 @@ public class SlamHandler implements MechaMoveHandler {
 	}
 
 	@Override
-	public int act() {
-		return Math.max(1, MechaAnimTiming.ticks("fly_front"));
+	public int actTimeout() {
+		return TIMEOUT;
+	}
+
+	@Override
+	public boolean actDone(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		if (fsm.elapsed() < fsm.charge()) return false;
+		LivingEntity target = bot.getTarget();
+		// the blast belongs to the landing, not to a mid-air pass over the player
+		return target == null || bot.onGround() && bot.slamDiveRange(target);
+	}
+
+	@Override
+	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		bot.slamImpact();
 	}
 
 	@Override
@@ -28,13 +43,6 @@ public class SlamHandler implements MechaMoveHandler {
 	@Override
 	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
 		bot.slamStep(target);
-	}
-
-	@Override
-	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.fired() || fsm.elapsed() < fsm.charge() + fsm.act()) return;
-		fsm.setFired(true);
-		bot.slamImpact();
 	}
 
 }
