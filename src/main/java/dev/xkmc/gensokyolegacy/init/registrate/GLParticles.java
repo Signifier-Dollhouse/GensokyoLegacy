@@ -6,6 +6,8 @@ import dev.xkmc.gensokyolegacy.content.particle.BakaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.BlackSmokeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.ButterflyTrailParticle;
 import dev.xkmc.gensokyolegacy.content.particle.FallingLeafParticle;
+import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionOptions;
+import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionParticle;
 import dev.xkmc.gensokyolegacy.content.particle.GapParticle;
 import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
 import dev.xkmc.gensokyolegacy.content.particle.KnifeParticle;
@@ -28,6 +30,10 @@ public class GLParticles {
 	public static final Val<StunParticleOptions.Type> STUN = GensokyoLegacy.REGISTRATE.particle("stun",
 			StunParticleOptions.Type::new,
 			() -> ParticleSupplier.spriteSet(() -> StunParticle.Provider::new));
+
+	public static final Val<FollowingExplosionOptions.Type> FOLLOWING_EXPLOSION =
+			GensokyoLegacy.REGISTRATE.particle("following_explosion", FollowingExplosionOptions.Type::new,
+					() -> ParticleSupplier.spriteSet(() -> FollowingExplosionParticle.Provider::new));
 
 	public static final Val<SimpleParticleType> BAKA = GensokyoLegacy.REGISTRATE.particle("baka",
 			() -> new SimpleParticleType(false),

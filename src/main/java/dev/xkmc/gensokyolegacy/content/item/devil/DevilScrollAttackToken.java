@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.item.devil;
 
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
+import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.util.MaceSmash;
 import dev.xkmc.l2core.capability.conditionals.ConditionalToken;
@@ -41,13 +42,20 @@ public class DevilScrollAttackToken extends ConditionalToken {
 	private final LinkedHashMap<UUID, Tracker> pending = new LinkedHashMap<>();
 
 	/**
-	 * Adds a target from the scroll's knockback code; a later hit on the same target replaces it.
+	 * Tracks the latest shove and plays its explosion once per target per tick.
 	 */
 	public static void track(Player player, LivingEntity target, Vec3 motion) {
-		if (motion.lengthSqr() < MIN_SPEED * MIN_SPEED) return;
-		L2LibReg.CONDITIONAL.type().getOrCreate(player)
-				.getOrCreateData(KEY, DevilScrollAttackToken::new)
-				.pending.put(target.getUUID(), Tracker.of(motion, player.level().getGameTime()));
+		if (!(player.level() instanceof ServerLevel level) || motion.lengthSqr() < MIN_SPEED * MIN_SPEED) return;
+		var token = L2LibReg.CONDITIONAL.type().getOrCreate(player)
+				.getOrCreateData(KEY, DevilScrollAttackToken::new);
+		long now = level.getGameTime();
+		UUID id = target.getUUID();
+		Tracker previous = token.pending.put(id, Tracker.of(motion, now));
+		if (previous == null) previous = token.trackers.get(id);
+		if (previous == null || previous.created != now) {
+			level.sendParticles(new FollowingExplosionOptions(target.getId()),
+					target.getX(), target.getY(0.5), target.getZ(), 1, 0, 0, 0, 0);
+		}
 	}
 
 	@Override

@@ -282,7 +282,9 @@ terrain reads as an impact.
 
 1. `setMotion` builds a `Tracker` from the motion it just wrote and puts it in the token's
    `pending` map, keyed by the target's UUID, whenever the target is not the player. A later hit on
-   the same target overwrites its entry.
+   the same target overwrites its entry. The first shove per target per tick starts a visual burst
+   with the explosive hexbrew's vanilla explosion sprites. Each frame anchors every surviving
+   sprite to the target's interpolated center, including the ones that outlive the emitter.
 2. `tick` merges `pending` into the live `trackers` map at the start of the tick. `track` can run
    from inside another token's tick (the dash knocks a target back from its own `tick`), so a new
    tracker waits in `pending` until the next tick instead of mutating the map `tick` walks.
