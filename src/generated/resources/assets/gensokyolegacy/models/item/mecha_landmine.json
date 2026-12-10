@@ -1,0 +1,11 @@
+{
+  "parent": "gensokyolegacy:block/mecha_landmine",
+  "overrides": [
+    {
+      "model": "gensokyolegacy:block/mecha_landmine_player",
+      "predicate": {
+        "minecraft:custom_model_data": 1.0
+      }
+    }
+  ]
+}
