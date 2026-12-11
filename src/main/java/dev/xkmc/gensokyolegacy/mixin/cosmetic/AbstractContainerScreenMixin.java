@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import dev.xkmc.gensokyolegacy.event.GLClientEventHandlers;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
 
-	@Inject(method = "renderSlotContents", at = @At("TAIL"))
+	@Inject(method = "renderSlotContents", at = @At("TAIL"), require = 0)
 	public void gensokyolegacy$renderSlotContent(GuiGraphics g, ItemStack stack, Slot slot, String count, CallbackInfo ci) {
 		GLClientEventHandlers.onSlotRender(g, stack, slot);
 	}

@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -23,7 +23,8 @@ public abstract class PlayerRendererMixin
 	}
 
 	@Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;"
-			+ "Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V", at = @At("HEAD"), cancellable = true)
+			+ "Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V", at = @At("HEAD"), cancellable = true,
+			require = 0)
 	private void gensokyolegacy$scrollDashLean(AbstractClientPlayer player, PoseStack poseStack, float ageInTicks,
 											  float bodyYaw, float partialTick, float scale, CallbackInfo ci) {
 		if (!DevilScrollDash.isDashing(player) || player.isAutoSpinAttack() || player.isSleeping()) return;

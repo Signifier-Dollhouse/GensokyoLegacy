@@ -1,6 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.cooldown;
 
-import dev.xkmc.gensokyolegacy.mixin.ItemCooldownsAccessor;
+import dev.xkmc.gensokyolegacy.mixin.accessors.ItemCooldownsAccessor;
 import net.minecraft.world.entity.player.Player;
 
 /**

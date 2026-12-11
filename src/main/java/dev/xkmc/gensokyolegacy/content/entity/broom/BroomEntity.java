@@ -2,7 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.broom;
 
 import dev.xkmc.fastprojectileapi.entity.SimplifiedEntity;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
-import dev.xkmc.gensokyolegacy.mixin.LivingEntityJumpingAccessor;
+import dev.xkmc.gensokyolegacy.mixin.accessors.LivingEntityJumpingAccessor;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;

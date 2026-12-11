@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.foundational;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 
-	@WrapOperation(method = "updatePlayerPose", at = @At(value = "INVOKE",
+	@WrapOperation(method = "updatePlayerPose", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/player/Player;isAutoSpinAttack()Z"))
 	private boolean gensokyolegacy$scrollDashPose(Player player, Operation<Boolean> original) {
 		return original.call(player) || DevilScrollDash.isDashing(player);

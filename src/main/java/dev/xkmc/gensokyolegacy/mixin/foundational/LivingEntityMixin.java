@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.foundational;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

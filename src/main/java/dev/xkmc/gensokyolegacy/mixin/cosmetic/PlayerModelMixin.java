@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,7 +19,7 @@ public abstract class PlayerModelMixin {
 	@Unique
 	private static final float HELD_ITEM_PITCH = -(float) (Math.PI / 10.0);
 
-	@WrapOperation(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",
+	@WrapOperation(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", require = 0,
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/HumanoidModel;"
 					+ "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V"))
 	private void gensokyolegacy$steadyDashLimbs(PlayerModel<?> model, LivingEntity entity,

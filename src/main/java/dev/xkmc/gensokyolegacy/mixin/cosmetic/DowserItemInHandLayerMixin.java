@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,14 +27,14 @@ public abstract class DowserItemInHandLayerMixin {
 		return main.is(GLItems.DOWSER.get()) && !Dowser.isHalf(main) && entity.getOffhandItem().isEmpty();
 	}
 
-	@WrapOperation(method = "render*", at = @At(value = "INVOKE",
+	@WrapOperation(method = "render*", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/LivingEntity;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack gensokyolegacy$dowserMainHand(LivingEntity entity, Operation<ItemStack> original) {
 		if (gensokyolegacy$isSplitDowser(entity)) return Dowser.ofHalf(DowserHalf.LEFT);
 		return original.call(entity);
 	}
 
-	@WrapOperation(method = "render*", at = @At(value = "INVOKE",
+	@WrapOperation(method = "render*", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/LivingEntity;getOffhandItem()Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack gensokyolegacy$dowserOffHand(LivingEntity entity, Operation<ItemStack> original) {
 		if (gensokyolegacy$isSplitDowser(entity)) return Dowser.ofHalf(DowserHalf.RIGHT);

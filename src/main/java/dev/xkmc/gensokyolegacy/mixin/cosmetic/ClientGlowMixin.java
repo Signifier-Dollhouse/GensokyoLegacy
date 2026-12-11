@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import dev.xkmc.gensokyolegacy.content.client.ClientGlowManager;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Entity.class)
 public abstract class ClientGlowMixin {
 
-	@Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true, require = 0)
 	private void gensokyolegacy$clientGlow(CallbackInfoReturnable<Boolean> cir) {
 		Entity self = (Entity) (Object) this;
 		if (self.level().isClientSide() && ClientGlowManager.shouldGlow(self)) {
@@ -22,7 +22,7 @@ public abstract class ClientGlowMixin {
 		}
 	}
 
-	@Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true, require = 0)
 	private void gensokyolegacy$clientGlowColor(CallbackInfoReturnable<Integer> cir) {
 		Entity self = (Entity) (Object) this;
 		if (!self.level().isClientSide()) return;

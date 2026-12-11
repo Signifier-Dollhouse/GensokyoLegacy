@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.misc;
 
 import dev.xkmc.gensokyolegacy.content.attachment.area.AreaEffectEntry;
 import dev.xkmc.gensokyolegacy.content.attachment.area.AreaEffectManager;

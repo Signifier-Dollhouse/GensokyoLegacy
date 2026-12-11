@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -42,19 +42,19 @@ public abstract class ItemInHandRendererMixin {
 		throw new AssertionError();
 	}
 
-	@WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE",
+	@WrapOperation(method = "renderArmWithItem", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z"))
 	private boolean gensokyolegacy$scrollDashHands(AbstractClientPlayer player, Operation<Boolean> original) {
 		return original.call(player) || DevilScrollDash.isDashing(player);
 	}
 
-	@WrapOperation(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+	@WrapOperation(method = "renderHandsWithItems", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/player/LocalPlayer;getAttackAnim(F)F"))
 	private float gensokyolegacy$steadyDashHands(LocalPlayer player, float partialTick, Operation<Float> original) {
 		return DevilScrollDash.isDashing(player) ? 0.0F : original.call(player, partialTick);
 	}
 
-	@WrapOperation(method = "renderItem", at = @At(value = "INVOKE",
+	@WrapOperation(method = "renderItem", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderStatic("
 					+ "Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;"
 					+ "Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;"
@@ -77,7 +77,7 @@ public abstract class ItemInHandRendererMixin {
 	 * Nazrin's Dowser in the main hand with an empty offhand draws as its two halves, one per hand.
 	 * Purely visual - no slot is touched. The half stacks are dowsers too, so they must not re-split.
 	 */
-	@Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void gensokyolegacy$dowserSplitHands(AbstractClientPlayer player, float partialTicks, float pitch,
 												 InteractionHand hand, float swingProgress, ItemStack stack,
 												 float equippedProgress, PoseStack poseStack,
@@ -97,7 +97,7 @@ public abstract class ItemInHandRendererMixin {
 	 * Drops the broom from the rider's hands: the one they sit on is drawn under them by
 	 * {@code BroomRenderer}, and the ride ends anyway if no hand keeps a broom ({@code BroomEntity.tick}).
 	 */
-	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void gensokyolegacy$hideRiddenBroom(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
 												boolean leftHand, PoseStack poseStack, MultiBufferSource buffer,
 												int combinedLight, CallbackInfo ci) {
@@ -112,7 +112,7 @@ public abstract class ItemInHandRendererMixin {
 	 *
 	 * @see "doc/design/item/minamitsu_anchor.md §3.3"
 	 */
-	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "renderItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void gensokyolegacy$hideThrownAnchor(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
 												 boolean leftHand, PoseStack poseStack, MultiBufferSource buffer,
 												 int combinedLight, CallbackInfo ci) {

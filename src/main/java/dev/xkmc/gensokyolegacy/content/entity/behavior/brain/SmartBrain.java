@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
-import dev.xkmc.gensokyolegacy.mixin.BrainAccessor;
+import dev.xkmc.gensokyolegacy.mixin.accessors.BrainAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;

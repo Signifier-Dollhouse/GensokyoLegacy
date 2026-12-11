@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.foundational;
 
 import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageRefactorEntity;
 import net.minecraft.world.entity.Entity;

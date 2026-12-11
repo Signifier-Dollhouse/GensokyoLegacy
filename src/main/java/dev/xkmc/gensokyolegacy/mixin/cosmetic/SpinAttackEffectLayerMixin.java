@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(SpinAttackEffectLayer.class)
 public abstract class SpinAttackEffectLayerMixin {
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE",
+	@WrapOperation(method = "render", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/LivingEntity;isAutoSpinAttack()Z"))
 	private boolean gensokyolegacy$scrollDashRings(LivingEntity entity, Operation<Boolean> original) {
 		return original.call(entity) || entity instanceof Player player && DevilScrollDash.isDashing(player);

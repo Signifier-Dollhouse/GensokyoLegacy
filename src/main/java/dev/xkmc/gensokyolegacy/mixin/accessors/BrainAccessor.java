@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.mixin;
+package dev.xkmc.gensokyolegacy.mixin.accessors;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.server.level.ServerLevel;
