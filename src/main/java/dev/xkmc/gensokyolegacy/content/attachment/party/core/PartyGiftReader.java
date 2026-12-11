@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -47,6 +48,20 @@ public class PartyGiftReader {
 			ans.put(id, of(table));
 		}
 		return ans;
+	}
+
+	/**
+	 * Appeal that opens her highest reward tier: the largest tier floor, which on an authored ladder
+	 * is the floor of its open-ended top rung. Zero when no tier can be read at all.
+	 */
+	public static int topGate(MinecraftServer server, EntityType<?> type) {
+		var lookup = server.reloadableRegistries().get().lookup(Registries.LOOT_TABLE).orElse(null);
+		if (lookup == null) return 0;
+		var table = lookup.get(PartyGift.keyOf(type)).or(() -> lookup.get(PartyGift.DEFAULT_TABLE))
+				.map(Holder::value).orElse(LootTable.EMPTY);
+		int gate = 0;
+		for (var tier : of(table)) gate = Math.max(gate, tier.min());
+		return gate;
 	}
 
 	/**

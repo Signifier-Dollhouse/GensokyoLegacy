@@ -208,9 +208,28 @@ public class GLModConfig {
 
 	}
 
+	public static class Client extends ConfigInit {
+
+		public final ModConfigSpec.BooleanValue specialGapRendering;
+
+		Client(Builder builder) {
+			markL2();
+			builder.push("gap", "Gap");
+			{
+				specialGapRendering = builder.text("Use the animated gap shader for portals and the gap dimension sky; " +
+						"off uses the vanilla end portal texture and end sky")
+						.define("specialGapRendering", true);
+			}
+			builder.pop();
+		}
+
+	}
+
 	public static final Common COMMON = GensokyoLegacy.REGISTRATE.registerUnsynced(Common::new);
 
 	public static final Server SERVER = GensokyoLegacy.REGISTRATE.registerSynced(Server::new);
+
+	public static final Client CLIENT = GensokyoLegacy.REGISTRATE.registerClient(Client::new);
 
 	/**
 	 * Registers any relevant listeners for config
