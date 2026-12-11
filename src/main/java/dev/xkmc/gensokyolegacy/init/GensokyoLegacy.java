@@ -76,7 +76,7 @@ public class GensokyoLegacy {
 	public static final String MODID = "gensokyolegacy";
 	public static final Reg REG = new Reg(MODID);
 	public static final L2Registrate REGISTRATE = new L2Registrate(MODID);
-	public static final PacketHandler HANDLER = GLPackets.create(7);
+        	public static final PacketHandler HANDLER = GLPackets.create(8);
 
 	public GensokyoLegacy() {
 

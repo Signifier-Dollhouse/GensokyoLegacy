@@ -39,6 +39,9 @@ public class GLSounds {
 	 */
 	public static final SimpleEntry<SoundEvent> DOLL_SLAP = reg("doll_slap");
 
+	public static final SimpleEntry<SoundEvent> DEVIL_SCROLL_PUNCH = reg("devil_scroll_punch");
+	public static final SimpleEntry<SoundEvent> DEVIL_SCROLL_SMASH = reg("devil_scroll_smash");
+
 	/**
 	 * The toy trumpet's note, a quarter second long: {@code ZunTrumpetItem} retriggers it while the player
 	 * holds the item, so the pitch can follow the look angle.

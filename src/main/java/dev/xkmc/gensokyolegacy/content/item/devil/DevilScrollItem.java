@@ -14,10 +14,13 @@ import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.data.rpg.ByakurenQDGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
+import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
+import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -122,6 +125,26 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 		super(properties.attributes(ATTRIBUTES).stacksTo(1), MAX_POWER);
 	}
 
+	@Override
+	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+		playHitFeedback(target, false);
+		return super.hurtEnemy(stack, target, attacker);
+	}
+
+	static void playHitFeedback(LivingEntity target, boolean dash) {
+		if (!(target.level() instanceof ServerLevel level)) return;
+		Vec3 center = target.getBoundingBox().getCenter();
+		level.sendParticles(GLParticles.DEVIL_SCROLL_PUNCH.get(), center.x, center.y, center.z, 1, 0, 0, 0, 0);
+		level.playSound(null, center.x, center.y, center.z,
+				GLSounds.DEVIL_SCROLL_PUNCH.get(), SoundSource.PLAYERS, 1, 1);
+		if (dash) {
+			level.sendParticles(GLParticles.DEVIL_SCROLL_SMASH.get(),
+					center.x, center.y + 0.45, center.z, 1, 0, 0, 0, 0);
+			level.playSound(null, center.x, center.y, center.z,
+					GLSounds.DEVIL_SCROLL_SMASH.get(), SoundSource.PLAYERS, 1, 1);
+		}
+	}
+
 	public static boolean isEnabled(ItemStack stack) {
 		return stack.has(GLItems.DEVILS_SCROLL_ENABLED.get());
 	}
@@ -222,7 +245,8 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 		if (level.isClientSide()) {
 			// the server bends the dash; this turns the camera so the player sees the same lock
 			DevilScrollAim.lockView(player, stack);
-			return InteractionResultHolder.sidedSuccess(stack, true);
+			DevilScrollDash.liftFromGround(player);
+			return InteractionResultHolder.consume(stack);
 		}
 		if (!(player instanceof ServerPlayer sp)) {
 			return InteractionResultHolder.fail(stack);
@@ -234,8 +258,7 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 		DevilScrollDash.start(sp, target);
 		refresh(stack);
 		sp.getCooldowns().addCooldown(this, DASH_COOLDOWN);
-		sp.swing(hand, true);
-		return InteractionResultHolder.sidedSuccess(stack, false);
+		return InteractionResultHolder.consume(stack);
 	}
 
 	@Override

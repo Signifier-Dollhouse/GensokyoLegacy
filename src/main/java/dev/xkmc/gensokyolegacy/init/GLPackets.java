@@ -17,6 +17,7 @@ import dev.xkmc.gensokyolegacy.content.entity.foundation.CombatToClient;
 import dev.xkmc.gensokyolegacy.content.item.common.network.GloveTargetPacket;
 import dev.xkmc.gensokyolegacy.content.item.common.network.SelectorSelectPacket;
 import dev.xkmc.gensokyolegacy.content.item.anchor.network.AnchorSwingPacket;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDashSync;
 import dev.xkmc.gensokyolegacy.content.item.glove.network.DollGloveSwingPacket;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.Hakkero;
 import dev.xkmc.gensokyolegacy.content.item.tool.CatBell;
@@ -105,6 +106,7 @@ public class GLPackets {
 				.toServer(GloveTargetPacket.class)
 				// the shared selector-wheel mode pick: one packet for every wheel-owning item
 				.toServer(SelectorSelectPacket.class)
+				.toClient(DevilScrollDashSync.class)
 				.build();
 	}
 

@@ -27,6 +27,9 @@
 		"GuiGraphicsMixin",
 		"ItemInHandRendererMixin",
 		"LocalPlayerMixin",
+		"PlayerModelMixin",
+		"PlayerRendererMixin",
+		"SpinAttackEffectLayerMixin",
 		"ClientGlowMixin"
 	],
 	"injectors": {
