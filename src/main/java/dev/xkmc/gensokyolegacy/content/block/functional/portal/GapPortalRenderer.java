@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -73,6 +74,8 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 			vc.addVertex(mat, 0.5f, 2, -0.01f).setColor(-1).setUv(1, 1).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
 			vc.addVertex(mat, 0.5f, 0, -0.01f).setColor(-1).setUv(1, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
 			vc.addVertex(mat, -0.5f, 0, -0.01f).setColor(-1).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
+		} else if (!GLModConfig.CLIENT.specialGapRendering.get()) {
+			renderEndPortal(pose, source, light, overlay);
 		} else {
 			// the closed back is the dark backdrop the shader glows over; both faces are emitted so the
 			// interior is visible from the front instead of showing the world through the opening
@@ -122,6 +125,33 @@ public class GapPortalRenderer implements BlockEntityRenderer<GapPortalBlockEnti
 			}
 		}
 		pose.popPose();
+	}
+
+	/**
+	 * The pre-shader portal: rim and dark back around the vanilla end-portal swirl.
+	 */
+	private static void renderEndPortal(PoseStack pose, MultiBufferSource source, int light, int overlay) {
+		var mat = pose.last().pose();
+		var normal = pose.last();
+		var vc = source.getBuffer(RenderType.entityCutout(FRAME));
+		vc.addVertex(mat, -0.5f, 0, 0.01f).setColor(-1).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+		vc.addVertex(mat, 0.5f, 0, 0.01f).setColor(-1).setUv(1, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+		vc.addVertex(mat, 0.5f, 2, 0.01f).setColor(-1).setUv(1, 1).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+		vc.addVertex(mat, -0.5f, 2, 0.01f).setColor(-1).setUv(0, 1).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, 1);
+		vc = source.getBuffer(RenderType.entityCutout(FRAME_BACK));
+		vc.addVertex(mat, -0.5f, 2, -0.01f).setColor(-1).setUv(0, 1).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
+		vc.addVertex(mat, 0.5f, 2, -0.01f).setColor(-1).setUv(1, 1).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
+		vc.addVertex(mat, 0.5f, 0, -0.01f).setColor(-1).setUv(1, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
+		vc.addVertex(mat, -0.5f, 0, -0.01f).setColor(-1).setUv(0, 0).setLight(light).setOverlay(overlay).setNormal(normal, 0, 0, -1);
+		vc = source.getBuffer(RenderType.endPortal());
+		vc.addVertex(mat, -6 / 16f, 9 / 16f, 0);
+		vc.addVertex(mat, 0, 0, 0);
+		vc.addVertex(mat, 0, 2, 0);
+		vc.addVertex(mat, -6 / 16f, 23 / 16f, 0);
+		vc.addVertex(mat, 6 / 16f, 23 / 16f, 0);
+		vc.addVertex(mat, 0, 2, 0);
+		vc.addVertex(mat, 0, 0, 0);
+		vc.addVertex(mat, 6 / 16f, 9 / 16f, 0);
 	}
 
 	/**

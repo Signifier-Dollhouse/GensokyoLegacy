@@ -284,6 +284,8 @@ public final class GLLang {
 		INFO_SERVED("Served %s of %s hunger", 2),
 		INFO_APPEAL("Appeal served: %s", 1),
 		INFO_GUESTS("Guests present: %s", 1),
+		BOSS_BAR_CHARACTER("%s: appeal %s / %s", 3),
+		BOSS_BAR_GENERIC("%s / %s satisfied, appeal %s / %s", 4),
 		LETTER_HINT("Right-click a table to send it out"),
 		AID_NO_GRILL("Mystia was hired, but three grills are not set out near this party"),
 		AID_DONE("Mystia has finished helping at the party");

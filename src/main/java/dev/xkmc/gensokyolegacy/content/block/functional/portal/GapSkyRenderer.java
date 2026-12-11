@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.compat.iris.IrisCompat;
 import dev.xkmc.gensokyolegacy.content.dimension.GLDimensionGen;
+import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.api.distmarker.Dist;
@@ -27,6 +28,8 @@ public class GapSkyRenderer {
 	public static void render(RenderLevelStageEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || !mc.level.dimension().location().equals(GLDimensionGen.GAP.location())) return;
+		// with the shader off, the dimension type's own end sky is the fallback
+		if (!GLModConfig.CLIENT.specialGapRendering.get()) return;
 		// the pack owns the sky stage and composites its own sky later, so a quad here would not sit
 		// behind the world the way it does without a pack
 		if (IrisCompat.isShaderPackActive()) return;
