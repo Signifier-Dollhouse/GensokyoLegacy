@@ -128,9 +128,9 @@ summonable, not an item, and not associated with any player.
   client resolves the synced leader UUID against the loaded strays, so a dead, unloaded or orphaned
   leader simply leaves the follower unlinked.
 - **Look alive** — `LookAtPlayerGoal(this, Player.class, 8.0F)` and `RandomLookAroundGoal(this)`.
-- **Equipment** — every spawn rolls once: 40% a `doll_lance` in the main hand, 40% a `mini_shield` in
-  the off hand, 20% empty-handed. The roll does not depend on biome or pack rank, so a leader carries
-  no better gear than its followers. Equipment drops on death like any other.
+- **Equipment** — every spawn rolls once: 10% a `zun_trumpet`, 40% a `doll_lance`, 50% a `mini_shield`,
+  all in the main hand. The roll does not depend on biome or pack rank, so a leader carries no better
+  gear than its followers. Equipment drops on death like any other.
 - **Spiritual reward** — a player kill credit receives `SpiritualEffect.addSpiritual(player, 100)`.
 - **Sound** — none (the dolls are silent); optional idle particles later.
 
@@ -166,7 +166,7 @@ Use its own `geo/stray_doll.geo.json`, `animations/stray_doll.animation.json` an
 `DStoy_wink` to give the hand locators their +90° item pose; a state controller plays
 `DStoy_idle`/`DStoy_fly`/`Dstoy_shield`, entering a stun through `Dstoy_wrong_start`, holding
 `Dstoy_wrong`, and leaving through `Dstoy_wrong_end`; a one-shot controller plays `Dstoy_attack`
-with a spear and `Dstoy_slapattack` empty-handed, triggered by the doll's entity events. The shield
+with a spear and `Dstoy_slapattack` without one, triggered by the doll's entity events. The shield
 stance holds while `isBlocking()` is true, so a shield-armed doll keeps it instead of idle or
 flight, and a stun or a broken guard falls back to the fit. A lance
 strike shares the plain doll's `DollOneShotController` and `SpearParticle` flash, so the shaft is
@@ -587,7 +587,7 @@ creative use now that the barrens spawn exists (§11).
   output.
 - `./gradlew compileJava`.
 - Manual checks: egg spawns both wild types and starts leaderless; the magical forest spawns packs of
-  three to five with one leader, and each member rolls a spear, a shield or an empty hand regardless
+  three to five with one leader, and each member rolls a trumpet, a spear or a shield regardless
   of rank; a strike blocked by a shield stuns the stray for five seconds, entering through
   `Dstoy_wrong_start`, looping `Dstoy_wrong`, and leaving through `Dstoy_wrong_end`; a shield-armed
   stray holds `Dstoy_shield` instead of idle or flight, and drops it during a stun or after an axe

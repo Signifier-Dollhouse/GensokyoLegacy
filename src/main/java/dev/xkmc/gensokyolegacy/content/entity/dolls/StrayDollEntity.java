@@ -42,7 +42,7 @@ import java.util.UUID;
 /**
  * The wild stray doll: a hostile mob that hunts players on sight. A natural spawn of at least three
  * becomes a pack: one member is crowned and the rest follow it within its leash. A lone doll searches
- * for a nearby leader instead. Each doll carries a spear, a shield, or nothing.
+ * for a nearby leader instead. Each doll carries a spear, a shield, or a toy trumpet.
  *
  * @see "doc/design/doll/stray.md"
  */
@@ -60,8 +60,8 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 	private static final int LEADER_SEARCH_RANGE = 8;
 	private static final double LEADER_SEARCH_RANGE_SQ = LEADER_SEARCH_RANGE * LEADER_SEARCH_RANGE;
 	private static final int LEADER_SEARCH_COOLDOWN = 100;
+	private static final float TRUMPET_CHANCE = 0.1F;
 	private static final float SPEAR_CHANCE = 0.4F;
-	private static final float SHIELD_CHANCE = 0.4F;
 	/**
 	 * A strike blocked by a shield leaves the doll convulsing for five seconds.
 	 */
@@ -149,9 +149,10 @@ public class StrayDollEntity extends StrayFlyingMob implements GeoEntity {
 
 	private void rollEquipment() {
 		float roll = getRandom().nextFloat();
-		if (roll < SPEAR_CHANCE) setItemSlot(EquipmentSlot.MAINHAND, GLItems.DOLL_LANCE.asStack());
-		else if (roll < SPEAR_CHANCE + SHIELD_CHANCE)
-			setItemSlot(EquipmentSlot.MAINHAND, GLItems.MINI_SHIELD.asStack());
+		if (roll < TRUMPET_CHANCE) setItemSlot(EquipmentSlot.MAINHAND, GLItems.ZUN_TRUMPET.asStack());
+		else if (roll < TRUMPET_CHANCE + SPEAR_CHANCE)
+			setItemSlot(EquipmentSlot.MAINHAND, GLItems.DOLL_LANCE.asStack());
+		else setItemSlot(EquipmentSlot.MAINHAND, GLItems.MINI_SHIELD.asStack());
 	}
 
 	/**
