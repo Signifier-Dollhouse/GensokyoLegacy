@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_stick": {
+    "has_paper_lantern": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:stick"
+            "items": "gensokyolegacy:paper_lantern"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "gensokyolegacy:crate"
+        "recipe": "gensokyolegacy:white_lantern_bulk"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_stick"
+      "has_paper_lantern"
     ]
   ],
   "rewards": {
     "recipes": [
-      "gensokyolegacy:crate"
+      "gensokyolegacy:white_lantern_bulk"
     ]
   }
 }
