@@ -1,4 +1,5 @@
 1.0.9.1
+- fix crash casued by umbrella holding pose
 - bonemeal in biome would spawn corresponding foliage, making vegetation renewable
 - add config to disable gap portal / dimension effects
 - add boas bar for large party and yuyuko
