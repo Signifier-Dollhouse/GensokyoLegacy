@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "item": "gensokyolegacy:scroll_pile"
+    },
+    {
+      "tag": "c:dyes/green"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "gensokyolegacy:green_scroll_pile"
+  }
+}

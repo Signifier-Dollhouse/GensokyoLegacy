@@ -2,20 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "tag": "minecraft:planks"
+    "G": {
+      "item": "minecraft:gray_dye"
     },
     "S": {
-      "item": "minecraft:stick"
+      "item": "gensokyolegacy:scroll_empty"
     }
   },
   "pattern": [
-    "PSP",
-    "S S",
-    "PSP"
+    "G",
+    "S"
   ],
   "result": {
     "count": 1,
-    "id": "gensokyolegacy:crate"
+    "id": "gensokyolegacy:scroll_cloud"
   }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "gensokyolegacy:stripped_locust_wood"
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:locust_plaque"
+  }
+}
