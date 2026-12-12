@@ -15,4 +15,8 @@ public final class GLArmPoses {
 	private GLArmPoses() {
 	}
 
+	public static void register(){
+
+	}
+
 }
