@@ -20,6 +20,8 @@
 		"info_served": "已上菜 %s／%s 饱食量",
 		"info_appeal": "已上菜吸引力：%s",
 		"info_guests": "在场客人：%s",
+		"boss_bar_character": "%s：吸引力 %s／%s",
+		"boss_bar_generic": "%s／%s 位已满足，吸引力 %s／%s",
 		"letter_hint": "右键餐桌，将邀请函送出",
 		"aid_no_grill": "已雇佣米斯蒂娅，但宴会附近没有摆出三块烤架",
 		"aid_done": "米斯蒂娅已结束在宴会上的帮忙"

@@ -396,7 +396,7 @@ public class PartyModule extends AbstractYoukaiModule {
 	public void eat(int hunger, int appeal, PartyAttachment party) {
 		eaten += hunger;
 		appealEaten += appeal;
-		party.serve(hunger, appeal);
+		party.serve(hunger, appeal, self.getType());
 	}
 
 	public boolean satisfied() {
