@@ -47,4 +47,8 @@ public class GLRegistrate extends L2Registrate {
 		return ConfigInit.register(this, ModConfig.Type.SERVER, factory);
 	}
 
+	public <T extends ConfigInit> T registerClient(Function<ConfigInit.Builder, T> factory) {
+		return ConfigInit.register(this, ModConfig.Type.CLIENT, factory);
+	}
+
 }

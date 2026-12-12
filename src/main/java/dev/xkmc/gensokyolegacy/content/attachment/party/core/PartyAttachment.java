@@ -7,6 +7,8 @@ import dev.xkmc.l2library.capability.entity.GeneralCapabilityTemplate;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
@@ -78,6 +80,12 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 */
 	@SerialField
 	private int appealServed;
+
+	/**
+	 * The same appeal split by guest type, so the bar can cap each character at her own top tier.
+	 */
+	@SerialField
+	private final HashMap<ResourceLocation, Integer> appealByType = new HashMap<>();
 
 	/**
 	 * Fast: a second course should be noticed while the table is still full of people, and the
@@ -223,6 +231,14 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	 */
 	public int appealServed() {
 		return appealServed;
+	}
+
+	/**
+	 * Appeal this character's guests have consumed, before any tier cap.
+	 */
+	public int appealOf(EntityType<?> type) {
+		var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		return id == null ? 0 : appealByType.getOrDefault(id, 0);
 	}
 
 	public int seatsUsed() {
@@ -509,6 +525,7 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		this.hungerBudget = hunger;
 		this.hungerServed = 0;
 		this.appealServed = 0;
+		this.appealByType.clear();
 		this.claims.clear();
 		this.startedAt = gameTime;
 		this.phase = Phase.GATHERING;
@@ -583,6 +600,20 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 	}
 
 	/**
+	 * One guest's serve, credited to the party total and to her own character's tally.
+	 */
+	public void serve(int hunger, int appeal, EntityType<?> type) {
+		serve(hunger, appeal);
+		if (appeal > 0) {
+			var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+			if (id != null) {
+				appealByType.merge(id, appeal, Integer::sum);
+				dirty();
+			}
+		}
+	}
+
+	/**
 	 * Back to idle. The roster is kept so a command can still report on it.
 	 */
 	public void reset() {
@@ -590,6 +621,7 @@ public class PartyAttachment extends GeneralCapabilityTemplate<LevelChunk, Party
 		anchor = null;
 		phase = Phase.IDLE;
 		guests.clear();
+		appealByType.clear();
 		food.clear();
 		seats.clear();
 		aidHunger = 0;

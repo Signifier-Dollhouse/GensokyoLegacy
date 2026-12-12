@@ -212,3 +212,11 @@ reads that matrix for `ModelViewMat`.
   composes the portal over the back and rim art at several distances and the sky at several camera
   angles. Programs are built from `core/*.json`, so every uniform default (`GapLayers`,
   `GapDensity`, `SkyPass`) is applied as the game would apply it.
+
+## 6. Client option
+
+`GLModConfig.CLIENT.specialGapRendering` (on by default) gates the whole shader path. Off,
+`GapPortalRenderer` draws the pre-shader portal: the rim and dark back around `RenderType.endPortal()`'s
+swirl, so the opening is the vanilla end-portal texture again. `GapSkyRenderer` stands down and the
+dimension type's `END_EFFECTS` sky shows through. No portal marks the field as seen, so the bake and
+Iris hooks stay dormant; the shaders still register, so toggling the option needs no resource reload.

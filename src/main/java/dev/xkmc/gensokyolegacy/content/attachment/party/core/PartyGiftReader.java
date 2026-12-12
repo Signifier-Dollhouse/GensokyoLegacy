@@ -1,10 +1,10 @@
 package dev.xkmc.gensokyolegacy.content.attachment.party.core;
 
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -44,6 +44,19 @@ public class PartyGiftReader {
 			ans.put(id, of(table == LootTable.EMPTY ? data.getLootTable(PartyGift.DEFAULT_TABLE) : table));
 		}
 		return ans;
+	}
+
+	/**
+	 * Appeal that opens her highest reward tier: the largest tier floor, which on an authored ladder
+	 * is the floor of its open-ended top rung. Zero when no tier can be read at all.
+	 */
+	public static int topGate(MinecraftServer server, EntityType<?> type) {
+		var data = server.getLootData();
+		var table = data.getLootTable(PartyGift.keyOf(type));
+		if (table == LootTable.EMPTY) table = data.getLootTable(PartyGift.DEFAULT_TABLE);
+		int gate = 0;
+		for (var tier : of(table)) gate = Math.max(gate, tier.min());
+		return gate;
 	}
 
 	/**
