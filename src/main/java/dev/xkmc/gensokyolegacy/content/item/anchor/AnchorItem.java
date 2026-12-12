@@ -279,7 +279,7 @@ public class AnchorItem extends SpiritualDanmakuItem {
 		AnchorBulletEntity proj = new AnchorBulletEntity(GLEntities.ANCHOR_BULLET.get(), sp, level);
 		proj.setItem(new ItemStack(GLItems.MINAMITSU_ANCHOR.get()));
 		proj.configure(from);
-		proj.setup(0, LIFE, false, false, look.scale(FLY_SPEED));
+		proj.setup((float) sp.getAttributeValue(Attributes.ATTACK_DAMAGE), LIFE, false, false, look.scale(FLY_SPEED));
 		proj.moveTo(from);
 		level.addFreshEntity(proj);
 		SpellContainer.track(sp, proj);

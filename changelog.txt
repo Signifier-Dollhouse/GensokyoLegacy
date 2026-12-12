@@ -1,3 +1,6 @@
+1.0.9.2
+- Fix anchor storm mode having no damage
+
 1.0.9.1
 - bonemeal in biome would spawn corresponding foliage, making vegetation renewable
 - add config to disable gap portal / dimension effects

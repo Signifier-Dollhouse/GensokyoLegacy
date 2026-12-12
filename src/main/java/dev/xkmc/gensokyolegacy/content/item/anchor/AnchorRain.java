@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -140,7 +141,7 @@ public final class AnchorRain {
 		AnchorBulletEntity proj = new AnchorBulletEntity(GLEntities.ANCHOR_BULLET.get(), sp, level);
 		proj.setItem(new ItemStack(GLItems.MINAMITSU_ANCHOR.get()));
 		proj.configure(at);
-		proj.setup(0, LIFE, false, false, new Vec3(0, -FALL_SPEED, 0));
+		proj.setup((float) sp.getAttributeValue(Attributes.ATTACK_DAMAGE), LIFE, false, false, new Vec3(0, -FALL_SPEED, 0));
 		proj.moveTo(at);
 		level.addFreshEntity(proj);
 		SpellContainer.track(sp, proj);
