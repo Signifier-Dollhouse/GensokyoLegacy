@@ -23,7 +23,7 @@
 	],
 	"client": [
 		"AbstractContainerScreenMixin",
-		"DowserItemInHandLayerMixin",
+		"SplitHandsItemInHandLayerMixin",
 		"GuiGraphicsMixin",
 		"ItemInHandRendererMixin",
 		"LocalPlayerMixin",

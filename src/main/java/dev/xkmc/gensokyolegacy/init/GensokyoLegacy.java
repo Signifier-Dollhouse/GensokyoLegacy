@@ -131,7 +131,7 @@ public class GensokyoLegacy {
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new HexBrewWrapper(stack),
 				hexBottles);
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new WaterPistolFluidHandler(stack),
-				GLItems.WATER_PISTOL.get());
+				GLItems.WATER_PISTOL.get(), GLItems.NITORI_WATER_PISTOL.get());
 	}
 
 	@SubscribeEvent

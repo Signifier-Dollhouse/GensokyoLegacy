@@ -186,6 +186,7 @@ public class GLItems {
 	public static final ItemEntry<ButterflyDanmakuItem> PINK_BUTTERFLY, BLUE_BUTTERFLY;
 	public static final ItemEntry<StarWandItem> STAR_WAND;
 	public static final ItemEntry<WaterPistolItem> WATER_PISTOL;
+	public static final ItemEntry<NitoriWaterPistolItem> NITORI_WATER_PISTOL;
 	public static final ItemEntry<StrangeGlassesItem> STRANGE_GLASSES;
 	public static final ItemEntry<IceWingsItem> ICE_WINGS;
 	public static final ItemEntry<FairyWingsItem> FAIRY_WINGS;
@@ -828,6 +829,41 @@ public class GLItems {
 			WATER_PISTOL = reg.item("water_pistol", p -> new WaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
 					.lang("Water Pistol").tab(TAB.key())
+					.register();
+
+			// Nitori's pair: one flat icon for the gui and a pistol per hand, so the texture follows the arm
+			// the renderer draws it in. separate_transforms picks a model by display context, which is the only
+			// hook vanilla gives for a per-hand texture; the hand renderers only decide which arm is which.
+			NITORI_WATER_PISTOL = reg.item("nitori_water_pistol", p -> new NitoriWaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
+					.model((ctx, pvd) -> {
+						var icon = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName()));
+						var right = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_right"));
+						// The off hand holds the pair mirrored: a half turn about the vertical axis, in the two
+						// left-hand contexts only, so the pair reads as one gun per hand rather than two right ones.
+						var left = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_left"))
+								.transforms()
+								.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+								.rotation(0, 180, 0).end()
+								.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+								.rotation(0, 180, 0).end()
+								.end();
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(right)
+								.perspective(ItemDisplayContext.GUI, icon)
+								.perspective(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, right)
+								.perspective(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, left)
+								.perspective(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, right)
+								.perspective(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, left)
+								.end();
+					})
+					.lang("Nitori's Dual Water Pistols").tab(TAB.key())
 					.register();
 
 			// 3D model hand-written in models/custom, so only wire up the parent here. SeparateTransformsModelBuilder

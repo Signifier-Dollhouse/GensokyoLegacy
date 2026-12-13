@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Third-person counterpart of {@link ItemInHandRendererMixin}: with the dowser in the main hand and an empty
@@ -19,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * halves land in the correct hands, respecting the entity's handedness.
  */
 @Mixin(ItemInHandLayer.class)
-public abstract class DowserItemInHandLayerMixin {
+public abstract class SplitHandsItemInHandLayerMixin {
 
 	@Unique
 	private static boolean gensokyolegacy$isSplitDowser(LivingEntity entity) {

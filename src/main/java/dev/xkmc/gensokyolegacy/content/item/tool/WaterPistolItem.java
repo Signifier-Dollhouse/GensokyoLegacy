@@ -64,9 +64,12 @@ public class WaterPistolItem extends DanmakuItem {
 		else setFluid(stack, new FluidStack(Fluids.WATER, amount));
 	}
 
-	private static void consumeShot(ItemStack stack) {
+	/**
+	 * Spends water for one trigger.
+	 */
+	protected static void consumeShot(ItemStack stack, int cost) {
 		FluidStack fluid = getFluid(stack);
-		int amount = fluid.getAmount() - SHOT_COST;
+		int amount = fluid.getAmount() - cost;
 		setFluid(stack, amount <= 0 ? FluidStack.EMPTY : fluid.copyWithAmount(amount));
 	}
 
@@ -96,12 +99,29 @@ public class WaterPistolItem extends DanmakuItem {
 			}
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 		}
+		int cost = shotCost(player, hand, stack);
 		FluidStack fluid = getFluid(stack);
-		if (!fluid.is(FluidTags.WATER) || fluid.getAmount() < SHOT_COST) {
+		if (!fluid.is(FluidTags.WATER) || fluid.getAmount() < cost) {
 			return InteractionResultHolder.fail(stack);
 		}
+		return shoot(level, player, hand, cost);
+	}
+
+	/**
+	 * Water one trigger costs, in mB. A pistol that fires a fan overrides it; the plain one always spends
+	 * one droplet's worth.
+	 */
+	protected int shotCost(Player player, InteractionHand hand, ItemStack stack) {
+		return SHOT_COST;
+	}
+
+	/**
+	 * Posts the throw event, throws, and pays the water. Split out so a subclass changes the cost, the
+	 * droplet count and the cooldown without restating the refill and the water check.
+	 */
+	protected InteractionResultHolder<ItemStack> shoot(Level level, Player player, InteractionHand hand, int cost) {
 		InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
-		if (result.getResult().consumesAction()) consumeShot(stack);
+		if (result.getResult().consumesAction()) consumeShot(player.getItemInHand(hand), cost);
 		return result;
 	}
 

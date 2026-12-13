@@ -1,0 +1,73 @@
+{
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
+    }
+  },
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "firstperson_lefthand": {
+      "display": {
+        "firstperson_lefthand": {
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        },
+        "thirdperson_lefthand": {
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        }
+      },
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_left"
+      }
+    },
+    "firstperson_righthand": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
+      }
+    },
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol"
+      }
+    },
+    "thirdperson_lefthand": {
+      "display": {
+        "firstperson_lefthand": {
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        },
+        "thirdperson_lefthand": {
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        }
+      },
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_left"
+      }
+    },
+    "thirdperson_righthand": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
+      }
+    }
+  }
+}
