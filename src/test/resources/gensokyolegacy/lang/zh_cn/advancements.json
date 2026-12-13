@@ -54,6 +54,10 @@
 					"title": "喂妖精",
 					"description": "喂一只妖精"
 				},
+				"obtain_garland": {
+					"title": "妖精花环",
+					"description": "收到妖精送来的花环"
+				},
 				"obtain_sealing_pot": {
 					"title": "封印壶",
 					"description": "获得封印壶"
@@ -169,6 +173,10 @@
 				"obtain_nue_trident": {
 					"title": "鵺的三叉戟",
 					"description": "获得鵺的三叉戟"
+				},
+				"obtain_devils_scroll": {
+					"title": "魔神卷轴",
+					"description": "获得魔神卷轴"
 				},
 				"gravestone_summon": {
 					"title": "墓碑供奉",

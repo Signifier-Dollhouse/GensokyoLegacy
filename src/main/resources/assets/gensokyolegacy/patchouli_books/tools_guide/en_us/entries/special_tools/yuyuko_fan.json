@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:yuyuko_fan",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_yuyuko_fan",
-  "sortnum": 11,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:spotlight",
