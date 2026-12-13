@@ -842,17 +842,11 @@ public class GLItems {
 						var right = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
 								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_right"));
-						// The off hand holds the pair mirrored: a half turn about the vertical axis, in the two
-						// left-hand contexts only, so the pair reads as one gun per hand rather than two right ones.
+						// The pair splits its sheet per hand: `_left` is the mirrored copy of `_right`, baked into
+						// the texture, so the model needs no transform of its own.
 						var left = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_left"))
-								.transforms()
-								.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-								.rotation(0, 180, 0).end()
-								.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-								.rotation(0, 180, 0).end()
-								.end();
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_left"));
 						pvd.getBuilder(ctx.getName())
 								.customLoader(SeparateTransformsModelBuilder::begin)
 								.base(right)

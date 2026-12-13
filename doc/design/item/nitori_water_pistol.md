@@ -35,7 +35,7 @@ Both hand layers already pass the arm's context, so a real second stack takes th
 
 The base model is the right-hand one; ground, fixed and the other non-hand contexts fall back to it, so a dropped pistol is drawn once, as a right hand would hold it.
 
-The off-hand model carries one extra thing: a `display` block with a half turn about Y for the two left-hand contexts, so the left pistol is the mirror of the right rather than a second right-handed gun. Vanilla mirrors a left-hand transform by negating its Y and Z rotations, and 180° is its own negation, so the sign costs nothing — the **axis** is the knob. `(0, 180, 0)` mirrors left to right, `(0, 0, 180)` would spin the sprite in its own plane instead, and `(180, 0, 0)` would tip it over vertically. Only the two left-hand contexts are rotated: the right hand and the gui keep the plain model.
+The off-hand sheet is a **horizontal mirror of the right one, baked into the texture** rather than done by a model transform. Both hands draw the same `item/generated` model and the left-hand contexts simply pick the mirrored sheet, so the model carries no `display` block and the pair is exact at any resolution. A model-level half turn was tried first and removed: it flips the sprite through its back face, which mirrors it but also leaves an extra transform to reason about, where a flipped PNG costs nothing at runtime and keeps both hands identical.
 
 ## 3. The volley
 
