@@ -2,6 +2,7 @@
 - Fix anchor storm mode having no damage
 - buff devil's scroll
 - fix centipick on morichika's shelf not having default enchant
+- fix koishi effect removal
 - add recipes for decorative blocks
 - patchouli for garland and devil's scroll, update strange glasses patchouli
 
