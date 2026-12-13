@@ -183,6 +183,14 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 	}
 
 	/**
+	 * The enabled package, in either hand: the damage rules do not depend on the hand.
+	 */
+	public static boolean isActive(Player player) {
+		return activeIn(player, InteractionHand.MAIN_HAND) != null
+				|| activeIn(player, InteractionHand.OFF_HAND) != null;
+	}
+
+	/**
 	 * The superhuman package needs the scroll in the main hand, not merely somewhere in the inventory.
 	 */
 	public static boolean isSuperHuman(Player player) {

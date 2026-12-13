@@ -23,6 +23,7 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
+import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
@@ -587,7 +588,7 @@ public class GLItems {
 
 			CENTIPICKAXE = reg.item("centipickaxe", CentiPickaxe::new)
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
-					.tab(TAB.key(), (a, b) -> b.accept(a.get().getDefaultInstance(b.getParameters().holders())))
+					.tab(TAB.key(), (a, b) -> b.accept(DefaultedItem.of(a.get(), b.getParameters().holders())))
 					.tag(GLTagGen.MORICHIKA_OFFERS)
 					.dataMap(GLMeta.MORICHIKA_OFFER.reg(), new MorichikaOfferData(4, 6, 1, 1))
 					.lang("Centipeck").register();

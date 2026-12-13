@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.tool;
 
+import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -15,12 +16,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class CentiPickaxe extends PickaxeItem {
+public class CentiPickaxe extends PickaxeItem implements DefaultedItem {
 
 	public CentiPickaxe(Properties p) {
 		super(Tiers.GOLD, p);
 	}
 
+	@Override
 	public ItemStack getDefaultInstance(HolderLookup.Provider access) {
 		ItemStack ans = super.getDefaultInstance();
 		ans.enchant(access.holderOrThrow(Enchantments.EFFICIENCY), 5);

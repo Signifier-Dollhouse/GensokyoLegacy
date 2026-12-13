@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:centipickaxe",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_centipickaxe",
-  "sortnum": 14,
+  "sortnum": 15,
   "pages": [
     {
       "type": "patchouli:spotlight",

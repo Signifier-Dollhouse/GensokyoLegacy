@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.index.BedRefData;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.MorichikaOfferData;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfBlockEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
+import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.util.BrainUtils;
@@ -111,7 +112,7 @@ public class YoukaiRestockShelfTask<E extends SmartYoukaiEntity> extends Abstrac
 		if (holders.isEmpty()) return false;
 		var rand = level.getRandom();
 		var holder = holders.get(rand.nextInt(holders.size()));
-		offer = new ItemStack(holder.value());
+		offer = DefaultedItem.of(holder.value(), level.registryAccess());
 		var data = GLMeta.MORICHIKA_OFFER.get(level.registryAccess(), holder);
 		if (data == null) data = MorichikaOfferData.DEFAULT;
 		stock = data.rollStock(rand);

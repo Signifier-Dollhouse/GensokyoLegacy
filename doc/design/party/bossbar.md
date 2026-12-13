@@ -31,3 +31,11 @@ The title carries the exact figures without needing to measure the bar. Yuyuko's
 The audience is the host wherever she is, plus everybody standing within `partyScanDistance` of the anchor. It is reconciled on the ticker's 1 Hz phase pass, which is already the clock for the appeal advancement trigger; `addPlayer` and `removePlayer` are idempotent, so no separate membership state is needed.
 
 The bar is created on the first tick of an active party and removed when the party resets, when its chunk goes away, or when its level unloads. A party below the threshold still owns a bar object, but it is hidden and holds no players. Removing it sends the vanilla remove packet to everybody still watching it. The runtime registry is keyed by level and party chunk (`PartyBossBar.BARS`) — the same key as `PartyTicker.ACTIVE` — and is never serialized, because a restored party simply creates a fresh bar on its first tick.
+
+## 3. The skin
+
+Vanilla sends only the bar's name, progress, colour and overlay, so the client has no room for a
+style id. `PartyBossBarRenderer` recognises the two `GLLang.Party` title keys instead and cancels
+`CustomizeGuiOverlayEvent.BossEventProgress` for those bars only, drawing `party_bar.png` and
+`party_overlay.png` from `textures/gui/sprites/boss_bar/` in vanilla's place. The name is drawn by
+the same renderer, at the same height, so a party bar keeps vanilla's spacing among other bars.

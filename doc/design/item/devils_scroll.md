@@ -34,6 +34,7 @@ The attributes apply in both states. Being enabled gates the rest:
 | damage immunity during the dash | main hand + enabled |
 | dash aim assist + target glow (crosshair cache) | main hand + enabled |
 | four orange lasers on damaging a victim more than 6 blocks away | either hand + enabled |
+| damage dealt doubled (never to the holder), damage taken halved (unless it bypasses invulnerability) | either hand + enabled |
 
 So a scroll in the off hand is only a stat stick and, once enabled, a laser stick; the superhuman
 package stays in the main hand. **Passive** is the plain item: attributes only, no active ability at
@@ -56,7 +57,7 @@ power and falls back to passive after five seconds without an effect or when the
 | `MaceSmash` | `util/MaceSmash.java` | shared mace-smash dust burst |
 | `DevilScrollAim` | `content/item/devil/client/DevilScrollAim.java` | client camera lock onto the cached target (§5.5) |
 | `DevilScrollEventHandlers` | `event/DevilScrollEventHandlers.java` | lasers on a distant hit, fall immunity, knockback rules, dash immunity |
-| `GLAttackListener` | `event/GLAttackListener.java` | adds the `BYPASS_COOLDOWN` state on `player_attack` |
+| `GLAttackListener` | `event/GLAttackListener.java` | adds the `BYPASS_COOLDOWN` state on `player_attack`, and the doubled/halved damage modifiers (§5.7) |
 | `GLItems` | `init/registrate/GLItems.java` | item entry, `DEVILS_SCROLL_ENABLED` and `DEVILS_SCROLL_IDLE` components |
 | `GLClient` | `init/GLClient.java` | registers the `devils_scroll_enabled` item predicate and the aim lock |
 
@@ -303,6 +304,21 @@ particles at the first non-air block below the point, searching down up to 4 blo
 nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately. The
 scroll's punch and smash sounds are played on the hit itself (§5.3).
 
+### 5.7 Damage doubled and halved
+
+While the scroll is active in **either** hand, every damage event the holder causes deals double,
+and every damage event the holder takes is halved. Both are `multTotal` modifiers on the l2damagetracker
+stages, so they act on the final number:
+
+- `GLAttackListener#onHurt` sees the holder as the attacker and skips a target equal to the holder,
+  so self-damage is never doubled. `addHurtModifier(multTotal(2))`.
+- `GLAttackListener#onDamage` sees the holder as the target and skips sources tagged
+  `BYPASSES_INVULNERABILITY` and creative-player attacks, the same bypasses the dash immunity
+  honours (§5.4). `addDealtModifier(multTotal(0.5))`.
+
+`DevilScrollItem#isActive(Player)` is the either-hand gate. Self-damage still passes the halving
+rule, since it is damage the holder takes and does not bypass invulnerability.
+
 ## 6. Distant lasers
 
 While a scroll in **either** hand is enabled, a damage event the player causes on a victim farther
@@ -393,7 +409,8 @@ New:
 
 Modified:
 
-- `event/GLAttackListener.java` — the `BYPASS_COOLDOWN` branch in `onCreateSource`.
+- `event/GLAttackListener.java` — the `BYPASS_COOLDOWN` branch in `onCreateSource`, and the doubled
+  outgoing / halved incoming modifiers in `onHurt` / `onDamage` (§5.7).
 - `init/registrate/GLItems.java` — `DEVILS_SCROLL` entry, `DEVILS_SCROLL_ENABLED` and
   `DEVILS_SCROLL_IDLE` components, the spiritual tool tag.
 - `init/GLClient.java` — the `devils_scroll_enabled` item predicate.
