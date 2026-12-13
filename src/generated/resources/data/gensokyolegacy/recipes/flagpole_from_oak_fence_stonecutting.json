@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "minecraft:oak_fence"
+  },
+  "result": "gensokyolegacy:flagpole"
+}

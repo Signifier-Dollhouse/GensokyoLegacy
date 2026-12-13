@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gray_dye"
+    },
+    "S": {
+      "item": "gensokyolegacy:scroll_empty"
+    }
+  },
+  "pattern": [
+    "G",
+    "S",
+    "G"
+  ],
+  "result": {
+    "item": "gensokyolegacy:scroll_temple"
+  },
+  "show_notification": true
+}

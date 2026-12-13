@@ -35,6 +35,7 @@ public class GLRecipeGen {
 
 	public static void genRecipe(RegistrateRecipeProvider pvd) {
 		furniture(pvd);
+		scrolls(pvd);
 		hexbrew(pvd);
 		fairyStuff(pvd);
 		myouren(pvd);
@@ -308,6 +309,17 @@ public class GLRecipeGen {
 		return func.apply("has_" + pvd.safeName(item), DataIngredient.items(item).getCritereon(pvd));
 	}
 
+	private static void dyeItem(RegistrateRecipeProvider pvd, Item from, DyeColor dye, ItemLike to, String name) {
+		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, to)::unlockedBy, from)
+				.requires(from)
+				.requires(dye.getTag())
+				.save(pvd, GensokyoLegacy.loc(name));
+		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, to, 8)::unlockedBy, from)
+				.requires(from, 8)
+				.requires(dye.getTag())
+				.save(pvd, GensokyoLegacy.loc(name + "_bulk"));
+	}
+
 	private static void furniture(RegistrateRecipeProvider pvd) {
 		for (var e : GLDecoBlocks.WoodType.values()) {
 			var plank = DataIngredient.items(e.plank);
@@ -397,10 +409,6 @@ public class GLRecipeGen {
 		// crate: slatted box cut from dark oak planks
 		pvd.stonecutting(DataIngredient.items(Blocks.DARK_OAK_PLANKS),
 				RecipeCategory.DECORATIONS, GLFurniture.CRATE);
-		// crate: stick-framed plank box
-		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLFurniture.CRATE.get())::unlockedBy, Items.STICK)
-				.pattern("PSP").pattern("S S").pattern("PSP")
-				.define('P', ItemTags.PLANKS).define('S', Items.STICK).save(pvd);
 		// base carton: folded paper (dyed cartons are shapeless dyeing in GLFurniture)
 		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLFurniture.CARTON.get(), 2)::unlockedBy, Items.PAPER)
 				.pattern("PPP").pattern("PPP")
@@ -423,6 +431,67 @@ public class GLRecipeGen {
 				GLDecoBlocks.WROUGHT_IRON_BARS.get().asItem())
 				.pattern("CCC").pattern(" W ")
 				.define('W', GLDecoBlocks.WROUGHT_IRON_BARS.get()).define('C', Items.CANDLE).save(pvd);
+
+		// paper lantern: a paper window wrapped around a torch
+		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, GLFurniture.PAPER_LANTERN.get())::unlockedBy,
+				GLDecoBlocks.GLASS.get().asItem())
+				.requires(GLDecoBlocks.GLASS.get())
+				.requires(Items.TORCH)
+				.save(pvd);
+
+		// the coloured lanterns are one paper lantern dyed, in singles and in eights
+		dyeItem(pvd, GLFurniture.PAPER_LANTERN.get().asItem(), DyeColor.WHITE,
+				GLFurniture.WHITE_LANTERN.get(), "white_lantern");
+		dyeItem(pvd, GLFurniture.PAPER_LANTERN.get().asItem(), DyeColor.RED,
+				GLFurniture.RED_LANTERN.get(), "red_lantern");
+		dyeItem(pvd, GLFurniture.PAPER_LANTERN.get().asItem(), DyeColor.GREEN,
+				GLFurniture.GREEN_FRAME_LANTERN.get(), "green_frame_lantern");
+		dyeItem(pvd, GLFurniture.WHITE_LANTERN.get().asItem(), DyeColor.BLACK,
+				GLFurniture.LETTERED_WHITE_LANTERN.get(), "lettered_white_lantern");
+		dyeItem(pvd, GLFurniture.RED_LANTERN.get().asItem(), DyeColor.BLACK,
+				GLFurniture.LETTERED_RED_LANTERN.get(), "lettered_red_lantern");
+
+		// flagpole: a plain fence post
+		pvd.stonecutting(DataIngredient.items(Blocks.OAK_FENCE),
+				RecipeCategory.DECORATIONS, GLFurniture.FLAGPOLE);
+
+		// censer: an iron ingot cut into a burner
+		pvd.stonecutting(DataIngredient.items(Items.IRON_INGOT),
+				RecipeCategory.DECORATIONS, GLFurniture.CENSER);
+	}
+
+	private static void scrolls(RegistrateRecipeProvider pvd) {
+		var empty = GLDecoBlocks.SCROLL_EMPTY.get().asItem();
+
+		// empty scroll: paper between a stick roller at each end and straw ties at the sides
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, empty)::unlockedBy, Items.PAPER)
+				.pattern("PSP").pattern("MPM").pattern("PSP")
+				.define('P', Items.PAPER).define('S', Items.STICK)
+				.define('M', GLItems.MYSTICAL_STRAW).save(pvd);
+
+		// scroll pile: two empty scrolls stacked
+		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_PILE.get())::unlockedBy, empty)
+				.requires(empty, 2).save(pvd);
+
+		dyeItem(pvd, GLDecoBlocks.SCROLL_PILE.get().asItem(), DyeColor.GREEN,
+				GLDecoBlocks.GREEN_SCROLL_PILE.get(), "green_scroll_pile");
+
+		// the written scrolls are an empty scroll with dyed ties: top and bottom marks
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_CLOUD.get())::unlockedBy, empty)
+				.pattern("G").pattern("S")
+				.define('G', Items.GRAY_DYE).define('S', empty).save(pvd);
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_BISHAMONTEN.get())::unlockedBy, empty)
+				.pattern("K").pattern("S")
+				.define('K', Items.BLACK_DYE).define('S', empty).save(pvd);
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_SUN.get())::unlockedBy, empty)
+				.pattern("R").pattern("S").pattern("G")
+				.define('R', Items.RED_DYE).define('S', empty).define('G', Items.GRAY_DYE).save(pvd);
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_TEMPLE.get())::unlockedBy, empty)
+				.pattern("G").pattern("S").pattern("G")
+				.define('G', Items.GRAY_DYE).define('S', empty).save(pvd);
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_TEXT.get())::unlockedBy, empty)
+				.pattern("G").pattern("S").pattern("K")
+				.define('G', Items.GRAY_DYE).define('S', empty).define('K', Items.BLACK_DYE).save(pvd);
 	}
 
 	private static void myouren(RegistrateRecipeProvider pvd) {
@@ -451,6 +520,15 @@ public class GLRecipeGen {
 				.define('A', Items.RED_WOOL)
 				.define('B', GLFurniture.JIZO)
 				.save(pvd);
+
+		GLRecipeGen.unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, GLFurniture.MYOUREN_FLAG.get())::unlockedBy,
+				GLFurniture.FLAGPOLE.get().asItem())
+				.requires(Blocks.RED_WOOL)
+				.requires(GLFurniture.FLAGPOLE.get())
+				.save(pvd);
+
+		pvd.stonecutting(DataIngredient.items(GLNaturalBlocks.STRIPPED_LOCUST_WOOD.get()),
+				RecipeCategory.DECORATIONS, GLDecoBlocks.LOCUST_PLAQUE);
 
 	}
 

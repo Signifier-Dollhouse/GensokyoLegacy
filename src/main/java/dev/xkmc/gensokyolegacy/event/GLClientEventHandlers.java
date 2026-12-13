@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.content.client.deco.DowserRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.InteriorWandOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.StructureMirrorOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.client.party.PartyAreaRenderer;
+import dev.xkmc.gensokyolegacy.content.client.party.PartyBossBarRenderer;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
@@ -42,6 +43,11 @@ public class GLClientEventHandlers {
 	@SubscribeEvent
 	public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		ClientAreaEffectTracker.clear();
+	}
+
+	@SubscribeEvent
+	public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+		PartyBossBarRenderer.render(event);
 	}
 
 	/**

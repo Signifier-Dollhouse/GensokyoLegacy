@@ -1,0 +1,19 @@
+{
+  "name": "Fairy Garland",
+  "icon": "gensokyolegacy:fairy_garland_hat",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_garland",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:fairy_garland_hat",
+      "title": "Fairy's Crown",
+      "text": "A plain fairy gathers flowers one by one and weaves them into a garland. She gives hers away only after a meal she welcomed, and only if you wear nothing on head."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Fairy's Blessing()$(br2)While worn, the garland spends one durability every five seconds to grant a little experience and refresh Regeneration and Spiritual."
+    }
+  ]
+}

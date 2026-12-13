@@ -48,6 +48,7 @@ public class GLAdvGen {
 	public static final ResourceLocation ALCHEMY = GensokyoLegacy.loc("main/alchemy");
 	public static final ResourceLocation OBTAIN_DOLL_GLOVE = GensokyoLegacy.loc("main/obtain_doll_glove");
 	public static final ResourceLocation FEED_FAIRY = GensokyoLegacy.loc("main/feed_fairy");
+	public static final ResourceLocation OBTAIN_GARLAND = GensokyoLegacy.loc("main/obtain_garland");
 	public static final ResourceLocation OBTAIN_TALISMAN = GensokyoLegacy.loc("main/obtain_talisman");
 	public static final ResourceLocation OBTAIN_MINI_HAKKERO = GensokyoLegacy.loc("main/obtain_mini_hakkero");
 	public static final ResourceLocation OBTAIN_MINI_HAKKERO_REPAIRED = GensokyoLegacy.loc("main/obtain_mini_hakkero_repaired");
@@ -70,6 +71,7 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_ANCHOR = GensokyoLegacy.loc("main/obtain_anchor");
 	public static final ResourceLocation OBTAIN_TREASURE_TOWER = GensokyoLegacy.loc("main/obtain_treasure_tower");
 	public static final ResourceLocation OBTAIN_NUE_TRIDENT = GensokyoLegacy.loc("main/obtain_nue_trident");
+	public static final ResourceLocation OBTAIN_DEVILS_SCROLL = GensokyoLegacy.loc("main/obtain_devils_scroll");
 	public static final ResourceLocation OBTAIN_NITORI_WRENCH = GensokyoLegacy.loc("main/obtain_nitori_wrench");
 	public static final ResourceLocation OBTAIN_WATER_PISTOL = GensokyoLegacy.loc("main/obtain_water_pistol");
 	public static final ResourceLocation OBTAIN_MYSTIA_FISHING_ROD = GensokyoLegacy.loc("main/obtain_mystia_fishing_rod");
@@ -218,6 +220,12 @@ public class GLAdvGen {
 						CriterionBuilder.one(fedAFairy()),
 						"Fairy Feeding", "Feed a fairy")
 				.type(FrameType.TASK, true, true, false);
+		// A garland is the fairy's own thank-you for a welcomed meal, so it hangs between the meal
+		// and the wings that copy her.
+		feedFairy.create("obtain_garland", GLItems.FAIRY_GARLAND_HAT.get(),
+						CriterionBuilder.item(GLItems.FAIRY_GARLAND_HAT.get()),
+						"Fairy Garland", "Receive a garland from a fairy")
+				.type(FrameType.TASK, false, false, false);
 		// Ice wings are cut from crystals and fairy wings from dust, so either one answers the same question
 		// and there is nothing to hang the other under. The icon is the ice pair: it is the better one.
 		var wings = feedFairy.create("obtain_wings", GLItems.ICE_WINGS.get(),
@@ -361,6 +369,11 @@ public class GLAdvGen {
 						CriterionBuilder.item(GLItems.NUE_TRIDENT.get()),
 						"Nue's Trident", "Obtain Nue's Trident")
 				.type(FrameType.TASK, true, true, false);
+		// The scroll comes from Byakuren's merit quest, past the temple the trident is kept in.
+		treasureTower.create("obtain_devils_scroll", GLItems.DEVILS_SCROLL.get(),
+						CriterionBuilder.item(GLItems.DEVILS_SCROLL.get()),
+						"Devil's Scroll", "Obtain the Devil's Scroll")
+				.type(FrameType.CHALLENGE, true, true, false);
 		root.finish();
 	}
 

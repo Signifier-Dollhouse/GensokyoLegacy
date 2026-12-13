@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:sekibanki_head",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_sekibanki_head",
-  "sortnum": 10,
+  "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:spotlight",

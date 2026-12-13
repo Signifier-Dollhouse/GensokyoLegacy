@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gray_dye"
+    },
+    "S": {
+      "item": "gensokyolegacy:scroll_empty"
+    }
+  },
+  "pattern": [
+    "G",
+    "S"
+  ],
+  "result": {
+    "item": "gensokyolegacy:scroll_cloud"
+  },
+  "show_notification": true
+}

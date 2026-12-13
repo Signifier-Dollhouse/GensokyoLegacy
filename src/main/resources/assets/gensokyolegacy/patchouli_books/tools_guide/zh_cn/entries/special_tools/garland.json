@@ -1,0 +1,19 @@
+{
+	"name": "妖精花环",
+	"icon": "gensokyolegacy:fairy_garland_hat",
+	"category": "gensokyolegacy:special_tools",
+	"advancement": "gensokyolegacy:main/obtain_garland",
+	"sortnum": 8,
+	"pages": [
+		{
+			"type": "patchouli:spotlight",
+			"item": "gensokyolegacy:fairy_garland_hat",
+			"title": "妖精的花冠",
+			"text": "普通的妖精会一朵一朵采集花朵，编成花环。只有在你让她饱餐一顿之后，而且你的头上空着时，她才会把自己的花环送给你。"
+		},
+		{
+			"type": "patchouli:text",
+			"text": "$(bold)妖精的谢礼$()$(br2)戴在头上时，花环每五秒消耗一点耐久，给予你少量经验，刷新生命恢复效果并为你携带的物品补充灵力。"
+		}
+	]
+}

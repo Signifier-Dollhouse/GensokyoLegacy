@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_stick": {
+    "has_scroll_empty": {
       "conditions": {
         "items": [
           {
             "items": [
-              "minecraft:stick"
+              "gensokyolegacy:scroll_empty"
             ]
           }
         ]
@@ -15,20 +15,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "gensokyolegacy:crate"
+        "recipe": "gensokyolegacy:scroll_cloud"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_stick",
+      "has_scroll_empty",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "gensokyolegacy:crate"
+      "gensokyolegacy:scroll_cloud"
     ]
   },
   "sends_telemetry_event": false

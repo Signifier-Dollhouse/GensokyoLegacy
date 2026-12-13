@@ -1,0 +1,23 @@
+{
+	"name": "魔神卷轴",
+	"icon": "gensokyolegacy:devils_scroll",
+	"category": "gensokyolegacy:special_tools",
+	"advancement": "gensokyolegacy:main/obtain_devils_scroll",
+	"sortnum": 27,
+	"pages": [
+		{
+			"type": "patchouli:spotlight",
+			"item": "gensokyolegacy:devils_scroll",
+			"title": "被封存的力量",
+			"text": "一卷封印着魔神之力的经书。右键点击之前，它处于未激活状态；激活后每刻消耗灵力，灵力耗尽或五秒内没有战斗时便会重新沉寂。"
+		},
+		{
+			"type": "patchouli:text",
+			"text": "$(bold)主手$()$(br2)主手上的卷轴激活后攻击沉重，可让你跳得更高、免疫摔落伤害和击退，并眩晕被击中的目标。再次右键可发动冲刺，冲刺会转向准星所指的目标；潜行时镜头会锁定该目标。"
+		},
+		{
+			"type": "patchouli:text",
+			"text": "$(bold)任意手$()$(br2)无论哪只手持有，激活后你造成的伤害翻倍，受到的伤害减半。击中六格以外的目标时，会有四道激光汇聚于它。卷轴可储存 4000 点灵力，新获得时是空的。"
+		}
+	]
+}

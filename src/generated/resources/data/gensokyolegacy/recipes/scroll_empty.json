@@ -2,8 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "M": {
+      "item": "gensokyolegacy:mystical_straw"
+    },
     "P": {
-      "tag": "minecraft:planks"
+      "item": "minecraft:paper"
     },
     "S": {
       "item": "minecraft:stick"
@@ -11,11 +14,11 @@
   },
   "pattern": [
     "PSP",
-    "S S",
+    "MPM",
     "PSP"
   ],
   "result": {
-    "item": "gensokyolegacy:crate"
+    "item": "gensokyolegacy:scroll_empty"
   },
   "show_notification": true
 }

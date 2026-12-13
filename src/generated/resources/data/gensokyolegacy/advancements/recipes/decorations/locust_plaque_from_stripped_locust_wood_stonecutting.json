@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stripped_locust_wood": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "gensokyolegacy:stripped_locust_wood"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "gensokyolegacy:locust_plaque_from_stripped_locust_wood_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_stripped_locust_wood",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "gensokyolegacy:locust_plaque_from_stripped_locust_wood_stonecutting"
+    ]
+  },
+  "sends_telemetry_event": false
+}

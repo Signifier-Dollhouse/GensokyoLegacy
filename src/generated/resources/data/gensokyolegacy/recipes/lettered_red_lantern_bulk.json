@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "item": "gensokyolegacy:red_lantern"
+    },
+    {
+      "tag": "forge:dyes/black"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "item": "gensokyolegacy:lettered_red_lantern"
+  }
+}

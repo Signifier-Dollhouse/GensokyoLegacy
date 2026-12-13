@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "gensokyolegacy:lettered_white_lantern_bulk"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_white_lantern": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "gensokyolegacy:white_lantern"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_white_lantern",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "gensokyolegacy:lettered_white_lantern_bulk"
+    ]
+  },
+  "sends_telemetry_event": false
+}
