@@ -2,9 +2,11 @@ package dev.xkmc.gensokyolegacy.content.entity.dolls.impl;
 
 import dev.xkmc.gensokyolegacy.content.attachment.doll.MutableDollInventory;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollSlot;
+import dev.xkmc.gensokyolegacy.content.item.talisman.core.FoldedPaperTalisman;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanCurioItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanHolder;
+import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanPaperItem;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -24,28 +26,34 @@ public interface DollCoreTalisman extends DollLoadout, TalismanHolder {
 	}
 
 	/**
-	 * Server tick: one activation sweep, then a mirror refresh if the paper spent a use. The slot is
-	 * emptied outright on the last use so an idle doll syncs nothing.
+	 * Server tick: one activation sweep, then a mirror refresh if the paper spent a use. The last
+	 * use is replaced from the owner's backpack, or emptied so an idle doll syncs nothing.
 	 */
 	default void tickCoreTalisman() {
 		MutableDollInventory inv = asDoll().loadout();
 		ItemStack live = inv.get(DollSlot.CORE);
 		if (live.isEmpty()) return;
+		TalismanPaperItem paper = FoldedPaperTalisman.paper(live);
 		Integer before = GLTalismans.DC_TALISMAN_DURABILITY.get(live);
 		TalismanCurioItem.tickExtraTalismans(asDoll());
-		if (live.isEmpty()) inv.set(DollSlot.CORE, ItemStack.EMPTY);
-		else if (Objects.equals(before, GLTalismans.DC_TALISMAN_DURABILITY.get(live))) return;
+		if (live.isEmpty()) {
+			inv.set(DollSlot.CORE, paper == null ? ItemStack.EMPTY : DollSupplies.refillTalisman(asDoll(), paper));
+		} else if (Objects.equals(before, GLTalismans.DC_TALISMAN_DURABILITY.get(live))) return;
 		asDoll().syncLoadoutMirror();
 	}
 
 	/**
 	 * A damage hook spent a use, so ledger and client mirror have parted company. A slot emptied
-	 * by its last use still holds a count-zero stack, which has to go back to being nothing.
+	 * by its last use still names its paper, so it is refilled from the backpack or cleared.
 	 */
 	@Override
 	default void onTalismansSpent() {
 		MutableDollInventory inv = asDoll().loadout();
-		if (inv.get(DollSlot.CORE).isEmpty()) inv.set(DollSlot.CORE, ItemStack.EMPTY);
+		ItemStack live = inv.get(DollSlot.CORE);
+		if (live.isEmpty()) {
+			TalismanPaperItem paper = FoldedPaperTalisman.paper(live);
+			inv.set(DollSlot.CORE, paper == null ? ItemStack.EMPTY : DollSupplies.refillTalisman(asDoll(), paper));
+		}
 		asDoll().syncLoadoutMirror();
 	}
 

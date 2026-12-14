@@ -1,5 +1,8 @@
 package dev.xkmc.gensokyolegacy.content.attachment.doll;
 
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackAccess;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStorage;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.BaseDollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.ghost.GhostEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.ghost.GhostPower;
@@ -182,9 +185,11 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 		doll.writeValuesTo(data);
 		ItemStack stack = DollItem.makeItem(data);
 		dolls.remove(uuid);
-		if (player.getMainHandItem().isEmpty())
-			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-		else player.getInventory().placeItemBackInInventory(stack);
+		if (!BackpackAccess.insertDoll(player, stack)) {
+			if (player.getMainHandItem().isEmpty())
+				player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+			else player.getInventory().placeItemBackInInventory(stack);
+		}
 		doll.discard();
 		return true;
 	}
@@ -239,9 +244,9 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 	}
 
 	/**
-	 * Glove summon-all: every parked entry (STORED promoted to TEMP) plus every doll item in the
-	 * inventory, in a ring around the owner. No ledger cap: as much as possible means everything.
-	 * Returns the dolls summoned.
+	 * Glove summon-all: every parked entry (STORED promoted to TEMP) plus every doll item in a
+	 * carried backpack's doll section, then in the inventory, in a ring around the owner. No ledger
+	 * cap: as much as possible means everything. Returns the dolls summoned.
 	 */
 	public int summonAll(ServerPlayer player) {
 		int n = 0;
@@ -251,20 +256,34 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 			if (data.state == DollState.STORED) data.state = DollState.TEMP;
 			if (data.state == DollState.TEMP && trySummon(player, data)) n++;
 		}
+		for (BackpackStorage st : BackpackAccess.carried(player)) {
+			for (int i = 0; i < BackpackSection.DOLL.size && !summonCapped(); i++) {
+				ItemStack stack = st.get(BackpackSection.DOLL, i);
+				if (stack.isEmpty() || !(stack.getItem() instanceof DollItem)) continue;
+				if (!summon(player, stack, summonPos(player, n))) continue;
+				stack.shrink(1);
+				st.set(BackpackSection.DOLL, i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+				n++;
+			}
+			if (summonCapped()) break;
+		}
 		var inv = player.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			if (summonCapped()) break;
 			ItemStack stack = inv.getItem(i);
 			if (stack.isEmpty() || !(stack.getItem() instanceof DollItem)) continue;
-			double a = (i * 2 * Math.PI) / inv.getContainerSize();
-			Vec3 pos = player.position().add(Math.cos(a) * 1.5, 1, Math.sin(a) * 1.5);
-			if (summon(player, stack, pos)) {
+			if (summon(player, stack, summonPos(player, n))) {
 				stack.shrink(1);
 				inv.setItem(i, stack);
 				n++;
 			}
 		}
 		return n;
+	}
+
+	private static Vec3 summonPos(ServerPlayer player, int index) {
+		double a = (index * 2 * Math.PI) / 16;
+		return player.position().add(Math.cos(a) * 1.5, 1, Math.sin(a) * 1.5);
 	}
 
 	/**
@@ -300,7 +319,9 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 		stray.take();
 		doll.setStrayHost(null);
 		doll.writeValuesTo(data);
-		player.getInventory().placeItemBackInInventory(DollItem.makeItem(data));
+		ItemStack stack = DollItem.makeItem(data);
+		if (!BackpackAccess.insertDoll(player, stack))
+			player.getInventory().placeItemBackInInventory(stack);
 		doll.discard();
 		return true;
 	}
@@ -336,7 +357,8 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 		ItemStack stack = DollItem.makeItem(data);
 		if (!hasSlotFor(player)) return false;
 		dolls.remove(data.uuid);
-		player.getInventory().placeItemBackInInventory(stack);
+		if (!BackpackAccess.insertDoll(player, stack))
+			player.getInventory().placeItemBackInInventory(stack);
 		return true;
 	}
 
@@ -467,7 +489,8 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 	}
 
 	private boolean hasSlotFor(ServerPlayer player) {
-		return player.getAbilities().instabuild || player.getInventory().getFreeSlot() >= 0;
+		return player.getAbilities().instabuild || player.getInventory().getFreeSlot() >= 0
+				|| BackpackAccess.hasDollSpace(player);
 	}
 
 	@Nullable

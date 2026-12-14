@@ -1,6 +1,6 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1). §11 lists the in-game verification pass.
+Status: implemented (v1 + doll/ammo supply). §11 lists the in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -48,10 +48,11 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 Only `CONSUMABLE` and `OPEN` are exposed to automation. Handler index order puts consumables first
 because hoppers and most pipes walk slots in index order — that ordering *is* the insertion priority.
 
-Upgrade and doll slots are stored and valid but functionally inert in v1: no upgrade items exist yet
-(the tag is empty, so only creative or a datapack can fill those slots), and the doll slots are plain
-storage for `DollItem`s, not an extension of the doll loadout. Section sizes are fixed by
-`BackpackSection`; an upgrade item will never resize storage.
+Upgrade slots are stored and valid but functionally inert in v1: no upgrade items exist yet (the tag
+is empty, so only creative or a datapack can fill those slots). Doll slots are the carried doll
+source and destination for the glove, and consumable slots are the doll's ammo and the player's
+projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in `DollData`. Section
+sizes are fixed by `BackpackSection`; an upgrade item will never resize storage.
 
 ### 2.2 `BackpackStorage`
 
@@ -229,7 +230,9 @@ never mutates, so automation cannot drain reserved stock even when the slot is u
 from a locked consumable slot are unaffected: they go through the menu, not this handler (§4).
 
 A second handler that exposes the consumable section for extraction (for a future auto-consumer or a
-filtered pipe) is a separate capability instance over the same storage, not a flag on this one.
+filtered pipe) is a separate capability instance over the same storage, not a flag on this one. The
+doll supply and projectile search below read the section directly on the server instead of going
+through a capability.
 
 ### 3.4 Limits and client
 
@@ -239,6 +242,27 @@ filtered pipe) is a separate capability instance over the same storage, not a fl
   `null` when `ServerLifecycleHooks.getCurrentServer()` is null (client) or the stack has no UUID,
   because storage lives on the server and only a player action assigns it. Menus never need a client
   handler: client slots are a `SimpleContainer` synced by vanilla.
+
+### 3.5 Player supply: dolls and ammo
+
+The player's own actions reach the carried backpack directly on the server (`BackpackAccess`), never
+on the client. Only backpacks in the player inventory count, and two handles on one UUID are searched
+once.
+
+- **Glove summon** draws `DollItem`s from `DOLL` before the player inventory. **Recall** (itemize,
+  the stray sweep, deferred `tryItemize`) fills a free `DOLL` slot before the inventory, and the
+  free-slot gate counts a free doll slot, so a full inventory no longer refuses a recall.
+- **Doll supplies** (`DollSupplies`) spend a held hexbrew from `CONSUMABLE` before the loadout when
+  a doll throws, and replace a folded talisman that spent its last use with a folded
+  `TalismanPaperItem` of the same kind from the same section, for both the heal hand and the core.
+  A doll owned by a character has no player owner and keeps the loadout fallback.
+- **Projectile search** (`LivingGetProjectileEvent`) offers the first matching `CONSUMABLE` stack
+  only when the inventory found no ammo. The slot stack is returned **uncopied**, so vanilla's
+  `draw`/`useAmmo` split shrinks it in place: an early bow release (no draw) consumes nothing, and
+  no second consumption path is needed. The slot is dirtied before it is handed over so the shrink
+  saves. Only the server answers; the client learns the use from the synced using-item flag and
+  still plays the draw, so no storage reaches the client.
+- Locks are insertion rules, so a reserved consumable slot is drained like any other.
 
 ## 4. Consumable slot locking
 
@@ -597,6 +621,15 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     slot unlocks it, clicks inside the grid never move items while it is on, clicks off the grid
     still do. Taking items out of a locked slot works; inserting a non-matching item is refused.
 11. `./gradlew runData` and `./gradlew build`; commit generated resources and the merged zh_cn.
+12. Dolls: the glove summons doll-section items before inventory dolls; recall fills free doll
+    slots, and a full inventory with a free doll slot still recalls. Duplicate handles on one UUID
+    are not searched twice.
+13. Doll supply: a hexbrew in the consumable section is spent before the loadout stack; a heal or
+    core talisman refolds a matching paper on its last use; an empty section falls back to the
+    loadout, and a character-owned doll never reads a backpack.
+14. Projectile: with no ammo in hand or inventory, a bow/crossbow fires from the consumable section
+    while the client still shows the draw; releasing too early consumes nothing, and inventory ammo
+    still wins.
 
 ## 12. Decisions and open questions
 
@@ -606,8 +639,8 @@ Settled:
   data migration. An upgrade item will never resize sections; the five sizes are fixed.
 - No shadow backpack in v1: the placed block is the second handle, and duplicating the item stack still
   aliases deliberately.
-- Automation extracts from open storage only; consumable slots are insertion-only, with a separate
-  consumable-extract handler planned for later.
+- Automation extracts from open storage only; consumable slots are insertion-only to the handler,
+  while the player's dolls and projectile weapons read them directly (§3.5).
 - Consumable slots take any stackable item; no tag, no food/potion list.
 - One menu and one layout per page, switched by reopening the menu; storage is unaffected.
 - Pages are l2tabs `TabBase` widgets on a backpack-owned `TabGroup`, registered through `TAB_REG` with
@@ -620,6 +653,8 @@ Settled:
 - Any player may open, fill, take from and re-lock any backpack; the owner is display-only.
 - Locks are edited through an explicit lock-editor toggle on the consumable page (§4.1); a normal
   click never changes a lock.
+- Supply reads the backpacks the player carries only; a placed backpack stays a separate handle and
+  is not a remote inventory.
 
 Still open:
 
