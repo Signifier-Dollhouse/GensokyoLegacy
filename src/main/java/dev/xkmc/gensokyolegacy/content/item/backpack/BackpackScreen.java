@@ -1,0 +1,191 @@
+package dev.xkmc.gensokyolegacy.content.item.backpack;
+
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
+import dev.xkmc.gensokyolegacy.init.data.GLLang;
+import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
+import dev.xkmc.l2core.base.menu.base.BaseContainerScreen;
+import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
+import dev.xkmc.l2tabs.tabs.core.DelegateTabScreen;
+import dev.xkmc.l2tabs.tabs.core.TabManager;
+import dev.xkmc.l2tabs.tabs.core.TabToken;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Page screen: tab strip, consumable lock editor, and the lock veil/border pass.
+ *
+ * @see "doc/design/item/nitori_backpack.md"
+ */
+public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
+
+	private static final int LOCK_X = 8;
+	private static final int LOCK_Y = 104;
+	private static final int BORDER = 0xFF0000;
+	private static final int NEUTRAL = 0x80FFFFFF;
+	private static final int VEIL = 0x80808080;
+	private static final int HIGHLIGHT = 0x60FFFFFF;
+
+	private boolean lockEditor = false;
+
+	public BackpackScreen(BackpackMenu cont, Inventory plInv, Component title) {
+		super(cont, plInv, title);
+	}
+
+	@Override
+	public void init() {
+		super.init();
+		TabManager<BackpackTabData> manager = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
+		manager.init(this::addRenderableWidget, token(menu.getPage()));
+	}
+
+	private static TabToken<BackpackTabData, BackpackTab> token(BackpackPage page) {
+		return switch (page) {
+			case OPEN -> GLMisc.BACKPACK_TAB_OPEN.get();
+			case SECURED -> GLMisc.BACKPACK_TAB_SECURED.get();
+			case UPGRADE -> GLMisc.BACKPACK_TAB_UPGRADE.get();
+			case CONSUMABLE -> GLMisc.BACKPACK_TAB_CONSUMABLE.get();
+		};
+	}
+
+	public void switchPage(BackpackPage page) {
+		if (menu.getPage() == page) return;
+		click(BackpackMenu.PAGE_BUTTON + page.ordinal());
+	}
+
+	@Override
+	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+		getRenderer().start(g);
+		if (menu.getPage() == BackpackPage.CONSUMABLE) drawLockButton(g);
+	}
+
+	private void drawLockButton(GuiGraphics g) {
+		MenuLayoutConfig.Rect rect = menu.getLayout().getSide("lock");
+		if (rect.w <= 0) return;
+		int x = leftPos + LOCK_X;
+		int y = topPos + LOCK_Y;
+		g.blit(MenuLayoutConfig.getTexture(BackpackPage.CONSUMABLE.sprite().id()),
+				x, y, rect.x, rect.y, rect.w, rect.h);
+		if (lockEditor) g.fill(x, y, x + rect.w, y + rect.h, HIGHLIGHT);
+	}
+
+	@Override
+	protected void renderLabels(GuiGraphics g, int mx, int my) {
+		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
+		switch (menu.getPage()) {
+			case CONSUMABLE -> {
+				drawSectionLabel(g, BackpackSection.DOLL, GLLang.Backpack.SECTION_DOLL.get());
+				drawSectionLabel(g, BackpackSection.CONSUMABLE, GLLang.Backpack.SECTION_CONSUMABLE.get());
+			}
+			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, GLLang.Backpack.PAGE_OPEN.get());
+			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
+			case UPGRADE -> {
+				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_UPGRADE.get());
+				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 56, 4210752, false);
+			}
+		}
+	}
+
+	private void drawSectionLabel(GuiGraphics g, BackpackSection section, Component text) {
+		MenuLayoutConfig.Rect rect = menu.getLayout().getComp(menu.getPage().comp(section));
+		g.drawString(font, text, rect.x, rect.y - 8, 4210752, false);
+	}
+
+	@Override
+	protected void renderSlot(GuiGraphics g, Slot slot) {
+		int index = consumableIndex(slot);
+		if (index >= 0) {
+			int x = slot.x - 1;
+			int y = slot.y - 1;
+			ItemStack lock = menu.getSlot(BackpackMenu.MIRROR_START + index).getItem();
+			if (lockEditor) border(g, x, y, 18, 18, NEUTRAL);
+			if (!lock.isEmpty()) {
+				if (slot.getItem().isEmpty()) {
+					g.renderFakeItem(lock, slot.x, slot.y);
+					g.fill(x, y, x + 18, y + 18, VEIL);
+				}
+				border(g, x, y, 18, 18, BORDER);
+			}
+		}
+		super.renderSlot(g, slot);
+	}
+
+	private static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
+		g.fill(x, y, x + w, y + 1, color);
+		g.fill(x, y + h - 1, x + w, y + h, color);
+		g.fill(x, y, x + 1, y + h, color);
+		g.fill(x + w - 1, y, x + w, y + h, color);
+	}
+
+	private int consumableIndex(Slot slot) {
+		if (menu.getPage() != BackpackPage.CONSUMABLE) return -1;
+		if (slot.index < BackpackMenu.CONSUMABLE_START || slot.index >= BackpackMenu.MIRROR_START) return -1;
+		return slot.index - BackpackMenu.CONSUMABLE_START;
+	}
+
+	private int hoveredConsumable(double mx, double my) {
+		if (menu.getPage() != BackpackPage.CONSUMABLE) return -1;
+		for (int i = 0; i < BackpackMenu.CONSUMABLE_SIZE; i++) {
+			Slot slot = menu.getSlot(BackpackMenu.CONSUMABLE_START + i);
+			if (isHovering(slot.x, slot.y, 16, 16, mx, my)) return i;
+		}
+		return -1;
+	}
+
+	private boolean isLocked(int index) {
+		return !menu.getSlot(BackpackMenu.MIRROR_START + index).getItem().isEmpty();
+	}
+
+	private boolean hoveringLockButton(double mx, double my) {
+		MenuLayoutConfig.Rect rect = menu.getLayout().getSide("lock");
+		return rect.w > 0 && isHovering(LOCK_X, LOCK_Y, rect.w, rect.h, mx, my);
+	}
+
+	@Override
+	public boolean mouseClicked(double mx, double my, int button) {
+		if (button == 0 || button == 1) {
+			if (menu.getPage() == BackpackPage.CONSUMABLE && hoveringLockButton(mx, my)) {
+				lockEditor = !lockEditor;
+				return true;
+			}
+			if (lockEditor) {
+				int index = hoveredConsumable(mx, my);
+				if (index >= 0) {
+					if (isLocked(index) || !menu.getSlot(BackpackMenu.CONSUMABLE_START + index).getItem().isEmpty()) {
+						click(index);
+					}
+					return true;
+				}
+			}
+		}
+		return super.mouseClicked(mx, my, button);
+	}
+
+	@Override
+	protected void renderTooltip(GuiGraphics g, int mx, int my) {
+		int index = hoveredConsumable(mx, my);
+		if (index >= 0) {
+			if (lockEditor) {
+				Component key = isLocked(index) ? GLLang.Backpack.UNLOCK.get() : GLLang.Backpack.LOCK.get();
+				g.renderTooltip(font, key, mx, my);
+				return;
+			}
+			ItemStack lock = menu.getSlot(BackpackMenu.MIRROR_START + index).getItem();
+			if (!lock.isEmpty()) {
+				ItemStack hovered = menu.getSlot(BackpackMenu.CONSUMABLE_START + index).getItem();
+				List<Component> list = new ArrayList<>();
+				if (!hovered.isEmpty()) list.addAll(getTooltipFromContainerItem(hovered));
+				list.add(GLLang.Backpack.LOCKED.get(lock.getHoverName()));
+				g.renderComponentTooltip(font, list, mx, my);
+				return;
+			}
+		}
+		super.renderTooltip(g, mx, my);
+	}
+
+}

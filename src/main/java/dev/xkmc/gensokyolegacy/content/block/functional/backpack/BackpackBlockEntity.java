@@ -1,0 +1,79 @@
+package dev.xkmc.gensokyolegacy.content.block.functional.backpack;
+
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
+import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
+import dev.xkmc.l2core.base.tile.BaseBlockEntity;
+import dev.xkmc.l2serial.serialization.marker.SerialClass;
+import dev.xkmc.l2serial.serialization.marker.SerialField;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+/**
+ * Stores only the UUID and display name; the contents live in the backpack's saved data.
+ *
+ * @see "doc/design/item/nitori_backpack.md"
+ */
+@SerialClass
+public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider {
+
+	@SerialField
+	private UUID id = Util.NIL_UUID;
+	@SerialField
+	private String name = "";
+
+	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
+	}
+
+	@Nullable
+	public UUID getId() {
+		return Util.NIL_UUID.equals(id) ? null : id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setIdentity(UUID id, String name) {
+		this.id = id;
+		this.name = name == null ? "" : name;
+		setChanged();
+	}
+
+	@Nullable
+	public IItemHandler getItemCap(@Nullable Direction dir) {
+		if (level == null || level.isClientSide()) return null;
+		MinecraftServer server = level.getServer();
+		UUID uuid = getId();
+		return server == null || uuid == null ? null : new BackpackItemHandler(server, uuid);
+	}
+
+	@Override
+	public Component getDisplayName() {
+		return name.isEmpty() ? getBlockState().getBlock().getName() : Component.literal(name);
+	}
+
+	@Nullable
+	@Override
+	public AbstractContainerMenu createMenu(int wid, Inventory inv, Player player) {
+		UUID uuid = getId();
+		if (uuid == null) return null;
+		return new BackpackMenu(GLMisc.NITORI_BACKPACK.get(), wid, inv, null, getBlockPos(), uuid, BackpackPage.OPEN);
+	}
+
+}

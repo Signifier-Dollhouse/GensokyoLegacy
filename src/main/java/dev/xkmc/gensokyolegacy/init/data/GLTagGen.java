@@ -52,6 +52,14 @@ public class GLTagGen {
 	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
 
 	/**
+	 * Items accepted by the backpack upgrade slots. Empty in v1; the tag exists so a datapack or a
+	 * later release can fill it without touching the menu.
+	 *
+	 * @see "doc/design/item/nitori_backpack.md"
+	 */
+	public static final TagKey<Item> BACKPACK_UPGRADE = item("backpack_upgrade");
+
+	/**
 	 * Catches the night sparrow's rod keeps. Plain fish plus the crabs Youkai's Feasts injects into the
 	 * fishing table, which are not in {@link ItemTags#FISHES}.
 	 */
@@ -207,6 +215,7 @@ public class GLTagGen {
 		pvd.addTag(HUGE_MUSHROOM)
 				.add(Items.MUSHROOM_STEM, Items.BROWN_MUSHROOM_BLOCK, Items.RED_MUSHROOM_BLOCK);
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.MACE, Items.SHIELD, Items.FISHING_ROD);
+		pvd.addTag(BACKPACK_UPGRADE);
 		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "crab"))
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "crab"));

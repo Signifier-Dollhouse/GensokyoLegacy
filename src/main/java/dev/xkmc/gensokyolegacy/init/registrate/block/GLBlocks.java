@@ -6,6 +6,8 @@ import dev.xkmc.gensokyolegacy.content.block.deco.bed.*;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotRenderer;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotShape;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlock;
@@ -18,7 +20,9 @@ import dev.xkmc.gensokyolegacy.content.block.functional.portal.*;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketShape;
+import dev.xkmc.gensokyolegacy.content.item.backpack.NitoriBackpackItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -105,6 +109,9 @@ public class GLBlocks {
 	public static final BlockEntry<DelegateBlock> TREASURE_BASKET;
 	public static final BlockEntityEntry<TreasureBasketBlockEntity> TREASURE_BASKET_BE;
 
+	public static final BlockEntry<DelegateBlock> NITORI_BACKPACK;
+	public static final BlockEntityEntry<BackpackBlockEntity> NITORI_BACKPACK_BE;
+
 	public static final BlockEntry<DelegateBlock> PLATE;
 	public static final BlockEntityEntry<PlateBlockEntity> PLATE_BE;
 
@@ -188,6 +195,25 @@ public class GLBlocks {
 					.register();
 			TREASURE_BASKET_BE = GensokyoLegacy.REGISTRATE.blockEntity("treasure_basket", TreasureBasketBlockEntity::new)
 					.validBlock(TREASURE_BASKET)
+					.register();
+
+			// 荷取背包：物品与放置的方块共享同一份存档
+			NITORI_BACKPACK = GensokyoLegacy.REGISTRATE.block("nitori_backpack",
+							p -> DelegateBlock.newBaseBlock(p, BlockTemplates.HORIZONTAL,
+									new BackpackBlock(), BackpackBlock.BE))
+					.properties(p -> p.mapColor(MapColor.COLOR_BROWN).strength(1.0F)
+							.sound(SoundType.WOOL).noOcclusion())
+					.tag(BlockTags.MINEABLE_WITH_AXE)
+					.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+							new ModelFile.UncheckedModelFile(pvd.modLoc("block/nitori_backpack"))))
+					.lang("Nitori's Backpack")
+					.item(NitoriBackpackItem::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/nitori_backpack")))
+					.tab(GLItems.TAB.key())
+					.build()
+					.register();
+			NITORI_BACKPACK_BE = GensokyoLegacy.REGISTRATE.blockEntity("nitori_backpack", BackpackBlockEntity::new)
+					.validBlock(NITORI_BACKPACK)
 					.register();
 
 			// 盘子：放一份不带容器的食物，右键取回

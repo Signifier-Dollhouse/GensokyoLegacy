@@ -1789,6 +1789,55 @@ public final class GLLang {
 		}
 	}
 
+	public enum Backpack implements LangEntry {
+		PAGE_OPEN("Open Storage"),
+		PAGE_SECURED("Secured Storage"),
+		PAGE_UPGRADE("Upgrade"),
+		PAGE_CONSUMABLE("Doll & Consumable"),
+		SECTION_DOLL("Dolls"),
+		SECTION_CONSUMABLE("Consumables"),
+		LOCK("Click to lock this slot", 0, ChatFormatting.GRAY),
+		UNLOCK("Click to unlock this slot", 0, ChatFormatting.GRAY),
+		LOCKED("Locked to %s", 1, ChatFormatting.RED),
+		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Backpack(String def) {
+			this(def, 0, null);
+		}
+
+		Backpack(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".backpack." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public enum Doll implements LangEntry {
 		NO_SPACE("No inventory space"),
 		RESYNC_MISSING("Doll entity missing — restoring"),
@@ -1842,7 +1891,7 @@ public final class GLLang {
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
 				ItemDevilScroll.values(), Grill.values(),
-				Jizo.values(), Gravestone.values()}) {
+				Jizo.values(), Gravestone.values(), Backpack.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());
 			}

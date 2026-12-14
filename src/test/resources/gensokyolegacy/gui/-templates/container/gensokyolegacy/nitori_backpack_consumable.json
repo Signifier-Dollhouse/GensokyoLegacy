@@ -1,0 +1,24 @@
+{
+	"height": 222,
+	"isContainer": true,
+	"side": [
+		"slot",
+		"lock"
+	],
+	"comp": {
+		"doll": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 10,
+			"rx": 9,
+			"ry": 1
+		},
+		"consumable": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 38,
+			"rx": 9,
+			"ry": 3
+		}
+	}
+}
