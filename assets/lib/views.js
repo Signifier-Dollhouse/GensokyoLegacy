@@ -1062,6 +1062,11 @@ function recipeRow(source) {
   );
 }
 
+// The sewing machine's recipe types, which carry a thread and a prototype beside the
+// grid. The shaped ones nest the vanilla `{pattern, key}` under `pattern`.
+const SEWING_SHAPED = new Set(["sewing_shaped", "doll_sewing", "backpack_copy"]);
+const SEWING = new Set([...SEWING_SHAPED, "sewing_shapeless", "doll_repair"]);
+
 /**
  * What a recipe consumes. A shaped recipe is drawn as its grid, since the layout is
  * part of the recipe; everything else is listed as it is written, which is the order
@@ -1069,7 +1074,14 @@ function recipeRow(source) {
  * brewing stand work in fluid, not in items.
  */
 function recipeInputs(recipe) {
-  if (kindOf(recipe) === "crafting_shaped") return shapedGrid(recipe);
+  const kind = kindOf(recipe);
+  if (kind === "crafting_shaped") return shapedGrid(recipe);
+  // A sewing grid is drawn like a crafting one, with the thread and the prototype
+  // beside it - neither fits in a 3x3 pattern.
+  if (SEWING_SHAPED.has(kind)) {
+    const extras = [h("div", { class: "pill-stack" }, ...sewingExtras(recipe))];
+    return shapedGrid(recipe, extras);
+  }
 
   const inputs = h("div", { class: "pill-stack" });
   const add = (value) => {
@@ -1081,7 +1093,7 @@ function recipeInputs(recipe) {
   // `inputFluid` is a list in one recipe type and a single fluid in the others.
   const addFluid = (value) => addAll(Array.isArray(value) ? value : value?.fluid ? [value] : []);
 
-  switch (kindOf(recipe)) {
+  switch (kind) {
     case "crafting_shapeless":
       addAll(recipe.ingredients);
       break;
@@ -1105,16 +1117,46 @@ function recipeInputs(recipe) {
       addFluid(recipe.inputFluid);
       addAll(recipe.ingredients);
   }
+  if (SEWING.has(kind)) append(inputs, sewingExtras(recipe));
   return inputs;
+}
+
+/**
+ * The thread and the prototype of a sewing recipe, which cannot be drawn in its grid: the
+ * thread is consumed in the count the recipe names, and the prototype is only a sample
+ * the machine tests against and hands back.
+ */
+function sewingExtras(recipe) {
+  const extras = [];
+  const count = recipe?.threadCount ?? 0;
+  if (count > 0 && ingredientId(recipe?.thread)) extras.push(itemPill({ ...recipe.thread, count }));
+  if (ingredientId(recipe?.prototype)) {
+    extras.push(
+      h(
+        "span",
+        { class: "recipe-key" },
+        itemPill(recipe.prototype),
+        h("span", { class: "entry-note", text: tr("item.sewingPrototype") }),
+      ),
+    );
+  }
+  return extras;
 }
 
 /**
  * A shaped recipe as the crafting grid shows it: the pattern as symbols, with a key
  * beneath naming what each one stands for. A grid of full ingredient names would be
  * unreadable at three columns, and the layout is the part of the recipe that matters.
+ *
+ * A sewing recipe nests the same vanilla `{pattern, key}` under `pattern`, since that is
+ * the codec it stores, while `crafting_shaped` keeps both at the top. Whatever the grid
+ * cannot hold - its thread and its prototype - is drawn beside it.
  */
-function shapedGrid(recipe) {
-  const rows = recipe.pattern ?? [];
+function shapedGrid(recipe, extras = []) {
+  const shaped = Array.isArray(recipe.pattern)
+    ? { rows: recipe.pattern, key: recipe.key ?? {} }
+    : { rows: recipe.pattern?.pattern ?? [], key: recipe.pattern?.key ?? {} };
+  const rows = shaped.rows;
   const width = Math.max(1, ...rows.map((row) => row.length));
   const grid = h("div", { class: "recipe-grid", style: `grid-template-columns:repeat(${width},22px)` });
   for (const row of rows) {
@@ -1124,10 +1166,10 @@ function shapedGrid(recipe) {
   }
 
   const key = h("div", { class: "pill-stack" });
-  for (const [symbol, ingredient] of Object.entries(recipe.key ?? {})) {
+  for (const [symbol, ingredient] of Object.entries(shaped.key)) {
     key.append(h("span", { class: "recipe-key" }, h("code", { class: "mono", text: symbol }), itemPill(ingredient)));
   }
-  return h("div", { class: "recipe-shaped" }, grid, key);
+  return h("div", { class: "recipe-shaped" }, grid, key, ...extras);
 }
 
 /** What a recipe makes: an item for the crafting types, a fluid for the brewing ones. */

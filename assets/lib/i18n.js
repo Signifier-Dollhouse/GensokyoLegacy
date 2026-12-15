@@ -205,6 +205,7 @@ const en_us = {
   "item.stock": "stock {0}",
   "item.restock": "restock {0}",
   "item.perBrew": "{0} per brew",
+  "item.sewingPrototype": "sample, not used up",
   "item.usedIn": "Used in",
   "item.openItem": "open item ->",
 
@@ -274,6 +275,11 @@ const en_us = {
   "recipe.type.witch_enhance": "Brewing, enhance",
   "recipe.type.witch_merge": "Brewing, merge",
   "recipe.type.potion_alchemy_stage": "Brewing, potion",
+  "recipe.type.sewing_shaped": "Sewing machine",
+  "recipe.type.sewing_shapeless": "Sewing machine, shapeless",
+  "recipe.type.doll_sewing": "Sewing machine, doll",
+  "recipe.type.doll_repair": "Sewing machine, repair",
+  "recipe.type.backpack_copy": "Sewing machine, copy",
 
   // -- raw json -------------------------------------------------------------
   "raw.summary": "Source JSON",
@@ -484,6 +490,7 @@ const zh_cn = {
   "item.stock": "库存 {0}",
   "item.restock": "补货 {0}",
   "item.perBrew": "每次酿造 {0}",
+  "item.sewingPrototype": "样品，不消耗",
   "item.usedIn": "可用于制作",
   "item.openItem": "查看该物品 ->",
 
@@ -550,6 +557,11 @@ const zh_cn = {
   "recipe.type.witch_enhance": "酿造——强化",
   "recipe.type.witch_merge": "酿造——合成",
   "recipe.type.potion_alchemy_stage": "酿造——药水",
+  "recipe.type.sewing_shaped": "缝纫机",
+  "recipe.type.sewing_shapeless": "缝纫机（无序）",
+  "recipe.type.doll_sewing": "缝纫机——人偶",
+  "recipe.type.doll_repair": "缝纫机——修复",
+  "recipe.type.backpack_copy": "缝纫机——复制",
 
   // -- raw json -------------------------------------------------------------
   "raw.summary": "源 JSON",

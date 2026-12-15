@@ -749,14 +749,23 @@ function recipeKind(recipe) {
   return String(recipe?.type ?? "?").split(":").pop();
 }
 
+// How the sewing machine's recipes are named in the datapack. The shaped ones nest the
+// vanilla `{pattern, key}` under `pattern`; all of them consume thread and test an
+// optional prototype, which the machine hands back rather than uses up.
+const SEWING = new Set(["sewing_shaped", "sewing_shapeless", "doll_sewing", "doll_repair", "backpack_copy"]);
+
 /**
- * Every item a recipe names as an ingredient, and so consumes.
+ * Every item a recipe names as an ingredient, and so consumes - or, for a sewing
+ * prototype, requires and hands back.
  *
  * The twin of `recipeInputs` in views.js, which draws these same fields: a shaped recipe
  * spells its ingredients out in `key`, every other type in a field of its own. Only what
  * the recipe names directly is collected. A `tag` is a group rather than an item, so a
  * recipe taking `#gensokyolegacy:cushions` is not an ingredient of each cushion in it,
  * and a fluid is not an item at all - neither can be looked up in the item index.
+ *
+ * The sewing machine's thread is used up like any other ingredient, and its prototype is
+ * the sample the recipe only tests against, so both count.
  */
 export function recipeIngredients(recipe) {
   const ids = new Set();
@@ -770,10 +779,16 @@ export function recipeIngredients(recipe) {
     else if (typeof value?.items === "string") ids.add(value.items);
   };
   const addAll = (value) => (Array.isArray(value) ? value : [value]).forEach(add);
+  const kind = recipeKind(recipe);
 
-  switch (recipeKind(recipe)) {
+  switch (kind) {
     case "crafting_shaped":
       for (const ingredient of Object.values(recipe?.key ?? {})) addAll(ingredient);
+      break;
+    case "sewing_shaped":
+    case "doll_sewing":
+    case "backpack_copy":
+      for (const ingredient of Object.values(recipe?.pattern?.key ?? {})) addAll(ingredient);
       break;
     case "stonecutting":
       addAll(recipe?.ingredient);
@@ -788,6 +803,10 @@ export function recipeIngredients(recipe) {
       break;
     default:
       addAll(recipe?.ingredients);
+  }
+  if (SEWING.has(kind)) {
+    if (recipe?.threadCount > 0) add(recipe?.thread);
+    add(recipe?.prototype);
   }
   return ids;
 }

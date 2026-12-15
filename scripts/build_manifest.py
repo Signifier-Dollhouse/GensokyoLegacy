@@ -32,7 +32,7 @@ RESOURCE_ROOTS = (RESOURCES, "src/main/resources")
 REGISTRIES = ("quest", "dialog", "dialog_starter", "trade")
 
 # Recipes, indexed for the item section. Datagen writes them flat under one folder,
-# including the mod's own alchemy and brewing recipe types in subdirectories.
+# including the mod's own alchemy, brewing and sewing recipe types in subdirectories.
 RECIPES = f"{RESOURCES}/data/{NAMESPACE}/recipe"
 
 # Patchouli guide books: the item guide the website reads instead of writing its own.

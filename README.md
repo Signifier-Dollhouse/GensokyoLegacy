@@ -111,7 +111,7 @@ all it takes for the page to show it.
 | --- | --- |
 | The item list | the generated `en_us`/`en_ud` lang file, which enumerates every `item.`/`block.` the mod registers, plus the few ids from other namespaces the mod hands out (`patchouli:guide_book`). Only the generated tables are read: the hand-authored `zh_cn.json` lags behind on purpose, and a key left for a block that has since been removed would otherwise put it back into the list with no name to show for it. A vanilla item the mod hands out is left out too - it is not something the mod adds, and it is still named wherever it is traded for. So is everything in the mod's own `website_hidden` item tag, which is how it says what the site is not to show: the two halves a dowser is merged from, and the spell cards behind a danmaku system the guide never covers. Those are what an item the guide does not mention would otherwise be listed as, so they are dropped rather than gathered under *not in the guide*. A tag inside a tag is followed, so naming `#gensokyolegacy:spell_card` covers every card in it |
 | The guide | `src/main/resources/assets/gensokyolegacy/patchouli_books/<book>/<locale>/` - the in-game book's own categories and entries, with its `$(bold)`, `$(br)` and `$(br2)` macros rendered, and its spotlights followed into the item tags they name |
-| Ways to obtain | `recipe/**`, including the mod's alchemy and brewing types; `trade/**`, for the offers that hand out something other than currency; the `loot_table` each quest reward names; each character's own `loot_table/party_gift/<entity type>` ladder, which is what she leaves behind after a party; and the `morichika_offers` item tag, which is what Rinnosuke stocks his shelves from. A gift is hers rather than the quest's, so its row names her, the band of appeal that reaches that rung, and the item's share of the one roll the rung makes - the same three numbers her own page draws the ladder from |
+| Ways to obtain | `recipe/**`, including the mod's alchemy, brewing and sewing types; `trade/**`, for the offers that hand out something other than currency; the `loot_table` each quest reward names; each character's own `loot_table/party_gift/<entity type>` ladder, which is what she leaves behind after a party; and the `morichika_offers` item tag, which is what Rinnosuke stocks his shelves from. A gift is hers rather than the quest's, so its row names her, the band of appeal that reaches that rung, and the item's share of the one roll the rung makes - the same three numbers her own page draws the ladder from |
 | The sidebar entries | the guide's own categories, in the book's order, plus one entry for everything it does not document |
 | The panel groups | within an entry, the items the guide names on their own are listed straight in, then one collapsible group per spotlight that names several things - a tag or a list of ids - named by that page's own translated title, ordered by how many items each holds, fewest first |
 
@@ -157,7 +157,7 @@ still links to the item, which is the only way the reader gets from the prose to
 thing it talks about.
 
 The item list is the slow half of the page - the guide book, the tags it spotlights, the
-recipes and the quest reward tables, some 380 files - and no character content needs any
+recipes and the quest reward tables, some 400 files - and no character content needs any
 of it. So it is fetched *behind* the first render rather than in front of it: the
 characters are readable while it arrives, and the sidebar's items heading says
 `Loading items... 140 / 385` until it lands. The patchouli list is read from the same
@@ -224,7 +224,9 @@ exactly as it did before.
 
 A shaped recipe is drawn as the crafting grid with a key beneath it, since the layout is
 part of the recipe; the alchemy and brewing recipes show their fluid and their extra
-ingredients, since a hexbrew is brewed rather than crafted.
+ingredients, since a hexbrew is brewed rather than crafted. A sewing recipe shows its
+grid, the thread it uses up and the prototype it only tests against, which the machine
+hands back rather than consumes.
 
 An alchemy or brewing recipe produces a *fluid*, and the game fills a `<fluid>_bottle`
 item from it, so those recipes are recorded against the bottle - the thing the player
