@@ -216,7 +216,18 @@ public class GLBlocks {
 					.lang("Nitori's Backpack")
 					.item(NitoriBackpackItem::new)
 					.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/nitori_backpack")))
+					.model((ctx, pvd) -> {
+						var icon = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+						var worn = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(icon)
+								.perspective(ItemDisplayContext.NONE, worn)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
 					.tab(GLItems.TAB.key())
 					.build()
 					.register();
@@ -235,7 +246,18 @@ public class GLBlocks {
 							new ModelFile.UncheckedModelFile(pvd.modLoc("block/kappa_backpack"))))
 					.lang("Kappa's Backpack")
 					.item(KappaBackpackItem::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_backpack")))
+					.model((ctx, pvd) -> {
+						var icon = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+						var worn = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(icon)
+								.perspective(ItemDisplayContext.NONE, worn)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
 					.build()
 					.register();
 			KAPPA_BACKPACK_BE = GensokyoLegacy.REGISTRATE.blockEntity("kappa_backpack", KappaBackpackBlockEntity::new)

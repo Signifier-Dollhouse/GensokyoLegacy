@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.compat.curios;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.AbstractBackpackItem;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.content.item.character.WingItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanCurioItem;
@@ -36,6 +37,23 @@ public class CuriosManager {
 			return CuriosApi.getCuriosInventory(le)
 					.flatMap(e -> e.findFirstCurio(s -> s.getItem() instanceof WingItem))
 					.filter(e -> !checkRender || e.slotContext().visible())
+					.map(SlotResult::stack);
+		}
+		return Optional.empty();
+	}
+
+	/**
+	 * The worn backpack, chest slot first, then a visible Curios slot. Tooltips and rendering must
+	 * never assign a UUID, so this only reads the stack.
+	 */
+	public static Optional<ItemStack> getBackpack(LivingEntity le, boolean checkRender) {
+		ItemStack chest = le.getItemBySlot(EquipmentSlot.CHEST);
+		if (chest.getItem() instanceof AbstractBackpackItem) return Optional.of(chest);
+		if (ModList.get().isLoaded("curios")) {
+			return CuriosApi.getCuriosInventory(le)
+					.flatMap(inv -> inv.findCurios(s -> s.getItem() instanceof AbstractBackpackItem).stream()
+							.filter(e -> !checkRender || e.slotContext().visible())
+							.findFirst())
 					.map(SlotResult::stack);
 		}
 		return Optional.empty();

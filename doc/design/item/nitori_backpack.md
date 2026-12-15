@@ -557,6 +557,9 @@ The provided assets are the block's own:
   protruding straps.
 - The item icon is **not** the block render: `temp/nitori_backpack_icon.png` (16×16) →
   `assets/gensokyolegacy/textures/item/nitori_backpack.png`.
+- Item model: `neoforge:separate_transforms` with the generated 16×16 icon as `base` and the
+  `block/` model under the `none` perspective, which only the worn layer uses (§14). GUI, hands and
+  the dropped item keep the flat icon.
 
 ## 8. Concurrency and lifetime invariants
 
@@ -669,6 +672,11 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 15. Kappa: `/give` one (no recipe, no creative tab); opening shows the open grid with the kappa label
     and no tab strip, the open section works, and the other sections stay untouched. Its item and
     placed block expose 54 open slots to a hopper and nothing else; breaking keeps the UUID.
+16. Worn render: a Nitori backpack shows on the wearer's back in third person and for other players
+    whether it is in the chest slot or the visible Curios back slot, follows the body when sneaking
+    or swimming, and stays hidden when the wearer is invisible (unless glowing). The Curios back
+    slot's visibility toggle hides it. A Kappa backpack forced into either slot draws from its own
+    block model; neither item is only an icon in hand or GUI.
 
 ## 12. Decisions and open questions
 
@@ -740,3 +748,27 @@ inventory, placed) and the sewing-machine copy that shares its space; the Nitori
 as the upgraded pack and only names what it adds: the extra pages, the lock editor, the worn supply,
 the inherited Open Storage and the automation limits (dolls and secured storage stay out of reach).
 Both entries have a zh_cn copy under the same book folder.
+
+## 14. Worn rendering
+
+A worn backpack is drawn by `BackpackLayer` (`content/client/model/BackpackLayer.java`), swept over
+every `LivingEntityRenderer` whose model is a `HumanoidModel` in `GLClient.addCharacterLayers` —
+the same entity-layer path as `TouhouHatLayer` and `IceWingsLayer`. There is no vanilla renderer for
+a non-`ArmorItem` in the chest slot, nor a curios renderer for the back slot, so one layer covers
+both slots.
+
+- `CuriosManager.getBackpack(entity, true)` returns the chest-slot stack if it is an
+  `AbstractBackpackItem`, otherwise the first `AbstractBackpackItem` in Curios whose
+  `slotContext().visible()` is true. It reads at draw time and never assigns a UUID.
+- The layer enters the wearer's `body` bone with `translateAndRotate`, so the pack follows body
+  rotation while sneaking, swimming or elytra-flying, then translates and scales the block model
+  onto the back: `translate(0, 0.32, 0.20)` and `scale(0.5, -0.5, -0.5)` in entity model units
+  (y down, +z behind the player). The mirrored z puts the block model's front face outward.
+- Geometry comes from the item model's `none` perspective (`ItemDisplayContext.NONE`), not from a
+  second model copy: `pvd.separate_transforms` points `none` at `block/nitori_backpack` or
+  `block/kappa_backpack`, while the base stays the 16×16 icon. `ItemRenderer.renderStatic(...,
+  NONE, ...)` applies that perspective and the usual `-0.5` centring; normal contexts never use
+  `NONE`, so the icon is unchanged everywhere else.
+- Both variants carry the `none` perspective. Kappa is still not `Equipable` and not in
+  `curios:back`, so it is not wearable in play; if a command forces it into a slot it renders from
+  the Kappa model instead of showing nothing.
