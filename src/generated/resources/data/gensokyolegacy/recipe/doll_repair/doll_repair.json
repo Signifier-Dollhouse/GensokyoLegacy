@@ -1,0 +1,22 @@
+{
+  "type": "gensokyolegacy:doll_repair",
+  "ingredients": [
+    {
+      "tag": "gensokyolegacy:doll"
+    },
+    {
+      "item": "gensokyolegacy:mystical_straw"
+    },
+    {
+      "item": "minecraft:white_wool"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:doll"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 1
+}

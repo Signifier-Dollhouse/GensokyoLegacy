@@ -12,6 +12,9 @@ import dev.xkmc.gensokyolegacy.content.block.deco.misc.*;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfBlock;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.ShelfRenderer;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLRecipeGen;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
@@ -70,6 +73,7 @@ public class GLFurniture {
 	public static final BlockEntry<DelegateBlock> STONE_LANTERN;
 
 	public static final BlockEntry<DelegateBlock> MAGIC_TABLE, SEWING_MACHINE, MAGIC_POTION_BOTTLE, CANDLESTICK;
+	public static final BlockEntityEntry<SewingMachineBlockEntity> SEWING_MACHINE_BE;
 
 	public static final BlockEntry<DelegateBlock> JIZO, JIZO_STRAW_HAT, JIZO_MYOUREN, JIZO_NARUMI,
 			GRAVESTONE;
@@ -369,16 +373,20 @@ public class GLFurniture {
 			SEWING_MACHINE = reg.block("sewing_machine", p -> DelegateBlock.newBaseBlock(p,
 							BlockTemplates.HORIZONTAL,
 							// x 顶到格边（模型伸到 x18 的悬臂被裁掉），z 比 x 窄一圈
-							new TableDecoBlock(MagicTableBlock.allFaces(
-									new VoxelBuilder(0, 0, 6, 18, 15, 12)), 0)))
+							new SewingMachineBlock(MagicTableBlock.allFaces(
+									new VoxelBuilder(0, 0, 6, 18, 15, 12)), 0), SewingMachineBlockEntity.BE))
 					.properties(p -> p.mapColor(MapColor.NONE).strength(1.0F).sound(SoundType.WOOD)
 							.noOcclusion().pushReaction(PushReaction.DESTROY))
 					.blockstate((ctx, pvd) -> TableDecoBlock.buildStates(ctx.get(), pvd, ctx.getName(),
 							"custom/deco/sewing_machine"))
 					.tag(BlockTags.MINEABLE_WITH_AXE)
-					.item().dataMap(NeoForgeDataMaps.FURNACE_FUELS, new FurnaceFuel(300))
+					.item(SewingMachineItem::new).dataMap(NeoForgeDataMaps.FURNACE_FUELS, new FurnaceFuel(300))
 					.tab(GLDecoBlocks.TAB.key())
 					.build()
+					.register();
+
+			SEWING_MACHINE_BE = reg.blockEntity("sewing_machine", SewingMachineBlockEntity::new)
+					.validBlock(SEWING_MACHINE)
 					.register();
 
 			MAGIC_POTION_BOTTLE = reg.block("magic_potion_bottle", p -> DelegateBlock.newBaseBlock(p,

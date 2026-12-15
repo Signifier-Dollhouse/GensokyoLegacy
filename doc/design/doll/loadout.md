@@ -42,6 +42,8 @@ private static final EntityDataAccessor<ItemStack> DATA_MAIN_HAND =
 
 Direction discipline: server logic reads and writes the ledger directly (`DollEntity.loadout()` / `ledgerStack()` / `consumeLoadoutItem()` / `swapHands()`); the accessors are **client mirror only and are never written back** — `writeValuesTo` carries scalars + color, and every ledger mutation ends with `syncLoadoutMirror()`. `loadout()` never returns null (a detached empty inventory when hostless), so callers need no null checks. `readValuesFrom` seeds the mirror at summon. Vanilla item-stack entity-data serialization is EMPTY-safe, so re-summons/resyncs need no extra packets.
 
+**Backpack supply** (`DollSupplies`): a player-owned doll spends a held hexbrew from the owner's worn backpack consumable section before `consumeLoadoutItem`, and a folded talisman that spends its last use is replaced by folding a matching `TalismanPaperItem` from that section (hand heal and core). The loadout still holds the selecting stack; the backpack is only the stock, and a character-owned doll has no player owner so it keeps the loadout fallback. See `nitori_backpack.md §3.5`.
+
 ## 4. Arming — the loadout editor menu
 
 Click-arming is gone; the loadout is managed through `DollLoadoutMenu` (`content/entity/dolls/menu/`, opened by sneak-interacting the doll as owner/creative), built on l2core's `BaseContainerMenu` + JSON layout exactly like the equipment menu in ModularGolems and our own talisman pocket:

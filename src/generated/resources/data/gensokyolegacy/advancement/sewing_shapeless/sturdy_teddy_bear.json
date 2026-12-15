@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sturdy_teddy_bear": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gensokyolegacy:sturdy_teddy_bear"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "gensokyolegacy:sturdy_teddy_bear"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sturdy_teddy_bear"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "gensokyolegacy:sturdy_teddy_bear"
+    ]
+  }
+}

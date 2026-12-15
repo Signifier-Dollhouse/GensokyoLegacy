@@ -1,0 +1,29 @@
+{
+  "type": "gensokyolegacy:sewing_shaped",
+  "pattern": {
+    "key": {
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "pattern": [
+      " W ",
+      "WCW",
+      " W "
+    ]
+  },
+  "prototype": {
+    "tag": "gensokyolegacy:backpack"
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:kappa_backpack"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 3
+}

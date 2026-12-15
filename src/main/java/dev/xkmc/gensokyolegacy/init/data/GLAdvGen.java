@@ -77,6 +77,8 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_NUE_TRIDENT = GensokyoLegacy.loc("main/obtain_nue_trident");
 	public static final ResourceLocation OBTAIN_DEVILS_SCROLL = GensokyoLegacy.loc("main/obtain_devils_scroll");
 	public static final ResourceLocation OBTAIN_NITORI_WRENCH = GensokyoLegacy.loc("main/obtain_nitori_wrench");
+	public static final ResourceLocation OBTAIN_KAPPA_BACKPACK = GensokyoLegacy.loc("main/obtain_kappa_backpack");
+	public static final ResourceLocation OBTAIN_NITORI_BACKPACK = GensokyoLegacy.loc("main/obtain_nitori_backpack");
 	public static final ResourceLocation OBTAIN_WATER_PISTOL = GensokyoLegacy.loc("main/obtain_water_pistol");
 	public static final ResourceLocation OBTAIN_MYSTIA_FISHING_ROD = GensokyoLegacy.loc("main/obtain_mystia_fishing_rod");
 
@@ -167,11 +169,20 @@ public class GLAdvGen {
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.Builder.inStructure(resolve(pvd, "morichika_shop")))),
 				"Kourindou", "Enter Morichika's shop in the Magical Forest");
-		morichika.create("obtain_nitori_wrench", GLItems.NITORI_WRENCH.get(),
+		var wrench = morichika.create("obtain_nitori_wrench", GLItems.NITORI_WRENCH.get(),
 						CriterionBuilder.item(GLItems.NITORI_WRENCH.get()),
 						"Nitori's Wrench", "Obtain Nitori's Wrench")
-				.type(AdvancementType.TASK, false, false, false)
-				.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
+				.type(AdvancementType.TASK, false, false, false);
+		// Her own storage line, hanging off the wrench: the simple kappa pack before the full one.
+		wrench.create("obtain_kappa_backpack", GLBlocks.KAPPA_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBlocks.KAPPA_BACKPACK.asItem()),
+						"Kappa Backpack", "Obtain a Kappa Backpack")
+				.type(AdvancementType.TASK, true, true, false)
+				.create("obtain_nitori_backpack", GLBlocks.NITORI_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBlocks.NITORI_BACKPACK.asItem()),
+						"Nitori's Backpack", "Obtain Nitori's Backpack")
+				.type(AdvancementType.TASK, true, true, false);
+		wrench.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
 						CriterionBuilder.item(GLItems.WATER_PISTOL.get()),
 						"Water Pistol", "Obtain a Water Pistol")
 				.type(AdvancementType.TASK, false, false, false)

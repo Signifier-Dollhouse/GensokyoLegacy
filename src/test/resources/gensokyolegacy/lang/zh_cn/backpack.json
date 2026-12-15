@@ -1,0 +1,17 @@
+{
+	"gensokyolegacy": {
+		"backpack": {
+			"page_open": "开放存储",
+			"page_secured": "安全存储",
+			"page_upgrade": "升级",
+			"page_consumable": "人偶与消耗品",
+			"kappa_title": "河童背包",
+			"section_doll": "人偶",
+			"section_consumable": "消耗品",
+			"lock": "点击锁定此格",
+			"unlock": "点击解锁此格",
+			"locked": "已锁定为 %s",
+			"upgrade_hint": "升级槽只接受升级物品"
+		}
+	}
+}
