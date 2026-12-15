@@ -12,7 +12,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Repair$(br2)Put a damaged doll in the grid with a mystical straw and white wool, and mystical thread in the thread slot. Each missing health point costs one thread, at least one; a full-health doll cannot be repaired."
+      "text": "Repair$(br2)Put a damaged doll in the grid with a mystical straw and white wool, and mystical thread in the thread slot. It takes one thread per quarter of health missing, rounded up (at most four); a full-health doll cannot be repaired."
     },
     {
       "type": "patchouli:text",

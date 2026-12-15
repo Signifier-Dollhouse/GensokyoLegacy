@@ -909,7 +909,7 @@
   "gensokyolegacy.jei.reward_random": "Any of the following rewards (loot table randomization)",
   "gensokyolegacy.jei.reward_reputation": "%s reputation",
   "gensokyolegacy.jei.sewing_copy_note": "The copy keeps the prototype's id and name",
-  "gensokyolegacy.jei.sewing_repair_note": "One thread per missing health point",
+  "gensokyolegacy.jei.sewing_repair_note": "One thread per quarter of missing health, up to four",
   "gensokyolegacy.jei.shelf_note": "Morichika restocks shelves at random; the shelf rolls the price and stock each time",
   "gensokyolegacy.jei.shelf_price": "Price: %s",
   "gensokyolegacy.jei.shelf_stock": "Stock: %s",

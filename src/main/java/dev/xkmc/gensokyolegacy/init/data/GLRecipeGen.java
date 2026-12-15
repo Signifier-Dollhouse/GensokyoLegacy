@@ -515,7 +515,7 @@ public class GLRecipeGen {
 				.define('T', GLItems.MYSTICAL_THREAD.get()).define('I', Items.IRON_INGOT)
 				.save(pvd);
 
-		// doll repair: a damaged doll, a mystical straw and white wool, one thread per missing health
+		// doll repair: a damaged doll, a mystical straw and white wool, one thread per quarter missing
 		unlock(pvd, new DollRepairRecipeBuilder(GLItems.DOLL.get(), 1)::unlockedBy, GLItems.DOLL.get())
 				.requires(GLTagGen.DOLL)
 				.requires(GLItems.MYSTICAL_STRAW.get())

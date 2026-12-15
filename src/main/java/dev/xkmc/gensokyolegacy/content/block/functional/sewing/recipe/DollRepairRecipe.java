@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Repairs a damaged doll in the grid for one mystical thread per missing health point.
+ * Repairs a damaged doll in the grid for one mystical thread per quarter of missing health, at most four.
  *
  * @see "doc/design/item/sewing_machine.md"
  */
@@ -41,7 +41,8 @@ public class DollRepairRecipe extends AbstractShapelessSewingRecipe<DollRepairRe
 	public int getThreadCount(SewingInv inv) {
 		ItemStack doll = findDoll(inv);
 		if (doll.isEmpty()) return 1;
-		return Math.max(1, Mth.ceil(BaseDollEntity.DEFAULT_MAX_HEALTH - health(doll)));
+		int count = Mth.ceil(4 - 4 * health(doll) / BaseDollEntity.DEFAULT_MAX_HEALTH);
+		return Math.max(1, count);
 	}
 
 	@Override

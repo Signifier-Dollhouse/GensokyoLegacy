@@ -58,7 +58,7 @@ The doll shows its remaining health over `BaseDollEntity.DEFAULT_MAX_HEALTH` (20
 - `getBarWidth`: `Math.round(13.0F * amount / DEFAULT_MAX_HEALTH)`.
 - `getBarColor`: green→red hue ramp, `Mth.hsvToRgb(frac / 3.0F, 1.0F, 1.0F)`.
 
-A damaged doll is repaired on the **sewing machine** (`item/sewing_machine.md`): the damaged doll, a mystical straw and white wool go in the grid, **mystical thread** in the thread slot, and the recipe costs one thread per missing health point (at least one). A full-health doll does not match. The thread is the only repair material: it is what the stray dolls are stitched from, so the same kill that damages a doll's neighbours also patches it up.
+A damaged doll is repaired on the **sewing machine** (`item/sewing_machine.md`): the damaged doll, a mystical straw and white wool go in the grid, **mystical thread** in the thread slot, and the recipe costs one thread per quarter of max health missing, rounded up (1 to 4). A full-health doll does not match. The thread is the only repair material: it is what the stray dolls are stitched from, so the same kill that damages a doll's neighbours also patches it up.
 
 ## 4. Tint
 

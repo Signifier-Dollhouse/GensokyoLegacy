@@ -1103,7 +1103,7 @@ public final class GLLang {
 		SHELF_NOTE("Morichika restocks shelves at random; the shelf rolls the price and stock each time", 0),
 		TREASURE_TOWER_TAG("Stone tag: #%s", 1),
 		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0),
-		SEWING_REPAIR_NOTE("One thread per missing health point", 0),
+		SEWING_REPAIR_NOTE("One thread per quarter of missing health, up to four", 0),
 		SEWING_COPY_NOTE("The copy keeps the prototype's id and name", 0);
 
 		private final String def;

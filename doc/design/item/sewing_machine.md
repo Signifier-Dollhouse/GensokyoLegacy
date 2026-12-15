@@ -61,7 +61,7 @@ Thread and prototype are handled in `AbstractSewingRecipe#matches`, not by the g
 JEI reads the recipes through `SewingRecipeCategory`: shaped patterns keep their own columns and
 rows, shapeless ingredients fill the 3x3 grid in order, the thread slot carries the recipe's count
 and the prototype slot sits below it. `DollRepairRecipe` and `BackpackCopyRecipe` add a note
-tooltip for the parts a slot cannot show (the per-point thread cost, the kept id and name).
+tooltip for the parts a slot cannot show (the health-scaled thread cost, the kept id and name).
 
 ## 3. The recipes
 
@@ -70,10 +70,10 @@ tooltip for the parts a slot cannot show (the per-point thread cost, the kept id
 * `doll_sewing` (`DollSewingRecipe`) — the shaped doll recipe. The wool in the top grid slot picks
   the colour written to `DOLL_COLOR` (`c:dyed/<colour>`), falling back to red.
 * `doll_repair` (`DollRepairRecipe`) — shapeless: a damaged doll from `#gensokyolegacy:doll`, a
-  mystical straw and white wool. It costs one mystical thread per missing health point, at least
-  one, and a full-health doll does not match. The output is the input doll copy with fresh full
-  health. This replaces the old anvil handler, which had to write the output itself because doll
-  health lives in `DOLL_DATA`, not the vanilla damage value.
+  mystical straw and white wool. It costs one mystical thread per quarter of max health missing,
+  rounded up (1 to 4), and a full-health doll does not match. The output is the input doll copy
+  with fresh full health. This replaces the old anvil handler, which had to write the output itself
+  because doll health lives in `DOLL_DATA`, not the vanilla damage value.
 * `backpack_copy` (`BackpackCopyRecipe`) — shaped ` W ` / `WGW` / ` W ` (W any wool, G the gap
   portal), with `#gensokyolegacy:backpack` as the prototype and 3 mystical thread. The output is a
   kappa backpack carrying the prototype's `backpack_id` and custom name

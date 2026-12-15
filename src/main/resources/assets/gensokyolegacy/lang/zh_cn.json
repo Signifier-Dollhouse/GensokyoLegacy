@@ -1333,7 +1333,7 @@
   "gensokyolegacy.jei.shelf_note": "森近霖之助会随机补货货架；每次补货时价格和库存都会重新随机",
   "gensokyolegacy.jei.treasure_tower_tag": "石头标签：#%s",
   "gensokyolegacy.jei.treasure_tower_note": "宝石会被消耗，宝塔飞出发射后回到手中",
-  "gensokyolegacy.jei.sewing_repair_note": "按缺失的生命值每点消耗一根神秘线",
+  "gensokyolegacy.jei.sewing_repair_note": "每缺失四分之一生命值消耗一根神秘线，最多四根",
   "gensokyolegacy.jei.sewing_copy_note": "复制品保留原型背包的编号与名字",
   "jei.gensokyolegacy.alchemy": "炼金锅",
   "jei.gensokyolegacy.trade": "交易",
