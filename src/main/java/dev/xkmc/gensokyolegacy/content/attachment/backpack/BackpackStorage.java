@@ -44,8 +44,6 @@ public class BackpackStorage extends SavedData {
 	@SerialField
 	ArrayList<ItemStack> secured = filled(BackpackSection.SECURED);
 	@SerialField
-	ArrayList<ItemStack> upgrade = filled(BackpackSection.UPGRADE);
-	@SerialField
 	ArrayList<ItemStack> doll = filled(BackpackSection.DOLL);
 	@SerialField
 	ArrayList<ItemStack> consumable = filled(BackpackSection.CONSUMABLE);
@@ -69,7 +67,6 @@ public class BackpackStorage extends SavedData {
 	public void onInject() {
 		open = normalize(open, BackpackSection.OPEN.size);
 		secured = normalize(secured, BackpackSection.SECURED.size);
-		upgrade = normalize(upgrade, BackpackSection.UPGRADE.size);
 		doll = normalize(doll, BackpackSection.DOLL.size);
 		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
 		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
@@ -105,9 +102,10 @@ public class BackpackStorage extends SavedData {
 		return switch (section) {
 			case OPEN -> open;
 			case SECURED -> secured;
-			case UPGRADE -> upgrade;
 			case DOLL -> doll;
 			case CONSUMABLE -> consumable;
+			// Upgrade slots belong to one item or placed block, never to the shared storage.
+			case UPGRADE -> throw new IllegalArgumentException("upgrade slots are item-backed");
 		};
 	}
 

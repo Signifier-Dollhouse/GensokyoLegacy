@@ -17,7 +17,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Open Storage is the same space a Kappa Backpack uses, so anything in a linked Kappa Backpack is still there when you open a Nitori's Backpack. The extra sections are shared between copies of the same Nitori's Backpack too.$(br2)Automation only reaches part of it: hoppers and pipes can use Open Storage freely, but can only insert into the consumable slots, never take from them. Dolls and secured storage are completely isolated from automation."
+      "text": "Open Storage is the same space a Kappa Backpack uses, so anything in a linked Kappa Backpack is still there when you open a Nitori's Backpack. Doll/Consumable/Secure Storage sections are shared between copies of the same Nitori's Backpack too. Only Upgrade section is not shared.$(br2)Automation only reaches part of it: hoppers and pipes can use Open Storage freely, but can only insert into the consumable slots, never take from them. Dolls and secured storage are completely isolated from automation."
     }
   ]
 }

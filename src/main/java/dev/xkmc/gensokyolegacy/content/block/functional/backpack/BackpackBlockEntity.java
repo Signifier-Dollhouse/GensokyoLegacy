@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackUpgradeData;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.l2core.base.tile.BaseBlockEntity;
 import dev.xkmc.l2modularblock.tile_api.TickableBlockEntity;
@@ -21,16 +22,21 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Stores only the UUID and display name; the contents live in the backpack's saved data.
+ * Stores the UUID, display name and the handle's own upgrade lists; the contents live in the
+ * backpack's saved data.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -41,6 +47,10 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 	private UUID id = Util.NIL_UUID;
 	@SerialField
 	private String name = "";
+	@SerialField
+	private ArrayList<ItemStack> upgrades = BackpackUpgradeData.blank();
+	@SerialField
+	private ArrayList<ItemStack> reserved = BackpackUpgradeData.blank();
 
 	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -53,7 +63,7 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 		MinecraftServer server = sl.getServer();
 		if (uuid == null || server == null) return;
 		BackpackStorage storage = BackpackStorage.resolve(server, uuid);
-		BackpackMagnet.tick(sl, Vec3.atCenterOf(getBlockPos()), storage);
+		BackpackMagnet.tick(sl, Vec3.atCenterOf(getBlockPos()), activeUpgrades(), storage);
 	}
 
 	@Nullable
@@ -69,6 +79,65 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 		this.id = id;
 		this.name = name == null ? "" : name;
 		setChanged();
+	}
+
+	public BackpackUpgradeData getUpgrades() {
+		return new BackpackUpgradeData(upgrades, reserved);
+	}
+
+	public List<ItemStack> activeUpgrades() {
+		return Collections.unmodifiableList(upgrades);
+	}
+
+	public ItemStack getUpgrade(int index) {
+		return index >= 0 && index < upgrades.size() ? upgrades.get(index) : ItemStack.EMPTY;
+	}
+
+	public void setUpgrade(int index, ItemStack stack) {
+		if (index < 0 || index >= BackpackUpgradeData.SIZE) return;
+		while (upgrades.size() <= index) upgrades.add(ItemStack.EMPTY);
+		if (stack == null || stack.isEmpty()) {
+			upgrades.set(index, ItemStack.EMPTY);
+		} else {
+			stack.limitSize(64);
+			upgrades.set(index, stack);
+		}
+		setChanged();
+	}
+
+	public ItemStack removeUpgrade(int index, int count) {
+		ItemStack stack = getUpgrade(index);
+		if (stack.isEmpty()) return ItemStack.EMPTY;
+		ItemStack ans = stack.split(Math.min(count, stack.getCount()));
+		if (stack.isEmpty()) upgrades.set(index, ItemStack.EMPTY);
+		setChanged();
+		return ans;
+	}
+
+	public ItemStack removeUpgradeNoUpdate(int index) {
+		ItemStack stack = getUpgrade(index);
+		if (stack.isEmpty()) return ItemStack.EMPTY;
+		upgrades.set(index, ItemStack.EMPTY);
+		return stack;
+	}
+
+	public void setUpgrades(BackpackUpgradeData data) {
+		upgrades = copyList(data.active());
+		reserved = copyList(data.reserved());
+		setChanged();
+	}
+
+	/**
+	 * The component value is read-only, so its stacks must be copied before this block can mutate
+	 * them through the upgrade page.
+	 */
+	private static ArrayList<ItemStack> copyList(List<ItemStack> list) {
+		ArrayList<ItemStack> ans = new ArrayList<>(BackpackUpgradeData.SIZE);
+		for (int i = 0; i < BackpackUpgradeData.SIZE; i++) {
+			ItemStack stack = i < list.size() ? list.get(i) : ItemStack.EMPTY;
+			ans.add(stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+		}
+		return ans;
 	}
 
 	@Nullable

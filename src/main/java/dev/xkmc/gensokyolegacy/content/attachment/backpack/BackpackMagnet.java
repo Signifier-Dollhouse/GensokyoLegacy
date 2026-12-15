@@ -1,23 +1,22 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
-import dev.xkmc.gensokyolegacy.compat.curios.CuriosManager;
-import dev.xkmc.gensokyolegacy.content.item.backpack.AbstractBackpackItem;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackUpgradeData;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Kappa magnet pickup: the upgrade section gives 8 blocks for the first magnet and 4 more for each
- * up to 24, and pulls dropped items into open storage each tick for worn or placed backpacks.
+ * Kappa magnet pickup: the upgrade list gives 8 blocks for the first magnet and 4 more for each up
+ * to 24, and pulls dropped items into open storage each tick for worn or placed backpacks.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -31,50 +30,35 @@ public final class BackpackMagnet {
 	private BackpackMagnet() {
 	}
 
-	public static int count(BackpackStorage storage) {
+	public static int count(List<ItemStack> upgrades) {
 		int count = 0;
-		for (int i = 0; i < BackpackSection.UPGRADE.size; i++) {
-			ItemStack stack = storage.get(BackpackSection.UPGRADE, i);
+		for (int i = 0; i < Math.min(BackpackUpgradeData.SIZE, upgrades.size()); i++) {
+			ItemStack stack = upgrades.get(i);
 			if (stack.is(GLItems.KAPPA_MAGNET.get())) count += stack.getCount();
 		}
 		return Math.min(count, MAX_MAGNETS);
 	}
 
-	public static double range(BackpackStorage storage) {
-		int count = count(storage);
+	public static double range(List<ItemStack> upgrades) {
+		int count = count(upgrades);
 		return count == 0 ? 0 : RANGE[count - 1];
 	}
 
 	/**
-	 * Item-tick entry for a worn backpack. Aliases of one storage are skipped: a copied stack in a
-	 * second worn slot must not scan the same area twice.
+	 * Item-tick entry for a worn backpack. Each stack scans with its own magnets, so a copied alias
+	 * may cover a different range even though both write into the same shared storage.
 	 */
-	public static void tickWorn(ServerPlayer player, ItemStack stack) {
+	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
 		if (!(player.level() instanceof ServerLevel level)) return;
 		MinecraftServer server = level.getServer();
-		UUID id = GLBackpacks.getUuid(stack);
+		UUID id = GLBackpacks.getUuid(backpack);
 		if (server == null || id == null) return;
-		if (!isFirstAlias(player, stack, id)) return;
-		tick(level, player.position(), BackpackStorage.resolve(server, id));
+		tick(level, player.position(), GLBackpacks.getUpgrades(backpack).active(),
+				BackpackStorage.resolve(server, id));
 	}
 
-	private static boolean isFirstAlias(ServerPlayer player, ItemStack stack, UUID id) {
-		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-		if (chest == stack) return true;
-		if (sameStorage(chest, id)) return false;
-		for (ItemStack curio : CuriosManager.findCurios(player, s -> s.getItem() instanceof AbstractBackpackItem)) {
-			if (curio == stack) return true;
-			if (sameStorage(curio, id)) return false;
-		}
-		return true;
-	}
-
-	private static boolean sameStorage(ItemStack stack, UUID id) {
-		return stack.getItem() instanceof AbstractBackpackItem && id.equals(GLBackpacks.getUuid(stack));
-	}
-
-	public static void tick(ServerLevel level, Vec3 center, BackpackStorage storage) {
-		double range = range(storage);
+	public static void tick(ServerLevel level, Vec3 center, List<ItemStack> upgrades, BackpackStorage storage) {
+		double range = range(upgrades);
 		if (range <= 0) return;
 		double sq = range * range;
 		AABB box = AABB.ofSize(center, range * 2, range * 2, range * 2);

@@ -97,6 +97,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (level.getBlockEntity(pos) instanceof BackpackBlockEntity be) {
 			Component name = stack.get(DataComponents.CUSTOM_NAME);
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
+			be.setUpgrades(GLBackpacks.getUpgrades(stack));
 		}
 		return ans;
 	}
