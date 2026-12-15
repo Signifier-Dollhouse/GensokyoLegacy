@@ -692,14 +692,13 @@ Settled:
 - Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
   storage only, and a placed backpack stays a separate handle and is not a remote inventory.
 - The Kappa variant is a separate item/block over the same storage, open-only and not wearable; it
-  has no recipe or creative-tab entry yet (§13).
+  has no recipe or creative-tab entry. Nitori sells it for 8 coins, one a day (§13).
 
 Still open:
 
 - What upgrade items will do, now that they do not change sizes, and what the upgrade page shows
   beyond a hint line.
 - Whether the lock editor should also cover the other pages (v1: consumable slots only).
-- How the Kappa backpack is obtained. Until that is decided it is command-only.
 
 ## 13. Kappa backpack
 
@@ -726,6 +725,15 @@ byte), so a Kappa menu is never rebuilt into a tabbed one. `KappaBackpackBlockEn
 `@SerialClass` subclass only to override the menu kind and the capability; the stored UUID and name
 are the base fields.
 
-There is intentionally no recipe and no creative-tab entry: the asset and behaviour are in place,
-and the acquisition path is an open question (§12). The block is the same shape and uses
-`temp/kappa_backpack.png` (64×64) plus `temp/kappa_backpack_icon.png` (16×16).
+There is intentionally no recipe and no creative-tab entry. Nitori sells it for 8 coins under
+`nitori/buy_kappa_backpack`, with `maxStock` 1 and a 24000-tick restock, so one per day. The block is
+the same shape and uses `temp/kappa_backpack.png` (64×64) plus `temp/kappa_backpack_icon.png` (16×16).
+
+The advancement chain runs `obtain_nitori_wrench` → `obtain_kappa_backpack` → `obtain_nitori_backpack`,
+one page each in the tools guide under `special_tools`. The Patchouli text covers storage and pages
+only, in gameplay terms with no mention of saved data: neither page tells the reader how to get the
+item, and the Nitori page leaves the upgrade section out. The Kappa page explains opening (hand,
+inventory, placed) and the sewing-machine copy that shares its space; the Nitori page introduces it
+as the upgraded pack and only names what it adds: the extra pages, the lock editor, the worn supply,
+the inherited Open Storage and the automation limits (dolls and secured storage stay out of reach).
+Both entries have a zh_cn copy under the same book folder.

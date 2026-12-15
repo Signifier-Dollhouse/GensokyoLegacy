@@ -94,6 +94,14 @@
 					"title": "河童扳手",
 					"description": "获得河童扳手"
 				},
+				"obtain_kappa_backpack": {
+					"title": "河童背包",
+					"description": "获得河童背包"
+				},
+				"obtain_nitori_backpack": {
+					"title": "荷取背包",
+					"description": "获得荷取背包"
+				},
 				"obtain_water_pistol": {
 					"title": "水枪",
 					"description": "获得一把水枪"
