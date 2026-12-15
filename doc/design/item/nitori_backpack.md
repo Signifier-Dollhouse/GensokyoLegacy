@@ -1,7 +1,7 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1 + doll/ammo supply + kappa open-only variant). §11 lists the in-game
-verification pass.
+Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet). §11 lists
+the in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -55,11 +55,11 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 Only `CONSUMABLE` and `OPEN` are exposed to automation. Handler index order puts consumables first
 because hoppers and most pipes walk slots in index order — that ordering *is* the insertion priority.
 
-Upgrade slots are stored and valid but functionally inert in v1: no upgrade items exist yet (the tag
-is empty, so only creative or a datapack can fill those slots). Doll slots are the worn doll
-source and destination for the glove, and consumable slots are the doll's ammo and the player's
-projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in `DollData`. Section
-sizes are fixed by `BackpackSection`; an upgrade item will never resize storage.
+Upgrade slots accept `#gensokyolegacy:backpack_upgrade`, currently only the Kappa magnet (§15).
+Doll slots are the worn doll source and destination for the glove, and consumable slots are the
+doll's ammo and the player's projectile reserve (§3.5); neither is part of the doll *loadout*, which
+stays in `DollData`. Section sizes are fixed by `BackpackSection`; an upgrade item never resizes
+storage.
 
 ### 2.2 `BackpackStorage`
 
@@ -585,7 +585,8 @@ The provided assets are the block's own:
 
 | file / class | role |
 |---|---|
-| `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): five lists, locks, owner, resolve/prune helpers |
+| `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): five lists, locks, owner, resolve/prune helpers, open insertion |
+| `content/attachment/backpack/BackpackMagnet` | upgrade count, range and item-entity pickup for worn/placed backpacks |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
 | `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place, kind-parameterised |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
@@ -598,13 +599,13 @@ The provided assets are the block's own:
 | `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
 | `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form and block capability |
 | `content/block/functional/backpack/KappaBackpackBlockEntity` | open-only menu and capability |
-| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, item entry, shared helpers |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
-| `init/registrate/GLItems` | creative tab, item model/lang |
 | `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (next to `QUEST_TAB`) |
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
-| `init/data/GLTagGen` | `backpack_upgrade` |
+| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet) |
+| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, item entry, shared helpers |
+| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
 
 ## 10. Assets, datagen and GUI build
@@ -677,13 +678,20 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     or swimming, and stays hidden when the wearer is invisible (unless glowing). The Curios back
     slot's visibility toggle hides it. A Kappa backpack forced into either slot draws from its own
     block model; neither item is only an icon in hand or GUI.
+17. Kappa magnet: with 1–5 magnets in the upgrade section a worn or placed backpack pulls valid
+    item entities within 8/12/16/20/24 blocks every tick into open storage; items beyond the range,
+    invalid contents (such as backpacks) and a full open storage are left in place, and a partial
+    stack leaves the remainder on the ground with a 20-tick retry delay. Six or more magnets cap at
+    24 blocks. The item has no recipe, joins `#gensokyolegacy:backpack_upgrade` and shows its
+    provided 16×16 icon.
 
 ## 12. Decisions and open questions
 
 Settled:
 
-- Upgrade slots exist, inert, gated by an empty tag, so an upgrade system can be added later without a
-  data migration. An upgrade item will never resize sections; the five sizes are fixed.
+- Upgrade slots are fixed at nine and only accept `#gensokyolegacy:backpack_upgrade`; the first
+  upgrade is the Kappa magnet (§15), which never resizes a section. An upgrade item never resizes
+  sections; the five sizes are fixed.
 - No shadow backpack in v1: the placed block is the second handle, and duplicating the item stack still
   aliases deliberately.
 - Automation extracts from open storage only; consumable slots are insertion-only to the handler,
@@ -707,8 +715,7 @@ Settled:
 
 Still open:
 
-- What upgrade items will do, now that they do not change sizes, and what the upgrade page shows
-  beyond a hint line.
+- More upgrade items beyond the Kappa magnet, and what the upgrade page shows beyond a hint line.
 - Whether the lock editor should also cover the other pages (v1: consumable slots only).
 
 ## 13. Kappa backpack
@@ -772,3 +779,26 @@ both slots.
 - Both variants carry the `none` perspective. Kappa is still not `Equipable` and not in
   `curios:back`, so it is not wearable in play; if a command forces it into a slot it renders from
   the Kappa model instead of showing nothing.
+
+## 15. Kappa magnet
+
+`kappa_magnet` is the first backpack upgrade, a plain item accepted by the upgrade page through
+`#gensokyolegacy:backpack_upgrade`. It has no recipe yet, appears in the creative tab, and ships the
+provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
+
+- Each magnet in the storage's upgrade section adds range; the total item count is capped at five:
+  1/2/3/4/5 magnets give 8/12/16/20/24 blocks. More than five stays at 24. Stacks count by total.
+- A worn backpack ticks from the item itself, the way a Touhou hat does: `AbstractBackpackItem`
+  overrides `inventoryTick` for the chest armor slot (38) and `ICurioItem.curioTick` for a Curios
+  slot, and only a `ServerPlayer` runs the scan. A copied alias in the second worn slot is skipped,
+  so one storage scans one area once per tick. A placed backpack ticks because
+  `BackpackBlockEntity` implements `TickableBlockEntity`; that ticker runs server-side only around
+  the block centre and is independent of the worn copies.
+- Every tick, `BackpackMagnet` finds non-removed `ItemEntity`s in the spherical range around the
+  wearer or block, skipping anything `GLBackpacks.isValidContent` rejects (backpacks, container
+  items). Pickup calls `BackpackStorage.insertOpen`: open slots merge matching stacks first, then
+  take empty slots up to the stack limit, leaving a partial remainder on the item entity. Nothing
+  touches secure, consumable, doll or upgrade sections.
+- Any non-empty remainder gets a `gensokyolegacy:magnet_retry` persistent-data timestamp 20 ticks
+  ahead, whether the insertion failed outright or only partly fit. Later scans skip those entities
+  until the stamp passes, so a full backpack does not rerun the insertion every tick.

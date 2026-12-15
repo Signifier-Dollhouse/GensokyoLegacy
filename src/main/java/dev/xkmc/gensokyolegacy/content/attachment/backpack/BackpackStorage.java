@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2serial.serialization.codec.TagCodec;
 import dev.xkmc.l2serial.serialization.marker.OnInject;
@@ -120,6 +121,33 @@ public class BackpackStorage extends SavedData {
 		if (index < 0 || index >= list.size()) return;
 		list.set(index, stack == null ? ItemStack.EMPTY : stack);
 		setDirty();
+	}
+
+	/**
+	 * Inserts stackable-content into open storage, merging first then filling empty slots.
+	 * Returns the remainder without mutating the input stack.
+	 */
+	public ItemStack insertOpen(ItemStack stack) {
+		if (!GLBackpacks.isValidContent(stack)) return stack;
+		ItemStack remain = stack.copy();
+		int limit = Math.min(64, remain.getMaxStackSize());
+		for (int i = 0; i < open.size() && !remain.isEmpty(); i++) {
+			ItemStack cur = open.get(i);
+			if (cur.isEmpty()) {
+				int n = Math.min(limit, remain.getCount());
+				open.set(i, remain.copyWithCount(n));
+				remain.shrink(n);
+				setDirty();
+			} else if (ItemStack.isSameItemSameComponents(cur, remain)) {
+				int room = limit - cur.getCount();
+				if (room <= 0) continue;
+				int n = Math.min(room, remain.getCount());
+				open.set(i, cur.copyWithCount(cur.getCount() + n));
+				remain.shrink(n);
+				setDirty();
+			}
+		}
+		return remain;
 	}
 
 	public ItemStack getLock(int index) {

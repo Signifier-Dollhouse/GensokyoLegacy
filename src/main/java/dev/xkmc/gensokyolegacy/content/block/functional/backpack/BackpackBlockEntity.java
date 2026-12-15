@@ -1,11 +1,14 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.backpack;
 
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStorage;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.l2core.base.tile.BaseBlockEntity;
+import dev.xkmc.l2modularblock.tile_api.TickableBlockEntity;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.Util;
@@ -13,12 +16,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +35,7 @@ import java.util.UUID;
  * @see "doc/design/item/nitori_backpack.md"
  */
 @SerialClass
-public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider {
+public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider, TickableBlockEntity {
 
 	@SerialField
 	private UUID id = Util.NIL_UUID;
@@ -39,6 +44,16 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 
 	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
+	}
+
+	@Override
+	public void tick() {
+		if (!(level instanceof ServerLevel sl)) return;
+		UUID uuid = getId();
+		MinecraftServer server = sl.getServer();
+		if (uuid == null || server == null) return;
+		BackpackStorage storage = BackpackStorage.resolve(server, uuid);
+		BackpackMagnet.tick(sl, Vec3.atCenterOf(getBlockPos()), storage);
 	}
 
 	@Nullable

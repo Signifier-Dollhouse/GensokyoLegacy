@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
 import dev.xkmc.l2menustacker.init.L2MenuStacker;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,7 +37,7 @@ import java.util.UUID;
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
-public abstract class AbstractBackpackItem extends BlockItem implements InvClickItem, BackpackItem {
+public abstract class AbstractBackpackItem extends BlockItem implements InvClickItem, BackpackItem, ICurioItem {
 
 	private final BackpackKind kind;
 
@@ -67,6 +71,17 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 			return InteractionResult.SUCCESS;
 		}
 		return super.useOn(ctx);
+	}
+
+	@Override
+	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+		// 38 is the chest armor slot of the player inventory (39 is the head).
+		if (entity instanceof ServerPlayer sp && slotId == 38) BackpackMagnet.tickWorn(sp, stack);
+	}
+
+	@Override
+	public void curioTick(SlotContext slotContext, ItemStack stack) {
+		if (slotContext.entity() instanceof ServerPlayer sp) BackpackMagnet.tickWorn(sp, stack);
 	}
 
 	@Override
