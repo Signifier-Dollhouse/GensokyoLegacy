@@ -1,0 +1,29 @@
+{
+  "type": "gensokyolegacy:doll_sewing",
+  "pattern": {
+    "key": {
+      "S": {
+        "item": "gensokyolegacy:mystical_straw"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "pattern": [
+      " W ",
+      "WSW",
+      " W "
+    ]
+  },
+  "prototype": {
+    "tag": "gensokyolegacy:doll"
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:doll"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 8
+}

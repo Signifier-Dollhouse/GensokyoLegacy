@@ -3,6 +3,8 @@ package dev.xkmc.gensokyolegacy.init.registrate;
 import com.mojang.serialization.MapCodec;
 import com.tterrag.registrate.util.entry.MenuEntry;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.AppealConsumedCondition;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineMenu;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineScreen;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketMenu;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketScreen;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.menu.DollLoadoutMenu;
@@ -66,6 +68,9 @@ public class GLMisc {
 
 	public static final MenuEntry<TreasureBasketMenu> TREASURE_BASKET = GensokyoLegacy.REGISTRATE.menu("treasure_basket",
 			TreasureBasketMenu::fromNetwork, () -> TreasureBasketScreen::new).register();
+
+	public static final MenuEntry<SewingMachineMenu> SEWING_MACHINE = GensokyoLegacy.REGISTRATE.menu("sewing_machine",
+			SewingMachineMenu::fromNetwork, () -> SewingMachineScreen::new).register();
 
 	public static final MenuEntry<BackpackMenu> NITORI_BACKPACK = GensokyoLegacy.REGISTRATE.menu("nitori_backpack",
 			BackpackMenu::fromNetwork, () -> BackpackScreen::new).register();

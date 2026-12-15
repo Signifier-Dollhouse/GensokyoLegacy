@@ -17,7 +17,8 @@
 			"currency": "与角色交易用的货币",
 			"repair_doll": "可用于修复人偶",
 			"wrench_repair": "右键地上的工具或盔甲，修复 25% 耐久",
-			"wrench_anvil": "右键损坏的铁砧，恢复一级"
+			"wrench_anvil": "右键损坏的铁砧，恢复一级",
+			"place_on_magic_table": "只能放置在魔法道具工作台上"
 		},
 		"debug": {
 			"glass_bed": "显示角色床的状态",

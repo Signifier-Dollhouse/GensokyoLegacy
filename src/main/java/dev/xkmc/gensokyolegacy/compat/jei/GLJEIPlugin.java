@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.compat.jei;
 
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.AlchemyRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
 import dev.xkmc.gensokyolegacy.content.item.treasure.OreRecipe;
@@ -55,6 +56,8 @@ public class GLJEIPlugin implements IModPlugin {
 			RecipeType.create(GensokyoLegacy.MODID, "shelf_offer", Wrappers.cast(Holder.class));
 	public static final RecipeType<OreRecipe> TREASURE_TOWER =
 			RecipeType.create(GensokyoLegacy.MODID, "treasure_tower", OreRecipe.class);
+	public static final RecipeType<AbstractSewingRecipe<?>> SEWING =
+			RecipeType.create(GensokyoLegacy.MODID, "sewing", Wrappers.cast(AbstractSewingRecipe.class));
 
 	@Override
 	public ResourceLocation getPluginUid() {
@@ -71,7 +74,8 @@ public class GLJEIPlugin implements IModPlugin {
 				new PartyGiftCategory().init(helper),
 				new EntityInteractionCategory().init(helper),
 				new ShelfOfferCategory().init(helper),
-				new TreasureTowerCategory().init(helper));
+				new TreasureTowerCategory().init(helper),
+				new SewingRecipeCategory().init(helper));
 	}
 
 	@Override
@@ -104,6 +108,10 @@ public class GLJEIPlugin implements IModPlugin {
 				.stream().flatMap(set -> set.stream()).toList());
 		// derived on the server and sent over its own packet; the client copy is all JEI needs to draw
 		registration.addRecipes(TREASURE_TOWER, TreasureTowerClient.get().recipes());
+		registration.addRecipes(SEWING, Wrappers.cast(
+				manager.getAllRecipesFor(GLRecipes.SEWING_RT.get()).stream()
+						.map(RecipeHolder::value)
+						.toList()));
 	}
 
 	@Override
@@ -115,6 +123,7 @@ public class GLJEIPlugin implements IModPlugin {
 		registration.addRecipeCatalyst(Items.COOKIE.getDefaultInstance(), INTERACTION);
 		registration.addRecipeCatalyst(GLFurniture.SHELF.asStack(), SHELF_OFFER);
 		registration.addRecipeCatalyst(GLItems.TREASURE_TOWER.asStack(), TREASURE_TOWER);
+		registration.addRecipeCatalyst(GLFurniture.SEWING_MACHINE.asStack(), SEWING);
 	}
 
 	@Override

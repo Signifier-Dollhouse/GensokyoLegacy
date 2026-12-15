@@ -6,6 +6,11 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.Unorde
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchEnhanceBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchMergeBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.PotionStageBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.BackpackCopyRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepairRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapedSewingRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapelessSewingRecipeBuilder;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -39,6 +44,7 @@ public class GLRecipeGen {
 		hexbrew(pvd);
 		fairyStuff(pvd);
 		myouren(pvd);
+		sewing(pvd);
 
 		// a coin stack is eight coins, packed and unpacked as a shapeless pile rather than a 3×3 block
 		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, GLItems.COIN_STACK.get())::unlockedBy,
@@ -432,6 +438,13 @@ public class GLRecipeGen {
 				.pattern("CCC").pattern(" W ")
 				.define('W', GLDecoBlocks.WROUGHT_IRON_BARS.get()).define('C', Items.CANDLE).save(pvd);
 
+		// magic table: two large dark oak tables with a red carpet top stretched over them
+		var largeTable = GLDecoBlocks.WoodType.DARK_OAK.largeTable.get();
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLFurniture.MAGIC_TABLE.get())::unlockedBy,
+				largeTable.asItem())
+				.pattern("CC").pattern("TT")
+				.define('T', largeTable).define('C', Items.RED_CARPET).save(pvd);
+
 		// paper lantern: a paper window wrapped around a torch
 		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, GLFurniture.PAPER_LANTERN.get())::unlockedBy,
 				GLDecoBlocks.GLASS.get().asItem())
@@ -492,6 +505,62 @@ public class GLRecipeGen {
 		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLDecoBlocks.SCROLL_TEXT.get())::unlockedBy, empty)
 				.pattern("G").pattern("S").pattern("K")
 				.define('G', Items.GRAY_DYE).define('S', empty).define('K', Items.BLACK_DYE).save(pvd);
+	}
+
+	private static void sewing(RegistrateRecipeProvider pvd) {
+		// machine: five iron ingots in an upside-down T with a mystical thread at the top left
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLFurniture.SEWING_MACHINE.get())::unlockedBy,
+				Items.IRON_INGOT)
+				.pattern("TI ").pattern(" I ").pattern("III")
+				.define('T', GLItems.MYSTICAL_THREAD.get()).define('I', Items.IRON_INGOT)
+				.save(pvd);
+
+		// doll repair: a damaged doll, a mystical straw and white wool, one thread per missing health
+		unlock(pvd, new DollRepairRecipeBuilder(GLItems.DOLL.get(), 1)::unlockedBy, GLItems.DOLL.get())
+				.requires(GLTagGen.DOLL)
+				.requires(GLItems.MYSTICAL_STRAW.get())
+				.requires(Blocks.WHITE_WOOL)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 1)
+				.save(pvd, GensokyoLegacy.loc("doll_repair"));
+
+		// doll: four wool around a mystical straw, sewn from an existing doll as the sample; the
+		// top wool decides the doll's colour
+		unlock(pvd, new DollSewingRecipeBuilder(GLItems.DOLL.get(), 1)::unlockedBy, GLItems.DOLL.get())
+				.pattern(" W ", "WSW", " W ")
+				.define('W', ItemTags.WOOL)
+				.define('S', GLItems.MYSTICAL_STRAW.get())
+				.prototype(GLTagGen.DOLL)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 8)
+				.save(pvd, GensokyoLegacy.loc("doll"));
+
+		// teddy bear: brown and white wool stuffed with string
+		unlock(pvd, new ShapelessSewingRecipeBuilder(GLDecoBlocks.STURDY_TEDDY_BEAR.get(), 1)::unlockedBy,
+				GLDecoBlocks.STURDY_TEDDY_BEAR.get().asItem())
+				.requires(Blocks.BROWN_WOOL)
+				.requires(Blocks.WHITE_WOOL)
+				.prototype(GLDecoBlocks.STURDY_TEDDY_BEAR.get().asItem())
+				.thread(Items.STRING, 2)
+				.save(pvd, GensokyoLegacy.loc("sturdy_teddy_bear"));
+
+		// kappa backpack: a chest sewn into four wool, from a backpack sample
+		unlock(pvd, new ShapedSewingRecipeBuilder(GLBlocks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
+				Items.CHEST)
+				.pattern(" W ", "WCW", " W ")
+				.define('W', ItemTags.WOOL)
+				.define('C', Blocks.CHEST)
+				.prototype(GLTagGen.BACKPACK)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 3)
+				.save(pvd, GensokyoLegacy.loc("kappa_backpack"));
+
+		// backpack copy: the same backpack duplicated through the gap portal, keeping its id and name
+		unlock(pvd, new BackpackCopyRecipeBuilder(GLBlocks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
+				GLBlocks.GAP_PORTAL.get().asItem())
+				.pattern(" W ", "WGW", " W ")
+				.define('W', ItemTags.WOOL)
+				.define('G', GLBlocks.GAP_PORTAL.get())
+				.prototype(GLTagGen.BACKPACK)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 3)
+				.save(pvd, GensokyoLegacy.loc("backpack_copy"));
 	}
 
 	private static void myouren(RegistrateRecipeProvider pvd) {

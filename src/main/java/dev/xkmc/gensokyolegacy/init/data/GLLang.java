@@ -781,7 +781,8 @@ public final class GLLang {
 		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
 		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY),
 		WRENCH_REPAIR("Right-click a dropped tool or armor to repair 25% durability", 0, ChatFormatting.GRAY),
-		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY);
+		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY),
+		PLACE_ON_MAGIC_TABLE("May only be placed on the magic table", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -1032,7 +1033,8 @@ public final class GLLang {
 		GIFT("jei.gensokyolegacy.gift", "Party Gifts"),
 		INTERACTION("jei.gensokyolegacy.interaction", "Entity Interaction"),
 		SHELF_OFFER("jei.gensokyolegacy.shelf_offer", "Morichika Shelf Offers"),
-		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower");
+		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower"),
+		SEWING("jei.gensokyolegacy.sewing", "Sewing Machine");
 
 		private final String def;
 		private final int argn;
@@ -1100,7 +1102,9 @@ public final class GLLang {
 		SHELF_STOCK("Stock: %s", 1),
 		SHELF_NOTE("Morichika restocks shelves at random; the shelf rolls the price and stock each time", 0),
 		TREASURE_TOWER_TAG("Stone tag: #%s", 1),
-		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0);
+		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0),
+		SEWING_REPAIR_NOTE("One thread per missing health point", 0),
+		SEWING_COPY_NOTE("The copy keeps the prototype's id and name", 0);
 
 		private final String def;
 		private final int argn;
