@@ -3,7 +3,8 @@
 	"isContainer": true,
 	"side": [
 		"slot",
-		"lock"
+		"lock",
+		"lock_frame"
 	],
 	"comp": {
 		"doll": {

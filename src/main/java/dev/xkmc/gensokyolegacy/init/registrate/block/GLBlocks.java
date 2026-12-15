@@ -27,7 +27,9 @@ import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -208,6 +210,7 @@ public class GLBlocks {
 							new ModelFile.UncheckedModelFile(pvd.modLoc("block/nitori_backpack"))))
 					.lang("Nitori's Backpack")
 					.item(NitoriBackpackItem::new)
+					.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/nitori_backpack")))
 					.tab(GLItems.TAB.key())
 					.build()

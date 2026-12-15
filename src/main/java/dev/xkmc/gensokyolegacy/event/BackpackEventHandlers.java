@@ -10,7 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 
 /**
- * Fills a projectile weapon from the carried backpack's consumable section when the inventory has
+ * Fills a projectile weapon from the worn backpack's consumable section when the inventory has
  * no ammo. Only the server acts: the client learns the use from the synced using-item flag.
  *
  * @see "doc/design/item/nitori_backpack.md"

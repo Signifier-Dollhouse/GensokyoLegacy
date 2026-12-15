@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Supply lines from the owner's carried backpack to a doll: a held consumable spends the backpack
+ * Supply lines from the owner's worn backpack to a doll: a held consumable spends the backpack
  * stock before the loadout, and a spent folded talisman is replaced from a matching paper.
  *
  * @see "doc/design/doll/loadout.md"

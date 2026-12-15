@@ -245,7 +245,7 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 
 	/**
 	 * Glove summon-all: every parked entry (STORED promoted to TEMP) plus every doll item in a
-	 * carried backpack's doll section, then in the inventory, in a ring around the owner. No ledger
+	 * worn backpack's doll section, then in the inventory, in a ring around the owner. No ledger
 	 * cap: as much as possible means everything. Returns the dolls summoned.
 	 */
 	public int summonAll(ServerPlayer player) {

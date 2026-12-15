@@ -9,6 +9,7 @@ import dev.xkmc.l2tabs.tabs.core.DelegateTabScreen;
 import dev.xkmc.l2tabs.tabs.core.TabManager;
 import dev.xkmc.l2tabs.tabs.core.TabToken;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -26,7 +27,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 
 	private static final int LOCK_X = 8;
 	private static final int LOCK_Y = 104;
-	private static final int BORDER = 0xFF0000;
 	private static final int NEUTRAL = 0x80FFFFFF;
 	private static final int VEIL = 0x80808080;
 	private static final int HIGHLIGHT = 0x60FFFFFF;
@@ -86,14 +86,14 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
 			case UPGRADE -> {
 				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_UPGRADE.get());
-				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 56, 4210752, false);
+				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 50, 4210752, false);
 			}
 		}
 	}
 
 	private void drawSectionLabel(GuiGraphics g, BackpackSection section, Component text) {
 		MenuLayoutConfig.Rect rect = menu.getLayout().getComp(menu.getPage().comp(section));
-		g.drawString(font, text, rect.x, rect.y - 8, 4210752, false);
+		g.drawString(font, text, rect.x, rect.y - 10, 4210752, false);
 	}
 
 	@Override
@@ -107,9 +107,12 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			if (!lock.isEmpty()) {
 				if (slot.getItem().isEmpty()) {
 					g.renderFakeItem(lock, slot.x, slot.y);
-					g.fill(x, y, x + 18, y + 18, VEIL);
+					g.fillGradient(RenderType.guiOverlay(), slot.x, slot.y, slot.x + 16, slot.y + 16,
+							VEIL, VEIL, 0);
 				}
-				border(g, x, y, 18, 18, BORDER);
+				MenuLayoutConfig.Rect frame = menu.getLayout().getSide("lock_frame");
+				g.blit(MenuLayoutConfig.getTexture(BackpackPage.CONSUMABLE.sprite().id()),
+						x, y, frame.x, frame.y, frame.w, frame.h);
 			}
 		}
 		super.renderSlot(g, slot);

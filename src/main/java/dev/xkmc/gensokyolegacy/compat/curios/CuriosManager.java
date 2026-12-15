@@ -14,6 +14,7 @@ import top.theillusivec4.curios.api.SlotResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class CuriosManager {
 
@@ -50,6 +51,18 @@ public class CuriosManager {
 					ans.add(e.stack());
 				}
 			}
+		}
+		return ans;
+	}
+
+	/**
+	 * Every curio stack matching {@code filter}, across all curio slots. Empty when curios is absent.
+	 */
+	public static List<ItemStack> findCurios(LivingEntity le, Predicate<ItemStack> filter) {
+		List<ItemStack> ans = new ArrayList<>();
+		if (ModList.get().isLoaded("curios")) {
+			CuriosApi.getCuriosInventory(le)
+					.ifPresent(inv -> inv.findCurios(filter).forEach(e -> ans.add(e.stack())));
 		}
 		return ans;
 	}

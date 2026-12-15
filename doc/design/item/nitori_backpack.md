@@ -8,6 +8,9 @@ UUID is a `BackpackStorage` saved data of its own, at `world/data/nitori_backpac
 item and a placed backpack block are therefore two handles on the same storage object rather than two
 copies of an inventory.
 
+Worn in the chest slot or a Curios slot, the item is also a supply source for dolls and
+projectile weapons (§3.5). A backpack merely carried in the inventory is storage only.
+
 The screen has four pages — open storage (default), secured storage, upgrade, doll + consumable — one
 menu each, switched through the l2tabs tab strip.
 
@@ -49,7 +52,7 @@ Only `CONSUMABLE` and `OPEN` are exposed to automation. Handler index order puts
 because hoppers and most pipes walk slots in index order — that ordering *is* the insertion priority.
 
 Upgrade slots are stored and valid but functionally inert in v1: no upgrade items exist yet (the tag
-is empty, so only creative or a datapack can fill those slots). Doll slots are the carried doll
+is empty, so only creative or a datapack can fill those slots). Doll slots are the worn doll
 source and destination for the glove, and consumable slots are the doll's ammo and the player's
 projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in `DollData`. Section
 sizes are fixed by `BackpackSection`; an upgrade item will never resize storage.
@@ -245,13 +248,14 @@ through a capability.
 
 ### 3.5 Player supply: dolls and ammo
 
-The player's own actions reach the carried backpack directly on the server (`BackpackAccess`), never
-on the client. Only backpacks in the player inventory count, and two handles on one UUID are searched
-once.
+The player's own actions reach a **worn** backpack directly on the server (`BackpackAccess`), never
+on the client. Only the chest slot and any Curios slot count; a backpack in the inventory is
+storage only and is never a supply source. Two handles on one UUID are searched once.
 
-- **Glove summon** draws `DollItem`s from `DOLL` before the player inventory. **Recall** (itemize,
-  the stray sweep, deferred `tryItemize`) fills a free `DOLL` slot before the inventory, and the
-  free-slot gate counts a free doll slot, so a full inventory no longer refuses a recall.
+- **Glove summon** draws `DollItem`s from a worn backpack's `DOLL` section before the player
+  inventory. **Recall** (itemize, the stray sweep, deferred `tryItemize`) fills a free `DOLL` slot
+  before the inventory, and the free-slot gate counts a free doll slot, so a full inventory no
+  longer refuses a recall.
 - **Doll supplies** (`DollSupplies`) spend a held hexbrew from `CONSUMABLE` before the loadout when
   a doll throws, and replace a folded talisman that spent its last use with a folded
   `TalismanPaperItem` of the same kind from the same section, for both the heal hand and the core.
@@ -295,7 +299,7 @@ Lock state is edited in an explicit mode, so a normal click never changes a lock
   left and right click both edit, so items cannot be moved by accident inside the grid. Clicks
   elsewhere in the page still move items, so a player can stage a stack without leaving the mode.
 - With the editor on, every consumable slot gets a dimmed neutral outline (locked slots keep their red
-  border) and hovering one reads "click to lock" / "click to unlock".
+  frame) and hovering one reads "click to lock" / "click to unlock".
 
 ### 4.2 Toggle without a new packet
 
@@ -311,7 +315,7 @@ Lock state is edited in an explicit mode, so a normal click never changes a lock
 
 ### 4.3 Showing lock state
 
-The client needs the target to draw the veiled ghost and the red lock border. The consumable page
+The client needs the target to draw the veiled ghost and the red lock frame. The consumable page
 appends 27 **inactive mirror slots** after the real ones, one per consumable slot:
 
 - server side the mirror reads `locks.get(i)`; client side it is an ordinary slot copy of a
@@ -324,18 +328,23 @@ appends 27 **inactive mirror slots** after the real ones, one per consumable slo
 ### 4.4 Rendering
 
 `BackpackScreen` overrides `renderSlot` for the 27 consumable slots and draws before
-`super.renderSlot`, so the real contents stay on top. All steps use the slot's 18×18 rect at
-`(x - 1, y - 1)`:
+`super.renderSlot`, so the real contents stay on top. The frame uses the slot's 18×18 rect at
+`(x - 1, y - 1)`, the veil the 16×16 item area:
 
 1. locked and empty: draw the mirror stack (`renderFakeItem`, no count) as the target ghost;
-2. locked and empty: fill that rect with grey at alpha 0.5 (`0x80808080`), so the ghost reads as
-   transparent and reserved rather than as a real stack;
-3. locked: stroke the rect in red, whether the slot holds an item or not;
+2. locked and empty: fill the item area with grey at alpha 0.5 (`0x80808080`) through
+   `RenderType.guiOverlay`, so the ghost reads as transparent and reserved rather than as a real stack.
+   A plain `fill` uses `RenderType.gui`, which depth-tests; a GUI item renders at a nearer z index, so
+   the veil is rejected behind the ghost. The overlay type has no depth test (it is what vanilla uses
+   for the slot highlight, and what `HandswapScreen` in L2Backpack uses for this same veil);
+3. locked: blit the `lock_frame` side sprite over the 18×18 rect, whether the slot holds an item or
+   not. The frame is generated art (`sprites/lock_frame.png`, a red bevel matching the slot sprite),
+   not four `fill` lines, so its corners and colours stay in the texture;
 4. `super.renderSlot` draws the actual item, or nothing.
 
-Unlocked slots get no extra pass. The red border is the only always-on cue, so a locked filled slot
-shows its real item framed in red, and a locked empty slot shows the veiled target. With the lock
-editor on, the neutral outline from §4.1 is drawn on every consumable slot as well.
+Unlocked slots get no extra pass. The frame is the only always-on cue, so a locked filled slot shows
+its real item framed in red, and a locked empty slot shows the veiled target. With the lock editor on,
+the neutral outline from §4.1 is drawn on every consumable slot as well.
 
 ## 5. One menu per page
 
@@ -349,13 +358,13 @@ but each piece stays small and uniform:
 
 - a page only adds the slots it shows, so `quickMoveStack`, slot predicates and the layout are
   page-local instead of a 200-line switch over five sections;
-- each page gets its own texture, height and slot grid, so the upgrade page can be a 166-tall chest
-  instead of a mostly empty 222-tall panel;
+- each page gets its own texture and slot grid, so a page never draws slots it does not have;
 - no `isActive()` gate, no client-only page field, no slot parked off-panel: every slot in a menu is
   real and visible.
 
-The cost is that switching a tab reopens the menu: the carried stack is saved and restored around the
-reopen (§5.5), the screen is rebuilt with the new page selected, and nothing else observes the switch.
+The cost is that switching a tab reopens the menu: the carried stack and the cursor position are saved
+and restored around the reopen (§5.5), the screen is rebuilt with the new page selected, and nothing
+else observes the switch.
 Storage lives outside the menu, so a hopper mid-insert is unaffected.
 
 ### 5.2 Slot order
@@ -381,23 +390,25 @@ per-section `mayPlace` (§3/§4).
 
 ### 5.3 Layouts
 
-Four generated layouts, all 176 wide, player inventory at `getPlInvX() = 8` and
+Four generated layouts, all 176 wide and 222 tall, player inventory at `getPlInvX() = 8` and
 `getPlInvY() = height - 82`:
 
-| layout | height | content |
-|---|---|---|
-| `nitori_backpack_open` | 222 | `open` 9×6 at (8, 18) |
-| `nitori_backpack_secured` | 222 | `secured` 9×6 at (8, 18) |
-| `nitori_backpack_upgrade` | 166 | `upgrade` 9×1 at (8, 24), hint line at 56 |
-| `nitori_backpack_consumable` | 222 | `doll` 9×1 at (8, 18), `consumable` 9×3 at (8, 46) |
+| layout | content |
+|---|---|
+| `nitori_backpack_open` | `open` 9×6 at (8, 18) |
+| `nitori_backpack_secured` | `secured` 9×6 at (8, 18) |
+| `nitori_backpack_upgrade` | `upgrade` 9×1 at (8, 18), hint line at 50 |
+| `nitori_backpack_consumable` | `doll` 9×1 at (8, 18), `consumable` 9×3 at (8, 46) |
 
-- Player inventory sits at 140 / 140 / 84 / 140, hotbar 58 below it; the inventory label is
+- Every page is the same 222 tall even where its grid is short (the upgrade page holds one row), so the
+  panel, the player inventory and the tab strip keep their screen position when the page changes.
+- Player inventory sits at 140 everywhere, hotbar 58 below it; the inventory label is
   `getPlInvY() - 11`.
-- Section labels are drawn by `renderLabels` above each grid (consumable: doll 10, consumable 38;
-  upgrade: 16).
-- The consumable page is 222 tall like the two chest pages so the lock-editor button (§4.1) fits at
-  (8, 104), between the grid and the inventory label. The screen draws and hit-tests it over the
-  `lock` side sprite; the generator needs no comp for it.
+- Section labels are drawn by `renderLabels` 10 above the grid (first grid at 8 everywhere;
+  consumable's second grid at 36).
+- The consumable page keeps its lock-editor button (§4.1) at (8, 104), between the grid and the
+  inventory label. The screen draws and hit-tests it over the `lock` side sprite; the generator needs
+  no comp for it.
 - The consumable page's 27 lock mirrors are placed outside the panel (the generator accepts any
   coordinate) because they are never drawn.
 - Coordinates are tuned in game; the generator derives the layout JSON from the template, so they are
@@ -408,7 +419,7 @@ Four generated layouts, all 176 wide, player inventory at `getPlInvX() = 8` and
 The four pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group. Sprite,
 icon and order all come from l2tabs; nothing is drawn by hand.
 
-- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.LEFT, 5, false)` — our own group, so
+- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.RIGHT, 5, false)` — our own group, so
   the four tokens never appear on the inventory tab strip, which uses `L2Tabs.GROUP`. l2tabs breaks
   a page once the running index reaches `max - 1`, so `max` is one more than the tabs on a page:
   `max = 5` puts all four on one page and leaves the manager's flip buttons hidden. `enableLast` is
@@ -430,9 +441,14 @@ icon and order all come from l2tabs; nothing is drawn by hand.
   four `GLMisc` vals), so a resize rebuilds the strip with the current page still selected.
 - l2tabs' `AbstractContainerScreenMixin` draws the whole strip (selected and unselected) just before
   `renderBg`, so `renderBg` only draws the panel (`getRenderer().start(g)`) and the lock button.
-- `TabType.LEFT` positions them at `guiLeft - 24, guiTop + 25 * i` (28×24), 4px overlapping the panel.
+- `TabType.RIGHT` positions them at `guiLeft + 172, guiTop + 25 * i` (28×24), 4px overlapping the
+  panel and 24px past its right edge.
+- `GLJEIPlugin.registerGuiHandlers` hands JEI a `SideTabProperties` screen handler for
+  `BackpackScreen`, which reports the panel rect widened to the strip's right edge. JEI draws its
+  ingredient list beside that rect, so the list never covers the tabs. l2tabs ships the helper
+  because only the mod knows which group a screen uses; the other screens here leave the default.
 
-Why the left edge and not above: a 9×6 grid plus the player inventory needs a 222-tall panel, which
+Why the side and not above: a 9×6 grid plus the player inventory needs a 222-tall panel, which
 leaves 9px of headroom on a 240-GUI-pixel screen (720p at scale 3), so tabs hanging 24px above the
 panel would be clipped. If the pages are ever short enough, `TabType.ABOVE` is a one-value change.
 
@@ -443,9 +459,12 @@ A tab click becomes a menu button id, not a client-side field write:
 - `BackpackTab.onTabClicked` → `BackpackScreen.switchPage(page)` → `click(100 + page.ordinal())`.
 - `clickMenuButton` on the server rejects the current page and ids outside 100–103; otherwise it
   reopens the menu:
-  `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); player.openMenu(provider.withPage(page), buf -> buf.writeByte(page.ordinal())); player.containerMenu.setCarried(carried);`
+  `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), player); player.openMenu(provider.withPage(page), buf -> buf.writeByte(page.ordinal())); player.containerMenu.setCarried(carried);`
   That is exactly `CuriosEventHandler.openMenuWrapped`'s idiom, needed because a plain reopen hands the
   carried stack to the inventory menu and the new menu starts with an empty one.
+- `CacheMouseToClient` is sent just before `openMenu`, the order `SimpleMenuAction` uses, so
+  `MouseCache.onReleaseMouse` re-grabs the cursor where the tab was clicked when the new screen is
+  installed instead of leaving the reopened menu with a stale pointer.
 - `player.openMenu(provider, writer)` makes NeoForge send the extra byte in `AdvancedOpenScreenPayload`,
   so `fromNetwork` can read the page; a `null` buffer (a path that opens without extra data) means
   `OPEN`.
@@ -577,12 +596,13 @@ The provided assets are the block's own:
 - Block model/texture: the `temp/` pair above (moved, not regenerated).
 - Item icon: the L2Backpack copy (placeholder).
 - GUI: `organize.GUIGenerator` is used **unchanged** — 176-wide panels are exactly its supported
-  shape. Add a `lock` side sprite to `src/test/.../gui/-templates/info.json` (the editor button's
-  padlock icon, drawn with `getSide("lock")`) and four templates
+  shape. Add `lock` (the editor button's padlock icon, drawn with `getSide("lock")`) and `lock_frame`
+  (the 18×18 locked-slot frame, drawn per locked slot) side sprites to
+  `src/test/.../gui/-templates/info.json` and the consumable template's `side` list, and four templates
   `container/gensokyolegacy/nitori_backpack_{open,secured,upgrade,consumable}.json` with the §5.3
   comps (`height` plus `open`/`secured`/`upgrade`/`doll`/`consumable`). The four textures and the four
-  `menu_layout` JSONs come from the generator; the slot veil and red border are drawn by the screen,
-  not baked into the textures.
+  `menu_layout` JSONs come from the generator; the slot veil is drawn by the screen, not baked into the
+  textures.
 - Tab order and icon: two `pvd.builder(...)` calls in `GLDataMapGen` (the DATA_MAP provider is already
   registered), one line per tab, like `QUEST_TAB`. Output lands under `data/l2tabs/data_maps/tab/`,
   which is generated and committed with the rest.
@@ -614,16 +634,19 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 8. Files: the first resolve creates `world/data/nitori_backpack/` and a `<uuid>.dat` inside it (the
    `lastAccess` stamp alone marks it dirty); `/save-all` without a further change leaves its mtime
    unchanged, and one slot change rewrites it once. No file appears for a backpack never resolved.
-9. Screen at GUI scale 4 and 3: 176-wide panels plus the left tab strip fit 240 GUI pixels; on the
-   consumable page, a locked empty slot shows the veiled ghost, a locked filled slot shows the item
-   with a red border, and the editor button does not overlap a slot.
+9. Screen at GUI scale 4 and 3: 176-wide panels plus the right tab strip fit 240 GUI pixels; every
+   page is the same 222 tall, so the panel and the strip keep their position when the page changes; the
+   cursor stays where the tab was clicked across a switch; with JEI installed the ingredient list stays
+   clear of the strip; on the consumable page, a locked empty slot shows the veiled ghost, a locked
+   filled slot shows the item with a red frame, and the editor button does not overlap a slot.
 10. Lock editor: the button toggles the mode; clicking a filled slot locks it, clicking a locked empty
     slot unlocks it, clicks inside the grid never move items while it is on, clicks off the grid
     still do. Taking items out of a locked slot works; inserting a non-matching item is refused.
 11. `./gradlew runData` and `./gradlew build`; commit generated resources and the merged zh_cn.
-12. Dolls: the glove summons doll-section items before inventory dolls; recall fills free doll
-    slots, and a full inventory with a free doll slot still recalls. Duplicate handles on one UUID
-    are not searched twice.
+12. Dolls: the glove summons worn-backpack doll-section items before inventory dolls; recall fills
+    free doll slots, and a full inventory with a free doll slot still recalls. A backpack in the
+    inventory is storage only and is never a supply source. Duplicate handles on one UUID are not
+    searched twice.
 13. Doll supply: a hexbrew in the consumable section is spent before the loadout stack; a heal or
     core talisman refolds a matching paper on its last use; an empty section falls back to the
     loadout, and a character-owned doll never reads a backpack.
@@ -653,8 +676,8 @@ Settled:
 - Any player may open, fill, take from and re-lock any backpack; the owner is display-only.
 - Locks are edited through an explicit lock-editor toggle on the consumable page (§4.1); a normal
   click never changes a lock.
-- Supply reads the backpacks the player carries only; a placed backpack stays a separate handle and
-  is not a remote inventory.
+- Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
+  storage only, and a placed backpack stays a separate handle and is not a remote inventory.
 
 Still open:
 

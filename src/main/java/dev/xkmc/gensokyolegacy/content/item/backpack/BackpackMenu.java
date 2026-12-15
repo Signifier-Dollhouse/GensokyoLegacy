@@ -7,6 +7,8 @@ import dev.xkmc.gensokyolegacy.content.item.doll.DollItem;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.l2core.base.menu.base.BaseContainerMenu;
 import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
+import dev.xkmc.l2menustacker.init.L2MenuStacker;
+import dev.xkmc.l2menustacker.screen.packets.CacheMouseToClient;
 import dev.xkmc.l2menustacker.screen.source.PlayerSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -192,6 +194,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			if (provider == null) return false;
 			ItemStack carried = getCarried();
 			setCarried(ItemStack.EMPTY);
+			L2MenuStacker.PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), sp);
 			sp.openMenu(provider.withPage(target), buf -> buf.writeByte(target.ordinal()));
 			sp.containerMenu.setCarried(carried);
 			return true;

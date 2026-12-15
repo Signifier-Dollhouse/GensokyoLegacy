@@ -77,7 +77,7 @@ public class GLMisc {
 			TAB_REG.reg("golem", () -> L2Tabs.GROUP.registerTab(
 					() -> QuestTab::new, GLLang.Quest.TAB.get()));
 
-	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.LEFT, 5, false);
+	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 5, false);
 
 	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_OPEN =
 			TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
