@@ -1848,7 +1848,7 @@ public final class GLLang {
 		RESYNC_MISSING("Doll entity missing — restoring"),
 		RESYNC_ORPHAN("Removed a strayed doll"),
 		RESYNC_TAMPERED("Removed a tampered doll"),
-		BROKEN("This doll is broken — repair it in an anvil with mystical thread", 0, ChatFormatting.RED),
+		BROKEN("This doll is broken — repair it on a sewing machine with mystical thread", 0, ChatFormatting.RED),
 		TOO_MANY("Too many summoned dolls (max %s)", 1, ChatFormatting.RED);
 
 		private final String def;
@@ -1888,11 +1888,54 @@ public final class GLLang {
 		}
 	}
 
+	/**
+	 * Sewing machine hints shown when the grid fits but an extra slot does not.
+	 */
+	public enum Sewing implements LangEntry {
+		THREAD_MISSING("Missing thread", 0, ChatFormatting.RED),
+		THREAD_WRONG("Wrong thread for this recipe", 0, ChatFormatting.RED),
+		THREAD_SHORT("Not enough thread (needs %s)", 1, ChatFormatting.RED),
+		PROTOTYPE_MISSING("Missing prototype", 0, ChatFormatting.RED),
+		PROTOTYPE_WRONG("Wrong prototype for this recipe", 0, ChatFormatting.RED);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Sewing(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".sewing." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public static void genLang(RegistrateLangProvider pvd) {
 		for (var group : new LangEntry[][]{
 				Quest.values(), MissingTower.values(), Info.values(), Trade.values(), Misc.values(), Biome.values(),
 				ItemDebug.values(), ItemFurnace.values(), ItemLores.values(), ItemCommon.values(), ItemUmbrella.values(), ItemGlove.values(), ItemDaggerGlove.values(), Alchemy.values(), Jei.values(), JeiExtra.values(),
-				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
+				Talisman.values(), Doll.values(), Sewing.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
 				ItemDevilScroll.values(), Grill.values(),

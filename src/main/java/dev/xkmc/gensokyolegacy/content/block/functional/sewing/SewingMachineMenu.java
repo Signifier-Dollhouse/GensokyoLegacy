@@ -16,6 +16,7 @@ import net.minecraft.world.ContainerListener;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +49,22 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 
 	@Nullable
 	private RecipeHolder<AbstractSewingRecipe<?>> current;
+	private final DataSlot missingState;
+	private final DataSlot threadNeeded;
+
+	/**
+	 * Why a grid-matching recipe cannot be made: the result slot shows its output dimmed and the
+	 * screen reports this.
+	 */
+	public enum Missing {
+		NONE, THREAD_MISSING, THREAD_WRONG, THREAD_SHORT, PROTOTYPE_MISSING, PROTOTYPE_WRONG;
+
+		private static final Missing[] VALUES = values();
+
+		public static Missing of(int index) {
+			return index >= 0 && index < VALUES.length ? VALUES[index] : NONE;
+		}
+	}
 
 	public static SewingMachineMenu fromNetwork(MenuType<?> type, int wid, Inventory inv, @Nullable RegistryFriendlyByteBuf buf) {
 		BlockPos pos = buf == null ? BlockPos.ZERO : buf.readBlockPos();
@@ -56,6 +73,8 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 
 	public SewingMachineMenu(MenuType<?> type, int wid, Inventory inv, BlockPos pos) {
 		super(type, wid, inv, MANAGER, menu -> new SimpleContainer(0), false);
+		this.missingState = addDataSlot(DataSlot.standalone());
+		this.threadNeeded = addDataSlot(DataSlot.standalone());
 		this.pos = pos;
 		this.input = inv.player.level().isClientSide ? new SimpleContainer(SewingInv.SLOT_COUNT)
 				: inv.player.level().getBlockEntity(pos) instanceof SewingMachineBlockEntity be
@@ -86,19 +105,92 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 	private void updateResult() {
 		if (player.level().isClientSide) return;
 		SewingInv inv = new SewingInv(input);
-		Optional<RecipeHolder<AbstractSewingRecipe<?>>> opt = player.level().getRecipeManager()
-				.getRecipeFor(GLRecipes.SEWING_RT.get(), inv, player.level());
+		var level = player.level();
+		Optional<RecipeHolder<AbstractSewingRecipe<?>>> opt = level.getRecipeManager()
+				.getRecipeFor(GLRecipes.SEWING_RT.get(), inv, level);
 		ItemStack out = ItemStack.EMPTY;
+		Missing missing = Missing.NONE;
 		current = opt.orElse(null);
 		if (current != null) {
-			out = current.value().assemble(inv, player.level().registryAccess());
-			if (!out.isItemEnabled(player.level().enabledFeatures())) out = ItemStack.EMPTY;
+			out = current.value().assemble(inv, level.registryAccess());
+		} else {
+			AbstractSewingRecipe<?> candidate = findCandidate(inv);
+			if (candidate != null) {
+				Missing found = missingOf(candidate, inv);
+				if (found != Missing.NONE) {
+					missing = found;
+					threadNeeded.set(candidate.getThreadCount(inv));
+					// an assemble such as BackpackCopyRecipe's reads the sample, so use the result
+					// template whenever the prototype is absent or wrong
+					boolean sample = candidate.prototype.isEmpty() || candidate.prototype.test(inv.prototype());
+					out = sample ? candidate.assemble(inv, level.registryAccess())
+							: candidate.getResultItem(level.registryAccess()).copy();
+				}
+			}
 		}
+		if (!out.isItemEnabled(level.enabledFeatures())) out = ItemStack.EMPTY;
+		missingState.set(missing.ordinal());
 		resultSlots.setItem(0, out);
 		setRemoteSlot(resultIndex, out);
 		if (player.containerMenu == this && player instanceof ServerPlayer sp) {
 			sp.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), resultIndex, out));
 		}
+	}
+
+	/**
+	 * The recipe whose grid fits even though its thread or prototype does not, preferring the one
+	 * with the fewest unmet extras so the hint names the nearest missing step.
+	 */
+	@Nullable
+	private AbstractSewingRecipe<?> findCandidate(SewingInv inv) {
+		AbstractSewingRecipe<?> best = null;
+		int bestScore = Integer.MAX_VALUE;
+		for (RecipeHolder<AbstractSewingRecipe<?>> holder : player.level().getRecipeManager()
+				.getAllRecipesFor(GLRecipes.SEWING_RT.get())) {
+			AbstractSewingRecipe<?> recipe = holder.value();
+			if (!recipe.matchesGrid(inv, player.level())) continue;
+			int score = missingScore(recipe, inv);
+			if (score > 0 && score < bestScore) {
+				bestScore = score;
+				best = recipe;
+			}
+		}
+		return best;
+	}
+
+	private static int missingScore(AbstractSewingRecipe<?> recipe, SewingInv inv) {
+		int cost = recipe.getThreadCount(inv);
+		int score = 0;
+		if (cost > 0 && (!recipe.thread.test(inv.thread()) || inv.thread().getCount() < cost)) score++;
+		if (!recipe.prototype.isEmpty() && !recipe.prototype.test(inv.prototype())) score++;
+		return score;
+	}
+
+	private static Missing missingOf(AbstractSewingRecipe<?> recipe, SewingInv inv) {
+		int cost = recipe.getThreadCount(inv);
+		if (cost > 0) {
+			ItemStack thread = inv.thread();
+			if (thread.isEmpty()) return Missing.THREAD_MISSING;
+			if (!recipe.thread.test(thread)) return Missing.THREAD_WRONG;
+			if (thread.getCount() < cost) return Missing.THREAD_SHORT;
+		}
+		if (!recipe.prototype.isEmpty()) {
+			ItemStack prototype = inv.prototype();
+			if (prototype.isEmpty()) return Missing.PROTOTYPE_MISSING;
+			if (!recipe.prototype.test(prototype)) return Missing.PROTOTYPE_WRONG;
+		}
+		return Missing.NONE;
+	}
+
+	public Missing getMissing() {
+		return Missing.of(missingState.get());
+	}
+
+	/**
+	 * Thread the current recipe consumes, for the "not enough thread" hint.
+	 */
+	public int getThreadNeeded() {
+		return threadNeeded.get();
 	}
 
 	private void consume() {
@@ -119,6 +211,7 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 
 	@Override
 	public ItemStack quickMoveStack(Player player, int index) {
+		if (index == resultIndex && missingState.get() != Missing.NONE.ordinal()) return ItemStack.EMPTY;
 		Slot slot = slots.get(index);
 		if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
 		ItemStack stack = slot.getItem();
@@ -160,6 +253,11 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 		@Override
 		public boolean mayPlace(ItemStack stack) {
 			return false;
+		}
+
+		@Override
+		public boolean mayPickup(Player player) {
+			return missingState.get() == Missing.NONE.ordinal() && !getItem().isEmpty();
 		}
 
 		@Override

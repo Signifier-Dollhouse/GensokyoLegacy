@@ -97,6 +97,13 @@
 			"treasure_tower_note": "宝石会被消耗，宝塔飞出发射后回到手中",
 			"sewing_repair_note": "每缺失四分之一生命值消耗一根神秘线，最多四根",
 			"sewing_copy_note": "复制品保留原型背包的编号与名字"
+		},
+		"sewing": {
+			"thread_missing": "缺少线",
+			"thread_wrong": "这根线不适合该配方",
+			"thread_short": "线不够（需要 %s 根）",
+			"prototype_missing": "缺少样板",
+			"prototype_wrong": "这件样板不适合该配方"
 		}
 	},
 	"jei": {

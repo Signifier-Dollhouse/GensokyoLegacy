@@ -181,6 +181,9 @@ aggregate saved data:
   stack without a UUID has no item handler, so a pipe cannot create storage behind the player's back.
 - A backpack with no UUID is indistinguishable in the GUI; the first server-side access creates the
   empty storage.
+- The item tooltip appends the first 8 hex digits of the UUID in dark grey (`ChatFormatting.DARK_GRAY`)
+  when a UUID is present, so copies sharing one storage show the same tag; a stack without a UUID
+  shows no line, because tooltips never assign one.
 
 ## 3. Item handler
 

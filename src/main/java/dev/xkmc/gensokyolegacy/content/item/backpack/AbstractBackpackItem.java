@@ -5,6 +5,7 @@ import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
 import dev.xkmc.l2menustacker.init.L2MenuStacker;
 import dev.xkmc.l2menustacker.screen.packets.CacheMouseToClient;
 import dev.xkmc.l2menustacker.screen.source.PlayerSlot;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -15,11 +16,15 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Common backpack handle behavior: right-click opens the storage, sneak-right-click a block
@@ -79,6 +84,18 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
 		}
 		return ans;
+	}
+
+	/**
+	 * Shows the first 8 hex digits of the backpack's UUID so aliases (copies sharing storage) read
+	 * as the same backpack. Never assigns a UUID on the client.
+	 */
+	@Override
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+		UUID id = GLBackpacks.getUuid(stack);
+		if (id != null) {
+			list.add(Component.literal(id.toString().substring(0, 8)).withStyle(ChatFormatting.DARK_GRAY));
+		}
 	}
 
 }

@@ -32,6 +32,18 @@ the thread cost). `SewingMachineBlockEntity` stores only the 11 input slots and 
 `Container`, so the delegate block drops the grid and the slots on break. The screen dims a ghost
 mystical thread in the empty thread slot, the one place the slot rules are visible in game.
 
+When no recipe matches, `updateResult` rescans for a recipe whose grid alone fits
+(`matchesGrid`), picks the one with the fewest unmet extras and puts its `getResultItem` in the
+result slot. That dummy is drawn dimmed like the ghost thread, cannot be taken (`mayPickup` and the
+quick-move guard both check the synced `Missing` state) and answers the hover tooltip with the
+reason: missing, wrong or insufficient thread (with the cost), or a missing/wrong prototype. As long
+as the prototype slot passes its ingredient the dummy is the real `assemble`, so a dyed or repaired
+doll previews correctly; a missing or wrong prototype falls back to `getResultItem`, because an
+assemble such as `BackpackCopyRecipe`'s reads that very prototype. The `Missing` state and the
+thread cost ride two data slots; the missing input slot is outlined in red and answers the same
+tooltip, so the hint shows wherever the player looks. Taking a real result clears the state through
+the next `updateResult` after `consume`.
+
 Every layout comp must spell out `rx` and `ry`, even for a single slot: l2serial resets primitive
 fields missing from the JSON to zero, so an omitted `rx` silently adds no slot at all.
 
