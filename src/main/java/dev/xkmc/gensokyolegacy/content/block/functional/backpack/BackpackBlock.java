@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.backpack;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenuProvider;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
@@ -44,10 +45,18 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 
 	public static final BlockMethod BE = new BlockEntityBlockMethodImpl<>(
 			GLBlocks.NITORI_BACKPACK_BE, BackpackBlockEntity.class);
+	public static final BlockMethod KAPPA_BE = new BlockEntityBlockMethodImpl<>(
+			GLBlocks.KAPPA_BACKPACK_BE, KappaBackpackBlockEntity.class);
 
 	// body plus the lid; the protruding straps are not part of the box
 	private static final VoxelShape[] SHAPES =
 			MagicTableBlock.allFaces(new VoxelBuilder(0, 0, 0, 16, 13, 11));
+
+	private final BackpackKind kind;
+
+	public BackpackBlock(BackpackKind kind) {
+		this.kind = kind;
+	}
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
@@ -67,7 +76,7 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 		return result.consumesAction() ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
-	private static InteractionResult open(Level level, BlockPos pos, Player player) {
+	private InteractionResult open(Level level, BlockPos pos, Player player) {
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 		if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof BackpackBlockEntity be)) {
 			return InteractionResult.PASS;
@@ -77,7 +86,7 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 			id = UUID.randomUUID();
 			be.setIdentity(id, "");
 		}
-		BackpackMenuProvider.open(sp, pos, id, BackpackPage.OPEN);
+		BackpackMenuProvider.open(sp, pos, id, BackpackPage.OPEN, kind);
 		return InteractionResult.SUCCESS;
 	}
 

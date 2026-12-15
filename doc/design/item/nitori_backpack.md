@@ -1,6 +1,7 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1 + doll/ammo supply). §11 lists the in-game verification pass.
+Status: implemented (v1 + doll/ammo supply + kappa open-only variant). §11 lists the in-game
+verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -14,8 +15,11 @@ projectile weapons (§3.5). A backpack merely carried in the inventory is storag
 The screen has four pages — open storage (default), secured storage, upgrade, doll + consumable — one
 menu each, switched through the l2tabs tab strip.
 
+The Kappa backpack (`kappa_backpack`, §13) is the same saved-data storage with only the open section:
+no tab strip, no other lists, and no way to obtain it yet.
+
 The placed block uses the Blockbench model and 64×64 texture already in `temp/`; the item icon is the
-only missing art and is copied from L2Backpack for now.
+provided 16×16 `temp/` art.
 
 ## 1. Why saved data
 
@@ -173,7 +177,7 @@ aggregate saved data:
   **Server side only** — tooltips and client code never assign.
 - A UUID is never regenerated. Copying the component (creative middle-click, placing and breaking)
   is exactly what makes two items aliases on purpose.
-- `NitoriBackpackItem` calls it before opening or placing. The item capability never assigns one: a
+- `AbstractBackpackItem` calls it before opening or placing. The item capability never assigns one: a
   stack without a UUID has no item handler, so a pipe cannot create storage behind the player's back.
 - A backpack with no UUID is indistinguishable in the GUI; the first server-side access creates the
   empty storage.
@@ -349,7 +353,9 @@ the neutral outline from §4.1 is drawn on every consumable slot as well.
 ## 5. One menu per page
 
 `BackpackMenu extends BaseContainerMenu` and `BackpackScreen extends BaseContainerScreen`
-are registered once as `GLMisc.NITORI_BACKPACK`, and both take a `BackpackPage`.
+are registered once as `GLMisc.NITORI_BACKPACK`, and both take a `BackpackKind` and a
+`BackpackPage`. The Kappa variant reuses the same menu and open page with
+`BackpackKind.KAPPA`, which suppresses the tab strip (§13).
 
 ### 5.1 Why a menu per page
 
@@ -546,8 +552,8 @@ The provided assets are the block's own:
 - Blockstate via datagen (`pvd.horizontalBlock`) pointing at that model; the facing is tuned in game
   because the model's straps decide which side is the back. Selection shape covers the body, not the
   protruding straps.
-- The item icon is **not** the block render: copy `l2backpack:textures/item/backpack.png` to
-  `assets/gensokyolegacy/textures/item/nitori_backpack.png` (placeholder until art exists).
+- The item icon is **not** the block render: `temp/nitori_backpack_icon.png` (16×16) →
+  `assets/gensokyolegacy/textures/item/nitori_backpack.png`.
 
 ## 8. Concurrency and lifetime invariants
 
@@ -575,13 +581,17 @@ The provided assets are the block's own:
 |---|---|
 | `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): five lists, locks, owner, resolve/prune helpers |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
-| `content/item/backpack/NitoriBackpackItem` | BlockItem, `InvClickItem`, use/open/place |
-| `content/item/backpack/BackpackItemHandler` | capability over consumable + open |
+| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place, kind-parameterised |
+| `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
+| `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
+| `content/item/backpack/BackpackKind` | Nitori (tabbed) or Kappa (open-only) |
+| `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over consumable + open, or open only |
 | `content/item/backpack/BackpackPage` | page enum: sections, layout id, lang key |
-| `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` / `BackpackContainer` | GUI, page-parameterised |
+| `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` / `BackpackContainer` | GUI, page- and kind-parameterised |
 | `content/item/backpack/BackpackTab` / `BackpackTabData` | one l2tabs tab widget and its group data |
-| `content/item/backpack/BackpackMenuProvider` | item menu provider, `withPage` |
+| `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
 | `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form and block capability |
+| `content/block/functional/backpack/KappaBackpackBlockEntity` | open-only menu and capability |
 | `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, item entry, shared helpers |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
 | `init/registrate/GLItems` | creative tab, item model/lang |
@@ -594,7 +604,7 @@ The provided assets are the block's own:
 ## 10. Assets, datagen and GUI build
 
 - Block model/texture: the `temp/` pair above (moved, not regenerated).
-- Item icon: the L2Backpack copy (placeholder).
+- Item icon: the provided 16×16 `temp/` art (`nitori_backpack_icon.png`, `kappa_backpack_icon.png`).
 - GUI: `organize.GUIGenerator` is used **unchanged** — 176-wide panels are exactly its supported
   shape. Add `lock` (the editor button's padlock icon, drawn with `getSide("lock")`) and `lock_frame`
   (the 18×18 locked-slot frame, drawn per locked slot) side sprites to
@@ -653,6 +663,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 14. Projectile: with no ammo in hand or inventory, a bow/crossbow fires from the consumable section
     while the client still shows the draw; releasing too early consumes nothing, and inventory ammo
     still wins.
+15. Kappa: `/give` one (no recipe, no creative tab); opening shows the open grid with the kappa label
+    and no tab strip, the open section works, and the other sections stay untouched. Its item and
+    placed block expose 54 open slots to a hopper and nothing else; breaking keeps the UUID.
 
 ## 12. Decisions and open questions
 
@@ -678,9 +691,41 @@ Settled:
   click never changes a lock.
 - Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
   storage only, and a placed backpack stays a separate handle and is not a remote inventory.
+- The Kappa variant is a separate item/block over the same storage, open-only and not wearable; it
+  has no recipe or creative-tab entry yet (§13).
 
 Still open:
 
 - What upgrade items will do, now that they do not change sizes, and what the upgrade page shows
   beyond a hint line.
 - Whether the lock editor should also cover the other pages (v1: consumable slots only).
+- How the Kappa backpack is obtained. Until that is decided it is command-only.
+
+## 13. Kappa backpack
+
+`kappa_backpack` is a second handle on the same saved-data system. It differs from the Nitori
+backpack in exactly three places:
+
+- **Open section only.** `BackpackKind.KAPPA` opens `BackpackPage.OPEN`; the menu adds only
+  `BackpackSection.OPEN` and the page-button branch is rejected, so no other list is ever read or
+  written. No locks, no doll/consumable, no upgrade.
+- **No tabs.** `BackpackScreen.init` skips the `TabManager` when `kind.tabbed()` is false, so the
+  screen is the panel, the open grid and the player inventory. It reuses the
+  `nitori_backpack_open` layout and texture; there is no separate layout, and the open-grid label is
+  the Kappa title instead of "Open Storage".
+- **Not wearable and not a supply source.** `KappaBackpackItem` is not `Equipable`, is not in
+  `curios:back`, and `BackpackAccess` only matches `NitoriBackpackItem`. Placed or carried, it is
+  storage only.
+
+Automation uses `KappaBackpackItemHandler`, which maps all 54 slots to `BackpackSection.OPEN`. The
+Nitori handler's consumable slice does not exist here, so a hopper can never touch a list the Kappa
+backpack does not show.
+
+`BackpackKind` travels with the menu provider and the network payload (one byte before the page
+byte), so a Kappa menu is never rebuilt into a tabbed one. `KappaBackpackBlockEntity` is a
+`@SerialClass` subclass only to override the menu kind and the capability; the stored UUID and name
+are the base fields.
+
+There is intentionally no recipe and no creative-tab entry: the asset and behaviour are in place,
+and the acquisition path is an open question (§12). The block is the same shape and uses
+`temp/kappa_backpack.png` (64×64) plus `temp/kappa_backpack_icon.png` (16×16).

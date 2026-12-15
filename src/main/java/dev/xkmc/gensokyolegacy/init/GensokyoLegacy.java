@@ -14,6 +14,7 @@ import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
+import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveSelectionListener;
@@ -131,11 +132,20 @@ public class GensokyoLegacy {
 				Capabilities.ItemHandler.BLOCK,
 				GLBlocks.NITORI_BACKPACK_BE.get(),
 				(be, dir) -> be.getItemCap(dir));
+		event.registerBlockEntity(
+				Capabilities.ItemHandler.BLOCK,
+				GLBlocks.KAPPA_BACKPACK_BE.get(),
+				(be, dir) -> be.getItemCap(dir));
 		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			UUID id = GLBackpacks.getUuid(stack);
 			return server == null || id == null ? null : new BackpackItemHandler(server, id);
 		}, GLBlocks.NITORI_BACKPACK.asItem());
+		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
+			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+			UUID id = GLBackpacks.getUuid(stack);
+			return server == null || id == null ? null : new KappaBackpackItemHandler(server, id);
+		}, GLBlocks.KAPPA_BACKPACK.asItem());
 		event.registerBlockEntity(
 				Capabilities.FluidHandler.BLOCK,
 				GLBlocks.ALCHEMY_POT_BE.get(),

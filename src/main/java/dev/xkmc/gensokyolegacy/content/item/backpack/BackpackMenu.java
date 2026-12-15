@@ -43,6 +43,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public static final int PAGE_BUTTON = 100;
 	private static final int MIRROR_X = -1000;
 
+	private final BackpackKind kind;
 	private final BackpackPage page;
 	private final @Nullable PlayerSlot<?> slot;
 	private final @Nullable BlockPos pos;
@@ -53,14 +54,16 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	public static BackpackMenu fromNetwork(MenuType<?> type, int wid, Inventory inv,
 										   @Nullable RegistryFriendlyByteBuf buf) {
+		BackpackKind kind = buf == null ? BackpackKind.NITORI : BackpackKind.byNetwork(buf.readByte());
 		BackpackPage page = buf == null ? BackpackPage.OPEN : BackpackPage.byNetwork(buf.readByte());
-		return new BackpackMenu(type, wid, inv, null, null, null, page);
+		return new BackpackMenu(type, wid, inv, null, null, null, kind, page);
 	}
 
 	public BackpackMenu(@Nullable MenuType<?> type, int wid, Inventory plInv,
 						@Nullable PlayerSlot<?> slot, @Nullable BlockPos pos,
-						@Nullable UUID id, BackpackPage page) {
+						@Nullable UUID id, BackpackKind kind, BackpackPage page) {
 		super(type, wid, plInv, page.sprite(), menu -> new SimpleContainer(0), false);
+		this.kind = kind;
 		this.page = page;
 		this.slot = slot;
 		this.pos = pos;
@@ -128,6 +131,10 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		return lock.isEmpty() || ItemStack.isSameItemSameComponents(lock, stack);
 	}
 
+	public BackpackKind getKind() {
+		return kind;
+	}
+
 	public BackpackPage getPage() {
 		return page;
 	}
@@ -186,16 +193,16 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public boolean clickMenuButton(Player player, int button) {
 		if (button >= PAGE_BUTTON && button < PAGE_BUTTON + BackpackPage.values().length) {
 			BackpackPage target = BackpackPage.byNetwork(button - PAGE_BUTTON);
-			if (player.level().isClientSide()) return true;
+			if (!kind.tabbed() || player.level().isClientSide()) return true;
 			if (target == page || id == null || !(player instanceof ServerPlayer sp)) return false;
 			BackpackMenuProvider provider = slot != null
-					? BackpackMenuProvider.item(slot, id)
-					: pos != null ? BackpackMenuProvider.block(pos, id) : null;
+					? BackpackMenuProvider.item(slot, id, kind)
+					: pos != null ? BackpackMenuProvider.block(pos, id, kind) : null;
 			if (provider == null) return false;
 			ItemStack carried = getCarried();
 			setCarried(ItemStack.EMPTY);
 			L2MenuStacker.PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), sp);
-			sp.openMenu(provider.withPage(target), buf -> buf.writeByte(target.ordinal()));
+			BackpackMenuProvider.open(sp, provider.withPage(target));
 			sp.containerMenu.setCarried(carried);
 			return true;
 		}

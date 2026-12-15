@@ -49,7 +49,7 @@ public class GLBackpacks {
 	}
 
 	public static boolean isValidContent(ItemStack stack) {
-		return !stack.isEmpty() && !(stack.getItem() instanceof NitoriBackpackItem)
+		return !stack.isEmpty() && !(stack.getItem() instanceof BackpackItem)
 				&& stack.getItem().canFitInsideContainerItems();
 	}
 

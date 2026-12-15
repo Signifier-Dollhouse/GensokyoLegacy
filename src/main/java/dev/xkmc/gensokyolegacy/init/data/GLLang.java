@@ -1794,6 +1794,7 @@ public final class GLLang {
 		PAGE_SECURED("Secured Storage"),
 		PAGE_UPGRADE("Upgrade"),
 		PAGE_CONSUMABLE("Doll & Consumable"),
+		KAPPA_TITLE("Kappa's Backpack"),
 		SECTION_DOLL("Dolls"),
 		SECTION_CONSUMABLE("Consumables"),
 		LOCK("Click to lock this slot", 0, ChatFormatting.GRAY),

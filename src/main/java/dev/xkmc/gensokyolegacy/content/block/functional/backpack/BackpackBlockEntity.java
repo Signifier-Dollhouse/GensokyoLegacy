@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.backpack;
 
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
@@ -73,7 +74,8 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 	public AbstractContainerMenu createMenu(int wid, Inventory inv, Player player) {
 		UUID uuid = getId();
 		if (uuid == null) return null;
-		return new BackpackMenu(GLMisc.NITORI_BACKPACK.get(), wid, inv, null, getBlockPos(), uuid, BackpackPage.OPEN);
+		return new BackpackMenu(GLMisc.NITORI_BACKPACK.get(), wid, inv, null, getBlockPos(), uuid,
+				BackpackKind.NITORI, BackpackPage.OPEN);
 	}
 
 }

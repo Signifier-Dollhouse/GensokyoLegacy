@@ -40,6 +40,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	@Override
 	public void init() {
 		super.init();
+		if (!menu.getKind().tabbed()) return;
 		TabManager<BackpackTabData> manager = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
 		manager.init(this::addRenderableWidget, token(menu.getPage()));
 	}
@@ -82,7 +83,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 				drawSectionLabel(g, BackpackSection.DOLL, GLLang.Backpack.SECTION_DOLL.get());
 				drawSectionLabel(g, BackpackSection.CONSUMABLE, GLLang.Backpack.SECTION_CONSUMABLE.get());
 			}
-			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, GLLang.Backpack.PAGE_OPEN.get());
+			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, menu.getKind().openLabel());
 			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
 			case UPGRADE -> {
 				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_UPGRADE.get());
