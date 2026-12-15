@@ -17,6 +17,7 @@ import dev.xkmc.l2damagetracker.contents.attack.CreateSourceEvent;
 import dev.xkmc.l2damagetracker.contents.attack.DamageData;
 import dev.xkmc.l2damagetracker.contents.attack.DamageModifier;
 import dev.xkmc.l2damagetracker.contents.damage.DefaultDamageState;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Cat;
@@ -53,7 +54,23 @@ public class GLAttackListener implements AttackListener {
 	}
 
 	@Override
+	public void onHurt(DamageData.Offence data) {
+		if (!(data.getAttacker() instanceof Player player)) return;
+		if (data.getTarget() == player) return;
+		if (!DevilScrollItem.isActive(player)) return;
+		data.addHurtModifier(DamageModifier.multTotal(2F,
+				GensokyoLegacy.loc("devils_scroll_damage")));
+	}
+
+	@Override
 	public void onDamage(DamageData.Defence data) {
+		if (data.getTarget() instanceof Player player
+				&& DevilScrollItem.isActive(player)
+				&& !data.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+				&& !data.getSource().isCreativePlayer()) {
+			data.addDealtModifier(DamageModifier.multTotal(0.5F,
+					GensokyoLegacy.loc("devils_scroll_resist")));
+		}
 		HakureiBlessEffect.onDamage(data);
 		TalismanCurioItem.iterate(data.getTarget(), ctx -> ctx.paper().onDamaged(ctx, data));
 		TalismanCurioItem.syncSpentTalismans(data.getTarget());

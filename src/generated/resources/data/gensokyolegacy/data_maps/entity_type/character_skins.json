@@ -1,0 +1,17 @@
+{
+  "values": {
+    "gensokyolegacy:hakurei_reimu": [
+      "gensokyolegacy:textures/geo/reimu.png",
+      "gensokyolegacy:textures/geo/reimu_th175.png"
+    ],
+    "gensokyolegacy:izayoi_sakuya": [
+      "gensokyolegacy:textures/geo/sakuya.png",
+      "gensokyolegacy:textures/geo/sakuya_th6.png"
+    ],
+    "gensokyolegacy:kirisame_marisa": [
+      "gensokyolegacy:textures/geo/marisa.png",
+      "gensokyolegacy:textures/geo/marisa_th16.png",
+      "gensokyolegacy:textures/geo/marisa_th175.png"
+    ]
+  }
+}

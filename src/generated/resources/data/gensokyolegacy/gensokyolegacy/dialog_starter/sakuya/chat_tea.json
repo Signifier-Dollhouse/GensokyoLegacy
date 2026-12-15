@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:izayoi_sakuya",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/sakuya/chat_tea/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/sakuya/chat_tea/dialog/sakuya/chat_tea/talk"
+  },
+  "text": "gensokyolegacy/sakuya/chat_tea/starter/start",
+  "weight": 30
+}

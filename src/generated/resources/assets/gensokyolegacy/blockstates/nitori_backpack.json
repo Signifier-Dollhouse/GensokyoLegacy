@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "gensokyolegacy:block/nitori_backpack",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "gensokyolegacy:block/nitori_backpack"
+    },
+    "facing=south": {
+      "model": "gensokyolegacy:block/nitori_backpack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "gensokyolegacy:block/nitori_backpack",
+      "y": 270
+    }
+  }
+}

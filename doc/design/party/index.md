@@ -50,6 +50,7 @@ The first two are deliberately side-effect free so `/gensokyo party preview` can
 | [send.md](send.md) | the invitation letter, `PartySend.send` and its rejections, guest clones, gifts and the reputation payout | implemented |
 | [guest.md](guest.md) | `PartyTasks` and the three phases — arriving, the bite, leaving — plus the brain wiring | implemented |
 | [debug.md](debug.md) | `/gensokyo party`, the debug wand, the area renderer, and the one-reading-at-a-time rule | implemented |
+| [bossbar.md](bossbar.md) | the reward bar, its capped-appeal progress, and its audience | implemented |
 | [checklist.md](checklist.md) | every file created and modified, and the generated resources | — |
 | [limits.md](limits.md) | known limits, and the owner answers that settled them | — |
 

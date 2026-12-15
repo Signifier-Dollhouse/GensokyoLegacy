@@ -60,6 +60,8 @@ public class MyourenTempleBarrensBiomeGen extends AbstractBiomeGen {
 
 	private static final ResourceKey<ConfiguredFeature<?, ?>> BARRENS_SCRUB = cf("barrens_scrub");
 	private static final ResourceKey<PlacedFeature> BARRENS_SCRUB_PF = pf("barrens_scrub");
+	private static final ResourceKey<ConfiguredFeature<?, ?>> TOWER_GRASS = cf("barrens_tower_grass");
+	private static final ResourceKey<PlacedFeature> TOWER_GRASS_PF = pf("barrens_tower_grass");
 	private static final ResourceKey<ConfiguredFeature<?, ?>> TOMB = cf("barrens_tomb");
 	private static final ResourceKey<PlacedFeature> TOMB_PF = pf("barrens_tomb");
 	private static final ResourceKey<PlacedFeature> LOCUST_TREES_PF = pf("barrens_locust_trees");
@@ -91,7 +93,7 @@ public class MyourenTempleBarrensBiomeGen extends AbstractBiomeGen {
 								CavePlacements.GLOW_LICHEN,
 								VegetationPlacements.BROWN_MUSHROOM_NORMAL,
 								VegetationPlacements.RED_MUSHROOM_NORMAL,
-								GOLDEN_LOTUS_PF, BARRENS_SCRUB_PF,
+								GOLDEN_LOTUS_PF, TOWER_GRASS_PF, BARRENS_SCRUB_PF,
 								TOMB_PF))
 						.topLayer(FREEZE_TOP_LAYER), null);
 	}
@@ -107,6 +109,9 @@ public class MyourenTempleBarrensBiomeGen extends AbstractBiomeGen {
 				.add(GLNaturalBlocks.TOWER_GRASS_LARGE, 2)
 				.add(GLNaturalBlocks.SPOOKY_BUSH, 8)
 				.add(Blocks.SHORT_GRASS, 64).build()));
+		// flower type, not a plain patch: this is the one the barrens' grass bonemeal grows
+		FeatureUtils.register(ctx, TOWER_GRASS, Feature.FLOWER, onDirt(16,
+				new Palette().add(GLNaturalBlocks.TOWER_GRASS_SMALL, 1).build()));
 		// the temple's own flower: mostly the two low sizes, and a large one in five
 		BlockState lotus = GLNaturalBlocks.GOLDEN_LOTUS.get().defaultBlockState();
 		FeatureUtils.register(ctx, GOLDEN_LOTUS, Feature.RANDOM_PATCH, patch(6, 7, 3, new Palette()
@@ -135,6 +140,7 @@ public class MyourenTempleBarrensBiomeGen extends AbstractBiomeGen {
 	protected void placed(Registrar reg) {
 		reg.trees(LOCUST_TREES_PF, reg.feature(TreeType.LOCUST.cfKey), CountPlacement.of(2),
 				avoid(reg, LOCUST_CLEARANCE));
+		reg.cover(TOWER_GRASS_PF, reg.feature(TOWER_GRASS), CountPlacement.of(2));
 		reg.cover(BARRENS_SCRUB_PF, reg.feature(BARRENS_SCRUB), CountPlacement.of(8));
 		reg.cover(GOLDEN_LOTUS_PF, reg.feature(GOLDEN_LOTUS),RarityFilter.onAverageOnceEvery(8));
 		reg.floor(TOMB_PF, reg.feature(TOMB), RarityFilter.onAverageOnceEvery(12), avoid(reg, TOMB_CLEARANCE));

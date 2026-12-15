@@ -1,0 +1,33 @@
+{
+  "parent": "gensokyolegacy:main/obtain_nitori_wrench",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gensokyolegacy:kappa_backpack"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.gensokyolegacy.main.obtain_kappa_backpack.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gensokyolegacy:kappa_backpack"
+    },
+    "title": {
+      "translate": "advancements.gensokyolegacy.main.obtain_kappa_backpack.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

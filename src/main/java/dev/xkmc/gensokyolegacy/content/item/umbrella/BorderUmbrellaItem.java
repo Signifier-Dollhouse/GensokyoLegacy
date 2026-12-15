@@ -43,7 +43,6 @@ public class BorderUmbrellaItem extends Item {
 		b.accept(a.get());
 		var stack = new ItemStack(a.get());
 		GLItems.UMBRELLA_UNLOCK.set(stack, new BorderUmbrellaUnlock(true, true));
-		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		b.accept(stack);
 	}
 
@@ -55,6 +54,14 @@ public class BorderUmbrellaItem extends Item {
 	public static float displayPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
 		if (!stack.has(GLItems.ICON.get())) return 0;
 		return stack.getOrDefault(GLItems.UMBRELLA_TYPE.get(), BorderUmbrellaMode.RECORD).ordinal() + 1;
+	}
+
+	/**
+	 * Model-override value for {@code gensokyolegacy:umbrella_upgraded}: 1 once the umbrella has
+	 * both unlockable modes, which selects the upgraded skins.
+	 */
+	public static float upgradedPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
+		return GLItems.UMBRELLA_UNLOCK.getOrDefault(stack, BorderUmbrellaUnlock.DEFAULT).fullyUnlocked() ? 1 : 0;
 	}
 
 	/**
@@ -149,11 +156,15 @@ public class BorderUmbrellaItem extends Item {
 		super.releaseUsing(stack, level, entity, timeLeft);
 	}
 
-	public static float isOpen(ItemStack stack, Level level, LivingEntity user, int index) {
+	public static boolean isOpen(ItemStack stack) {
 		// icon display stacks always resolve through umbrella_display, never the open model:
 		// display takes priority over the open flag by construction, not by override order
-		if (stack.has(GLItems.ICON.get())) return 0;
-		return GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD) == BorderUmbrellaMode.RECORD ? 0 : 1;
+		if (stack.has(GLItems.ICON.get())) return false;
+		return GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD) != BorderUmbrellaMode.RECORD;
+	}
+
+	public static float isOpen(ItemStack stack, Level level, LivingEntity user, int index) {
+		return isOpen(stack) ? 1 : 0;
 	}
 
 }

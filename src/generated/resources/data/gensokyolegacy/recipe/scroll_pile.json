@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "gensokyolegacy:scroll_empty"
+    },
+    {
+      "item": "gensokyolegacy:scroll_empty"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:scroll_pile"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:hijiri_byakuren",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_agree"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/byakuren/chat_youkai/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/byakuren/chat_youkai/dialog/byakuren/chat_youkai/talk"
+  },
+  "text": "gensokyolegacy/byakuren/chat_youkai/starter/start",
+  "weight": 30
+}

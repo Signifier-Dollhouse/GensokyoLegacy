@@ -42,6 +42,11 @@ public final class DollBehaviors {
 		DollBehaviorRegistry.register("doll_lance",
 				stack -> stack.is(GLItems.DOLL_LANCE.get()),
 				DollActionType.REGULAR_ATTACK, -1, false, DollMeleeBehavior::new);
+		// A toy, not a weapon: the trumpet is its own task, a tune the scheduler hands out while the doll
+		// is idle (control.md §5.7). Still the line that admits it to a loadout hand.
+		DollBehaviorRegistry.register("zun_trumpet",
+				stack -> stack.is(GLItems.ZUN_TRUMPET.get()),
+				DollActionType.PERFORM, 0, false, DollTrumpetBehavior::new);
 		// below every item binding, which makes it a fallback: a regular attack with no
 		// weapon is still an attack, and the swing-time swap frees the main hand
 		DollBehaviorRegistry.registerBareHand(DollActionType.REGULAR_ATTACK, DollMeleeBehavior::new);

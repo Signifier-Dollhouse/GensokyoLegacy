@@ -1,0 +1,22 @@
+{
+  "name": "缝纫机",
+  "icon": "gensokyolegacy:sewing_machine",
+  "category": "gensokyolegacy:dolls",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:sewing_machine",
+      "title": "桌面上的工作台",
+      "text": "放在魔法道具工作台的桌面上。窗口里有 3×3 的缝纫格、一个线槽和一个样板槽，成品显示在右侧。线槽只接受魔法丝线或线。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "修复$(br2)把损坏的人偶、一根魔法稻草和一块白色羊毛放进缝纫格，线槽里放魔法丝线。每缺失 1 点生命值消耗 1 根丝线，至少 1 根；满血的人偶无法修复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "缝制$(br2)有些配方需要在样板槽里放一件样板，样板不会被消耗。人偶样板能缝出新的人偶，泰迪熊样板能缝出泰迪熊，背包样板能缝出河童背包。把箱子换成境界之门，就会复制样板：复制品与样板共用同一份背包内容。"
+    }
+  ]
+}

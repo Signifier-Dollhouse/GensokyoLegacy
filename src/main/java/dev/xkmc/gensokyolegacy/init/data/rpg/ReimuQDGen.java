@@ -97,7 +97,7 @@ public class ReimuQDGen extends QuestDialogData {
 		prefix("reimu/chat");
 		defaultDialog(GLEntities.REIMU.get(),
 				"Oh? What brings you to the shrine?",
-				"What a coincidence - you can be found here too.",
+				"What a coincidence — running into you here too.",
 				"A good meal is hard to come by. Oh, can I get this boxed up later?",
 				"I've come to ask for ofuda!");
 
@@ -207,7 +207,7 @@ public class ReimuQDGen extends QuestDialogData {
 		chat("reimu/visit_kourindou_stay", GLEntities.REIMU.get(),
 				List.of(visitingAt(GLStructureGen.MORICHIKA_SHOP)),
 				starterText("stay", "What a coincidence - you are shopping here too?"),
-				dialog("stay", "Oh? It's you. I have some things to buy - a good deal of what the shrine uses is actually sourced here.", TALK_ANIMS,
+				dialog("stay", "Oh? It's you. I have a few things to pick up — a good deal of what the shrine uses actually comes from here.", TALK_ANIMS,
 						option("bye", "I see.")),
 				CHAT_DEFAULT);
 	}

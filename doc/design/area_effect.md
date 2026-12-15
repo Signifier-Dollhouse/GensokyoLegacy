@@ -109,6 +109,10 @@ viewers. `AreaEffectRenderer.onRenderLevel` runs at `RenderLevelStageEvent.AFTER
 - offsets V by `speed * (gameTime + partialTick) / 20` on walls, flipping U on the negative X/Z sides
   so neighbouring walls read the same from inside.
 
+`AreaEffectRenderer.renderOwnerHighlight` draws a white box around every tracked entry's `ownerPos`
+at `AFTER_BLOCK_ENTITIES`, gated on the viewer wearing strange glasses. It is separate from
+`getClientVisual`, so an owner is marked even when its payload draws nothing.
+
 See `doc/design/item/barriers.md` §8 for the sealing pot's concrete visuals.
 
 ## 4. Usage Guide

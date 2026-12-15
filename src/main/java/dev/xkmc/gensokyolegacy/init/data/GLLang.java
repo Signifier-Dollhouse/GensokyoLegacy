@@ -284,6 +284,8 @@ public final class GLLang {
 		INFO_SERVED("Served %s of %s hunger", 2),
 		INFO_APPEAL("Appeal served: %s", 1),
 		INFO_GUESTS("Guests present: %s", 1),
+		BOSS_BAR_CHARACTER("%s: appeal %s / %s", 3),
+		BOSS_BAR_GENERIC("%s / %s satisfied, appeal %s / %s", 4),
 		LETTER_HINT("Right-click a table to send it out"),
 		AID_NO_GRILL("Mystia was hired, but three grills are not set out near this party"),
 		AID_DONE("Mystia has finished helping at the party");
@@ -779,7 +781,8 @@ public final class GLLang {
 		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
 		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY),
 		WRENCH_REPAIR("Right-click a dropped tool or armor to repair 25% durability", 0, ChatFormatting.GRAY),
-		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY);
+		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY),
+		PLACE_ON_MAGIC_TABLE("May only be placed on the magic table", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -1030,7 +1033,8 @@ public final class GLLang {
 		GIFT("jei.gensokyolegacy.gift", "Party Gifts"),
 		INTERACTION("jei.gensokyolegacy.interaction", "Entity Interaction"),
 		SHELF_OFFER("jei.gensokyolegacy.shelf_offer", "Morichika Shelf Offers"),
-		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower");
+		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower"),
+		SEWING("jei.gensokyolegacy.sewing", "Sewing Machine");
 
 		private final String def;
 		private final int argn;
@@ -1098,7 +1102,9 @@ public final class GLLang {
 		SHELF_STOCK("Stock: %s", 1),
 		SHELF_NOTE("Morichika restocks shelves at random; the shelf rolls the price and stock each time", 0),
 		TREASURE_TOWER_TAG("Stone tag: #%s", 1),
-		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0);
+		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0),
+		SEWING_REPAIR_NOTE("One thread per missing health point", 0),
+		SEWING_COPY_NOTE("The copy keeps the prototype's id and name", 0);
 
 		private final String def;
 		private final int argn;
@@ -1787,6 +1793,56 @@ public final class GLLang {
 		}
 	}
 
+	public enum Backpack implements LangEntry {
+		PAGE_OPEN("Open Storage"),
+		PAGE_SECURED("Secured Storage"),
+		PAGE_UPGRADE("Upgrade"),
+		PAGE_CONSUMABLE("Doll & Consumable"),
+		KAPPA_TITLE("Kappa's Backpack"),
+		SECTION_DOLL("Dolls"),
+		SECTION_CONSUMABLE("Consumables"),
+		LOCK("Click to lock this slot", 0, ChatFormatting.GRAY),
+		UNLOCK("Click to unlock this slot", 0, ChatFormatting.GRAY),
+		LOCKED("Locked to %s", 1, ChatFormatting.RED),
+		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Backpack(String def) {
+			this(def, 0, null);
+		}
+
+		Backpack(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".backpack." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public enum Doll implements LangEntry {
 		NO_SPACE("No inventory space"),
 		RESYNC_MISSING("Doll entity missing — restoring"),
@@ -1840,7 +1896,7 @@ public final class GLLang {
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
 				ItemDevilScroll.values(), Grill.values(),
-				Jizo.values(), Gravestone.values()}) {
+				Jizo.values(), Gravestone.values(), Backpack.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());
 			}

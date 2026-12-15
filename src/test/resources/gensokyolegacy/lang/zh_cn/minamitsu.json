@@ -8,6 +8,36 @@
 				"party_greeting": "这里真热闹啊，谢谢你邀请我吃饭。",
 				"trade": "你这有什么卖的吗？"
 			},
+			"chat_anchor": {
+				"starter": {
+					"start": "你随身带着这么重的船锚，不觉得累吗？"
+				},
+				"dialog": {
+					"minamitsu": {
+						"chat_anchor": {
+							"talk": "哈哈，这可是我曾经沉没的爱船留下的锚，早已跟我形影不离了。别看它沉，挥起来可顺手得很！"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "真有船长的气魄。"
+				}
+			},
+			"chat_voyage": {
+				"starter": {
+					"start": "在寺院生活还习惯吗？"
+				},
+				"dialog": {
+					"minamitsu": {
+						"chat_voyage": {
+							"talk": "虽然离大海远了些，但圣白莲大人待我们恩重如山。如今不必再漂泊在风浪里，能和同伴们待在一块儿，心里踏实多了。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "大家都很珍惜这里呢。"
+				}
+			},
 			"gift": {
 				"dialog": {
 					"like": "眼光不错，那我就收下了。",

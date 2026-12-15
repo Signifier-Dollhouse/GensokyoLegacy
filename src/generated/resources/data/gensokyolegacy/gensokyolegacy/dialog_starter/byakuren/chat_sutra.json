@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:hijiri_byakuren",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_think_02"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/byakuren/chat_sutra/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/byakuren/chat_sutra/dialog/byakuren/chat_sutra/talk"
+  },
+  "text": "gensokyolegacy/byakuren/chat_sutra/starter/start",
+  "weight": 30
+}

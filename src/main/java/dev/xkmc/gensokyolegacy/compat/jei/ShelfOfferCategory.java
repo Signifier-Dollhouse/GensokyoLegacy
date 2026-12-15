@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.compat.jei;
 
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.MorichikaOfferData;
+import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -59,7 +60,7 @@ public class ShelfOfferCategory extends BaseRecipeCategory<Holder<Item>, ShelfOf
 		GLJeiUtil.slot(builder, RecipeIngredientRole.INPUT, IN_X, SLOT_Y)
 				.addItemStack(new ItemStack(GLItems.COIN.get(), data.minPrice()));
 		GLJeiUtil.slot(builder, RecipeIngredientRole.OUTPUT, OUT_X, SLOT_Y)
-				.addItemStack(new ItemStack(recipe.value()));
+				.addItemStack(defaultStack(recipe));
 	}
 
 	@Override
@@ -84,6 +85,11 @@ public class ShelfOfferCategory extends BaseRecipeCategory<Holder<Item>, ShelfOf
 	@Override
 	public @Nullable ResourceLocation getRegistryName(Holder<Item> recipe) {
 		return recipe.unwrapKey().map(e -> e.location()).orElse(null);
+	}
+
+	private static ItemStack defaultStack(Holder<Item> item) {
+		var level = Minecraft.getInstance().level;
+		return level == null ? item.value().getDefaultInstance() : DefaultedItem.of(item.value(), level.registryAccess());
 	}
 
 	private static MorichikaOfferData data(Holder<Item> item) {

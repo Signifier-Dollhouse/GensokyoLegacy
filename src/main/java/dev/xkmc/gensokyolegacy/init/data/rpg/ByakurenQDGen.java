@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
+import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.action.CompleteQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.action.StartQuestAction;
 import dev.xkmc.gensokyolegacy.content.rpg.condition.HasQuestCompletedCondition;
@@ -49,7 +50,7 @@ public class ByakurenQDGen extends QuestDialogData {
 				"Welcome to the Myouren Temple. Rest here as long as you need.",
 				"A familiar face, even here. The temple's doors are open to all.",
 				"Thank you for the invitation. I will not let the food go to waste.",
-				"May I see what you can offer?");
+				"I'd like to see what the temple offers.");
 
 		chat("byakuren/chat", GLEntities.HIJIRI_BYAKUREN.get(), List.of(homeBound()),
 				starterText("start", "The temple is quieter than I expected."),
@@ -68,6 +69,20 @@ public class ByakurenQDGen extends QuestDialogData {
 								+ "you can.", THINK_ANIMS,
 						option("talk/end", "I will remember that.")),
 				CHAT_INFO);
+
+		prefix("byakuren/chat_sutra");
+		chat("byakuren/chat_sutra", GLEntities.HIJIRI_BYAKUREN.get(), List.of(homeBound()),
+				starterText("start", "What matters most in spiritual training?"),
+				dialog("talk", "Compassion, and letting go of rash judgment. Whether human or youkai, if we set aside prejudice and truly listen to one another, much needless conflict fades away.", List.of(YoukaiAnim.THINK_02.trigger()),
+						option("talk/end", "I'll keep that in mind.")),
+				CHAT_MISC);
+
+		prefix("byakuren/chat_youkai");
+		chat("byakuren/chat_youkai", GLEntities.HIJIRI_BYAKUREN.get(), List.of(),
+				starterText("start", "How does everyone get along at Myouren Temple?"),
+				dialog("talk", "Every day is lively enough to give me a headache, and they still cause a bit of mischief now and then — yet seeing them all find a place where they belong makes every bit of effort worthwhile.", AGREE_ANIMS,
+						option("talk/end", "It's clear how much you care for them.")),
+				CHAT_MISC);
 	}
 
 	private void quests() {

@@ -359,7 +359,7 @@ plants, and the patch the Misty Lake and the ravine lay down grow the same plant
 | `village_flowers` | 4 patches | plain of the past |
 | `barrens_scrub` | 3 patches | barrens |
 | `barrens_golden_lotus` | 1 patch, 12 tries, small 40 % / mid 40 % / large 20 % | barrens |
-| `barrens_tower_grass` | 1 patch, 16 tries, small 50 % / large 50 % | barrens |
+| `barrens_tower_grass` | 2 patches, 16 tries, small only (flower type, so grass bonemeal grows it) | barrens |
 | `barrens_tomb` | 1 in 12 chunks, one of three hand-built NBT plots, on the floor | barrens |
 | `barrens_locust_trees` | 6 trees | barrens |
 | `barrens_lake` | 1 in 16 chunks, a pool with the mod's lilies on it | barrens |

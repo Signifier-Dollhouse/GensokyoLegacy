@@ -11,4 +11,8 @@ public record BorderUmbrellaUnlock(boolean travelUnlocked, boolean captureUnlock
 	public BorderUmbrellaUnlock withCapture(boolean v) {
 		return new BorderUmbrellaUnlock(travelUnlocked, v);
 	}
+
+	public boolean fullyUnlocked() {
+		return travelUnlocked && captureUnlocked;
+	}
 }

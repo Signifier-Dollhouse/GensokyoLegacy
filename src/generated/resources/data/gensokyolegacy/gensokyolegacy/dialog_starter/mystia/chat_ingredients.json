@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:mystia_lorelei",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/mystia/chat_ingredients/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/mystia/chat_ingredients/dialog/mystia/chat_ingredients/talk"
+  },
+  "text": "gensokyolegacy/mystia/chat_ingredients/starter/start",
+  "weight": 30
+}

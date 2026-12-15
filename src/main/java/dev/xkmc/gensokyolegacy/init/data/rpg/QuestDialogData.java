@@ -38,6 +38,7 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -183,7 +184,7 @@ public class QuestDialogData {
 	 * at runtime and a mistyped one fails at datagen.
 	 */
 	public void giftDialog(EntityType<?> type, Holder<Dialog> like, Holder<Dialog> neutral,
-						   Holder<Dialog> dislike, int threshold, ResourceLocation returnTable) {
+						   Holder<Dialog> dislike, int threshold, @Nullable ResourceLocation returnTable) {
 		giftDialogMap.put(type, new GiftDialogData(like, neutral, dislike, threshold, returnTable));
 	}
 

@@ -12,14 +12,17 @@ import dev.xkmc.gensokyolegacy.content.attachment.party.item.PartyWand;
 import dev.xkmc.gensokyolegacy.content.attachment.party.item.PartyWandData;
 import dev.xkmc.gensokyolegacy.content.block.deco.shelf.MorichikaOfferData;
 import dev.xkmc.gensokyolegacy.content.block.functional.portal.PortalSide;
+import dev.xkmc.gensokyolegacy.content.client.model.FairyGarlandHatModel;
 import dev.xkmc.gensokyolegacy.content.client.model.HatModel;
 import dev.xkmc.gensokyolegacy.content.client.model.SuwakoHatModel;
+import dev.xkmc.gensokyolegacy.content.client.render.UmbrellaArmPose;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.SekibankiHeadEntity;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
+import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinStackItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.JoonLotteryItem;
@@ -52,6 +55,7 @@ import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.item.tool.*;
 import dev.xkmc.gensokyolegacy.content.item.treasure.TreasureTower;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
+import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaModel;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaMode;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaSlots;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaTravelData;
@@ -116,6 +120,7 @@ public class GLItems {
 	public static final ItemEntry<StrawHatItem> STRAW_HAT;
 	public static final ItemEntry<SuwakoHatItem> SUWAKO_HAT;
 	public static final ItemEntry<KoishiHatItem> KOISHI_HAT;
+	public static final ItemEntry<FairyGarlandItem> FAIRY_GARLAND_HAT;
 
 	public static final ItemEntry<HakkeroPrototype> MINI_HAKKERO_PROTOTYPE;
 	public static final ItemEntry<Hakkero> MINI_HAKKERO;
@@ -144,6 +149,7 @@ public class GLItems {
 	public static final ItemEntry<Item> MAGIC_CANDY, KAPPA_BENTO, GHOST_DANGO;
 	public static final ItemEntry<Item> LAMPREY;
 	public static final ItemEntry<Item> GRILLED_MUSHROOM, GRILLED_SQUID, GRILLED_LAMPREY;
+	public static final ItemEntry<Item> RICE_BALL;
 	public static final ItemEntry<FancyFanItem> FANCY_FAN;
 
 	public static final ItemEntry<DebugGlasses> DEBUG_GLASSES;
@@ -172,6 +178,8 @@ public class GLItems {
 	public static final ItemEntry<DollGloveItem> DOLL_GLOVE;
 
 	public static final ItemEntry<DollLanceItem> DOLL_LANCE;
+
+	public static final ItemEntry<ZunTrumpetItem> ZUN_TRUMPET;
 
 	public static final ItemEntry<MiniShieldItem> MINI_SHIELD;
 
@@ -420,6 +428,11 @@ public class GLItems {
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
 					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(5, 1000, GiftType.FOOD))
 					.lang("Grilled Lamprey").register();
+			// The plain staple she hands back; not on the menu, so no grill price.
+			RICE_BALL = reg.item("rice_ball", p -> new Item(p.food(food(6, 0.6f))))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/food/" + ctx.getName())))
+					.dataMap(GLMeta.GIFT_DATA.reg(), new GiftItemData(2, 1000, GiftType.FOOD))
+					.lang("Rice Ball").register();
 		}
 
 		// gifts
@@ -573,7 +586,7 @@ public class GLItems {
 
 			CENTIPICKAXE = reg.item("centipickaxe", CentiPickaxe::new)
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
-					.tab(TAB.key(), (a, b) -> b.accept(a.get().getDefaultInstance(b.getParameters().holders())))
+					.tab(TAB.key(), (a, b) -> b.accept(DefaultedItem.of(a.get(), b.getParameters().holders())))
 					.tag(GLTagGen.MORICHIKA_OFFERS)
 					.dataMap(GLMeta.MORICHIKA_OFFER.reg(), new MorichikaOfferData(4, 6, 1, 1))
 					.lang("Centipeck").register();
@@ -635,23 +648,8 @@ public class GLItems {
 					.register();
 
 			BORDER_UMBRELLA = reg.item("border_umbrella", BorderUmbrellaItem::new)
-					.model((ctx, pvd) -> {
-						var base = pvd.handheld(ctx, pvd.modLoc("item/border_umbrella/" + ctx.getName()));
-						base.override().predicate(GensokyoLegacy.loc("umbrella_open"), 1)
-								.model(pvd.withExistingParent("item/" + ctx.getName() + "_open", "item/handheld").
-										texture("layer0", pvd.modLoc("item/border_umbrella/" + ctx.getName() + "_open")))
-								.end();
-						// icon variants for the wheel display stacks (cf. glove_display): vanilla reverses the
-						// override list at bake time, so emit ascending values; plain stacks keep value 0
-						var modes = BorderUmbrellaMode.values();
-						for (int i = 0; i < modes.length; i++) {
-							base.override()
-									.predicate(GensokyoLegacy.loc("umbrella_display"), i + 1)
-									.model(pvd.withExistingParent("item/umbrella_icon_" + modes[i].iconName(), "item/generated")
-											.texture("layer0", pvd.modLoc("item/border_umbrella/border_umbrella_icon_" + modes[i].iconName())))
-									.end();
-						}
-					})
+					.model(BorderUmbrellaModel::model)
+					.clientExtension(() -> () -> UmbrellaArmPose.INSTANCE)
 					.lang("Border Umbrella").tab(TAB.key(), BorderUmbrellaItem::fillCreativeModeTab)
 					.tag(L2ISTagGen.SELECTABLE)
 					.register();
@@ -734,6 +732,24 @@ public class GLItems {
 					.lang("Doll Lance").tab(TAB.key())
 					.register();
 
+			// The trumpet is another hand-authored Blockbench model with real elements, so the same split: the
+			// model in the hand, the 16x16 icon in the gui.
+			ZUN_TRUMPET = reg.item("zun_trumpet", p -> new ZunTrumpetItem(p.stacksTo(1)))
+					.model((ctx, pvd) -> {
+						var base = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
+						var guiModel = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(base)
+								.perspective(ItemDisplayContext.GUI, guiModel)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
+					.lang("Zun Trumpet").tab(TAB.key())
+					.register();
+
 			// The mini shield is a Blockbench model too, and the same split: the modelled shield in the hand, the
 			// flat icon in the gui. A player cannot raise it — only a doll can (item.md §10).
 			MINI_SHIELD = reg.item("mini_shield", MiniShieldItem::new)
@@ -782,6 +798,26 @@ public class GLItems {
 								.perspective(ItemDisplayContext.HEAD, headModel)
 								.end().guiLight(BlockModel.GuiLight.FRONT);
 					})
+					.tag(head, GLTagGen.TOUHOU_HAT)
+					.register();
+
+			FAIRY_GARLAND_HAT = reg
+					.item("fairy_garland_hat", p -> new FairyGarlandItem(p.rarity(Rarity.UNCOMMON)))
+					.model((ctx, pvd) -> {
+						var base = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("item/generated"))
+								.texture("layer0", pvd.modLoc("item/curio/fairy_garland"));
+						// the hat itself comes from the ModelPart layer: an empty head model keeps
+						// CustomHeadLayer from drawing the flat icon through the hollow ring
+						var garland = pvd.nested()
+								.parent(new ModelFile.UncheckedModelFile("block/block"));
+						pvd.getBuilder(ctx.getName())
+								.customLoader(SeparateTransformsModelBuilder::begin)
+								.base(base)
+								.perspective(ItemDisplayContext.HEAD, garland)
+								.end().guiLight(BlockModel.GuiLight.FRONT);
+					})
+					.clientExtension(() -> () -> new HatModel(FairyGarlandHatModel.FAIRY_GARLAND))
 					.tag(head, GLTagGen.TOUHOU_HAT)
 					.register();
 

@@ -2,6 +2,42 @@
 	"-slash": true,
 	"gensokyolegacy": {
 		"nue": {
+			"chat": {
+				"greeting": "哎呀，居然能找到这儿来，真没意思……有什么事？",
+				"visit_greeting": "你可没看见我哦——我就只是路过而已。",
+				"party_greeting": "白吃白喝的机会我可不会错过，谢啦。",
+				"trade": "看看你藏了什么稀奇玩意"
+			},
+			"chat_identity": {
+				"starter": {
+					"start": "你背上的翅膀看起来真特别。"
+				},
+				"dialog": {
+					"nue": {
+						"chat_identity": {
+							"talk": "哼哼，吓到了吧？我可是正体不明的妖怪，你眼前看到的样子说不定也只是你以为的‘正体’罢了。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "听起来好神秘。"
+				}
+			},
+			"chat_prank": {
+				"starter": {
+					"start": "白莲知道你又在偷偷溜出去玩吗？"
+				},
+				"dialog": {
+					"nue": {
+						"chat_prank": {
+							"talk": "嘘——小声点！我只是出去散散步、顺便吓唬几个不长眼的家伙，不算违反寺规吧？"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "我什么都没听见。"
+				}
+			},
 			"gift": {
 				"dialog": {
 					"like": "谢谢，我很喜欢这个。",

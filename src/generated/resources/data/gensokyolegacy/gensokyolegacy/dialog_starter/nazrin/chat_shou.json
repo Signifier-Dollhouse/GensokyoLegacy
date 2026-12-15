@@ -1,0 +1,24 @@
+{
+  "character": "gensokyolegacy:nazrin",
+  "conditions": [
+    {
+      "type": "gensokyolegacy:home_bound"
+    }
+  ],
+  "dialog": {
+    "animations": [
+      "dialog_talk_03"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/nazrin/chat_shou/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/nazrin/chat_shou/dialog/nazrin/chat_shou/talk"
+  },
+  "text": "gensokyolegacy/nazrin/chat_shou/starter/start",
+  "weight": 30
+}

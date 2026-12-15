@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:suwako_hat",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/suwako_hat",
-  "sortnum": 19,
+  "sortnum": 20,
   "pages": [
     {
       "type": "patchouli:spotlight",

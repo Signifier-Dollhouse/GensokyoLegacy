@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:houjuu_nue",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_talk_03"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/nue/chat_identity/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/nue/chat_identity/dialog/nue/chat_identity/talk"
+  },
+  "text": "gensokyolegacy/nue/chat_identity/starter/start",
+  "weight": 30
+}

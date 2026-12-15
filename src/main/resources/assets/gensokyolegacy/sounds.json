@@ -55,5 +55,13 @@
 		"name": "gensokyolegacy:dialog_chat_mature"
 	  }
 	]
+  },
+  "trumpet": {
+	"sounds": [
+	  {
+		"type": "file",
+		"name": "gensokyolegacy:trumpet"
+	  }
+	]
   }
 }

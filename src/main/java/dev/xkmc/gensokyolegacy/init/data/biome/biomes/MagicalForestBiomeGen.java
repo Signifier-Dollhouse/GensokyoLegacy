@@ -291,7 +291,8 @@ public class MagicalForestBiomeGen extends AbstractBiomeGen {
 		FeatureUtils.register(ctx, GRASS, Feature.RANDOM_PATCH, onDirt(24, new Palette()
 				.add(GLNaturalBlocks.BROOM_GRASS.get().defaultBlockState(), 1)
 				.add(GLNaturalBlocks.BRACKEN.get().defaultBlockState(), 2).build()));
-		FeatureUtils.register(ctx, FLOWERS, Feature.RANDOM_PATCH, onDirt(32, new Palette()
+		// flower type, not a plain patch: only Feature.FLOWER is in the biome's bonemeal list
+		FeatureUtils.register(ctx, FLOWERS, Feature.FLOWER, onDirt(32, new Palette()
 				.add(GLNaturalBlocks.STAR_FLOWER.get().defaultBlockState(), 3)
 				.add(GLNaturalBlocks.BROOM_GRASS.get().defaultBlockState(), 3)
 				.add(GLNaturalBlocks.BRACKEN.get().defaultBlockState(), 2)

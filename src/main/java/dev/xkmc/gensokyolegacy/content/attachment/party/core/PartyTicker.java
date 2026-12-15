@@ -84,6 +84,7 @@ public class PartyTicker {
 	 * Forget everything about this level; called when it unloads.
 	 */
 	public static void clear(ServerLevel level) {
+		PartyBossBar.clear(level);
 		ACTIVE.remove(level);
 	}
 
@@ -113,6 +114,7 @@ public class PartyTicker {
 		// a chunk that unloaded takes its party with it, so forget it either way
 		var party = PartyAttachment.of(level, pos);
 		if (party == null || !party.active()) {
+			PartyBossBar.remove(level, pos);
 			unregister(level, pos);
 			return;
 		}
@@ -125,6 +127,7 @@ public class PartyTicker {
 		if (host != null && level.getPlayerByUUID(host) instanceof ServerPlayer sp) {
 			GLCriteriaTriggers.PARTY_APPEAL.get().trigger(sp, party.appealServed());
 		}
+		PartyBossBar.update(level, pos, party);
 		// Mystia stocks the grills from her own module, so the party only watches for the finish
 		// one arrival a second — this 1 Hz pass is the clock, so no timer of its own is needed
 		PartySend.admitNext(level, party);
@@ -145,6 +148,8 @@ public class PartyTicker {
 		// everyone has walked off, or nobody was ever seated
 		PartyAid.finish(level, party);
 		party.reset();
+		PartyBossBar.remove(level, pos);
+		if (party.chunk() != null) PartyBossBar.remove(level, party.chunk());
 		unregister(level, party.chunk() == null ? pos : party.chunk());
 	}
 

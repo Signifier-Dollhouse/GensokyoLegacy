@@ -2,9 +2,7 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.gensokyolegacy.content.effect.DrowningEffect;
 import dev.xkmc.gensokyolegacy.content.effect.HakureiBlessEffect;
-import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.entity.characters.maiden.MaidenEntity;
-import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLDamageTypes;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
@@ -91,10 +89,8 @@ public class MobEffectEventHandlers {
 				player.removeEffect(GLEffects.UNCONSCIOUS);
 			}
 			var hat = GLItems.KOISHI_HAT.get();
-			if (TouhouHatItem.getEquippedHats(player).stream().anyMatch(e -> e.is(hat))) {
-				if (player.getCooldowns().getCooldownPercent(hat, 0) < 0.5)
-					player.getCooldowns().addCooldown(hat, 200);
-			}
+			if (player.getCooldowns().getCooldownPercent(hat, 0) < 0.9)
+				player.getCooldowns().addCooldown(hat, 200);
 		}
 	}
 

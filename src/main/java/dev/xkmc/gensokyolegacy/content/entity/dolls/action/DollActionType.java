@@ -12,6 +12,11 @@ public enum DollActionType {
 	SUICIDE_ATTACK,
 	SUPER_ATTACK,
 	REGULAR_ATTACK,
-	HEAL
+	HEAL,
+	/**
+	 * Playing the toy trumpet: no target and no order from the glove, the scheduler hands it out as an
+	 * auto ticket to an idle doll holding one.
+	 */
+	PERFORM
 
 }

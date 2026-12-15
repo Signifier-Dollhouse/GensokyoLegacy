@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.client.debug;
 
+import dev.xkmc.gensokyolegacy.content.item.character.StrangeGlassesItem;
 import dev.xkmc.l2itemselector.overlay.OverlayUtil;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -30,6 +31,9 @@ public class DebugOverlay implements LayeredDraw.Layer {
 			if (stack.getItem() instanceof IDebugOverlayWand wand) {
 				wand.addTooltip(player, stack, lines, time);
 			}
+		}
+		if (lines.isEmpty() && StrangeGlassesItem.isWearing(player)) {
+			DebugCharacterTooltip.addBrief(player, lines, time);
 		}
 		if (lines.isEmpty()) return;
 		int sw = g.guiWidth();

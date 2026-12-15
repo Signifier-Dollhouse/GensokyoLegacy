@@ -2,9 +2,12 @@ package dev.xkmc.gensokyolegacy.init.registrate;
 
 import dev.xkmc.gensokyolegacy.content.particle.AngryParticle;
 import dev.xkmc.gensokyolegacy.content.particle.AngryParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.BakaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.BlackSmokeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.ButterflyTrailParticle;
 import dev.xkmc.gensokyolegacy.content.particle.FallingLeafParticle;
+import dev.xkmc.gensokyolegacy.content.particle.GapParticle;
+import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
 import dev.xkmc.gensokyolegacy.content.particle.KnifeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.MiasmaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.SleepParticle;
@@ -26,6 +29,10 @@ public class GLParticles {
 			StunParticleOptions.Type::new,
 			() -> ParticleSupplier.spriteSet(() -> StunParticle.Provider::new));
 
+	public static final Val<SimpleParticleType> BAKA = GensokyoLegacy.REGISTRATE.particle("baka",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> BakaParticle.Provider::new));
+
 	public static final Val<SimpleParticleType> SLEEP = GensokyoLegacy.REGISTRATE.particle("sleep",
 			() -> new SimpleParticleType(false),
 			() -> ParticleSupplier.spriteSet(() -> SleepParticle.Provider::new));
@@ -41,6 +48,10 @@ public class GLParticles {
 	public static final Val<SimpleParticleType> MIASMA_SMALL = GensokyoLegacy.REGISTRATE.particle("miasma_small",
 			() -> new SimpleParticleType(false),
 			() -> ParticleSupplier.spriteSet(() -> MiasmaParticle.SmallProvider::new));
+
+	public static final Val<GapParticleOptions.Type> GAP = GensokyoLegacy.REGISTRATE.particle("gap",
+			GapParticleOptions.Type::new,
+			() -> ParticleSupplier.spriteSet(() -> GapParticle.Provider::new));
 
 	public static final Val<SimpleParticleType> KNIFE = GensokyoLegacy.REGISTRATE.particle("knife",
 			() -> new SimpleParticleType(false),

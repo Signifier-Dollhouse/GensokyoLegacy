@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:dowser",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_dowser",
-  "sortnum": 15,
+  "sortnum": 16,
   "pages": [
     {
       "type": "patchouli:spotlight",

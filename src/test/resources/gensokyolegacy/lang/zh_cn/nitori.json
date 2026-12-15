@@ -6,11 +6,41 @@
 				"greeting": "人类？吓我一跳。我是河城荷取——河童工程师，幻想乡最厉害的。",
 				"visit_greeting": "哦，是你啊。我正给霖之助看我的新发明呢——别碰，很精密的。",
 				"party_greeting": "我带了黄瓜来！怎么，河童就喜欢这个。尝尝看。",
-				"trade": "河童制造的机关，保证能用。大概。"
+				"trade": "让我看看你的河童发明。"
+			},
+			"chat_cucumber": {
+				"starter": {
+					"start": "河童真的这么喜欢黄瓜吗？"
+				},
+				"dialog": {
+					"nitori": {
+						"chat_cucumber": {
+							"talk": "那当然！清脆爽口、水分又足，干活累了啃上一根，灵感立马就来了。你要是带了多余的黄瓜，我随时收！"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "我记住了。"
+				}
+			},
+			"chat_tech": {
+				"starter": {
+					"start": "这些机关都是你自己做的？"
+				},
+				"dialog": {
+					"nitori": {
+						"chat_tech": {
+							"talk": "全都是河童重工的结晶！从光学迷彩到水力驱动装置，就没有我们造不出来的——前提是调试的时候别突然冒黑烟。"
+						}
+					}
+				},
+				"option": {
+					"talk/end": "听起来有点让人不放心……"
+				}
 			},
 			"visit_morichika_shop": {
 				"starter": {
-					"greet": "霖之助，这个可是杰作，我跟你说！"
+					"greet": "你又在给霖之助展示新发明？"
 				},
 				"dialog": {
 					"nitori": {

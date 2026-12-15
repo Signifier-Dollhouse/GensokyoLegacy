@@ -96,8 +96,10 @@ public class GiftLootGen {
 		gift(pvd, "nazrin", nazrin());
 		gift(pvd, "houjuu_nue", nue());
 		gift(pvd, "kawashiro_nitori", nitori());
+		gift(pvd, "mystia_lorelei", mystia());
 		returns(pvd, DEFAULT, reimu(), cirno(), marisa(), sakuya(), alice(), morichika(), suika(), yuyuko(),
 				minamitsu(), nazrin(), nue(), nitori());
+		pvd.addLootAction(SET, c -> c.accept(returnKey("mystia_lorelei"), mystiaReturn()));
 	}
 
 	/**
@@ -318,6 +320,34 @@ public class GiftLootGen {
 						gift(GLItems.GHOST_SAKE, 10)),
 				tier(200, 500, gift(GLItems.NITORI_WRENCH, 10)),
 				tier(500, 0, gift(GLItems.WATER_PISTOL, 10)));
+	}
+
+	/**
+	 * A night sparrow leaves her own menu behind, cheapest skewer first: mushroom at the bottom, squid
+	 * above it, and the lamprey she is known for at the top.
+	 */
+	private static List<Tier> mystia() {
+		return List.of(
+				tier(0, 50, gift(GLItems.GRILLED_MUSHROOM, 20)),
+				tier(50, 500, gift(GLItems.GRILLED_SQUID, 20)),
+				tier(500, 0, gift(GLItems.GRILLED_LAMPREY, 10)));
+	}
+
+	/**
+	 * Mystia returns her whole menu rather than one rung of it, plus the plain rice ball she keeps
+	 * behind the counter, so a gift back is always something from her stand.
+	 */
+	private static LootTable.Builder mystiaReturn() {
+		var pool = LootPool.lootPool()
+				.setRolls(ConstantValue.exactly(1f))
+				.setBonusRolls(ConstantValue.exactly(0f));
+		for (Tier tier : mystia()) {
+			for (Entry entry : tier.gifts()) {
+				pool.add(lootItem(entry));
+			}
+		}
+		pool.add(lootItem(gift(GLItems.RICE_BALL, 20)));
+		return LootTable.lootTable().withPool(pool);
 	}
 
 	/**

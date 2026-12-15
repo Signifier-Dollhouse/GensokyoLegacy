@@ -87,7 +87,7 @@ public class MarisaQDGen extends QuestDialogData {
 		defaultDialog(GLEntities.MARISA.get(),
 				"Yo, hey~ welcome to the Kirisame Magic Shop!",
 				"Hey! You made it too.",
-				"Thanks for the treat - time to dig in~",
+				"Thanks for treating us — time to dig in~",
 				"I want to buy something.");
 		starter("marisa/chat", new DialogStarter(GLEntities.MARISA.get(), List.of(homeBound()),
 				starterText("start", "Business usually busy around here?"),

@@ -1,0 +1,34 @@
+{
+  "character": "gensokyolegacy:alice_margatroid",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_think"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "next": {
+          "animations": [
+            "dialog_decline"
+          ],
+          "options": [
+            {
+              "type": "gensokyolegacy:simple",
+              "actions": [],
+              "conditions": [],
+              "text": "gensokyolegacy/alice/chat_stray_dolls/option/talk/answer/end"
+            }
+          ],
+          "text": "gensokyolegacy/alice/chat_stray_dolls/dialog/alice/chat_stray_dolls/talk/answer"
+        },
+        "text": "gensokyolegacy/alice/chat_stray_dolls/option/talk/ask"
+      }
+    ],
+    "text": "gensokyolegacy/alice/chat_stray_dolls/dialog/alice/chat_stray_dolls/talk"
+  },
+  "text": "gensokyolegacy/alice/chat_stray_dolls/starter/start",
+  "weight": 30
+}

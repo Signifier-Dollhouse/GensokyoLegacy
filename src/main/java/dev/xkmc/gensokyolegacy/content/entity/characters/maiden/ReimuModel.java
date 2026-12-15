@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.characters.maiden;// Made with Bl
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
 
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
@@ -22,7 +23,7 @@ public class ReimuModel extends DefaultedEntityGeoModel<ReimuEntity> {
 
 	@Override
 	public ResourceLocation getTextureResource(ReimuEntity animatable) {
-		return texture;
+		return CharacterSkins.resolve(animatable, texture);
 	}
 
 	@Override

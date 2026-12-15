@@ -1,0 +1,22 @@
+{
+  "type": "gensokyolegacy:sewing_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:brown_wool"
+    },
+    {
+      "item": "minecraft:white_wool"
+    }
+  ],
+  "prototype": {
+    "item": "gensokyolegacy:sturdy_teddy_bear"
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:sturdy_teddy_bear"
+  },
+  "thread": {
+    "item": "minecraft:string"
+  },
+  "threadCount": 2
+}

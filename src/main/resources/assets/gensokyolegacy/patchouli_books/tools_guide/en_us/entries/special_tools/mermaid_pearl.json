@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:mermaid_pearl",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_mermaid_pearl",
-  "sortnum": 16,
+  "sortnum": 17,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import java.util.List;
 
 /**
- * The dolls' polearm, and the only melee weapon {@link DollMeleeBehavior} will charge with (control.md §5.1b);
+ * The dolls' polearm, and the one weapon built for {@link DollMeleeBehavior}'s charge (control.md §5.1b);
  * a sword no longer arms a doll, so it is deliberately a plain {@link Item}.
  * <p>
  * {@link #ATTRIBUTES} is a flat main-hand pair in vanilla's melee shape, so the tooltip, a player's

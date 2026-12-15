@@ -1,0 +1,19 @@
+{
+  "name": "河童背包",
+  "icon": "gensokyolegacy:kappa_backpack",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_kappa_backpack",
+  "sortnum": 28,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:kappa_backpack",
+      "title": "河童收纳",
+      "text": "河童背包是一只简单的收纳包，让玩家能随身携带大量物品。$(br2)打开方式有三种：手持时右键，在物品栏中点击它，或者把它放在地上后右键点击方块。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在缝纫机中用隙间传送门能缝出一个复制品，与原背包共用同一片空间。从一边放入的物品可以从另一边取出，因此可以远距离运送物品，也可以交给其他玩家。"
+    }
+  ]
+}

@@ -2,14 +2,16 @@
 
 `TouhouHatItem` — the touhou hats worn in the vanilla head armor slot and the curios head slot.
 
-> Status: implemented. Five hats: straw, suwako, suwako straw, frog straw and koishi. Four are
-> drawn as `ModelPart` models; koishi carries its geometry as a vanilla model file (§2).
+> Status: implemented. Six hats: straw, suwako, suwako straw, frog straw, koishi and fairy garland.
+> Five are drawn as `ModelPart` models; koishi carries its geometry as a vanilla model file (§2).
 
 A hat is a plain `Item implements Equipable, ICurioItem` — *not* an `ArmorItem`. Vanilla's
 `HumanoidArmorLayer` only draws `ArmorItem`s, so the head slot is covered by
 `TouhouHatLayer`, an entity layer swept onto every `LivingEntityRenderer` with a `HumanoidModel`
 (`GLClient.addCharacterLayers`). The curios head slot reuses the same code through
-`TouhouHatRenderer.renderHat`. The `Equipable` half makes the vanilla head slot accept the stack;
+`TouhouHatRenderer.renderHat`, and each hat must be listed in `CuriosRendererRegistry`
+(`GLClient.clientSetup`) — the curios tag only lets it be equipped, it does not draw it. The
+`Equipable` half makes the vanilla head slot accept the stack;
 `ICurioItem` covers curios, and the vanilla slot additionally ticks the item (`inventoryTick`).
 
 ## 1. ModelPart hats
@@ -17,8 +19,8 @@ A hat is a plain `Item implements Equipable, ICurioItem` — *not* an `ArmorItem
 The default path. The hat supplies a `ModelLayerLocation` through
 `IClientItemExtensions.getHumanoidArmorModel` and a texture through `getArmorTexture`;
 `TouhouHatRenderer` copies the wearer's `setupAnim` pose onto it and draws it. The layer definitions
-live in `content/client/model/` (`SuwakoHatModel`, `FrogStrawHatModel`) and are registered in
-`GLClient.registerLayerDefinitions`; `GLItems` wires each item to its layer with
+live in `content/client/model/` (`SuwakoHatModel`, `FrogStrawHatModel`, `FairyGarlandHatModel`) and
+are registered in `GLClient.registerLayerDefinitions`; `GLItems` wires each item to its layer with
 `.clientExtension(() -> () -> new HatModel(...))`.
 
 `FrogStrawHatModel` shows the pattern worth copying for a biped: `createBodyLayer()` builds the
@@ -35,8 +37,13 @@ like the strange glasses.
 The reason is UV control, not taste. `ModelPart` is `final` and `ModelPart.Cube` lays its faces out
 in the fixed vanilla box unwrap, so `CubeListBuilder.addBox` can only ever place a face at one
 derived offset from `texOffs`. Blockbench exports give every face its own explicit UV rect and may
-rotate an element about a pivot outside it — neither is expressible, so the geometry has to be a
-vanilla model file.
+rotate an element about a pivot outside it — neither is expressible with a single cube, so geometry
+that is more than an axis-aligned box has to be a vanilla model file.
+
+A hat whose problem is only the UVs can take the other way out: the garland's sheet is re-laid out
+for the vanilla unwrap, so its model is one 9.2 x 3.2 x 9.2 box at `texOffs(0, 0)`. The four side
+strips sit in one row at y 9..12 (west, north, east, south from x 0), which is where the box unwrap
+looks for them, and the sheet is 64x64 so the 37-pixel row fits.
 
 ### How it is wired
 

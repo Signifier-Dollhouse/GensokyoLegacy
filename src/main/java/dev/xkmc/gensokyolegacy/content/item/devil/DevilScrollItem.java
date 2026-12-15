@@ -160,6 +160,14 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 	}
 
 	/**
+	 * The enabled package, in either hand: the damage rules do not depend on the hand.
+	 */
+	public static boolean isActive(Player player) {
+		return activeIn(player, InteractionHand.MAIN_HAND) != null
+				|| activeIn(player, InteractionHand.OFF_HAND) != null;
+	}
+
+	/**
 	 * The superhuman package needs the scroll in the main hand, not merely somewhere in the inventory.
 	 */
 	public static boolean isSuperHuman(Player player) {
@@ -218,6 +226,7 @@ public class DevilScrollItem extends SpiritualItem implements GloveTargeting {
 			sp.swing(hand, true);
 			return InteractionResultHolder.sidedSuccess(stack, false);
 		}
+		if (hand == InteractionHand.OFF_HAND) return InteractionResultHolder.pass(stack);
 		if (level.isClientSide()) {
 			// the server bends the dash; this turns the camera so the player sees the same lock
 			DevilScrollAim.lockView(player, stack);

@@ -16,14 +16,21 @@ public class CharacterInfoClientManager {
 	static CharacterInfoToClient data;
 
 	public static void tooltip(List<Component> lines, long gameTime, YoukaiEntity youkai) {
-		request(lines, gameTime, youkai, false);
+		request(lines, gameTime, youkai, false, false);
 	}
 
 	public static void doorTooltip(List<Component> lines, long gameTime, YoukaiEntity youkai) {
-		request(lines, gameTime, youkai, true);
+		request(lines, gameTime, youkai, true, false);
 	}
 
-	private static void request(List<Component> lines, long gameTime, YoukaiEntity youkai, boolean door) {
+	/**
+	 * Only reputation and party appeal, for the strange glasses overlay.
+	 */
+	public static void briefTooltip(List<Component> lines, long gameTime, YoukaiEntity youkai) {
+		request(lines, gameTime, youkai, false, true);
+	}
+
+	private static void request(List<Component> lines, long gameTime, YoukaiEntity youkai, boolean door, boolean brief) {
 		if (lastEntity != youkai || lastDoor != door) {
 			lastTime = 0;
 			data = null;
@@ -39,8 +46,8 @@ public class CharacterInfoClientManager {
 			lines.add(GLLang.Info.LOADING.get().withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		lines.addAll(data.info());
-		if (Minecraft.getInstance().options.advancedItemTooltips) {
+		lines.addAll(brief ? data.brief() : data.info());
+		if (!brief && Minecraft.getInstance().options.advancedItemTooltips) {
 			lines.addAll(data.advanced());
 		}
 	}

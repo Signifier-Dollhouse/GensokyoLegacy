@@ -6,6 +6,9 @@ import dev.xkmc.gensokyolegacy.content.block.deco.bed.*;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.AlchemyPotRenderer;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.KappaBackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.barriers.SealingPotShape;
 import dev.xkmc.gensokyolegacy.content.block.functional.grill.GrillBlock;
@@ -18,12 +21,18 @@ import dev.xkmc.gensokyolegacy.content.block.functional.portal.*;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketBlock;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketBlockEntity;
 import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketShape;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
+import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItem;
+import dev.xkmc.gensokyolegacy.content.item.backpack.NitoriBackpackItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -104,6 +113,11 @@ public class GLBlocks {
 
 	public static final BlockEntry<DelegateBlock> TREASURE_BASKET;
 	public static final BlockEntityEntry<TreasureBasketBlockEntity> TREASURE_BASKET_BE;
+
+	public static final BlockEntry<DelegateBlock> NITORI_BACKPACK;
+	public static final BlockEntityEntry<BackpackBlockEntity> NITORI_BACKPACK_BE;
+	public static final BlockEntry<DelegateBlock> KAPPA_BACKPACK;
+	public static final BlockEntityEntry<KappaBackpackBlockEntity> KAPPA_BACKPACK_BE;
 
 	public static final BlockEntry<DelegateBlock> PLATE;
 	public static final BlockEntityEntry<PlateBlockEntity> PLATE_BE;
@@ -188,6 +202,44 @@ public class GLBlocks {
 					.register();
 			TREASURE_BASKET_BE = GensokyoLegacy.REGISTRATE.blockEntity("treasure_basket", TreasureBasketBlockEntity::new)
 					.validBlock(TREASURE_BASKET)
+					.register();
+
+			// 荷取背包：物品与放置的方块共享同一份存档
+			NITORI_BACKPACK = GensokyoLegacy.REGISTRATE.block("nitori_backpack",
+							p -> DelegateBlock.newBaseBlock(p, BlockTemplates.HORIZONTAL,
+									new BackpackBlock(BackpackKind.NITORI), BackpackBlock.BE))
+					.properties(p -> p.mapColor(MapColor.COLOR_BROWN).strength(1.0F)
+							.sound(SoundType.WOOL).noOcclusion())
+					.tag(BlockTags.MINEABLE_WITH_AXE)
+					.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+							new ModelFile.UncheckedModelFile(pvd.modLoc("block/nitori_backpack"))))
+					.lang("Nitori's Backpack")
+					.item(NitoriBackpackItem::new)
+					.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/nitori_backpack")))
+					.tab(GLItems.TAB.key())
+					.build()
+					.register();
+			NITORI_BACKPACK_BE = GensokyoLegacy.REGISTRATE.blockEntity("nitori_backpack", BackpackBlockEntity::new)
+					.validBlock(NITORI_BACKPACK)
+					.register();
+
+			// 河童背包：只有开放存储，无分页
+			KAPPA_BACKPACK = GensokyoLegacy.REGISTRATE.block("kappa_backpack",
+							p -> DelegateBlock.newBaseBlock(p, BlockTemplates.HORIZONTAL,
+									new BackpackBlock(BackpackKind.KAPPA), BackpackBlock.KAPPA_BE))
+					.properties(p -> p.mapColor(MapColor.COLOR_GREEN).strength(1.0F)
+							.sound(SoundType.WOOL).noOcclusion())
+					.tag(BlockTags.MINEABLE_WITH_AXE)
+					.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+							new ModelFile.UncheckedModelFile(pvd.modLoc("block/kappa_backpack"))))
+					.lang("Kappa's Backpack")
+					.item(KappaBackpackItem::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_backpack")))
+					.build()
+					.register();
+			KAPPA_BACKPACK_BE = GensokyoLegacy.REGISTRATE.blockEntity("kappa_backpack", KappaBackpackBlockEntity::new)
+					.validBlock(KAPPA_BACKPACK)
 					.register();
 
 			// 盘子：放一份不带容器的食物，右键取回

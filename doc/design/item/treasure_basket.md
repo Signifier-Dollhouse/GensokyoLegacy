@@ -44,9 +44,9 @@ the nearest-basket rule below handles that.
 ### Client visual
 
 `TreasureBasketEffectData.getClientVisual` returns the sealing pot's forcefield visual
-(`textures/barriers/sealing_pot.png`, green tint, walls only) as a placeholder, gated the same way:
-`StrangeGlassesItem.isWearing` or holding a treasure basket in either hand. Replace the constant
-when the basket gets its own texture.
+(`textures/barriers/sealing_pot.png`, light grey tint, walls only) as a placeholder, gated the same
+way: `StrangeGlassesItem.isWearing` or holding a treasure basket in either hand. Replace the
+constant when the basket gets its own texture.
 
 ---
 

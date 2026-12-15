@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:minamitsu_anchor",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_anchor",
-  "sortnum": 12,
+  "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:spotlight",

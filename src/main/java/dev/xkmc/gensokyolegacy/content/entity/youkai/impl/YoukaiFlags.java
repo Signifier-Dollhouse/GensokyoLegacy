@@ -44,5 +44,10 @@ public enum YoukaiFlags {
 	 * Mystia is at her own grill during her daily work activity. Synced because the work clip and
 	 * the work outfit are client-side decisions.
 	 */
-	WORKING
+	WORKING,
+	/**
+	 * Dancing to a nearby toy trumpet. Synced because the dance clip is a client-side decision, the
+	 * same reason {@link #NAPPING} is.
+	 */
+	DANCING
 }

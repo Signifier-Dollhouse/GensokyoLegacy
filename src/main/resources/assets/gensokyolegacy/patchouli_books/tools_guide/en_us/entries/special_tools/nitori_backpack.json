@@ -1,0 +1,23 @@
+{
+  "name": "Nitori's Backpack",
+  "icon": "gensokyolegacy:nitori_backpack",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_nitori_backpack",
+  "sortnum": 29,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:nitori_backpack",
+      "title": "Kappa Storage, Upgraded",
+      "text": "An upgraded Kappa Backpack, with more space and more features. Ordinary items can go on $(bold)Open Storage$() or $(bold)Secured Storage$(), and dolls get a page of their own."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(bold)Doll & Consumable$() page keeps dolls and the supplies they use apart. Its lock editor turns a consumable slot into a fixed slot: once locked, it only accepts the item you locked it to.$(br2)Use the tabs on the right edge to change pages. Worn in the chest slot or a Curios back slot, the backpack also supplies consumables to dolls and the player from those sections."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Open Storage is the same space a Kappa Backpack uses, so anything in a linked Kappa Backpack is still there when you open a Nitori's Backpack. The extra sections are shared between copies of the same Nitori's Backpack too.$(br2)Automation only reaches part of it: hoppers and pipes can use Open Storage freely, but can only insert into the consumable slots, never take from them. Dolls and secured storage are completely isolated from automation."
+    }
+  ]
+}

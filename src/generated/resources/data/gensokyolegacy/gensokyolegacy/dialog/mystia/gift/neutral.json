@@ -1,0 +1,14 @@
+{
+  "animations": [
+    "dialog_agree"
+  ],
+  "options": [
+    {
+      "type": "gensokyolegacy:simple",
+      "actions": [],
+      "conditions": [],
+      "text": "gensokyolegacy/mystia/gift/option/neutral/leave"
+    }
+  ],
+  "text": "gensokyolegacy/mystia/gift/dialog/neutral"
+}

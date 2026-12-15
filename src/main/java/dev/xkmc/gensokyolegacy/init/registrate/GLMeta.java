@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.area.ChunkAreaAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.area.LevelAreaAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterConfig;
+import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterSkins;
 import dev.xkmc.gensokyolegacy.content.attachment.doll.DollAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.glove.GloveTargetAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.StructureAttachment;
@@ -43,6 +44,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -99,6 +101,8 @@ public class GLMeta {
 			GensokyoLegacy.REG.dataMap("party_taste", Registries.ENTITY_TYPE, PartyTaste.class);
 	public static final DataMapReg<EntityType<?>, CharacterConfig> ENTITY_DATA =
 			GensokyoLegacy.REG.dataMap("character_config", Registries.ENTITY_TYPE, CharacterConfig.class);
+	public static final DataMapReg<EntityType<?>, CharacterSkins> SKIN_DATA =
+			GensokyoLegacy.REG.dataMap("character_skins", Registries.ENTITY_TYPE, CharacterSkins.CODEC, CharacterSkins.CODEC);
 	public static final DataMapReg<EntityType<?>, DialogConfig> DIALOG_DATA =
 			GensokyoLegacy.REG.dataMap("default_dialog", Registries.ENTITY_TYPE, DialogConfig.class);
 	public static final DataMapReg<Structure, StructureConfig> STRUCTURE_DATA =
@@ -122,6 +126,7 @@ public class GLMeta {
 		// rather than a built-in one, so the reg has to be declared here
 		Handlers.registerReg(Dialog.class, CodecRegistry.DIALOG.key());
 		new CodecHandler<>(FluidIngredient.class, FluidIngredient.CODEC, FluidIngredient.STREAM_CODEC);
+		new CodecHandler<>(ShapedRecipePattern.class, ShapedRecipePattern.MAP_CODEC.codec(), ShapedRecipePattern.STREAM_CODEC);
 		new CodecHandler<>(BoundingBox.class, BoundingBox.CODEC, ByteBufCodecs.fromCodecWithRegistries(BoundingBox.CODEC));
 		new CodecHandler<>(BlockPos.class, BlockPos.CODEC, ByteBufCodecs.fromCodecWithRegistries(BlockPos.CODEC));
 		new CodecHandler<>(BlockState.class, BlockState.CODEC, ByteBufCodecs.fromCodecWithRegistries(BlockState.CODEC));

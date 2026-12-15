@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:ibuki_suika",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_talk_01"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/suika/chat_gourd/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/suika/chat_gourd/dialog/suika/chat_gourd/talk"
+  },
+  "text": "gensokyolegacy/suika/chat_gourd/starter/start",
+  "weight": 30
+}

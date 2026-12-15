@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:cirno",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_talk_01"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/cirno/chat_summer/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/cirno/chat_summer/dialog/cirno/chat_summer/talk"
+  },
+  "text": "gensokyolegacy/cirno/chat_summer/starter/start",
+  "weight": 30
+}

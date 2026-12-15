@@ -13,6 +13,7 @@ tables, measurements and worked examples stay in the matching document.
 | [quest/](quest/) | quest mechanics that need world state, and how a quest's rewards are shown |
 | [youkai/](youkai/) | the youkai entity facets and its client-side bubbles |
 | `area_effect.md` | the chunk/level area-effect framework shared by the sealing pot and the treasure basket |
+| `minimap.md` | Xaero's Minimap entity icon resources |
 
 `doc/quest/` holds the dialog and quest content, and `doc/tools.md` documents the offline generators,
 renderers and validators.

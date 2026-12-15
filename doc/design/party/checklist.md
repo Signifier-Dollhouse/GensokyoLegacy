@@ -35,10 +35,11 @@ Every file the feature creates and modifies, and the resources it generates.
 | `content/attachment/party/core/AppealConsumedCondition.java` | `{"condition":"gensokyolegacy:appeal_consumed"}`, `min`/`max`/`invert` — the gift tiers' gate |
 | `init/data/loot/GiftLootGen.java` | one `party_gift/<character>` table per guest, a pool per generosity step, each banded on appeal |
 | `content/attachment/party/core/PartyTicker.java` | level-tick driver, active-chunk registry, and the gathering rockets' own clock (state.md §2.1) |
+| `content/attachment/party/core/PartyBossBar.java` | the reward bar: capped progress, audience, lifecycle (bossbar.md) |
 | `content/attachment/party/core/PartyFirework.java` | one rocket over the table, fired from a ring clear of the guests (state.md §2.1) |
 | `content/attachment/party/item/InvitationLetterItem.java` | the letter |
 | `content/attachment/party/item/PartyMessage.java` | one place that turns an outcome into player-facing text |
-| `content/entity/behavior/module/PartyModule.java` | per-guest state, `arrive`/`join`/`beginLeave`/`completeLeave`, and `Origin` |
+| `content/entity/behavior/module/PartyModule.java` | per-guest state, `arrive`/`join`/`beginLeave`/`completeLeave`, `Origin`, and the bar's per-character appeal credit |
 | `content/entity/behavior/task/party/PartyTasks.java` | the 11-task cascade → delay → pickup → chew → rest, and the exit |
 | `content/rpg/condition/PartyCondition.java` | `{"type":"gensokyolegacy:party"}`, `invert` for home-bound |
 

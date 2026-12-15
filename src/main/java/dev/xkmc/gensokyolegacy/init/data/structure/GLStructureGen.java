@@ -207,7 +207,7 @@ public class GLStructureGen {
 										"tree_0", "tree_1", "tree_2", "tree_3", "tree_4",
 										"wall_0", "wall_1", "wall_2", "wall_3", "wall_4", "wall_5", "wall_6", "wall_7", "wall_8")
 								.processors(part -> GLStructureLootGen.lootPart(MYOUREN_TEMPLE, part))
-								.terrain(new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4,
+								.terrain(new BastionHeightCheck(GensokyoLegacy.loc("myouren_temple/gate"), 4, 6,
 										Blocks.COBBLESTONE.defaultBlockState()))
 								.maxDistanceFromCenter(96)
 								.safetyRadius(8)

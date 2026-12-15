@@ -1,7 +1,9 @@
 package dev.xkmc.gensokyolegacy.compat.jei;
 
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.AlchemyRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
 import dev.xkmc.gensokyolegacy.content.item.treasure.OreRecipe;
 import dev.xkmc.gensokyolegacy.content.item.treasure.TreasureTowerClient;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
@@ -11,14 +13,18 @@ import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
+import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
 import dev.xkmc.l2serial.util.Wrappers;
+import dev.xkmc.l2tabs.compat.jei.SideTabProperties;
+import dev.xkmc.l2tabs.tabs.core.DelegateTabScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -50,6 +56,8 @@ public class GLJEIPlugin implements IModPlugin {
 			RecipeType.create(GensokyoLegacy.MODID, "shelf_offer", Wrappers.cast(Holder.class));
 	public static final RecipeType<OreRecipe> TREASURE_TOWER =
 			RecipeType.create(GensokyoLegacy.MODID, "treasure_tower", OreRecipe.class);
+	public static final RecipeType<AbstractSewingRecipe<?>> SEWING =
+			RecipeType.create(GensokyoLegacy.MODID, "sewing", Wrappers.cast(AbstractSewingRecipe.class));
 
 	@Override
 	public ResourceLocation getPluginUid() {
@@ -66,7 +74,8 @@ public class GLJEIPlugin implements IModPlugin {
 				new PartyGiftCategory().init(helper),
 				new EntityInteractionCategory().init(helper),
 				new ShelfOfferCategory().init(helper),
-				new TreasureTowerCategory().init(helper));
+				new TreasureTowerCategory().init(helper),
+				new SewingRecipeCategory().init(helper));
 	}
 
 	@Override
@@ -99,6 +108,10 @@ public class GLJEIPlugin implements IModPlugin {
 				.stream().flatMap(set -> set.stream()).toList());
 		// derived on the server and sent over its own packet; the client copy is all JEI needs to draw
 		registration.addRecipes(TREASURE_TOWER, TreasureTowerClient.get().recipes());
+		registration.addRecipes(SEWING, Wrappers.cast(
+				manager.getAllRecipesFor(GLRecipes.SEWING_RT.get()).stream()
+						.map(RecipeHolder::value)
+						.toList()));
 	}
 
 	@Override
@@ -110,6 +123,14 @@ public class GLJEIPlugin implements IModPlugin {
 		registration.addRecipeCatalyst(Items.COOKIE.getDefaultInstance(), INTERACTION);
 		registration.addRecipeCatalyst(GLFurniture.SHELF.asStack(), SHELF_OFFER);
 		registration.addRecipeCatalyst(GLItems.TREASURE_TOWER.asStack(), TREASURE_TOWER);
+		registration.addRecipeCatalyst(GLFurniture.SEWING_MACHINE.asStack(), SEWING);
+	}
+
+	@Override
+	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+		// l2tabs draws the page tabs outside the panel, so the rect JEI avoids must include them
+		registration.addGuiScreenHandler(BackpackScreen.class,
+				screen -> new SideTabProperties(GLMisc.BACKPACK_TABS).create(new DelegateTabScreen(screen)));
 	}
 
 }

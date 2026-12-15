@@ -1,3 +1,28 @@
+1.0.9.2
+- Fix anchor storm mode having no damage
+- buff devil's scroll
+- fix centipick on morichika's shelf not having default enchant
+- fix koishi effect removal
+- party boss bar texture
+- add recipes for decorative blocks
+- patchouli for garland and devil's scroll, update strange glasses patchouli
+
+1.0.9.1
+- bonemeal in biome would spawn corresponding foliage, making vegetation renewable
+- add config to disable gap portal / dimension effects
+- add boas bar for large party and yuyuko
+
+1.0.9
+- mystia, her house, and fishing rod. You can hire her to help catering at party
+- add devil's scroll and related quests
+- fairy garland and zun trumpet
+- gap portal and gap dimension's sky rendering revamp
+- border umbrella particle
+- strange glasses can see reputation to character and owner block of area effect now
+- fix myouren temple sometimes have the yard buried a bit
+- fix sakura tree growing on another sakura tree
+- general optimization of patchouli and dialog
+
 1.0.8.2
 - nitori, wrench, water pistol
 - hakurei bless effect

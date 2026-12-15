@@ -6,8 +6,8 @@ Reads the datagen output under
 src/generated/resources/data/gensokyolegacy/gensokyolegacy and the lang files,
 then writes one review file per character *and per language*:
 
-    out/en/<character>.txt        english (en_us), the source of truth
-    out/zh_cn/<character>.txt     chinese (zh_cn), for localization review
+    doc/en/<character>.txt        english (en_us), the source of truth
+    doc/zh_cn/<character>.txt     chinese (zh_cn), for localization review
 
     python3 tools/export_dialogs.py                  # both languages
     python3 tools/export_dialogs.py --lang en        # english only
@@ -38,7 +38,7 @@ GIFT_DATA_MAP = os.path.join(ROOT,
                               "src/generated/resources/data/gensokyolegacy/data_maps/entity_type/gift_dialog.json")
 EN_LANG = os.path.join(ROOT, "src/generated/resources/assets/gensokyolegacy/lang/en_us.json")
 ZH_LANG = os.path.join(ROOT, "src/main/resources/assets/gensokyolegacy/lang/zh_cn.json")
-OUT = os.path.join(ROOT, "out")
+OUT = os.path.join(ROOT, "doc")
 
 JAVA = os.path.join(ROOT, "src/main/java/dev/xkmc/gensokyolegacy")
 YOUKAI_ANIM_JAVA = os.path.join(JAVA, "content/entity/youkai/impl/YoukaiAnim.java")

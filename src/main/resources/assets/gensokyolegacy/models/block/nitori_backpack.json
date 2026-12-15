@@ -1,0 +1,345 @@
+{
+	"render_type": "minecraft:cutout",
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		64,
+		64
+	],
+	"textures": {
+		"1": "gensokyolegacy:block/nitori_backpack",
+		"particle": "gensokyolegacy:block/nitori_backpack"
+	},
+	"elements": [
+		{
+			"name": "mainbody",
+			"from": [
+				0.4,
+				0.3,
+				0.1
+			],
+			"to": [
+				15.6,
+				11.8,
+				10.1
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					6.5,
+					8.1,
+					1.1
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3.75,
+						3
+					],
+					"texture": "#1"
+				},
+				"east": {
+					"uv": [
+						7.5,
+						0,
+						10,
+						3
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3.75,
+						6
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						3,
+						10,
+						6
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						7.5,
+						2.5,
+						3.75,
+						0
+					],
+					"texture": "#1"
+				},
+				"down": {
+					"uv": [
+						7.5,
+						2.5,
+						3.75,
+						5
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "mainbody",
+			"from": [
+				-1.2,
+				3.3,
+				2.1
+			],
+			"to": [
+				1,
+				9.8,
+				8.1
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					-0.1,
+					6.55,
+					5.1
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						8.75,
+						7.5,
+						10.5
+					],
+					"texture": "#1"
+				},
+				"east": {
+					"uv": [
+						7.5,
+						8.5,
+						9,
+						10.25
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						9,
+						8.5,
+						9.5,
+						10.25
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						2.5,
+						8.75,
+						4,
+						10.5
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						1,
+						11.25,
+						0.5,
+						9.75
+					],
+					"texture": "#1"
+				},
+				"down": {
+					"uv": [
+						1.5,
+						9.75,
+						1,
+						11.25
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "mainbody",
+			"from": [
+				15,
+				3.3,
+				2.1
+			],
+			"to": [
+				17.2,
+				9.8,
+				8.1
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					16.1,
+					6.55,
+					5.1
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						9.5,
+						8.5,
+						10,
+						10.25
+					],
+					"texture": "#1"
+				},
+				"east": {
+					"uv": [
+						4,
+						8.75,
+						5.5,
+						10.5
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						0,
+						9.75,
+						0.5,
+						11.5
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						5.5,
+						8.75,
+						7,
+						10.5
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						2,
+						11.25,
+						1.5,
+						9.75
+					],
+					"texture": "#1"
+				},
+				"down": {
+					"uv": [
+						2.5,
+						9.75,
+						2,
+						11.25
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "mainbody",
+			"from": [
+				0.1,
+				7.84156,
+				-0.01529
+			],
+			"to": [
+				15.9,
+				12.74156,
+				10.78471
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					6.5,
+					16.84156,
+					1.18471
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						3.75,
+						7.5,
+						7.5,
+						8.75
+					],
+					"texture": "#1"
+				},
+				"east": {
+					"uv": [
+						7.5,
+						7.25,
+						10,
+						8.5
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						7.5,
+						6,
+						11.25,
+						7.25
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						0,
+						8.5,
+						2.5,
+						9.75
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						7.5,
+						7.5,
+						3.75,
+						5
+					],
+					"texture": "#1"
+				},
+				"down": {
+					"uv": [
+						3.75,
+						6,
+						0,
+						8.5
+					],
+					"texture": "#1"
+				}
+			}
+		}
+	],
+	"display": {},
+	"groups": [
+		{
+			"name": "Backpack",
+			"origin": [
+				8,
+				6.55,
+				8.1
+			],
+			"color": 0,
+			"children": [
+				0,
+				1,
+				2,
+				3
+			]
+		}
+	]
+}

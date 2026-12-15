@@ -1,0 +1,29 @@
+{
+  "type": "gensokyolegacy:backpack_copy",
+  "pattern": {
+    "key": {
+      "G": {
+        "item": "gensokyolegacy:gap_portal"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "pattern": [
+      " W ",
+      "WGW",
+      " W "
+    ]
+  },
+  "prototype": {
+    "tag": "gensokyolegacy:backpack"
+  },
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:kappa_backpack"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 3
+}

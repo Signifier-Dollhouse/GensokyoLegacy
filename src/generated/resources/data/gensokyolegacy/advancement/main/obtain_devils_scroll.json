@@ -1,0 +1,34 @@
+{
+  "parent": "gensokyolegacy:main/obtain_nue_trident",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gensokyolegacy:devils_scroll"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.gensokyolegacy.main.obtain_devils_scroll.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "gensokyolegacy:devils_scroll"
+    },
+    "title": {
+      "translate": "advancements.gensokyolegacy.main.obtain_devils_scroll.title"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

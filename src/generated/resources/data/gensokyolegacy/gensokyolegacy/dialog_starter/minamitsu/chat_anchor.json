@@ -1,0 +1,20 @@
+{
+  "character": "gensokyolegacy:murasa_minamitsu",
+  "conditions": [],
+  "dialog": {
+    "animations": [
+      "dialog_agree"
+    ],
+    "options": [
+      {
+        "type": "gensokyolegacy:simple",
+        "actions": [],
+        "conditions": [],
+        "text": "gensokyolegacy/minamitsu/chat_anchor/option/talk/end"
+      }
+    ],
+    "text": "gensokyolegacy/minamitsu/chat_anchor/dialog/minamitsu/chat_anchor/talk"
+  },
+  "text": "gensokyolegacy/minamitsu/chat_anchor/starter/start",
+  "weight": 30
+}

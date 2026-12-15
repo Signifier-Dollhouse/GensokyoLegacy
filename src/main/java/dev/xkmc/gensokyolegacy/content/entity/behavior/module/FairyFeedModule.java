@@ -3,6 +3,8 @@ package dev.xkmc.gensokyolegacy.content.entity.behavior.module;
 import dev.xkmc.gensokyolegacy.content.attachment.character.CharacterData;
 import dev.xkmc.gensokyolegacy.content.attachment.character.ReputationConstants;
 import dev.xkmc.gensokyolegacy.content.client.debug.InfoUpdateClientManager;
+import dev.xkmc.gensokyolegacy.content.entity.characters.fairy.FairyGarlandModule;
+import dev.xkmc.gensokyolegacy.content.entity.characters.fairy.PlainFairyEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -22,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +34,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -82,6 +86,16 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	 * longer than the eating animation, so it only catches a behavior that never started.
 	 */
 	private static final int FEED_TTL = 200;
+
+	/**
+	 * One meal in four.
+	 */
+	private static final int GARLAND_CHANCE = 4;
+
+	/**
+	 * How long the offer survives: the chew plus a walk, since FEAST holds the offer until the meal ends.
+	 */
+	private static final int GARLAND_TTL = 400;
 
 	/**
 	 * The handoff into {@link GLBrains#MEM_FEED}: who was fed, the single dish she holds while
@@ -205,12 +219,15 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	 * poppy is the fallback, not an exception.
 	 */
 	public static List<ItemStack> flowerGifts() {
-		List<ItemStack> flowers = new ArrayList<>();
-		for (var item : BuiltInRegistries.ITEM) {
-			if (item.builtInRegistryHolder().is(ItemTags.FLOWERS)) flowers.add(new ItemStack(item));
-		}
+		List<ItemStack> flowers = Arrays.stream(Ingredient.of(ItemTags.FLOWERS).getItems())
+				.filter(idDefaultNamespace())
+				.toList();
 		if (flowers.isEmpty()) return List.of(new ItemStack(Items.POPPY));
 		return flowers;
+	}
+
+	private static Predicate<ItemStack> idDefaultNamespace() {
+		return itemStack -> BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getNamespace().equals("minecraft");
 	}
 
 	@Override
@@ -229,6 +246,8 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		if (dish == null) return InteractionResult.FAIL;
 		boolean welcomed = feed(sp, stack, dish);
 		stack.shrink(1);
+		// a fed fairy looks harder for flowers for a minute, whether or not she counts it as a present
+		self.getModule(FairyGarlandModule.class).ifPresent(FairyGarlandModule::onFed);
 		// only a welcomed dish starts the timer: a player working their way back out
 		// of the hole must keep feeding, or one cake every twenty seconds is a long walk
 		if (welcomed) feedCoolDown += COOL_DOWN;
@@ -272,7 +291,23 @@ public class FairyFeedModule extends AbstractBubbleModule {
 		// a stack of nine cakes hands over a cake, not all of them
 		BrainUtils.setForgettableMemory(self, GLBrains.MEM_FEED.get(),
 				new Fed(sp, stack.copyWithCount(1), dish.gift().get()), FEED_TTL);
+		// a welcomed meal may also earn a wreath; the odds live here, and only a fairy already
+		// wearing one can offer it
+		offerGarland(sp, welcomed);
 		return welcomed;
+	}
+
+	/**
+	 * Only a welcomed dish counts - food thrown at an enemy is no occasion for a present - and only a
+	 * bare head can be dressed. The garland itself is the limit: there is no per-player record, but a
+	 * fairy can only give away the one she is wearing, so the roll cannot mint wreaths.
+	 */
+	private void offerGarland(ServerPlayer player, boolean welcomed) {
+		if (!welcomed) return;
+		if (!(self instanceof PlainFairyEntity fairy) || !fairy.hasGarland()) return;
+		if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
+		if (self.getRandom().nextInt(GARLAND_CHANCE) != 0) return;
+		BrainUtils.setForgettableMemory(self, GLBrains.MEM_GARLAND.get(), player, GARLAND_TTL);
 	}
 
 	/**
@@ -293,10 +328,9 @@ public class FairyFeedModule extends AbstractBubbleModule {
 	private static void aim(ItemEntity gift, Vec3 from, Vec3 to) {
 		int ticks = (int) Mth.clamp(Math.sqrt(from.distanceToSqr(to)) * 5.0, 10.0, 40.0);
 		var delta = to.subtract(from);
-		double time = ticks;
-		// 0.015 is half the item's per-tick gravity, i.e. the lead that would carry
+        // 0.015 is half the item's per-tick gravity, i.e. the lead that would carry
 		// it level to the target over that flight time.
-		gift.setDeltaMovement(delta.x / time, delta.y / time + 0.015 * time, delta.z / time);
+		gift.setDeltaMovement(delta.x / (double) ticks, delta.y / (double) ticks + 0.015 * (double) ticks, delta.z / (double) ticks);
 		gift.hasImpulse = true;
 	}
 

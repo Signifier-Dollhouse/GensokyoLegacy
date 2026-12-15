@@ -45,6 +45,7 @@ produce them.
 | `stripjarjar.py` | strips the jar-in-jar payload from a `libs/` mod jar — unrelated to structures, listed here because it lives in `tools/` |
 | `terrain.py` | exports a biome map, a height map and a climate parameter map of a dimension from its worldgen json — also unrelated to structures, same reason |
 | `cave_bands.py` | plots the biome bands the climate grid cuts, by continentalness and height, and derives their depth thresholds |
+| `midi_to_score.py` | converts the first N seconds of a MIDI's lead channels into the doll trumpet score JSON — also unrelated to structures, same reason |
 
 ### Terrain maps
 
@@ -300,3 +301,38 @@ node, so if a space is genuinely unreachable it should not be a room at all.
   this in `state_of`.
 - **`half=top` stairs are decoration.** Alice's tower shelves and roof are built
   from them; only the `half=bottom` diagonal chain is a walkable run.
+
+## Doll trumpet scores
+
+`midi_to_score.py` turns a MIDI into the score `DollTrumpetBehavior` plays
+(`content/entity/dolls/behavior/`, control.md §5.7). The score is JSON under
+`src/main/resources/assets/gensokyolegacy/trumpet/`:
+
+```json
+{ "name": "th07_07", "source": "th07_07.mid", "base": 90, "length": 1617,
+  "notes": [[16, 78], [19, 84], ...] }
+```
+
+`notes` are `[startTick, midiNote]` at 20 ticks per second; `base` is the MIDI
+note that plays at pitch 1.0, so a note becomes `2^((midi - base)/12)` and the
+piece lands in the `0.5..2.0` window the trumpet sample reaches. The doll plays a
+random ten-second window of the score per performance (control.md §5.7), so the
+score is generated a little longer than one performance. Regenerate after
+changing the MIDI or the chosen voice:
+
+```sh
+python3 tools/midi_to_score.py th07_07.mid --channels 5,14 --seconds 80 -o score.json
+```
+
+- **Picking the voice is the whole job.** A full arrangement has no single
+  melody in the data: per tick the tool keeps the highest note among
+  `--channels`, so a lead that is octave-doubled collapses to its top line. The
+  `th07_07` score uses channels 5 and 14 — the square and sawtooth leads — whose
+  top line runs the whole first minute; `--channels 1`, `3` or `12` are the other
+  candidates to audition. `--channels` omitted auto-picks the busiest high
+  channel.
+- The tempo map is followed, so a piece with tempo changes still lands on the
+  right ticks; percussion (channel 9) is never read.
+- `base` comes out as the centre of the melody, so re-keying a score is one
+  number, not a re-encode — the runtime only ever sees the ratio.
+

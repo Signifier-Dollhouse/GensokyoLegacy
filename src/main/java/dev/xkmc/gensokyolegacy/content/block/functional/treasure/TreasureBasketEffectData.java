@@ -30,9 +30,9 @@ public class TreasureBasketEffectData extends EffectData {
 
 	public static final int SLOTS = 54;
 
-	// placeholder: same forcefield look as the sealing pot until the basket has its own texture
+	// placeholder: same forcefield look as the sealing pot, tinted light grey, until the basket has its own texture
 	private static final AreaEffectVisual VISUAL = new AreaEffectVisual(GensokyoLegacy.loc("textures/barriers/sealing_pot.png"),
-			0.35F, 1F, 0.45F, 0.35F, -0.5F, true, false, false);
+			0.8F, 0.8F, 0.8F, 0.35F, -0.5F, true, false, false);
 
 	private static ItemStack[] defaultStacks() {
 		ItemStack[] ans = new ItemStack[SLOTS];

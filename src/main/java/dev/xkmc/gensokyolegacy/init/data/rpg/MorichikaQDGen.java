@@ -27,7 +27,7 @@ public class MorichikaQDGen extends QuestDialogData {
 				"Welcome to Kourindou! Feel free to look around.",
 				"Good to see you again. Everything going alright?",
 				"Thanks for the meal. The food is good — sit down and join us.",
-				"Let me see what you are selling?");
+				"Let me see what you have for sale.");
 		starter("morichika/chat", new DialogStarter(GLEntities.MORICHIKA.get(), List.of(homeBound()),
 				starterText("start", "A shop like this, out in the forest?"),
 				dialog("hi", "Welcome to Kourindou! Let me know if anything catches your eye.", TALK_ANIMS,
@@ -123,6 +123,11 @@ public class MorichikaQDGen extends QuestDialogData {
 				List.of(),
 				new ItemStack(GLItems.STRANGE_GLASSES.get()),
 				new TradeRecurrence(1, 24000), List.of(item(GLItems.COIN.get(), 8))));
+		// A toy, cheap enough to be an impulse buy next to the glasses; no gate, one a day.
+		trade("offer_zun_trumpet", new TradeOffer(GLEntities.MORICHIKA.get(),
+				List.of(),
+				new ItemStack(GLItems.ZUN_TRUMPET.get()),
+				new TradeRecurrence(1, 24000), List.of(item(GLItems.COIN.get(), 5))));
 		// A sealed box of whatever he had spare: one random gift from his shelf stock.
 		trade("offer_gift_box", new TradeOffer(GLEntities.MORICHIKA.get(),
 				List.of(),
