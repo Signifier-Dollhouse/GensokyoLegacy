@@ -230,7 +230,7 @@ public class GLTagGen {
 		pvd.addTag(HUGE_MUSHROOM)
 				.add(Items.MUSHROOM_STEM, Items.BROWN_MUSHROOM_BLOCK, Items.RED_MUSHROOM_BLOCK);
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.MACE, Items.SHIELD, Items.FISHING_ROD);
-		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.KAPPA_MAGNET.get());
+		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.KAPPA_MAGNET.get(), GLItems.IRON_DRAGONFLY.get());
 		pvd.addTag(DOLL).add(GLItems.DOLL.get());
 		pvd.addTag(BACKPACK).add(GLBlocks.NITORI_BACKPACK.get().asItem(), GLBlocks.KAPPA_BACKPACK.get().asItem());
 		pvd.addTag(SEWING_THREAD).add(GLItems.MYSTICAL_THREAD.get(), Items.STRING);

@@ -1,28 +1,39 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import com.google.common.collect.LinkedHashMultimap;
+import com.google.common.collect.Multimap;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2menustacker.init.L2MenuStacker;
 import dev.xkmc.l2menustacker.screen.packets.CacheMouseToClient;
 import dev.xkmc.l2menustacker.screen.source.PlayerSlot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
@@ -39,6 +50,9 @@ import java.util.UUID;
  */
 public abstract class AbstractBackpackItem extends BlockItem implements InvClickItem, BackpackItem, ICurioItem {
 
+	private static final AttributeModifier FLIGHT = new AttributeModifier(
+			GensokyoLegacy.loc("iron_dragonfly_flight"), 1, AttributeModifier.Operation.ADD_VALUE);
+
 	private final BackpackKind kind;
 
 	protected AbstractBackpackItem(Block block, Properties props, BackpackKind kind) {
@@ -48,6 +62,29 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 
 	public BackpackKind kind() {
 		return kind;
+	}
+
+	/**
+	 * The upgrade component decides whether the worn stack grants flight. An equipment change reapplies the
+	 * modifier when the upgrade page is edited, without needing a tick on the item.
+	 */
+	@Override
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+		if (!BackpackFlight.hasUpgrade(stack)) return ItemAttributeModifiers.EMPTY;
+		return ItemAttributeModifiers.builder()
+				.add(NeoForgeMod.CREATIVE_FLIGHT, FLIGHT, EquipmentSlotGroup.CHEST).build();
+	}
+
+	/**
+	 * Curios does not read the vanilla component: it asks the item itself and keys modifiers by slot id.
+	 */
+	@Override
+	public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
+			SlotContext slotContext, ResourceLocation id, ItemStack stack) {
+		Multimap<Holder<Attribute>, AttributeModifier> map = LinkedHashMultimap.create();
+		if (BackpackFlight.hasUpgrade(stack))
+			map.put(NeoForgeMod.CREATIVE_FLIGHT, new AttributeModifier(id, 1, AttributeModifier.Operation.ADD_VALUE));
+		return map;
 	}
 
 	@Override

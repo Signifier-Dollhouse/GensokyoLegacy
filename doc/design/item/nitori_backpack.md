@@ -1,7 +1,7 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet + per-item
-upgrades). §11 lists the in-game verification pass.
+Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet + iron dragonfly +
+per-item upgrades). §11 lists the in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -631,8 +631,10 @@ The provided assets are the block's own:
 |---|---|
 | `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): four content lists, locks, owner, resolve/prune helpers, open insertion |
 | `content/attachment/backpack/BackpackMagnet` | upgrade count, range and item-entity pickup for worn/placed backpacks |
+| `content/attachment/backpack/BackpackFlight` | iron dragonfly upgrade read for the item's flight modifier and the render layer |
+| `content/client/model/IronDragonflyLayer` / `IronDragonflyModel` / `IronDragonflyAnimatable` | geckolib rig on the player's back, spun while flying |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
-| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised |
+| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised, flight attribute modifiers |
 | `content/item/backpack/BackpackUpgradeData` | the two nine-slot upgrade lists in one item component |
 | `content/item/backpack/BackpackUpgradeContainer` | upgrade page slots: buffered over the item, live over a block entity |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
@@ -649,9 +651,9 @@ The provided assets are the block's own:
 | `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (next to `QUEST_TAB`) |
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
-| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet) |
+| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet, iron dragonfly) |
 | `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_BACKPACK_UPGRADES`, item entry, shared helpers |
-| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet |
+| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet and iron dragonfly |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
 
 ## 10. Assets, datagen and GUI build
@@ -862,3 +864,28 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
 - Any non-empty remainder gets a `gensokyolegacy:magnet_retry` persistent-data timestamp 20 ticks
   ahead, whether the insertion failed outright or only partly fit. Later scans skip those entities
   until the stamp passes, so a full backpack does not rerun the insertion every tick.
+
+## 16. Iron dragonfly
+
+`iron_dragonfly` is the second upgrade, also a plain item with no recipe yet, accepted by the upgrade
+page through the same `#gensokyolegacy:backpack_upgrade` tag. The supplied 16×16 icon is shipped as
+`assets/gensokyolegacy/textures/item/iron_dragonfly.png`.
+
+- One in any active upgrade slot of a worn backpack grants creative flight. `BackpackFlight` reads the
+  stack's upgrade component for both the item and the Curios attribute hooks; the nine `reserved` slots
+  have no consumer and are ignored, as with the magnet.
+- Flight is an `ADD_VALUE` modifier on NeoForge's syncable `CREATIVE_FLIGHT` attribute, supplied by the
+  worn stack itself. `AbstractBackpackItem.getDefaultAttributeModifiers(ItemStack)` serves the vanilla
+  chest slot from `ItemAttributeModifiers`, and `getAttributeModifiers(SlotContext, id, stack)` serves
+  Curios under the slot's own id, the split `WingItem` uses. No tick, mixin or packet is involved:
+  `IPlayerExtension.mayFly()` reads the attribute, the client gets the double-jump flight toggle, and
+  vanilla clears `abilities.flying` when the modifier leaves. Editing the upgrade page changes the item
+  component, which `LivingEntity.detectEquipmentUpdates` treats as an equipment change and reapplies.
+- The render layer uses `BackpackFlight.hasDragonfly` on the client to check both the chest slot and
+  visible Curios backpacks, so a worn alias in either slot draws the rig.
+- The geckolib rig rides the wearer's `body` bone above `BackpackLayer` at `translate(0, 0.5, 0.2)`,
+  scaled to 0.2. `IronDragonflyLayer` is swept in with the other humanoid layers in
+  `GLClient.addCharacterLayers`, bakes the model and keys animation state per wearer like
+  `IceWingsLayer`, and runs the supplied `spin` clip only while flying — holding the upgrade does not
+  spin the rotor. Only the owner gets the abilities packet, so remote flyers are read from their synced
+  flight attribute plus being off the ground.

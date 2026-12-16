@@ -195,6 +195,7 @@ public class GLItems {
 
 	public static final ItemEntry<InvitationLetterItem> INVITATION_LETTER;
 	public static final ItemEntry<Item> KAPPA_MAGNET;
+	public static final ItemEntry<Item> IRON_DRAGONFLY;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 	public static final DCVal<HakkeroPrototype.Data> DC_HAKKERO_PROTOTYPE = DC.reg("mini_furnace_1_data", HakkeroPrototype.Data.class, false);
@@ -631,6 +632,11 @@ public class GLItems {
 			KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
 					.lang("Kappa Magnet").tab(TAB.key())
+					.register();
+
+			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.lang("Iron Dragonfly").tab(TAB.key())
 					.register();
 
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
