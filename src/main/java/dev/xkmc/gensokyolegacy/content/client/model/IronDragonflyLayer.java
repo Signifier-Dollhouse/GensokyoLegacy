@@ -26,8 +26,6 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 public class IronDragonflyLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M>
 		implements GeoRenderer<IronDragonflyAnimatable> {
 
-	private static final float SCALE = 0.2F;
-
 	private final IronDragonflyModel model = new IronDragonflyModel();
 	private final IronDragonflyAnimatable animatable = new IronDragonflyAnimatable();
 
