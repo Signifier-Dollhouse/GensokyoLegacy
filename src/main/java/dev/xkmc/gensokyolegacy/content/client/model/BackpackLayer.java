@@ -34,9 +34,9 @@ public class BackpackLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
 		pose.pushPose();
 		getParentModel().body.translateAndRotate(pose);
 		// the block model's front is its low z; mirror z so it faces away from the wearer's back (+z)
-		pose.translate(0, 0.32F, 0.20F);
+		pose.translate(0, 0.32F, 0.6F);
 		float r = 1;
-		pose.scale(r, -r, -r);
+		pose.scale(-r, -r, r);
 		Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light,
 				LivingEntityRenderer.getOverlayCoords(entity, 0), pose, buffer, entity.level(), entity.getId());
 		pose.popPose();
