@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDash;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.Minecraft;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -39,6 +41,7 @@ public class DevilScrollLayer<T extends LivingEntity, M extends EntityModel<T>> 
 					   float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
 					   float headPitch) {
 		if (!layerActive(entity)) return;
+		if (entity instanceof Player player && DevilScrollDash.isDashing(player)) return;
 		if (entity.isInvisible() && !Minecraft.getInstance().shouldEntityAppearGlowing(entity)) return;
 		// baked first: this is what hands the bones to the animation processor
 		BakedGeoModel baked = model.getBakedModel(model.getModelResource(animatable));

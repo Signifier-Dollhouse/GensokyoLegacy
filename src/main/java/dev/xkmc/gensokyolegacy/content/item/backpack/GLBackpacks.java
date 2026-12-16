@@ -23,6 +23,7 @@ public class GLBackpacks {
 	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
 	public static final DCVal<BackpackUpgradeData> DC_BACKPACK_UPGRADES =
 			DC.reg("backpack_upgrades", BackpackUpgradeData.CODEC, BackpackUpgradeData.STREAM, false);
+	public static final DCVal<Long> DC_FLIGHT_POWER = DC.longVal("flight_power");
 
 	public static void register() {
 	}
@@ -56,6 +57,20 @@ public class GLBackpacks {
 	public static void setUpgrades(ItemStack stack, BackpackUpgradeData data) {
 		if (data.isEmpty()) stack.remove(DC_BACKPACK_UPGRADES.get());
 		else DC_BACKPACK_UPGRADES.set(stack, data);
+	}
+
+	/**
+	 * Remaining iron dragonfly flight ticks. A component rather than saved data so the stack itself can
+	 * gate its own flight attribute modifier; zero has no component at all.
+	 */
+	public static long getPower(ItemStack stack) {
+		Long val = DC_FLIGHT_POWER.get(stack);
+		return val == null ? 0 : val;
+	}
+
+	public static void setPower(ItemStack stack, long val) {
+		if (val <= 0) stack.remove(DC_FLIGHT_POWER.get());
+		else DC_FLIGHT_POWER.set(stack, val);
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {

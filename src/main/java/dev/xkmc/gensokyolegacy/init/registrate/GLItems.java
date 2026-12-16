@@ -21,6 +21,7 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
@@ -141,6 +142,7 @@ public class GLItems {
 	public static final ItemEntry<NueTridentItem> NUE_TRIDENT;
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
+	public static final ItemEntry<MechaLandmineItem> MECHA_LANDMINE_ITEM;
 
 	public static final ItemEntry<DrinkGiftItem> TENGU_SAKE, GHOST_SAKE, LUCKY_TEA, ZUN_BEER, GOLDEN_LOTUS_TEA;
 	public static final ItemEntry<GourdItem> IBUKI_GOURD;
@@ -193,6 +195,7 @@ public class GLItems {
 
 	public static final ItemEntry<InvitationLetterItem> INVITATION_LETTER;
 	public static final ItemEntry<Item> KAPPA_MAGNET;
+	public static final ItemEntry<Item> IRON_DRAGONFLY;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 	public static final DCVal<HakkeroPrototype.Data> DC_HAKKERO_PROTOTYPE = DC.reg("mini_furnace_1_data", HakkeroPrototype.Data.class, false);
@@ -631,6 +634,11 @@ public class GLItems {
 					.lang("Kappa Magnet").tab(TAB.key())
 					.register();
 
+			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.lang("Iron Dragonfly").tab(TAB.key())
+					.register();
+
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
 							p -> new MystiaFishingRodItem(p.durability(256)))
 					.model((ctx, pvd) -> {
@@ -1010,6 +1018,16 @@ public class GLItems {
 		GLBlocks.register();
 
 		reg.defaultCreativeTab(TAB.key());
+
+		// mecha boss pickup: one item is one mine
+		{
+			MECHA_LANDMINE_ITEM = reg.item("mecha_landmine", p -> new MechaLandmineItem(p.stacksTo(1)))
+					.model((ctx, pvd) -> pvd.withExistingParent(ctx.getName(), pvd.modLoc("block/mecha_landmine"))
+							.override().predicate(ResourceLocation.withDefaultNamespace("custom_model_data"), 1)
+							.model(new ModelFile.UncheckedModelFile(pvd.modLoc("block/mecha_landmine_player")))
+							.end())
+					.defaultLang().register();
+		}
 
 		// debug
 		{

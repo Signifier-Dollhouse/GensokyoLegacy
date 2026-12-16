@@ -223,6 +223,7 @@ public class GLClient {
 			ler.addLayer(new IceWingsLayer<>(ler));
 			ler.addLayer(new DevilScrollLayer<>(ler));
 			ler.addLayer(new BackpackLayer<>(ler));
+			ler.addLayer(new IronDragonflyLayer<>(ler));
 		}
 	}
 

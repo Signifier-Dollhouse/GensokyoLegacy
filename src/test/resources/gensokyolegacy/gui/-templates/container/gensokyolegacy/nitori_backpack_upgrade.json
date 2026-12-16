@@ -12,6 +12,14 @@
 			"y": 10,
 			"rx": 9,
 			"ry": 1
+		},
+		"reserved": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 38,
+			"rx": 9,
+			"ry": 1,
+			"hidden": true
 		}
 	}
 }

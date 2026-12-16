@@ -63,6 +63,18 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
 		getRenderer().start(g);
 		if (menu.getPage() == BackpackPage.CONSUMABLE) drawLockButton(g);
+		if (menu.getPage() == BackpackPage.UPGRADE) drawReservedSlots(g);
+	}
+
+	// The reserved row is not baked into the panel: a slot appears only while its dragonfly is in place.
+	private void drawReservedSlots(GuiGraphics g) {
+		MenuLayoutConfig.Rect rect = menu.getLayout().getComp("reserved");
+		if (rect.w <= 0) return;
+		var renderer = getRenderer();
+		for (int i = 0; i < BackpackMenu.UPGRADE_SIZE; i++) {
+			if (!menu.isSlotUnlocked(i)) continue;
+			renderer.draw(g, "reserved", "slot", (i % rect.rx) * rect.w - 1, (i / rect.rx) * rect.h - 1);
+		}
 	}
 
 	private void drawLockButton(GuiGraphics g) {
@@ -87,7 +99,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
 			case UPGRADE -> {
 				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_UPGRADE.get());
-				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 50, 4210752, false);
+				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 70, 4210752, false);
 			}
 		}
 	}

@@ -5,6 +5,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStorage;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollItem;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2core.base.menu.base.BaseContainerMenu;
 import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
 import dev.xkmc.l2menustacker.init.L2MenuStacker;
@@ -35,6 +36,8 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	public static final int PLAYER_SIZE = 36;
 	public static final int CONTENT_START = 36;
+	public static final int UPGRADE_SIZE = BackpackUpgradeData.SIZE;
+	public static final int RESERVED_START = CONTENT_START + UPGRADE_SIZE;
 	public static final int DOLL_SIZE = BackpackSection.DOLL.size;
 	public static final int CONSUMABLE_START = CONTENT_START + DOLL_SIZE;
 	public static final int CONSUMABLE_SIZE = BackpackSection.CONSUMABLE.size;
@@ -110,6 +113,37 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 				addSlot(new BackpackSlot(cont, i, x, y, stack -> stack.is(GLTagGen.BACKPACK_UPGRADE)));
 			}
 		}
+		SimpleContainer fuel = reservedContainer(player);
+		MenuLayoutConfig.Rect rr = getLayout().getComp("reserved");
+		for (int row = 0; row < rr.ry; row++) {
+			for (int col = 0; col < rr.rx; col++) {
+				int i = col + row * rr.rx;
+				int x = rr.x + col * rr.w;
+				int y = rr.y + row * rr.h;
+				// inactive slots are skipped by rendering, hit-testing and tooltips, so a locked fuel
+				// slot is absent from the page until its matching upgrade is in place
+				BackpackSlot slot = new BackpackSlot(fuel, i, x, y, stack -> mayPlaceReserved(i, stack)) {
+					@Override
+					public boolean isActive() {
+						return isSlotUnlocked(i);
+					}
+				};
+				slot.setPickup(() -> isSlotUnlocked(i));
+				addSlot(slot);
+			}
+		}
+	}
+
+	private boolean mayPlaceReserved(int index, ItemStack stack) {
+		return isSlotUnlocked(index) && stack.getBurnTime(null) > 0;
+	}
+
+	/**
+	 * Reserved slot i belongs to the upgrade in active slot i; without it the slot cannot be filled or emptied.
+	 */
+	public boolean isSlotUnlocked(int index) {
+		if (page != BackpackPage.UPGRADE || index < 0 || index >= UPGRADE_SIZE) return false;
+		return getSlot(CONTENT_START + index).getItem().is(GLItems.IRON_DRAGONFLY.get());
 	}
 
 	/**
@@ -130,12 +164,36 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 					GLBackpacks.setUpgrades(cur, new BackpackUpgradeData(active,
 							GLBackpacks.getUpgrades(cur).reserved()));
 				}
-			});
+			}, false);
 		}
 		if (pos != null && player.level().getBlockEntity(pos) instanceof BackpackBlockEntity be) {
 			return new BackpackUpgradeContainer(be);
 		}
 		return new SimpleContainer(BackpackSection.UPGRADE.size);
+	}
+
+	/**
+	 * Fuel sits in the reserved list beside the upgrades, edited live on a block and buffered on an item.
+	 * Only the matching upgrade slot unlocks it; the predicate and the fuel tick agree on that gate.
+	 */
+	private SimpleContainer reservedContainer(Player player) {
+		if (player.level().isClientSide()) return new SimpleContainer(UPGRADE_SIZE);
+		if (slot != null) {
+			ItemStack stack = slot.getItem(player);
+			if (!(stack.getItem() instanceof AbstractBackpackItem)) return new SimpleContainer(UPGRADE_SIZE);
+			return new BackpackUpgradeContainer(GLBackpacks.getUpgrades(stack).reserved(), reserved -> {
+				ItemStack cur = slot.getItem(player);
+				if (cur.getItem() instanceof AbstractBackpackItem && id != null
+						&& id.equals(GLBackpacks.getUuid(cur))) {
+					GLBackpacks.setUpgrades(cur, new BackpackUpgradeData(
+							GLBackpacks.getUpgrades(cur).active(), reserved));
+				}
+			}, true);
+		}
+		if (pos != null && player.level().getBlockEntity(pos) instanceof BackpackBlockEntity be) {
+			return new BackpackUpgradeContainer(be, true);
+		}
+		return new SimpleContainer(UPGRADE_SIZE);
 	}
 
 	private void addConsumable() {
@@ -180,7 +238,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private int contentEnd() {
 		return switch (page) {
 			case OPEN, SECURED -> CONTENT_START + BackpackSection.OPEN.size;
-			case UPGRADE -> CONTENT_START + BackpackSection.UPGRADE.size;
+			case UPGRADE -> RESERVED_START + UPGRADE_SIZE;
 			case CONSUMABLE -> MIRROR_START;
 		};
 	}

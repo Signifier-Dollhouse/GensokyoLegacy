@@ -51,6 +51,8 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 	private ArrayList<ItemStack> upgrades = BackpackUpgradeData.blank();
 	@SerialField
 	private ArrayList<ItemStack> reserved = BackpackUpgradeData.blank();
+	@SerialField
+	private long power;
 
 	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -121,9 +123,45 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 		return stack;
 	}
 
+	public ItemStack getReserved(int index) {
+		return index >= 0 && index < reserved.size() ? reserved.get(index) : ItemStack.EMPTY;
+	}
+
+	public void setReserved(int index, ItemStack stack) {
+		if (index < 0 || index >= BackpackUpgradeData.SIZE) return;
+		while (reserved.size() <= index) reserved.add(ItemStack.EMPTY);
+		reserved.set(index, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+		setChanged();
+	}
+
+	public ItemStack removeReserved(int index, int count) {
+		ItemStack stack = getReserved(index);
+		if (stack.isEmpty()) return ItemStack.EMPTY;
+		ItemStack ans = stack.split(Math.min(count, stack.getCount()));
+		if (stack.isEmpty()) reserved.set(index, ItemStack.EMPTY);
+		setChanged();
+		return ans;
+	}
+
+	public ItemStack removeReservedNoUpdate(int index) {
+		ItemStack stack = getReserved(index);
+		if (stack.isEmpty()) return ItemStack.EMPTY;
+		reserved.set(index, ItemStack.EMPTY);
+		return stack;
+	}
+
 	public void setUpgrades(BackpackUpgradeData data) {
 		upgrades = copyList(data.active());
 		reserved = copyList(data.reserved());
+		setChanged();
+	}
+
+	public long getPower() {
+		return power;
+	}
+
+	public void setPower(long value) {
+		power = value;
 		setChanged();
 	}
 

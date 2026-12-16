@@ -1,7 +1,7 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet + per-item
-upgrades). §11 lists the in-game verification pass.
+Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet + iron dragonfly +
+per-item upgrades). §11 lists the in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -66,8 +66,9 @@ Section sizes are fixed by `BackpackSection`; an upgrade item never resizes stor
 
 `BackpackUpgradeData` is an item component (`gensokyolegacy:backpack_upgrades`), not storage: two
 stacks on the same UUID share their contents but keep separate upgrades. The value is a final class
-around two fixed nine-slot lists, `active` (the upgrade page) and `reserved` (no page and no consumer
-yet, so it is disabled and hidden until one is defined):
+around two fixed nine-slot lists: `active` is the upgrade row, and `reserved` is the fuel row drawn
+under it. Reserved slot i is unlocked only while active slot i holds a matching upgrade; today the
+iron dragonfly is the one that uses it (§16):
 
 ```java
 public final class BackpackUpgradeData {
@@ -454,7 +455,7 @@ Four generated layouts, all 176 wide and 222 tall, player inventory at `getPlInv
 - Player inventory sits at 140 everywhere, hotbar 58 below it; the inventory label is
   `getPlInvY() - 11`.
 - Section labels are drawn by `renderLabels` 10 above the grid (first grid at 8 everywhere;
-  consumable's second grid at 36).
+  consumable's second grid at 36). The upgrade page's hidden reserved row has no label.
 - The consumable page keeps its lock-editor button (§4.1) at (8, 104), between the grid and the
   inventory label. The screen draws and hit-tests it over the `lock` side sprite; the generator needs
   no comp for it.
@@ -631,10 +632,12 @@ The provided assets are the block's own:
 |---|---|
 | `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): four content lists, locks, owner, resolve/prune helpers, open insertion |
 | `content/attachment/backpack/BackpackMagnet` | upgrade count, range and item-entity pickup for worn/placed backpacks |
+| `content/attachment/backpack/BackpackFlight` | iron dragonfly upgrade read, power drain and fuel refill from the matching reserved slot |
+| `content/client/model/IronDragonflyLayer` / `IronDragonflyModel` / `IronDragonflyAnimatable` | geckolib rig on the player's back, spun while flying |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
-| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised |
+| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised, flight attribute modifiers |
 | `content/item/backpack/BackpackUpgradeData` | the two nine-slot upgrade lists in one item component |
-| `content/item/backpack/BackpackUpgradeContainer` | upgrade page slots: buffered over the item, live over a block entity |
+| `content/item/backpack/BackpackUpgradeContainer` | both upgrade rows: buffered over the item, live over a block entity |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
 | `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
 | `content/item/backpack/BackpackKind` | Nitori (tabbed) or Kappa (open-only) |
@@ -649,9 +652,10 @@ The provided assets are the block's own:
 | `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (next to `QUEST_TAB`) |
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
-| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet) |
-| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_BACKPACK_UPGRADES`, item entry, shared helpers |
-| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet |
+| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet, iron dragonfly) |
+| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_BACKPACK_UPGRADES`, `DC_FLIGHT_POWER`, item entry, shared helpers |
+| `init/data/GLModConfig` | `dragonflyPowerFactor` server config |
+| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet and iron dragonfly |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
 
 ## 10. Assets, datagen and GUI build
@@ -736,7 +740,7 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     backpack and confirm the block's upgrade page shows the lists while the item in hand does not
     change; break it and confirm the dropped stack gets them back. With an empty upgrade page the
     stack carries no `backpack_upgrades` component (`/data get entity @s SelectedItem`), and the
-    reserved list never appears on any page.
+    reserved row on the upgrade page stays hidden.
 
 ## 12. Decisions and open questions
 
@@ -747,8 +751,8 @@ Settled:
   sections; the five sizes are fixed.
 - Upgrades belong to the handle, not to the UUID: they live in the `backpack_upgrades` item component
   and in the placed block entity, so copied handles share contents but not upgrades (§2.2).
-- A second nine-slot list ships with the component as `reserved`; it has no page, no consumer and no
-  migration, and stays disabled and hidden until one is defined.
+- The second nine-slot list `reserved` is the fuel row of the upgrade page. Slot i is gated by the
+  upgrade in active slot i; without a matching upgrade it cannot accept or give anything.
 - No shadow backpack in v1: the placed block is the second handle, and duplicating the item stack still
   aliases contents deliberately (never upgrades).
 - Automation extracts from open storage only; consumable slots are insertion-only to the handler,
@@ -772,9 +776,8 @@ Settled:
 
 Still open:
 
-- More upgrade items beyond the Kappa magnet, and what the upgrade page shows beyond a hint line.
-- What the `reserved` upgrade list is for; it is carried through placement and save/load but has no
-  page, no consumer and no gate yet.
+- More upgrade items beyond the Kappa magnet and the iron dragonfly, and more consumers for the
+  reserved row.
 - Whether the lock editor should also cover the other pages (v1: consumable slots only).
 
 ## 13. Kappa backpack
@@ -862,3 +865,43 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
 - Any non-empty remainder gets a `gensokyolegacy:magnet_retry` persistent-data timestamp 20 ticks
   ahead, whether the insertion failed outright or only partly fit. Later scans skip those entities
   until the stamp passes, so a full backpack does not rerun the insertion every tick.
+
+## 16. Iron dragonfly
+
+`iron_dragonfly` is the second upgrade, also a plain item with no recipe yet, accepted by the upgrade
+page through the same `#gensokyolegacy:backpack_upgrade` tag. The supplied 16×16 icon is shipped as
+`assets/gensokyolegacy/textures/item/iron_dragonfly.png`.
+
+- One in an active upgrade slot of a worn backpack grants creative flight while it has power. The same
+  index in the `reserved` row becomes its fuel slot: a slot can only accept fuel if that exact index
+  holds the dragonfly, and the item tick only burns the fuel in that same index. Other upgrades have
+  no fuel consumer, and the Kappa magnet's row stays inert.
+- The upgrade page keeps the reserved row under the active row as a second, hidden `slot` comp in the
+  same layout: the comp locates the slots but is not baked into the panel texture, and the row carries
+  no label. A slot is drawn only while its matching active slot holds the dragonfly, and `isActive()`
+  matches, so locked slots are absent from rendering, hit-testing and tooltips rather than greyed. The
+  predicate is `getBurnTime(null) > 0` plus that upgrade, so any fuel item fits and nothing else does.
+- Remaining power is a `long` item component (`gensokyolegacy:flight_power`), not saved data, so the
+  worn stack can gate its own flight modifier on both client and server. `BackpackFlight.tickWorn`,
+  called from the item's chest/Curios tick, removes one tick per tick while `abilities.flying` is true.
+  At zero it refuels even while grounded: one fuel unit buys `round(burnTime * factor)` ticks, where
+  `dragonflyPowerFactor` is a synced server config defaulting to 0.5 (at least one tick per unit).
+  Refuelling on the ground is what lets a grounded player regain the modifier and take off again.
+  The last power tick refuels before it lapses, so a stocked dragonfly never cuts flight for a tick.
+- The matching consumable slot is drained first when it holds the same item as the fuel slot; only
+  when no consumable stack matches does the reserved stack itself shrink.
+- Flight is an `ADD_VALUE` modifier on NeoForge's syncable `CREATIVE_FLIGHT` attribute, supplied by the
+  worn stack itself. `AbstractBackpackItem.getDefaultAttributeModifiers(ItemStack)` serves the vanilla
+  chest slot from `ItemAttributeModifiers`, and `getAttributeModifiers(SlotContext, id, stack)` serves
+  Curios under the slot's own id, the split `WingItem` uses. Both require the upgrade and power > 0,
+  so `IPlayerExtension.mayFly()` drops off at zero and vanilla clears `abilities.flying`. No mixin or
+  abilities packet is involved; every component write is treated as an equipment change and reapplies
+  the modifier. The placed block carries the charge across placement and breaking.
+- The render layer uses `BackpackFlight.hasDragonfly` on the client to check both the chest slot and
+  visible Curios backpacks, so a worn alias in either slot draws the rig regardless of power.
+- The geckolib rig rides the wearer's `body` bone above `BackpackLayer` at `translate(0, 0.5, 0.2)`,
+  scaled to 0.2. `IronDragonflyLayer` is swept in with the other humanoid layers in
+  `GLClient.addCharacterLayers`, bakes the model and keys animation state per wearer like
+  `IceWingsLayer`, and runs the supplied `spin` clip only while flying — holding the upgrade does not
+  spin the rotor. Only the owner gets the abilities packet, so remote flyers are read from their synced
+  flight attribute plus being off the ground.
