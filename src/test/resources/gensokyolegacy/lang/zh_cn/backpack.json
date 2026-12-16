@@ -11,7 +11,8 @@
 			"lock": "点击锁定此格",
 			"unlock": "点击解锁此格",
 			"locked": "已锁定为 %s",
-			"upgrade_hint": "升级槽只接受升级物品"
+			"upgrade_hint": "升级槽只接受升级物品",
+			"fuel": "燃料"
 		}
 	}
 }

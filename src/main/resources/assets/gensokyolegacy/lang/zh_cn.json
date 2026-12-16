@@ -1632,6 +1632,7 @@
   "gensokyolegacy.backpack.unlock": "点击解锁此格",
   "gensokyolegacy.backpack.locked": "已锁定为 %s",
   "gensokyolegacy.backpack.upgrade_hint": "升级槽只接受升级物品",
+  "gensokyolegacy.backpack.fuel": "燃料",
   "advancements.gensokyolegacy.main.welcome.title": "欢迎来到幻想乡",
   "advancements.gensokyolegacy.main.welcome.description": "在这个新世界找到自己的路",
   "advancements.gensokyolegacy.main.enter_hakurei_shrine.title": "博丽神社",

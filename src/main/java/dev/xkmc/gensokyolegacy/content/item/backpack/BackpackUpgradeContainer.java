@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 /**
  * Upgrade page slots of one handle: buffered over the item component, live over a placed block.
+ * The {@code reserved} flag selects the fuel list on the block side.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -17,31 +18,47 @@ public class BackpackUpgradeContainer extends SimpleContainer {
 
 	private final @Nullable BackpackBlockEntity be;
 	private final @Nullable Consumer<List<ItemStack>> save;
+	private final boolean reserved;
 
 	public BackpackUpgradeContainer(BackpackBlockEntity be) {
+		this(be, false);
+	}
+
+	public BackpackUpgradeContainer(BackpackBlockEntity be, boolean reserved) {
 		super(BackpackUpgradeData.SIZE);
 		this.be = be;
 		this.save = null;
+		this.reserved = reserved;
 	}
 
-	public BackpackUpgradeContainer(List<ItemStack> active, Consumer<List<ItemStack>> save) {
+	public BackpackUpgradeContainer(List<ItemStack> stacks, Consumer<List<ItemStack>> save, boolean reserved) {
 		super(BackpackUpgradeData.SIZE);
 		this.be = null;
 		this.save = save;
+		this.reserved = reserved;
 		for (int i = 0; i < BackpackUpgradeData.SIZE; i++) {
-			getItems().set(i, i < active.size() ? active.get(i).copy() : ItemStack.EMPTY);
+			getItems().set(i, i < stacks.size() ? stacks.get(i).copy() : ItemStack.EMPTY);
 		}
+	}
+
+	private ItemStack get(int index) {
+		return reserved ? be.getReserved(index) : be.getUpgrade(index);
+	}
+
+	private void set(int index, ItemStack stack) {
+		if (reserved) be.setReserved(index, stack);
+		else be.setUpgrade(index, stack);
 	}
 
 	@Override
 	public ItemStack getItem(int index) {
-		return be != null ? be.getUpgrade(index) : super.getItem(index);
+		return be != null ? get(index) : super.getItem(index);
 	}
 
 	@Override
 	public void setItem(int index, ItemStack stack) {
 		if (be != null) {
-			be.setUpgrade(index, stack);
+			set(index, stack);
 			return;
 		}
 		super.setItem(index, stack);
@@ -49,19 +66,21 @@ public class BackpackUpgradeContainer extends SimpleContainer {
 
 	@Override
 	public ItemStack removeItem(int index, int count) {
-		return be != null ? be.removeUpgrade(index, count) : super.removeItem(index, count);
+		if (be == null) return super.removeItem(index, count);
+		return reserved ? be.removeReserved(index, count) : be.removeUpgrade(index, count);
 	}
 
 	@Override
 	public ItemStack removeItemNoUpdate(int index) {
-		return be != null ? be.removeUpgradeNoUpdate(index) : super.removeItemNoUpdate(index);
+		if (be == null) return super.removeItemNoUpdate(index);
+		return reserved ? be.removeReservedNoUpdate(index) : be.removeUpgradeNoUpdate(index);
 	}
 
 	@Override
 	public boolean isEmpty() {
 		if (be != null) {
 			for (int i = 0; i < BackpackUpgradeData.SIZE; i++) {
-				if (!be.getUpgrade(i).isEmpty()) return false;
+				if (!get(i).isEmpty()) return false;
 			}
 			return true;
 		}
@@ -71,7 +90,7 @@ public class BackpackUpgradeContainer extends SimpleContainer {
 	@Override
 	public void clearContent() {
 		if (be != null) {
-			for (int i = 0; i < BackpackUpgradeData.SIZE; i++) be.setUpgrade(i, ItemStack.EMPTY);
+			for (int i = 0; i < BackpackUpgradeData.SIZE; i++) set(i, ItemStack.EMPTY);
 			return;
 		}
 		for (int i = 0; i < getContainerSize(); i++) getItems().set(i, ItemStack.EMPTY);

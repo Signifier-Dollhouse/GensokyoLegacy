@@ -1804,7 +1804,8 @@ public final class GLLang {
 		LOCK("Click to lock this slot", 0, ChatFormatting.GRAY),
 		UNLOCK("Click to unlock this slot", 0, ChatFormatting.GRAY),
 		LOCKED("Locked to %s", 1, ChatFormatting.RED),
-		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY);
+		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY),
+		FUEL("Fuel");
 
 		private final String def;
 		private final int argn;

@@ -70,7 +70,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 	 */
 	@Override
 	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-		if (!BackpackFlight.hasUpgrade(stack)) return ItemAttributeModifiers.EMPTY;
+		if (!BackpackFlight.hasUpgrade(stack) || GLBackpacks.getPower(stack) <= 0) return ItemAttributeModifiers.EMPTY;
 		return ItemAttributeModifiers.builder()
 				.add(NeoForgeMod.CREATIVE_FLIGHT, FLIGHT, EquipmentSlotGroup.CHEST).build();
 	}
@@ -82,7 +82,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 	public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
 			SlotContext slotContext, ResourceLocation id, ItemStack stack) {
 		Multimap<Holder<Attribute>, AttributeModifier> map = LinkedHashMultimap.create();
-		if (BackpackFlight.hasUpgrade(stack))
+		if (BackpackFlight.hasUpgrade(stack) && GLBackpacks.getPower(stack) > 0)
 			map.put(NeoForgeMod.CREATIVE_FLIGHT, new AttributeModifier(id, 1, AttributeModifier.Operation.ADD_VALUE));
 		return map;
 	}
@@ -113,12 +113,18 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 	@Override
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
 		// 38 is the chest armor slot of the player inventory (39 is the head).
-		if (entity instanceof ServerPlayer sp && slotId == 38) BackpackMagnet.tickWorn(sp, stack);
+		if (entity instanceof ServerPlayer sp && slotId == 38) {
+			BackpackMagnet.tickWorn(sp, stack);
+			BackpackFlight.tickWorn(sp, stack);
+		}
 	}
 
 	@Override
 	public void curioTick(SlotContext slotContext, ItemStack stack) {
-		if (slotContext.entity() instanceof ServerPlayer sp) BackpackMagnet.tickWorn(sp, stack);
+		if (slotContext.entity() instanceof ServerPlayer sp) {
+			BackpackMagnet.tickWorn(sp, stack);
+			BackpackFlight.tickWorn(sp, stack);
+		}
 	}
 
 	@Override
@@ -135,6 +141,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 			Component name = stack.get(DataComponents.CUSTOM_NAME);
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
 			be.setUpgrades(GLBackpacks.getUpgrades(stack));
+			be.setPower(GLBackpacks.getPower(stack));
 		}
 		return ans;
 	}
