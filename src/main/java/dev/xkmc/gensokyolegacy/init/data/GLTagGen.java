@@ -53,8 +53,7 @@ public class GLTagGen {
 	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
 
 	/**
-	 * Items accepted by the backpack upgrade slots. Empty in v1; the tag exists so a datapack or a
-	 * later release can fill it without touching the menu.
+	 * Items accepted by the backpack upgrade slots: the Kappa magnets that extend pickup range.
 	 *
 	 * @see "doc/design/item/nitori_backpack.md"
 	 */
@@ -231,7 +230,7 @@ public class GLTagGen {
 		pvd.addTag(HUGE_MUSHROOM)
 				.add(Items.MUSHROOM_STEM, Items.BROWN_MUSHROOM_BLOCK, Items.RED_MUSHROOM_BLOCK);
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.MACE, Items.SHIELD, Items.FISHING_ROD);
-		pvd.addTag(BACKPACK_UPGRADE);
+		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.KAPPA_MAGNET.get());
 		pvd.addTag(DOLL).add(GLItems.DOLL.get());
 		pvd.addTag(BACKPACK).add(GLBlocks.NITORI_BACKPACK.get().asItem(), GLBlocks.KAPPA_BACKPACK.get().asItem());
 		pvd.addTag(SEWING_THREAD).add(GLItems.MYSTICAL_THREAD.get(), Items.STRING);

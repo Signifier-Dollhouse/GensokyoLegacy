@@ -21,6 +21,8 @@ public class GLBackpacks {
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 
 	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
+	public static final DCVal<BackpackUpgradeData> DC_BACKPACK_UPGRADES =
+			DC.reg("backpack_upgrades", BackpackUpgradeData.CODEC, BackpackUpgradeData.STREAM, false);
 
 	public static void register() {
 	}
@@ -40,6 +42,20 @@ public class GLBackpacks {
 	@Nullable
 	public static UUID getUuid(ItemStack stack) {
 		return DC_BACKPACK_ID.get(stack);
+	}
+
+	/**
+	 * Upgrades travel with the handle, not with the shared storage: two stacks on one UUID keep
+	 * their own lists. Removing the component when both lists are empty keeps dropped backpacks clean.
+	 */
+	public static BackpackUpgradeData getUpgrades(ItemStack stack) {
+		BackpackUpgradeData ans = DC_BACKPACK_UPGRADES.get(stack);
+		return ans == null ? BackpackUpgradeData.empty() : ans;
+	}
+
+	public static void setUpgrades(ItemStack stack, BackpackUpgradeData data) {
+		if (data.isEmpty()) stack.remove(DC_BACKPACK_UPGRADES.get());
+		else DC_BACKPACK_UPGRADES.set(stack, data);
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {

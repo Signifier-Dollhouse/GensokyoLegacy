@@ -1,13 +1,14 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
-Status: implemented (v1 + doll/ammo supply + kappa open-only variant). §11 lists the in-game
-verification pass.
+Status: implemented (v1 + doll/ammo supply + kappa open-only variant + kappa magnet + per-item
+upgrades). §11 lists the in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
 UUID is a `BackpackStorage` saved data of its own, at `world/data/nitori_backpack/<uuid>.dat`. The
 item and a placed backpack block are therefore two handles on the same storage object rather than two
-copies of an inventory.
+copies of an inventory. Upgrades are the exception: they travel with the handle in an item component
+(§2.2), so copied handles share contents but not upgrades.
 
 Worn in the chest slot or a Curios slot, the item is also a supply source for dolls and
 projectile weapons (§3.5). A backpack merely carried in the inventory is storage only.
@@ -31,7 +32,7 @@ provided 16×16 `temp/` art.
 | losing the item | contents lost with it | contents survive; the entry is orphaned |
 
 The last row is a deliberate trade: a deletion is not detected, so every storage file ever created is
-kept (§2.3). A future prune can scan the data folder and use the stored `lastAccess` stamp; v1 does
+kept (§2.4). A future prune can scan the data folder and use the stored `lastAccess` stamp; v1 does
 not delete.
 
 L2Backpack is the reference for the *menu*, *provider* and *opening* mechanics. Its item-backed
@@ -48,28 +49,64 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 |---|---|---|---|---|
 | `OPEN` | 54 | open | indices 27–80 | any valid content (§3.1) |
 | `SECURED` | 54 | secured | no | any valid content |
-| `UPGRADE` | 9 | upgrade | no | `#gensokyolegacy:backpack_upgrade` (tag empty in v1) |
+| `UPGRADE` | 9 | upgrade | no | `#gensokyolegacy:backpack_upgrade`, item component (§2.2) |
 | `DOLL` | 9 | consumable | no | `DollItem` (includes gadgets) |
 | `CONSUMABLE` | 27 | consumable | indices 0–26 | any stackable item (§3.1); locked slots target-only |
 
 Only `CONSUMABLE` and `OPEN` are exposed to automation. Handler index order puts consumables first
 because hoppers and most pipes walk slots in index order — that ordering *is* the insertion priority.
 
-Upgrade slots are stored and valid but functionally inert in v1: no upgrade items exist yet (the tag
-is empty, so only creative or a datapack can fill those slots). Doll slots are the worn doll
-source and destination for the glove, and consumable slots are the doll's ammo and the player's
-projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in `DollData`. Section
-sizes are fixed by `BackpackSection`; an upgrade item will never resize storage.
+Upgrade slots accept `#gensokyolegacy:backpack_upgrade`, currently only the Kappa magnet (§15), and
+are **not** part of `BackpackStorage`: each handle carries its own nine slots (§2.2). Doll slots are
+the worn doll source and destination for the glove, and consumable slots are the doll's ammo and the
+player's projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in `DollData`.
+Section sizes are fixed by `BackpackSection`; an upgrade item never resizes storage.
 
-### 2.2 `BackpackStorage`
+### 2.2 Upgrades travel with the handle
+
+`BackpackUpgradeData` is an item component (`gensokyolegacy:backpack_upgrades`), not storage: two
+stacks on the same UUID share their contents but keep separate upgrades. The value is a final class
+around two fixed nine-slot lists, `active` (the upgrade page) and `reserved` (no page and no consumer
+yet, so it is disabled and hidden until one is defined):
+
+```java
+public final class BackpackUpgradeData {
+	private final List<ItemStack> active, reserved;
+	private int hashCode;
+}
+```
+
+- The constructor copies both lists to nine slots, turns a null or empty stack into `EMPTY` and caps
+  each stack at 64, so decode and stream decode always yield a full-size, read-only value. The
+  accessors expose the immutable lists; a caller that changes a stack copies it first.
+- A class, not a record, so the value can cache its hash. `ItemStack` neither overrides `equals` nor
+  `hashCode`, so a list of stacks is only as good as its identity hashes; the cache is computed once
+  on first use and is safe because the value never changes. `equals` checks the cached hash before
+  comparing the lists.
+- `GLBackpacks.getUpgrades(stack)` returns `empty()` when the component is absent;
+  `setUpgrades` writes a new value, and **removes** the component when both lists are empty so a
+  dropped backpack does not carry an empty patch.
+- Every edit replaces the whole component value, which is also what makes container broadcast see the
+  change.
+- The placed block holds its own two lists as `@SerialField`s and moves them in both directions:
+  placement copies the item component into the block entity, breaking and pick-block copy the block
+  entity back onto the dropped stack (§7). The block copies the component's stacks before storing
+  them, so page edits can never mutate the item's component in place. The shared storage never sees
+  an upgrade slot; its `list(UPGRADE)` throws.
+- The upgrade page edits the item through a buffered `BackpackUpgradeContainer` (vanilla mutates
+  container stacks in place, and a component value must stay immutable): the buffer starts as a copy,
+  and every `setChanged` writes a fresh `BackpackUpgradeData` with the unchanged `reserved` list. A
+  placed block is read and written slot by slot instead, exactly like `BackpackContainer`, so two
+  viewers cannot overwrite each other.
+
+### 2.3 `BackpackStorage`
 
 `content/attachment/backpack/BackpackStorage.java` is itself the saved data — one file per backpack
-(§2.3) — `@SerialClass`, five `ArrayList<ItemStack>` fields, 27 lock targets and the owner:
+(§2.4) — `@SerialClass`, four `ArrayList<ItemStack>` fields, 27 lock targets and the owner:
 
 ```java
 @SerialField ArrayList<ItemStack> open = filled(54);
 @SerialField ArrayList<ItemStack> secured = filled(54);
-@SerialField ArrayList<ItemStack> upgrade = filled(9);
 @SerialField ArrayList<ItemStack> doll = filled(9);
 @SerialField ArrayList<ItemStack> consumable = filled(27);
 @SerialField ArrayList<ItemStack> locks = filled(27);   // lock target, EMPTY = unlocked
@@ -81,7 +118,8 @@ sizes are fixed by `BackpackSection`; an upgrade item will never resize storage.
 - `@OnInject` normalises every list to its section size and replaces nulls with `ItemStack.EMPTY`,
   so a partially written or older entry loads safely.
 - Access is `get(section, i)` / `set(section, i, stack)`; `set` writes **one slot in place**. There is
-  no list-copy API and no `writeAll`, which is what keeps concurrent handlers honest (§8).
+  no list-copy API and no `writeAll`, which is what keeps concurrent handlers honest (§8). The private
+  `list(UPGRADE)` throws: upgrades are item-backed (§2.2), so no storage path can reach them.
 - `lock(i)` copies the current stack as the target with count 1 and refuses an empty slot;
   `unlock(i)` clears it. `isLocked(i)` is `!locks.get(i).isEmpty()`.
 - `lastAccess` (game time) is refreshed on resolve, at most once per in-game day (24000 ticks), so a
@@ -98,7 +136,7 @@ tooltip.
 - `owner`/`ownerName` are never cleared, so an orphaned storage remembers who it belonged to when the
   prune is written.
 
-### 2.3 One file per backpack
+### 2.4 One file per backpack
 
 Vanilla mechanics that decide this (`SavedData`, `DimensionDataStorage`, `IOUtilities`):
 
@@ -148,7 +186,7 @@ Invariants this design forces:
 - A new storage starts clean and writes no file until something changes; an untouched backpack has
   no file at all.
 
-### 2.4 Resolving and naming
+### 2.5 Resolving and naming
 
 `content/attachment/backpack/BackpackStorage.java` holds the static resolution helpers; there is no
 aggregate saved data:
@@ -169,7 +207,7 @@ aggregate saved data:
   then `Files.deleteIfExists`. The next `resolve` of a pruned but still-held UUID creates an empty
   storage, which is why a prune must only target orphans.
 
-### 2.5 UUID and owner
+### 2.6 UUID and owner
 
 `GLBackpacks.DC_BACKPACK_ID` (`DCReg.uuid`) is the only data the item carries:
 
@@ -390,7 +428,9 @@ Player inventory is bound first by `BaseContainerMenu` (indices 0–35) in every
 The item handler's 0–80 is independent of these indices; only its mapping array relates them.
 
 Server slots read and write the storage through a `BackpackContainer` facade; client slots read a
-`SimpleContainer` of the same size. Slots are **live**, not `ItemHandlerCopySlot`: vanilla's
+`SimpleContainer` of the same size. The upgrade page is the exception: its server container is a
+`BackpackUpgradeContainer`, which reads and writes the item component (through a buffer) or the
+placed block's lists (§2.2). Slots are **live**, not `ItemHandlerCopySlot`: vanilla's
 `broadcastChanges` compares `slot.getItem()` each tick, so a hopper or a second viewer changing the
 storage shows up without any custom update path.
 
@@ -534,15 +574,17 @@ custom shape, use methods) and `BackpackBlockEntity extends BaseBlockEntity`.
 
 - The block is the item's own block: `NitoriBackpackItem extends BlockItem`, so placement and breaking
   are vanilla paths. `stacksTo(1)`.
-- Placement copies the UUID and custom name into the block entity; `ensureUuid` runs before
-  `super.useOn`. The block entity stores **only** the UUID and name.
+- Placement copies the UUID, custom name and both upgrade lists into the block entity; `ensureUuid`
+  runs before `super.useOn`. The block entity stores **only** those: no contents (§2.2).
 - `Capabilities.ItemHandler.BLOCK` returns the same handler as the item path, over the block entity's
   UUID. Hoppers can insert into consumable + open and extract from open, exactly as with the item.
 - Right-click (any hand, not sneaking) opens the open-storage page; the block entity is the
   `MenuProvider`. Sneaking lets a held item place normally.
-- Breaking drops a backpack stack with the same UUID and name (`getDrops` and `getCloneItemStack` read
-  the block entity); the storage is unaffected. A missing block entity (commands, broken data) drops a
-  fresh backpack.
+- Breaking drops a backpack stack with the same UUID, name and upgrade lists (`getDrops` and
+  `getCloneItemStack` read the block entity); the storage is unaffected. A missing block entity
+  (commands, broken data) drops a fresh backpack.
+- Placing never writes upgrades back to the item in hand; only breaking or pick-block copies them onto
+  the stack that leaves the block.
 - One block per UUID is enough: only the item is placeable, and a second item with the same UUID is
   just another handle.
 
@@ -564,11 +606,13 @@ The provided assets are the block's own:
 ## 8. Concurrency and lifetime invariants
 
 1. Only the server touches storage. The client sees slots, lock mirrors and the item's UUID.
-2. `BackpackStorage` is the only source of truth; handlers and menus hold a UUID (or a block entity)
-   and re-resolve the object, never a cached list.
-3. Mutations are single-slot writes. Nothing reads a list, edits a copy and writes the list back, so a
-   hopper and a menu cannot erase each other's work. `BackpackContainer.setChanged` marks that
-   backpack's saved data dirty (§2.3).
+2. `BackpackStorage` is the only source of truth for contents; handlers and menus hold a UUID (or a
+   block entity) and re-resolve the object, never a cached list. Upgrades are the exception: they are
+   the handle's own data (item component or block entity), never shared (§2.2).
+3. Storage mutations are single-slot writes. Nothing reads a list, edits a copy and writes the list
+   back, so a hopper and a menu cannot erase each other's work. `BackpackContainer.setChanged` marks
+   that backpack's saved data dirty (§2.4). A worn upgrade page is the one buffered write: the
+   component is replaced as a whole on every change, which is safe because no other code writes it.
 4. Two players may open the same storage, and a block plus an item may be used at once: vanilla slot
    sync fans the same live storage out to each menu. Pages are separate menus, so two players can be
    on different pages of one backpack. No player is privileged: `owner` never blocks an edit.
@@ -579,15 +623,18 @@ The provided assets are the block's own:
    The old file becomes an orphan, like a destroyed backpack's.
 8. Orphaned storages are kept. `lastAccess` and `owner` exist so a prune can be added later without a
    data migration; v1 has no automatic deletion. Each one is its own file, so that prune is a folder
-   scan plus `set(name, null)` and delete (§2.4).
+   scan plus `set(name, null)` and delete (§2.5).
 
 ## 9. Files and registrations
 
 | file / class | role |
 |---|---|
-| `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): five lists, locks, owner, resolve/prune helpers |
+| `content/attachment/backpack/BackpackStorage` | saved data (one file per UUID): four content lists, locks, owner, resolve/prune helpers, open insertion |
+| `content/attachment/backpack/BackpackMagnet` | upgrade count, range and item-entity pickup for worn/placed backpacks |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
-| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place, kind-parameterised |
+| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised |
+| `content/item/backpack/BackpackUpgradeData` | the two nine-slot upgrade lists in one item component |
+| `content/item/backpack/BackpackUpgradeContainer` | upgrade page slots: buffered over the item, live over a block entity |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
 | `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
 | `content/item/backpack/BackpackKind` | Nitori (tabbed) or Kappa (open-only) |
@@ -596,15 +643,15 @@ The provided assets are the block's own:
 | `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` / `BackpackContainer` | GUI, page- and kind-parameterised |
 | `content/item/backpack/BackpackTab` / `BackpackTabData` | one l2tabs tab widget and its group data |
 | `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
-| `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form and block capability |
+| `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form, upgrade lists and block capability |
 | `content/block/functional/backpack/KappaBackpackBlockEntity` | open-only menu and capability |
-| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, item entry, shared helpers |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
-| `init/registrate/GLItems` | creative tab, item model/lang |
 | `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (next to `QUEST_TAB`) |
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
-| `init/data/GLTagGen` | `backpack_upgrade` |
+| `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet) |
+| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_BACKPACK_UPGRADES`, item entry, shared helpers |
+| `init/registrate/GLItems` | creative tab, item model/lang, Kappa magnet |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
 
 ## 10. Assets, datagen and GUI build
@@ -645,7 +692,8 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
    on different pages.
 5. Move the opened backpack to another slot: the menu closes; contents remain. Switching pages after
    moving it must close instead of reopening.
-6. Place, use, break: same UUID, owner and contents; block capability works for hoppers while placed.
+6. Place, use, break: same UUID, owner, contents and upgrade lists; block capability works for
+   hoppers while placed.
 7. Server restart: contents, locks, owner and placements persist.
 8. Files: the first resolve creates `world/data/nitori_backpack/` and a `<uuid>.dat` inside it (the
    `lastAccess` stamp alone marks it dirty); `/save-all` without a further change leaves its mtime
@@ -677,15 +725,32 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     or swimming, and stays hidden when the wearer is invisible (unless glowing). The Curios back
     slot's visibility toggle hides it. A Kappa backpack forced into either slot draws from its own
     block model; neither item is only an icon in hand or GUI.
+17. Kappa magnet: with 1–5 magnets in the upgrade section a worn or placed backpack pulls valid
+    item entities within 8/12/16/20/24 blocks every tick into open storage; items beyond the range,
+    invalid contents (such as backpacks) and a full open storage are left in place, and a partial
+    stack leaves the remainder on the ground with a 20-tick retry delay. Six or more magnets cap at
+    24 blocks. The item has no recipe, joins `#gensokyolegacy:backpack_upgrade` and shows its
+    provided 16×16 icon.
+18. Per-item upgrades: fill the upgrade page, copy the backpack in creative and confirm the copy
+    carries the same lists; change the copy's magnets and the original keeps its own; place a loaded
+    backpack and confirm the block's upgrade page shows the lists while the item in hand does not
+    change; break it and confirm the dropped stack gets them back. With an empty upgrade page the
+    stack carries no `backpack_upgrades` component (`/data get entity @s SelectedItem`), and the
+    reserved list never appears on any page.
 
 ## 12. Decisions and open questions
 
 Settled:
 
-- Upgrade slots exist, inert, gated by an empty tag, so an upgrade system can be added later without a
-  data migration. An upgrade item will never resize sections; the five sizes are fixed.
+- Upgrade slots are fixed at nine and only accept `#gensokyolegacy:backpack_upgrade`; the first
+  upgrade is the Kappa magnet (§15), which never resizes a section. An upgrade item never resizes
+  sections; the five sizes are fixed.
+- Upgrades belong to the handle, not to the UUID: they live in the `backpack_upgrades` item component
+  and in the placed block entity, so copied handles share contents but not upgrades (§2.2).
+- A second nine-slot list ships with the component as `reserved`; it has no page, no consumer and no
+  migration, and stays disabled and hidden until one is defined.
 - No shadow backpack in v1: the placed block is the second handle, and duplicating the item stack still
-  aliases deliberately.
+  aliases contents deliberately (never upgrades).
 - Automation extracts from open storage only; consumable slots are insertion-only to the handler,
   while the player's dolls and projectile weapons read them directly (§3.5).
 - Consumable slots take any stackable item; no tag, no food/potion list.
@@ -693,7 +758,7 @@ Settled:
 - Pages are l2tabs `TabBase` widgets on a backpack-owned `TabGroup`, registered through `TAB_REG` with
   order/icon datagen'd — the same mechanism as the quest tab.
 - Storage is one `SavedData` per backpack at `world/data/nitori_backpack/<uuid>.dat`, using vanilla's
-  dirty flag and never `BaseSavedData` (§2.3); the owner is recorded on first player access.
+  dirty flag and never `BaseSavedData` (§2.4); the owner is recorded on first player access.
 - The backpack always opens on the open-storage page; the last page is not remembered.
 - Locked consumable slots allow manual extraction but refuse insertion or replacement with a
   non-matching item (§4).
@@ -707,8 +772,9 @@ Settled:
 
 Still open:
 
-- What upgrade items will do, now that they do not change sizes, and what the upgrade page shows
-  beyond a hint line.
+- More upgrade items beyond the Kappa magnet, and what the upgrade page shows beyond a hint line.
+- What the `reserved` upgrade list is for; it is carried through placement and save/load but has no
+  page, no consumer and no gate yet.
 - Whether the lock editor should also cover the other pages (v1: consumable slots only).
 
 ## 13. Kappa backpack
@@ -772,3 +838,27 @@ both slots.
 - Both variants carry the `none` perspective. Kappa is still not `Equipable` and not in
   `curios:back`, so it is not wearable in play; if a command forces it into a slot it renders from
   the Kappa model instead of showing nothing.
+
+## 15. Kappa magnet
+
+`kappa_magnet` is the first backpack upgrade, a plain item accepted by the upgrade page through
+`#gensokyolegacy:backpack_upgrade`. It has no recipe yet, appears in the creative tab, and ships the
+provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
+
+- Each magnet in the handle's upgrade list adds range; the total item count is capped at five:
+  1/2/3/4/5 magnets give 8/12/16/20/24 blocks. More than five stays at 24. Stacks count by total.
+- A worn backpack ticks from the item itself, the way a Touhou hat does: `AbstractBackpackItem`
+  overrides `inventoryTick` for the chest armor slot (38) and `ICurioItem.curioTick` for a Curios
+  slot, and only a `ServerPlayer` runs the scan. Because upgrades are per handle, two worn aliases of
+  one UUID each scan with their own magnets; an item an alias already took is gone, and a partial
+  pickup carries the retry stamp, so the overlap costs nothing. A placed backpack ticks because
+  `BackpackBlockEntity` implements `TickableBlockEntity`; that ticker runs server-side only around
+  the block centre and is independent of the worn copies.
+- Every tick, `BackpackMagnet` finds non-removed `ItemEntity`s in the spherical range around the
+  wearer or block, skipping anything `GLBackpacks.isValidContent` rejects (backpacks, container
+  items). Pickup calls `BackpackStorage.insertOpen`: open slots merge matching stacks first, then
+  take empty slots up to the stack limit, leaving a partial remainder on the item entity. Pickup
+  never touches secured, doll or consumable storage, nor the handle's upgrade list.
+- Any non-empty remainder gets a `gensokyolegacy:magnet_retry` persistent-data timestamp 20 ticks
+  ahead, whether the insertion failed outright or only partly fit. Later scans skip those entities
+  until the stamp passes, so a full backpack does not rerun the insertion every tick.

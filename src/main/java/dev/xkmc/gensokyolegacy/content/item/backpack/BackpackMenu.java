@@ -77,8 +77,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 					stack -> GLBackpacks.isValidContent(stack));
 			case SECURED -> addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
 					stack -> GLBackpacks.isValidContent(stack));
-			case UPGRADE -> addSection(BackpackSection.UPGRADE, page.comp(BackpackSection.UPGRADE),
-					stack -> stack.is(GLTagGen.BACKPACK_UPGRADE));
+			case UPGRADE -> addUpgrade(plInv.player);
 			case CONSUMABLE -> addConsumable();
 		}
 	}
@@ -98,6 +97,45 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 				addSlot(new BackpackSlot(cont, i, x, y, pred));
 			}
 		}
+	}
+
+	private void addUpgrade(Player player) {
+		SimpleContainer cont = upgradeContainer(player);
+		MenuLayoutConfig.Rect r = getLayout().getComp(page.comp(BackpackSection.UPGRADE));
+		for (int row = 0; row < r.ry; row++) {
+			for (int col = 0; col < r.rx; col++) {
+				int i = col + row * r.rx;
+				int x = r.x + col * r.w;
+				int y = r.y + row * r.h;
+				addSlot(new BackpackSlot(cont, i, x, y, stack -> stack.is(GLTagGen.BACKPACK_UPGRADE)));
+			}
+		}
+	}
+
+	/**
+	 * Upgrades belong to the handle, so the server edits the item component or the placed block.
+	 * The client keeps the synced copy that vanilla fills from these slots.
+	 */
+	private SimpleContainer upgradeContainer(Player player) {
+		if (player.level().isClientSide()) return new SimpleContainer(BackpackSection.UPGRADE.size);
+		if (slot != null) {
+			ItemStack stack = slot.getItem(player);
+			if (!(stack.getItem() instanceof AbstractBackpackItem)) {
+				return new SimpleContainer(BackpackSection.UPGRADE.size);
+			}
+			return new BackpackUpgradeContainer(GLBackpacks.getUpgrades(stack).active(), active -> {
+				ItemStack cur = slot.getItem(player);
+				if (cur.getItem() instanceof AbstractBackpackItem && id != null
+						&& id.equals(GLBackpacks.getUuid(cur))) {
+					GLBackpacks.setUpgrades(cur, new BackpackUpgradeData(active,
+							GLBackpacks.getUpgrades(cur).reserved()));
+				}
+			});
+		}
+		if (pos != null && player.level().getBlockEntity(pos) instanceof BackpackBlockEntity be) {
+			return new BackpackUpgradeContainer(be);
+		}
+		return new SimpleContainer(BackpackSection.UPGRADE.size);
 	}
 
 	private void addConsumable() {

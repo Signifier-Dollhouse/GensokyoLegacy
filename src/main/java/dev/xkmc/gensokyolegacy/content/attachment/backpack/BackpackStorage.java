@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2serial.serialization.codec.TagCodec;
 import dev.xkmc.l2serial.serialization.marker.OnInject;
@@ -43,8 +44,6 @@ public class BackpackStorage extends SavedData {
 	@SerialField
 	ArrayList<ItemStack> secured = filled(BackpackSection.SECURED);
 	@SerialField
-	ArrayList<ItemStack> upgrade = filled(BackpackSection.UPGRADE);
-	@SerialField
 	ArrayList<ItemStack> doll = filled(BackpackSection.DOLL);
 	@SerialField
 	ArrayList<ItemStack> consumable = filled(BackpackSection.CONSUMABLE);
@@ -68,7 +67,6 @@ public class BackpackStorage extends SavedData {
 	public void onInject() {
 		open = normalize(open, BackpackSection.OPEN.size);
 		secured = normalize(secured, BackpackSection.SECURED.size);
-		upgrade = normalize(upgrade, BackpackSection.UPGRADE.size);
 		doll = normalize(doll, BackpackSection.DOLL.size);
 		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
 		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
@@ -104,9 +102,10 @@ public class BackpackStorage extends SavedData {
 		return switch (section) {
 			case OPEN -> open;
 			case SECURED -> secured;
-			case UPGRADE -> upgrade;
 			case DOLL -> doll;
 			case CONSUMABLE -> consumable;
+			// Upgrade slots belong to one item or placed block, never to the shared storage.
+			case UPGRADE -> throw new IllegalArgumentException("upgrade slots are item-backed");
 		};
 	}
 
@@ -120,6 +119,33 @@ public class BackpackStorage extends SavedData {
 		if (index < 0 || index >= list.size()) return;
 		list.set(index, stack == null ? ItemStack.EMPTY : stack);
 		setDirty();
+	}
+
+	/**
+	 * Inserts stackable-content into open storage, merging first then filling empty slots.
+	 * Returns the remainder without mutating the input stack.
+	 */
+	public ItemStack insertOpen(ItemStack stack) {
+		if (!GLBackpacks.isValidContent(stack)) return stack;
+		ItemStack remain = stack.copy();
+		int limit = Math.min(64, remain.getMaxStackSize());
+		for (int i = 0; i < open.size() && !remain.isEmpty(); i++) {
+			ItemStack cur = open.get(i);
+			if (cur.isEmpty()) {
+				int n = Math.min(limit, remain.getCount());
+				open.set(i, remain.copyWithCount(n));
+				remain.shrink(n);
+				setDirty();
+			} else if (ItemStack.isSameItemSameComponents(cur, remain)) {
+				int room = limit - cur.getCount();
+				if (room <= 0) continue;
+				int n = Math.min(room, remain.getCount());
+				open.set(i, cur.copyWithCount(cur.getCount() + n));
+				remain.shrink(n);
+				setDirty();
+			}
+		}
+		return remain;
 	}
 
 	public ItemStack getLock(int index) {
