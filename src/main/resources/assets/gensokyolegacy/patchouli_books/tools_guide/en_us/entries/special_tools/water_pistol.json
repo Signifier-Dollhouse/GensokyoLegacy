@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:water_pistol",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_water_pistol",
-  "sortnum": 24,
+  "sortnum": 25,
   "pages": [
     {
       "type": "patchouli:spotlight",

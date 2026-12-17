@@ -5,8 +5,10 @@ import dev.xkmc.gensokyolegacy.content.entity.dolls.DollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.action.DollAction;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.action.DollActionType;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.behavior.DollBehaviorRegistry.HandMatch;
+import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollSupplies;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollSlot;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanContext;
+import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanPaperItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -15,8 +17,9 @@ import java.util.Optional;
 
 /**
  * Heal: approach to ~2 blocks (self needs no move) and trigger the held folded heal talisman
- * on the target, wearing the live ledger stack in place. Issued as an auto order by the
- * scheduler; only a player command (or stop) interrupts it (control.md §5.5).
+ * on the target, wearing the live ledger stack in place and folding a backpack paper when it
+ * runs out. Issued as an auto order by the scheduler; only a player command (or stop) interrupts
+ * it (control.md §5.5).
  */
 public class DollHealBehavior extends DollBehavior {
 
@@ -120,8 +123,10 @@ public class DollHealBehavior extends DollBehavior {
 			doll.actions.complete(doll);
 			return;
 		}
-		setup.get().paper().trigger(new TalismanContext(target, live, 0, live, setup.get().paper()));
-		if (live.isEmpty()) inv.set(DollSlot.MAIN_HAND, ItemStack.EMPTY);
+		TalismanPaperItem paper = setup.get().paper();
+		paper.trigger(new TalismanContext(target, live, 0, live, paper));
+		// the last use consumed the folded item; fold a matching paper from the backpack instead
+		if (live.isEmpty()) inv.set(DollSlot.MAIN_HAND, DollSupplies.refillTalisman(doll, paper));
 		doll.syncLoadoutMirror();
 		doll.actions.complete(doll);
 	}

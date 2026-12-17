@@ -4,12 +4,11 @@ import dev.xkmc.danmakuapi.content.entity.DanmakuLaserEntity;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollAttackToken;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDash;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDashSync;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +20,7 @@ import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * The scroll's four reactions: devil lasers on a distant non-laser hit, fall immunity, the
@@ -45,6 +45,14 @@ public class DevilScrollEventHandlers {
 		DamageSource source = event.getSource();
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isCreativePlayer()) return;
 		if (DevilScrollDash.isDashing(player)) event.setInvulnerable(true);
+	}
+
+	@SubscribeEvent
+	public static void onStartTracking(PlayerEvent.StartTracking event) {
+		if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer player
+				&& DevilScrollDash.isDashing(player)) {
+			GensokyoLegacy.HANDLER.toClientPlayer(new DevilScrollDashSync(player.getId(), true), viewer);
+		}
 	}
 
 	@SubscribeEvent
@@ -114,8 +122,6 @@ public class DevilScrollEventHandlers {
 			z = 0;
 		}
 		setMotion(player, target, new Vec3(x, y, z));
-		target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-				SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 1F, 1F);
 	}
 
 	private static void setMotion(Player player, LivingEntity target, Vec3 v) {

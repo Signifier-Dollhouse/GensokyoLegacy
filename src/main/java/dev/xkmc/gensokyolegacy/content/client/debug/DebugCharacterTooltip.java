@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.client.debug;
 
 import dev.xkmc.gensokyolegacy.content.block.base.IDebugInfoBlockEntity;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.ghost.GhostPowerHolder;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.item.debug.GhostDebugInfo;
@@ -26,6 +27,10 @@ public class DebugCharacterTooltip {
 				return true;
 			}
 		} else if (hit instanceof EntityHitResult ehit) {
+			if (ehit.getEntity() instanceof MechaBotEntity bot) {
+				MechaBossDebugInfo.tooltip(lines, bot);
+				return true;
+			}
 			if (ehit.getEntity() instanceof GhostPowerHolder ghost) {
 				lines.add(GhostDebugInfo.describe(ehit.getEntity(), ghost));
 				return true;

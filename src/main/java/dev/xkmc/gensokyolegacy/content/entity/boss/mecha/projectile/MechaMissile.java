@@ -1,0 +1,134 @@
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
+
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.UUID;
+
+/** A homing missile from the mecha's fan. It leaves an instant-damage cloud only in phase 3. */
+public class MechaMissile extends ThrowableProjectile implements GeoEntity {
+
+	private static final int LIFE = 100;
+
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	private @Nullable UUID targetId;
+	private int life = LIFE;
+	private boolean cloud;
+
+	public MechaMissile(EntityType<? extends MechaMissile> type, Level level) {
+		super(type, level);
+	}
+
+	public MechaMissile(Level level, LivingEntity shooter) {
+		this(GLEntities.MECHA_MISSILE.get(), shooter, level);
+	}
+
+	public MechaMissile(EntityType<? extends MechaMissile> type, LivingEntity shooter, Level level) {
+		super(type, shooter, level);
+	}
+
+	public void launch(LivingEntity shooter, @Nullable LivingEntity target, Vec3 origin, Vec3 dir,
+					   float speed, boolean cloud) {
+		setOwner(shooter);
+		targetId = target == null ? null : target.getUUID();
+		this.cloud = cloud;
+		setPos(origin);
+		setDeltaMovement(dir.normalize().scale(speed));
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		// no client-side state: the projectile is fully predicted by its motion
+	}
+
+	@Override
+	protected double getDefaultGravity() {
+		return 0;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return cache;
+	}
+
+	@Nullable
+	private LivingEntity target() {
+		if (targetId == null || !(level() instanceof ServerLevel server)) return null;
+		Entity e = server.getEntity(targetId);
+		return e instanceof LivingEntity le && le.isAlive() ? le : null;
+	}
+
+	@Override
+	public void tick() {
+		LivingEntity target = target();
+		if (target != null && !isRemoved()) {
+			Vec3 v = getDeltaMovement();
+			Vec3 want = target.getEyePosition().subtract(position()).normalize().scale(Math.max(v.length(), 0.5));
+			setDeltaMovement(v.lerp(want, 0.08));
+		}
+		super.tick();
+		if (level().isClientSide() || isRemoved()) return;
+		if (--life <= 0) explode();
+	}
+
+	@Override
+	protected void onHitEntity(EntityHitResult result) {
+		if (result.getEntity() == getOwner()) return;
+		explode();
+	}
+
+	@Override
+	protected void onHitBlock(BlockHitResult result) {
+		explode();
+	}
+
+	/** A missile can be shot or swatted out of the air; the hit detonates it like any impact. */
+	@Override
+	public boolean hurt(DamageSource source, float amount) {
+		if (level().isClientSide() || isRemoved()) return false;
+		explode();
+		return true;
+	}
+
+	private void explode() {
+		MechaExplosion.explodeSparingAllies(level(), position(), getOwner(), 2);
+		if (cloud) spawnCloud();
+		discard();
+	}
+
+	private void spawnCloud() {
+		var effect = new AreaEffectCloud(level(), getX(), getY(), getZ());
+		effect.setOwner(getOwner() instanceof LivingEntity le ? le : null);
+		effect.setRadius(2.5f);
+		effect.setDuration(200);
+		effect.setParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF5555));
+		effect.addEffect(new MobEffectInstance(MobEffects.HARM, 1, 0));
+		level().addFreshEntity(effect);
+	}
+
+}

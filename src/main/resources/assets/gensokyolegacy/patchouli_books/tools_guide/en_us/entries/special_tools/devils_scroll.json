@@ -1,0 +1,23 @@
+{
+  "name": "Devil's Scroll",
+  "icon": "gensokyolegacy:devils_scroll",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_devils_scroll",
+  "sortnum": 27,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:devils_scroll",
+      "title": "Sealed Power",
+      "text": "A scroll sealed with a devil's power. It stays passive until you right-click to awaken it; an awakened scroll drains spiritual power every tick and falls back to sleep when the pool empties or five seconds pass without a fight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Main Hand$()$(br2)An awakened scroll in the main hand hits hard, raises your jump, ignores fall damage and knockback, and stuns everything it strikes. Right-click again to dash; the dash bends onto the target under your crosshair, and sneaking locks the camera onto it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Either Hand$()$(br2)Awakened in either hand, the scroll doubles the damage you deal and halves the damage you take. Hit a target from more than six blocks away will summon four lasers converging on it. The scroll holds 4000 spiritual power and starts empty."
+    }
+  ]
+}

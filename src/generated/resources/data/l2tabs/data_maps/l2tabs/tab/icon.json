@@ -1,5 +1,9 @@
 {
   "values": {
+    "gensokyolegacy:backpack_consumable": "gensokyolegacy:doll",
+    "gensokyolegacy:backpack_open": "minecraft:barrel",
+    "gensokyolegacy:backpack_secured": "minecraft:shulker_box",
+    "gensokyolegacy:backpack_upgrade": "minecraft:anvil",
     "gensokyolegacy:golem": "minecraft:book"
   }
 }

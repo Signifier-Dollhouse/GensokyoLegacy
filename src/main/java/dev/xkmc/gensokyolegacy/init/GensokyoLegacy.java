@@ -12,6 +12,9 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNodeEvaluatorR
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
+import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveSelectionListener;
@@ -38,7 +41,7 @@ import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureTagGen;
 import dev.xkmc.gensokyolegacy.init.data.structure.ReportBlocksInStructure;
 import dev.xkmc.gensokyolegacy.init.registrate.*;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
-import dev.xkmc.gensokyolegacy.mixin.ItemAccessor;
+import dev.xkmc.gensokyolegacy.mixin.accessors.ItemAccessor;
 import dev.xkmc.l2core.compat.patchouli.PatchouliHelper;
 import dev.xkmc.l2core.init.L2TagGen;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate;
@@ -46,6 +49,7 @@ import dev.xkmc.l2core.init.reg.simple.Reg;
 import dev.xkmc.l2damagetracker.contents.attack.AttackEventHandler;
 import dev.xkmc.l2serial.network.PacketHandler;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -60,12 +64,14 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import terrablender.api.Regions;
 import vazkii.patchouli.api.PatchouliAPI;
 
 import java.util.Arrays;
+import java.util.UUID;
 
 @Mod(GensokyoLegacy.MODID)
 @EventBusSubscriber(modid = GensokyoLegacy.MODID)
@@ -76,11 +82,12 @@ public class GensokyoLegacy {
 	public static final String MODID = "gensokyolegacy";
 	public static final Reg REG = new Reg(MODID);
 	public static final L2Registrate REGISTRATE = new L2Registrate(MODID);
-	public static final PacketHandler HANDLER = GLPackets.create(7);
+        	public static final PacketHandler HANDLER = GLPackets.create(8);
 
 	public GensokyoLegacy() {
 
 		GLItems.register();
+		GLBackpacks.register();
 		GLEntities.register();
 		CodecRegistry.register();
 
@@ -121,6 +128,24 @@ public class GensokyoLegacy {
 				Capabilities.ItemHandler.BLOCK,
 				GLBlocks.TREASURE_BASKET_BE.get(),
 				(be, dir) -> be.getItemCap(dir));
+		event.registerBlockEntity(
+				Capabilities.ItemHandler.BLOCK,
+				GLBlocks.NITORI_BACKPACK_BE.get(),
+				(be, dir) -> be.getItemCap(dir));
+		event.registerBlockEntity(
+				Capabilities.ItemHandler.BLOCK,
+				GLBlocks.KAPPA_BACKPACK_BE.get(),
+				(be, dir) -> be.getItemCap(dir));
+		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
+			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+			UUID id = GLBackpacks.getUuid(stack);
+			return server == null || id == null ? null : new BackpackItemHandler(server, id);
+		}, GLBlocks.NITORI_BACKPACK.asItem());
+		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
+			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+			UUID id = GLBackpacks.getUuid(stack);
+			return server == null || id == null ? null : new KappaBackpackItemHandler(server, id);
+		}, GLBlocks.KAPPA_BACKPACK.asItem());
 		event.registerBlockEntity(
 				Capabilities.FluidHandler.BLOCK,
 				GLBlocks.ALCHEMY_POT_BE.get(),

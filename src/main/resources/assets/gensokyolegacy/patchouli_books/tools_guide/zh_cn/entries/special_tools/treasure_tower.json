@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:treasure_tower",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_treasure_tower",
-  "sortnum": 22,
+  "sortnum": 23,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -8,6 +8,13 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchM
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.AlchemyStageRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.PotionStageRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.SimpleAlchemyStageRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingInv;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.BackpackCopyRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepairRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapedSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapelessSewingRecipe;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.init.reg.simple.SR;
 import dev.xkmc.l2core.init.reg.simple.Val;
@@ -38,6 +45,19 @@ public class GLRecipes {
 			RS.reg("witch_merge", () -> new BaseRecipe.RecType<>(WitchMergeRecipe.class, ALCHEMY_RT));
 	public static final Val<BaseRecipe.RecType<WitchEnhanceRecipe, AlchemyRecipe<?>, AlchemyInv>> ALCHEMY_WITCH_ENHANCE =
 			RS.reg("witch_enhance", () -> new BaseRecipe.RecType<>(WitchEnhanceRecipe.class, ALCHEMY_RT));
+
+	public static final Val<RecipeType<AbstractSewingRecipe<?>>> SEWING_RT =
+			RT.reg("sewing", RecipeType::simple);
+	public static final Val<BaseRecipe.RecType<SimpleShapedSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> SEWING_SHAPED =
+			RS.reg("sewing_shaped", () -> new BaseRecipe.RecType<>(SimpleShapedSewingRecipe.class, SEWING_RT));
+	public static final Val<BaseRecipe.RecType<SimpleShapelessSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> SEWING_SHAPELESS =
+			RS.reg("sewing_shapeless", () -> new BaseRecipe.RecType<>(SimpleShapelessSewingRecipe.class, SEWING_RT));
+	public static final Val<BaseRecipe.RecType<DollRepairRecipe, AbstractSewingRecipe<?>, SewingInv>> DOLL_REPAIR =
+			RS.reg("doll_repair", () -> new BaseRecipe.RecType<>(DollRepairRecipe.class, SEWING_RT));
+	public static final Val<BaseRecipe.RecType<DollSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> DOLL_SEWING =
+			RS.reg("doll_sewing", () -> new BaseRecipe.RecType<>(DollSewingRecipe.class, SEWING_RT));
+	public static final Val<BaseRecipe.RecType<BackpackCopyRecipe, AbstractSewingRecipe<?>, SewingInv>> BACKPACK_COPY =
+			RS.reg("backpack_copy", () -> new BaseRecipe.RecType<>(BackpackCopyRecipe.class, SEWING_RT));
 
 	public static void register() {
 

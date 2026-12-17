@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "item": "gensokyolegacy:paper_lantern"
+    },
+    {
+      "tag": "c:dyes/white"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "gensokyolegacy:white_lantern"
+  }
+}

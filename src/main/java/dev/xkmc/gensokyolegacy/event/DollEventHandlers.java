@@ -2,15 +2,10 @@ package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.BaseDollEntity;
-import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageRefactorEntity.CombatData;
-import dev.xkmc.gensokyolegacy.content.item.doll.DollItem;
-import dev.xkmc.gensokyolegacy.content.item.doll.DollItemData;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveItem;
 import dev.xkmc.gensokyolegacy.content.item.glove.network.DollGloveSwingPacket;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -78,29 +72,6 @@ public class DollEventHandlers {
 		if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof BaseDollEntity doll) {
 			doll.onJoinLevelCheck();
 		}
-	}
-
-	/**
-	 * Anvil repair for dolls: a damaged doll item plus mystical thread restores it to full health for one thread and a
-	 * flat level cost. Vanilla repair logic can't apply — doll health lives in the {@code DOLL_DATA} component, not the
-	 * vanilla damage value — so the output is set directly.
-	 */
-	@SubscribeEvent
-	public static void onAnvilRepair(AnvilUpdateEvent event) {
-		ItemStack left = event.getLeft();
-		ItemStack right = event.getRight();
-		if (!(left.getItem() instanceof DollItem)) return;
-		if (right.isEmpty() || !right.is(GLItems.MYSTICAL_THREAD.get())) return;
-		DollItemData data = left.get(GLItems.DOLL_DATA.get());
-		float cur = data == null ? BaseDollEntity.DEFAULT_MAX_HEALTH : data.combat().amount();
-		if (cur >= BaseDollEntity.DEFAULT_MAX_HEALTH) return;
-		ItemStack out = left.copy();
-		out.set(GLItems.DOLL_DATA.get(), new DollItemData(
-				new CombatData(BaseDollEntity.DEFAULT_MAX_HEALTH, 0)));
-		out.set(DataComponents.REPAIR_COST, left.getOrDefault(DataComponents.REPAIR_COST, 0) + 1);
-		event.setOutput(out);
-		event.setCost(1);
-		event.setMaterialCost(1);
 	}
 
 	@SubscribeEvent

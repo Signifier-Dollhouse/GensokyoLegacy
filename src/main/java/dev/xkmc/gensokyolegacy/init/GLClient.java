@@ -211,9 +211,10 @@ public class GLClient {
 	}
 
 	/**
-	 * The two things a humanoid wears that vanilla has no slot renderer for. Both are swept over every entity type and
-	 * every player skin, so a player picks them up without a hook of its own - the wings in particular have to be an
-	 * entity layer rather than a curios one, since the back slot has no renderer to register.
+	 * The non-vanilla things a humanoid wears that vanilla has no slot renderer for. Swept over every entity
+	 * type and every player skin, so a player picks them up without a hook of its own - the wings and backpack
+	 * in particular have to be entity layers rather than curios ones, since the back slot has no renderer to
+	 * register.
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void addCharacterLayers(EntityRenderer<?> renderer) {
@@ -221,6 +222,8 @@ public class GLClient {
 			ler.addLayer(new TouhouHatLayer<>(ler));
 			ler.addLayer(new IceWingsLayer<>(ler));
 			ler.addLayer(new DevilScrollLayer<>(ler));
+			ler.addLayer(new BackpackLayer<>(ler));
+			ler.addLayer(new IronDragonflyLayer<>(ler));
 		}
 	}
 

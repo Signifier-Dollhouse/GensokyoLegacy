@@ -3,7 +3,7 @@
   "icon": "gensokyolegacy:koishi_hat",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/koishi_hat",
-  "sortnum": 20,
+  "sortnum": 21,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -64,6 +64,8 @@ public class GLModConfig {
 
 		public final ModConfigSpec.DoubleValue cooldownMaxRate;
 
+		public final ModConfigSpec.DoubleValue dragonflyPowerFactor;
+
 		public final ModConfigSpec.IntValue fairyScanRate;
 		public final ModConfigSpec.IntValue fairyBoostedScanRate;
 		public final ModConfigSpec.IntValue fairyGatherCooldown;
@@ -116,6 +118,14 @@ public class GLModConfig {
 			{
 				cooldownMaxRate = builder.text("Upper bound on the cooldown speed, applied after the sources multiply")
 						.defineInRange("cooldownMaxRate", 4.0, 1.0, 16.0);
+			}
+			builder.pop();
+
+			builder.push("backpack", "Backpack");
+			{
+				dragonflyPowerFactor = builder.text("Flight ticks gained per fuel burn time by an iron dragonfly; "
+						+ "0.5 turns a 1600-tick fuel into 800 flight ticks")
+						.defineInRange("dragonflyPowerFactor", 0.5, 0, 16);
 			}
 			builder.pop();
 

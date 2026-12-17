@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "minecraft:black_dye"
+    },
+    "S": {
+      "item": "gensokyolegacy:scroll_empty"
+    }
+  },
+  "pattern": [
+    "K",
+    "S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:scroll_bishamonten"
+  }
+}

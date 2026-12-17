@@ -30,6 +30,7 @@ public class GUIGenerator {
         private final String name;
         private final Item it;
         private final int x, y, rx, ry;
+        private final boolean hidden;
 
         private Comp(String str, JsonObject e) {
             name = str;
@@ -38,6 +39,7 @@ public class GUIGenerator {
             y = e.get("y").getAsInt();
             rx = getInt(e, "rx", 1);
             ry = getInt(e, "ry", 1);
+            hidden = e.has("hidden") && e.get("hidden").getAsBoolean();
         }
 
         @Override
@@ -143,7 +145,8 @@ public class GUIGenerator {
             for (Comp c : comp) {
                 int cx = c.x - c.it.w / 2;
                 int cy = c.y - c.it.h / 2 - y0 + top.h;
-                c.draw(g, cx, cy);
+                if (!c.hidden)
+                    c.draw(g, cx, cy);
                 JsonObject co = new JsonObject();
                 co.addProperty("x", cx + c.it.dx);
                 co.addProperty("y", cy + c.it.dy);

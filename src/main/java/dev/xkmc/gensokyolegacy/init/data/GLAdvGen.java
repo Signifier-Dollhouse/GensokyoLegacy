@@ -52,6 +52,7 @@ public class GLAdvGen {
 	public static final ResourceLocation ALCHEMY = GensokyoLegacy.loc("main/alchemy");
 	public static final ResourceLocation OBTAIN_DOLL_GLOVE = GensokyoLegacy.loc("main/obtain_doll_glove");
 	public static final ResourceLocation FEED_FAIRY = GensokyoLegacy.loc("main/feed_fairy");
+	public static final ResourceLocation OBTAIN_GARLAND = GensokyoLegacy.loc("main/obtain_garland");
 	public static final ResourceLocation OBTAIN_TALISMAN = GensokyoLegacy.loc("main/obtain_talisman");
 	public static final ResourceLocation OBTAIN_MINI_HAKKERO = GensokyoLegacy.loc("main/obtain_mini_hakkero");
 	public static final ResourceLocation OBTAIN_MINI_HAKKERO_REPAIRED = GensokyoLegacy.loc("main/obtain_mini_hakkero_repaired");
@@ -74,7 +75,10 @@ public class GLAdvGen {
 	public static final ResourceLocation OBTAIN_ANCHOR = GensokyoLegacy.loc("main/obtain_anchor");
 	public static final ResourceLocation OBTAIN_TREASURE_TOWER = GensokyoLegacy.loc("main/obtain_treasure_tower");
 	public static final ResourceLocation OBTAIN_NUE_TRIDENT = GensokyoLegacy.loc("main/obtain_nue_trident");
+	public static final ResourceLocation OBTAIN_DEVILS_SCROLL = GensokyoLegacy.loc("main/obtain_devils_scroll");
 	public static final ResourceLocation OBTAIN_NITORI_WRENCH = GensokyoLegacy.loc("main/obtain_nitori_wrench");
+	public static final ResourceLocation OBTAIN_KAPPA_BACKPACK = GensokyoLegacy.loc("main/obtain_kappa_backpack");
+	public static final ResourceLocation OBTAIN_NITORI_BACKPACK = GensokyoLegacy.loc("main/obtain_nitori_backpack");
 	public static final ResourceLocation OBTAIN_WATER_PISTOL = GensokyoLegacy.loc("main/obtain_water_pistol");
 	public static final ResourceLocation OBTAIN_MYSTIA_FISHING_ROD = GensokyoLegacy.loc("main/obtain_mystia_fishing_rod");
 
@@ -165,11 +169,20 @@ public class GLAdvGen {
 				CriterionBuilder.one(PlayerTrigger.TriggerInstance.located(
 						LocationPredicate.Builder.inStructure(resolve(pvd, "morichika_shop")))),
 				"Kourindou", "Enter Morichika's shop in the Magical Forest");
-		morichika.create("obtain_nitori_wrench", GLItems.NITORI_WRENCH.get(),
+		var wrench = morichika.create("obtain_nitori_wrench", GLItems.NITORI_WRENCH.get(),
 						CriterionBuilder.item(GLItems.NITORI_WRENCH.get()),
 						"Nitori's Wrench", "Obtain Nitori's Wrench")
-				.type(AdvancementType.TASK, false, false, false)
-				.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
+				.type(AdvancementType.TASK, false, false, false);
+		// Her own storage line, hanging off the wrench: the simple kappa pack before the full one.
+		wrench.create("obtain_kappa_backpack", GLBlocks.KAPPA_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBlocks.KAPPA_BACKPACK.asItem()),
+						"Kappa Backpack", "Obtain a Kappa Backpack")
+				.type(AdvancementType.TASK, true, true, false)
+				.create("obtain_nitori_backpack", GLBlocks.NITORI_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBlocks.NITORI_BACKPACK.asItem()),
+						"Nitori's Backpack", "Obtain Nitori's Backpack")
+				.type(AdvancementType.TASK, true, true, false);
+		wrench.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
 						CriterionBuilder.item(GLItems.WATER_PISTOL.get()),
 						"Water Pistol", "Obtain a Water Pistol")
 				.type(AdvancementType.TASK, false, false, false)
@@ -220,6 +233,12 @@ public class GLAdvGen {
 						CriterionBuilder.one(fedAFairy()),
 						"Fairy Feeding", "Feed a fairy")
 				.type(AdvancementType.TASK, true, true, false)
+				// A garland is the fairy's own thank-you for a welcomed meal, so it hangs between the meal
+				// and the wings that copy her.
+				.create("obtain_garland", GLItems.FAIRY_GARLAND_HAT.get(),
+						CriterionBuilder.item(GLItems.FAIRY_GARLAND_HAT.get()),
+						"Fairy Garland", "Receive a garland from a fairy")
+				.type(AdvancementType.TASK, false, false, false)
 				// Ice wings are cut from crystals and fairy wings from dust, so either one answers the same question
 				// and there is nothing to hang the other under. The icon is the ice pair: it is the better one.
 				.create("obtain_wings", GLItems.ICE_WINGS.get(),
@@ -362,7 +381,12 @@ public class GLAdvGen {
 				.create("obtain_nue_trident", GLItems.NUE_TRIDENT.get(),
 						CriterionBuilder.item(GLItems.NUE_TRIDENT.get()),
 						"Nue's Trident", "Obtain Nue's Trident")
-				.type(AdvancementType.TASK, true, true, false);
+				.type(AdvancementType.TASK, true, true, false)
+				// The scroll comes from Byakuren's merit quest, past the temple the trident is kept in.
+				.create("obtain_devils_scroll", GLItems.DEVILS_SCROLL.get(),
+						CriterionBuilder.item(GLItems.DEVILS_SCROLL.get()),
+						"Devil's Scroll", "Obtain the Devil's Scroll")
+				.type(AdvancementType.CHALLENGE, true, true, false);
 		root.finish();
 	}
 

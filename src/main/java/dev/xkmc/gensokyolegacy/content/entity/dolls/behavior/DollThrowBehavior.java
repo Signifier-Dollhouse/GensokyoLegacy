@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.entity.dolls.DollEntity;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.action.DollAction;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.action.DollActionType;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.behavior.DollBehaviorRegistry.HandMatch;
+import dev.xkmc.gensokyolegacy.content.entity.dolls.impl.DollSupplies;
 import dev.xkmc.gensokyolegacy.content.entity.misc.HexBrewBottleEntity;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollSlot;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrewBottleItem;
@@ -110,7 +111,8 @@ public class DollThrowBehavior extends DollBehavior {
 		bottle.setItem(stack.copy());
 		DollShootUtils.shootAimHelper(target, bottle, THROW_VELOCITY, 0.03f);
 		doll.level().addFreshEntity(bottle);
-		doll.consumeLoadoutItem(DollSlot.MAIN_HAND, 1);
+		// a bottle in the owner's backpack is the reserve; the held stack is the last fallback
+		if (!DollSupplies.spend(doll, stack)) doll.consumeLoadoutItem(DollSlot.MAIN_HAND, 1);
 		doll.actions.complete(doll);
 	}
 

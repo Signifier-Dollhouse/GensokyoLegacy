@@ -34,6 +34,7 @@ The attributes apply in both states. Being enabled gates the rest:
 | damage immunity during the dash | main hand + enabled |
 | dash aim assist + target glow (crosshair cache) | main hand + enabled |
 | four orange lasers on damaging a victim more than 6 blocks away | either hand + enabled |
+| damage dealt doubled (never to the holder), damage taken halved (unless it bypasses invulnerability) | either hand + enabled |
 
 So a scroll in the off hand is only a stat stick and, once enabled, a laser stick; the superhuman
 package stays in the main hand. **Passive** is the plain item: attributes only, no active ability at
@@ -56,7 +57,7 @@ power and falls back to passive after five seconds without an effect or when the
 | `MaceSmash` | `util/MaceSmash.java` | shared mace-smash dust burst |
 | `DevilScrollAim` | `content/item/devil/client/DevilScrollAim.java` | client camera lock onto the cached target (§5.5) |
 | `DevilScrollEventHandlers` | `event/DevilScrollEventHandlers.java` | lasers on a distant hit, fall immunity, knockback rules, dash immunity |
-| `GLAttackListener` | `event/GLAttackListener.java` | adds the `BYPASS_COOLDOWN` state on `player_attack` |
+| `GLAttackListener` | `event/GLAttackListener.java` | adds the `BYPASS_COOLDOWN` state on `player_attack`, and the doubled/halved damage modifiers (§5.7) |
 | `GLItems` | `init/registrate/GLItems.java` | item entry, `DEVILS_SCROLL_ENABLED` and `DEVILS_SCROLL_IDLE` components |
 | `GLClient` | `init/GLClient.java` | registers the `devils_scroll_enabled` item predicate and the aim lock |
 
@@ -178,9 +179,9 @@ Sneaking wins over airborne when both are true. All three variants cancel the ev
 `0.4` and halves the target's existing velocity, so overriding the whole motion ignores the target's
 previous speed. The horizontal direction is kept from the event's ratios, pointing away from the
 player. Each variant flags `hasImpulse` and, for a player target, `hurtMarked` so the server sends
-the motion, applies a 10-tick stun (`STUN_TICKS`), plays `MACE_SMASH_GROUND` once at the target on
-the hit, and registers the target with `DevilScrollAttackToken` (§5.6). The dash knockback (§5.4)
-uses the same 10-tick stun but plays no sound.
+the motion, applies a 10-tick stun (`STUN_TICKS`), and registers the target with
+`DevilScrollAttackToken` (§5.6). A melee hit with the scroll plays the punch sprite and sound at
+the target's center. A dash hit layers the smash sprite and sound over that same punch feedback.
 
 The handler only reacts when the attacker is a player holding the scroll in the main hand in the
 enabled state. The target's own knockback immunity check (§5.2) runs first and returns.
@@ -220,6 +221,13 @@ Right-click in the main hand while enabled:
 
 The dash token carries `@SerialClass`, and every field that must survive a save is `@SerialField`.
 The token form replaces the old `ItemSpell` + `Ticker` container; the dash spawns no danmaku.
+
+On the ground, the dash lifts the player by up to 1.2 blocks using the same collision-resolved move
+as Riptide. For the duration of the token, it uses Riptide's low collision box and eye height, the
+first-person held-item transform for both hands, and the vanilla `trident_riptide` layer. In third
+person the player leans with the look pitch, keeping a fixed roll, grip, and limb pose as the two shells
+turn around them. The closed scroll draws in the hand during the dash, and the open back layer returns
+when it ends. The scroll's dash still starts on a click and uses its own hit and sound rules.
 
 ### 5.5 Aim assist
 
@@ -275,7 +283,8 @@ terrain reads as an impact.
 
 1. `setMotion` builds a `Tracker` from the motion it just wrote and puts it in the token's
    `pending` map, keyed by the target's UUID, whenever the target is not the player. A later hit on
-   the same target overwrites its entry.
+   the same target overwrites its entry. The first shove per target per tick starts one
+   `minecraft:explosion` sprite, anchored to the target's interpolated center for its full animation.
 2. `tick` merges `pending` into the live `trackers` map at the start of the tick. `track` can run
    from inside another token's tick (the dash knocks a target back from its own `tick`), so a new
    tracker waits in `pending` until the next tick instead of mutating the map `tick` walks.
@@ -287,15 +296,28 @@ terrain reads as an impact.
    velocity in the same direction; it falls below `0.3` when the velocity is stopped, reversed or
    reduced to a near-stop. A missing or dead entity is dropped silently, and a tracker expires
    silently 3 seconds (60 ticks) after registration, measured with `level.getGameTime()`.
-4. Every tick a valid tracker also emits one `END_ROD` particle at a random point inside the
-   target's bounding box, so a launched target is visibly marked until the tracker fires or expires.
-5. The token returns `true` once both maps are empty, so `ConditionalData` removes it. A dash or a
+4. The token returns `true` once both maps are empty, so `ConditionalData` removes it. A dash or a
    melee shove that never hits anything therefore leaves no token behind.
 
 `MaceSmash` is the shared dust helper: it sends `LevelEvent.PARTICLES_SMASH_ATTACK` with 750
 particles at the first non-air block below the point, searching down up to 4 blocks. A point with
-nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately; the melee
-knockback plays the scroll's `MACE_SMASH_GROUND` on the hit itself (§5.3), not on the later impact.
+nothing under it does nothing. The anchor's `smashAt` plays its smash sound separately. The
+scroll's punch and smash sounds are played on the hit itself (§5.3).
+
+### 5.7 Damage doubled and halved
+
+While the scroll is active in **either** hand, every damage event the holder causes deals double,
+and every damage event the holder takes is halved. Both are `multTotal` modifiers on the l2damagetracker
+stages, so they act on the final number:
+
+- `GLAttackListener#onHurt` sees the holder as the attacker and skips a target equal to the holder,
+  so self-damage is never doubled. `addHurtModifier(multTotal(2))`.
+- `GLAttackListener#onDamage` sees the holder as the target and skips sources tagged
+  `BYPASSES_INVULNERABILITY` and creative-player attacks, the same bypasses the dash immunity
+  honours (§5.4). `addDealtModifier(multTotal(0.5))`.
+
+`DevilScrollItem#isActive(Player)` is the either-hand gate. Self-damage still passes the halving
+rule, since it is damage the holder takes and does not bypass invulnerability.
 
 ## 6. Distant lasers
 
@@ -387,7 +409,8 @@ New:
 
 Modified:
 
-- `event/GLAttackListener.java` — the `BYPASS_COOLDOWN` branch in `onCreateSource`.
+- `event/GLAttackListener.java` — the `BYPASS_COOLDOWN` branch in `onCreateSource`, and the doubled
+  outgoing / halved incoming modifiers in `onHurt` / `onDamage` (§5.7).
 - `init/registrate/GLItems.java` — `DEVILS_SCROLL` entry, `DEVILS_SCROLL_ENABLED` and
   `DEVILS_SCROLL_IDLE` components, the spiritual tool tag.
 - `init/GLClient.java` — the `devils_scroll_enabled` item predicate.
@@ -540,15 +563,13 @@ apply while locked — they are a property of holding the item, not an effect tr
   zombie's hit does not move the player.
 - Knockback: a ground hit shoves hard, a sneaking hit launches up, an airborne hit slams down, and
   a dash hit snaps the target in front of the player and knocks it along the dash direction.
-- Knockback sound: a melee shove (ground, sneaking or airborne) plays `MACE_SMASH_GROUND` once on
-  the hit; a dash hit plays no sound.
+- Hit feedback: a melee hit plays the punch animation and sound at the victim's center. A dash hit
+  also plays the smash animation above the punch and the smash sound at the victim.
 - Knockback stun: a melee or dash hit stuns the target for 10 ticks, and an impact that fires the
   dust (a support block is found) stuns it again for 10.
 - Knockback impact: a shoved target that hits a wall or the floor plays the mace-smash dust at the
   block it stopped against; a bounce or a target that slows to a near-stop drops its tracker and
   fires the dust once this tick's velocity dotted with the previous tick's falls below `0.3`.
-- Tracked targets sparkle: a shoved target emits one end-rod particle from a random point inside
-  its bounding box every tick until the impact fires or the 3-second lifetime runs out.
 - Impact cleanup: after the dust fires, no token is left on the player; a knockback with no valid
   target (dead, despawned) drops its tracker without a particle burst, and a tracker that never
   fires expires silently after 3 seconds of game time.

@@ -1,0 +1,22 @@
+{
+  "name": "Sewing Machine",
+  "icon": "gensokyolegacy:sewing_machine",
+  "category": "gensokyolegacy:dolls",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:sewing_machine",
+      "title": "A Table-top Workshop",
+      "text": "Place it on top of a magic table. The window has a 3x3 grid, a thread slot and a prototype slot, with the result on the right. The thread slot accepts mystical thread or string."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Repair$(br2)Put a damaged doll in the grid with a mystical straw and white wool, and mystical thread in the thread slot. It takes one thread per quarter of health missing, rounded up (at most four); a full-health doll cannot be repaired."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sewing$(br2)Some recipes want a sample in the prototype slot, which is never used up. A doll sample sews a new doll; a teddy bear sample sews a teddy bear; a backpack sample sews a kappa backpack. Use a gap portal instead of a chest to copy the sample: the copy shares the original's contents."
+    }
+  ]
+}
