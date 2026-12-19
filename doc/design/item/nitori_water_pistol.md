@@ -20,6 +20,7 @@ The plain water pistol, plus what it does when you hold two: one stack fires a s
 - **The pair needs water on both sides.** `paired(player)` is true only when both hands hold the pistol and both tanks have at least `PAIR_COST`. A dry second pistol drops the trigger back to the single shot rather than firing a volley it cannot pay for.
 - **Both barrels pay.** `WaterPistolItem` asks `shotCost` for the price (10 or 20, decided by the subclass) and pays the firing stack in `shoot`; the subclass then spends the same `cost` from the other hand's stack. One number prices the check and both spends, so a dual trigger cannot half-pay.
 - **The cooldown is stamped twice.** `DanmakuItem.use` posts its event with `cooldown()`, which takes no player, so the pair's longer recovery cannot come from that hook. The subclass stamps it after the base throw, on both sides — otherwise the client's sweep would be 5 ticks while the server enforces 10.
+- **Refill works one barrel per click.** Right-clicking water fills the pistol in the used hand; if that one is already full, the other hand's pistol takes the click instead (`refillOther`). Otherwise a full main-hand pistol would hide an empty off-hand one, since the block interaction only ever looks at the used stack. The rule lives in `WaterPistolItem`, so a plain pistol paired with any other water pistol gets it too.
 
 ## 2. The three sheets
 

@@ -93,9 +93,13 @@ public class WaterPistolItem extends DanmakuItem {
 		ItemStack stack = player.getItemInHand(hand);
 		BlockHitResult water = waterHit(level, player);
 		if (water != null) {
-			if (!level.isClientSide && getWater(stack) < CAPACITY) {
-				setWater(stack, CAPACITY);
-				level.playSound(null, water.getBlockPos(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+			if (!level.isClientSide) {
+				if (getWater(stack) < CAPACITY) {
+					setWater(stack, CAPACITY);
+					level.playSound(null, water.getBlockPos(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+				} else {
+					refillOther(level, player, hand, water.getBlockPos());
+				}
 			}
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 		}
@@ -105,6 +109,30 @@ public class WaterPistolItem extends DanmakuItem {
 			return InteractionResultHolder.fail(stack);
 		}
 		return shoot(level, player, hand, cost);
+	}
+
+	/**
+	 * The other hand's stack when it is a water pistol that still has room, else null. Both sides ask this so
+	 * the client predicts exactly the refill the server performs.
+	 */
+	@Nullable
+	private static ItemStack otherPistolWithRoom(Player player, InteractionHand hand) {
+		ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND
+				? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+		if (!(other.getItem() instanceof WaterPistolItem) || getWater(other) >= CAPACITY) return null;
+		return other;
+	}
+
+	/**
+	 * The other hand's pistol takes the click when the used one is already full, so a pair fills one barrel per
+	 * click without the full one hiding the empty one. Returns whether it filled anything.
+	 */
+	private static boolean refillOther(Level level, Player player, InteractionHand hand, BlockPos pos) {
+		ItemStack other = otherPistolWithRoom(player, hand);
+		if (other == null) return false;
+		setWater(other, CAPACITY);
+		level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+		return true;
 	}
 
 	/**
@@ -132,7 +160,12 @@ public class WaterPistolItem extends DanmakuItem {
 		var fluid = level.getFluidState(pos);
 		if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) return InteractionResult.PASS;
 		ItemStack stack = context.getItemInHand();
-		if (getWater(stack) >= CAPACITY) return InteractionResult.PASS;
+		if (getWater(stack) >= CAPACITY) {
+			Player player = context.getPlayer();
+			if (player == null || otherPistolWithRoom(player, context.getHand()) == null) return InteractionResult.PASS;
+			if (!level.isClientSide) refillOther(level, player, context.getHand(), pos);
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
 		if (!level.isClientSide) {
 			setWater(stack, CAPACITY);
 			level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * halves land in the correct hands, respecting the entity's handedness.
  */
 @Mixin(ItemInHandLayer.class)
-public abstract class SplitHandsItemInHandLayerMixin {
+public abstract class DowserItemInHandLayerMixin {
 
 	@Unique
 	private static boolean gensokyolegacy$isSplitDowser(LivingEntity entity) {
