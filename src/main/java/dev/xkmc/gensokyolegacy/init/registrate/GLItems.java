@@ -16,6 +16,7 @@ import dev.xkmc.gensokyolegacy.content.client.model.FairyGarlandHatModel;
 import dev.xkmc.gensokyolegacy.content.client.model.HatModel;
 import dev.xkmc.gensokyolegacy.content.client.model.SuwakoHatModel;
 import dev.xkmc.gensokyolegacy.content.client.render.UmbrellaArmPose;
+import dev.xkmc.gensokyolegacy.content.client.render.WaterPistolArmPose;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.SekibankiHeadEntity;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
@@ -873,6 +874,7 @@ public class GLItems {
 								.end();
 					})
 					.lang("Nitori's Dual Water Pistols").tab(TAB.key())
+					.clientExtension(() -> () -> WaterPistolArmPose.INSTANCE)
 					.register();
 
 			// 3D model hand-written in models/custom, so only wire up the parent here. SeparateTransformsModelBuilder

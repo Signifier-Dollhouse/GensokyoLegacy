@@ -9,8 +9,10 @@ import dev.xkmc.l2library.content.raytrace.RayTraceUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,10 +41,12 @@ public class NitoriWaterPistolItem extends WaterPistolItem {
 	private static final float SPREAD_YAW = 20.0F;
 	private static final float SPREAD_PITCH = 12.0F;
 	/**
-	 * Throw speed in blocks per tick, and the fall acceleration in blocks per tick squared.
+	 * Throw speed in blocks per tick, and the fall acceleration in blocks per tick squared: the pair's volley
+	 * falls twice as hard as a single pistol's shot.
 	 */
 	private static final double SPEED = 3.0;
-	private static final Vec3 FALL = new Vec3(0, -0.02, 0);
+	private static final Vec3 SINGLE_FALL = new Vec3(0, -0.01, 0);
+	private static final Vec3 PAIR_FALL = new Vec3(0, -0.02, 0);
 	/**
 	 * Recovery of the pair, in ticks. The single pistol keeps the base item's five.
 	 */
@@ -58,20 +62,32 @@ public class NitoriWaterPistolItem extends WaterPistolItem {
 	}
 
 	/**
-	 * The pair pays both tanks and stamps its own recovery. The flag is read before the base throw, which has
-	 * already spent the firing stack by the time this returns; the event's cooldown comes from
-	 * {@code cooldown()}, which takes no player, so the longer one has to be stamped here, on both sides.
+	 * A shot starts the bow-draw use action: while the button is down the arm pose and the first-person pull play
+	 * exactly as a bow's do, and the use ends on release.
 	 */
 	@Override
 	protected InteractionResultHolder<ItemStack> shoot(Level level, Player player, InteractionHand hand, int cost) {
 		boolean paired = paired(player);
 		InteractionResultHolder<ItemStack> result = super.shoot(level, player, hand, cost);
-		if (paired && result.getResult().consumesAction()) {
-			consumeShot(player.getItemInHand(hand == InteractionHand.MAIN_HAND
-					? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND), cost);
-			player.getCooldowns().addCooldown(this, PAIR_COOLDOWN);
+		if (result.getResult().consumesAction()) {
+			player.startUsingItem(hand);
+			if (paired) {
+				consumeShot(player.getItemInHand(hand == InteractionHand.MAIN_HAND
+						? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND), cost);
+				player.getCooldowns().addCooldown(this, PAIR_COOLDOWN);
+			}
 		}
 		return result;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, LivingEntity entity) {
+		return 72000;
+	}
+
+	@Override
+	public UseAnim getUseAnimation(ItemStack stack) {
+		return UseAnim.BOW;
 	}
 
 	/**
@@ -96,6 +112,7 @@ public class NitoriWaterPistolItem extends WaterPistolItem {
 		ItemStack stack = bulletStack(player, event);
 		Vec3 origin = RayTraceUtil.getRayTerm(player.getEyePosition(), player.getXRot(), player.getYRot(), 2);
 		int shots = paired(player) ? PAIR_SHOTS : SINGLE_SHOTS;
+		Vec3 fall = shots > 1 ? PAIR_FALL : SINGLE_FALL;
 		var random = player.getRandom();
 		for (int i = 0; i < shots; i++) {
 			float pitch = player.getXRot();
@@ -108,7 +125,7 @@ public class NitoriWaterPistolItem extends WaterPistolItem {
 			ItemBulletEntity bullet = new ItemBulletEntity(DanmakuEntities.ITEM_DANMAKU.get(), player, level);
 			bullet.setItem(stack);
 			// the mover is absolute, so its origin has to be the point the bullet starts from
-			bullet.mover = new RectMover(origin, dir, FALL);
+			bullet.mover = new RectMover(origin, dir, fall);
 			bullet.setup(type.damage(), life(), false, type.bypass(), dir);
 			bullet.moveTo(origin);
 			level.addFreshEntity(bullet);

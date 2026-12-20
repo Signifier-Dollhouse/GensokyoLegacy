@@ -15,6 +15,7 @@ The plain water pistol, plus what it does when you hold two: one stack fires a s
 | Trigger | one pistol | a pistol in each hand |
 | Droplets | 1, straight down the view | 10, in a 20° yaw / 12° pitch cone |
 | Water | 10 mB from the firing stack | 20 mB from each stack |
+| Fall | `(0, -0.01, 0)` blocks/tick² | `(0, -0.02, 0)` blocks/tick² |
 | Cooldown | 5 ticks (the base item's) | 10 ticks |
 
 - **The pair needs water on both sides.** `paired(player)` is true only when both hands hold the pistol and both tanks have at least `PAIR_COST`. A dry second pistol drops the trigger back to the single shot rather than firing a volley it cannot pay for.
@@ -45,11 +46,12 @@ The off-hand sheet is a **horizontal mirror of the right one, baked into the tex
 | Knob | Value | Why |
 |---|---|---|
 | `SPEED` | 3 blocks/tick | reads as a thrown droplet rather than a dart |
-| `FALL` | `(0, -0.02, 0)` blocks/tick² | a droplet drops sixteen blocks over a 40-tick flight, so the arc is obvious |
+| `SINGLE_FALL` | `(0, -0.01, 0)` blocks/tick² | the lone droplet keeps a longer, flatter lob |
+| `PAIR_FALL` | `(0, -0.02, 0)` blocks/tick² | the volley falls faster, so ten droplets do not sail past the target |
 | `SPREAD_YAW` / `SPREAD_PITCH` | 20° / 12° | wide enough to see ten distinct droplets at arm's length |
 | `PAIR_COOLDOWN` | 10 ticks | ten droplets per trigger, twice the single pistol's rate of fire |
 
-The fall is the API's own `RectMover`, constructed as `new RectMover(origin, velocity, FALL)`: it integrates `pos + v·t + a·t²/2`, and `TargetPosMover` turns that absolute position back into a per-tick step, so the arc needs no mover of our own. Two details follow from it being absolute:
+The fall is the API's own `RectMover`, constructed as `new RectMover(origin, velocity, fall)`: it integrates `pos + v·t + a·t²/2`, and `TargetPosMover` turns that absolute position back into a per-tick step, so the arc needs no mover of our own. Two details follow from it being absolute:
 
 - `pos` **must be the bullet's spawn point**, which is why the same `origin` is passed to both `moveTo` and the mover. If they disagree the bullet starts correcting toward a phantom path on its first tick.
 - Because the step is derived from the curved path, the bullet's rotation follows the tangent — the droplets tilt over as they fall, without anyone touching the rotation.
@@ -57,3 +59,13 @@ The fall is the API's own `RectMover`, constructed as `new RectMover(origin, vel
 It is an l2serial `@SerialClass` like the other movers, so it rides the bullet's spawn data and the client integrates the same arc as the server.
 
 A droplet still dies on the first block or body it meets; there is no bounce. Bouncing needs a bullet entity of our own (the shared one discards on block hit), which is a different item's worth of work.
+
+## 4. The arm pose
+
+While a pistol is held, the third-person player model poses **both arms like drawing a bow**, whichever hand carries it: `WaterPistolArmPose` returns `GLArmPoses.BOW_ARMS` from `IClientItemExtensions#getArmPose`. The pose is an `ArmPose` enum extension (declared in `META-INF/enumextensions.json`), and `BowArmsTransformer` writes the same angles vanilla's `BOW_AND_ARROW` case does for both arms.
+
+It is its own constant rather than `BOW_AND_ARROW` for one reason: that pose is two-handed, and the player renderer replaces the *other* hand's pose with `EMPTY`/`ITEM` whenever the main-hand pose is two-handed — so returning it would leave only one arm raised. `BOW_ARMS` is two-handed as well (so the main-hand pose stays the one applied last), but its transformer fills in both arms itself.
+
+This is the third-person model only; `getArmPose` is not consulted for the first-person hands, which still draw the item in its ordinary held position.
+
+A shot also **starts the use action with `UseAnim.BOW`** (`getUseAnimation`, 72000-tick `getUseDuration`), so the moment the button goes down the bow's draw animation plays — both arms through the vanilla `BOW_AND_ARROW` use-anim branch, and the item pull-back in first person — and the use ends when the button is released. Without it the held pose showed but right-clicking had no use animation at all.

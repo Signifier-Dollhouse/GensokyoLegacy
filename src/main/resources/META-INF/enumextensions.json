@@ -8,6 +8,15 @@
         "class": "dev/xkmc/gensokyolegacy/content/client/render/GLArmPoses",
         "field": "HOLD_UMBRELLA"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "GENSOKYOLEGACY_BOW_ARMS",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "dev/xkmc/gensokyolegacy/content/client/render/GLArmPoses",
+        "field": "BOW_ARMS"
+      }
     }
   ]
 }
