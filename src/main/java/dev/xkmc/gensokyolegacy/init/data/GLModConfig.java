@@ -52,6 +52,7 @@ public class GLModConfig {
 		public final ModConfigSpec.IntValue curiosSkillCost;
 		public final ModConfigSpec.IntValue hauntingSkillCost;
 
+		public final ModConfigSpec.BooleanValue sheddingLeavesCarpet;
 		public final ModConfigSpec.IntValue sealingPotRadius;
 		public final ModConfigSpec.IntValue treasureBasketRadius;
 		public final ModConfigSpec.IntValue treasureBasketExpirySpeed;
@@ -90,6 +91,8 @@ public class GLModConfig {
 
 			builder.push("blocks", "Blocks");
 			{
+				sheddingLeavesCarpet = builder.text("Whether shedding leaves create and modify fallen leaves carpets below them")
+						.define("sheddingLeavesCarpet", true);
 				sealingPotRadius = builder.text("Radius in chunks of the area around sealing pot that prevents hostile natural mob spawning")
 						.defineInRange("sealingPotRadius", 4, 1, 8);
 				treasureBasketRadius = builder.text("Radius in chunks of the area around a treasure basket that catches expiring items")
