@@ -102,6 +102,7 @@ public class GLEntities {
 	public static final EntityEntry<HexBrewBottleEntity> HEXBREW_BOTTLE;
 	public static final EntityEntry<IronDaggerBulletEntity> IRON_DAGGER;
 	public static final EntityEntry<ButterflyDanmakuBulletEntity> BUTTERFLY_DANMAKU;
+	public static final EntityEntry<WaterDropletBulletEntity> WATER_DROPLET;
 	public static final EntityEntry<CoinDanmakuBulletEntity> COIN;
 	public static final EntityEntry<AnchorHookEntity> ANCHOR_HOOK;
 	public static final EntityEntry<AnchorBulletEntity> ANCHOR_BULLET;
@@ -333,6 +334,14 @@ public class GLEntities {
 					.<ButterflyDanmakuBulletEntity>entity("butterfly_danmaku", ButterflyDanmakuBulletEntity::new, MobCategory.MISC)
 					.properties(p -> p.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(1 << 16))
 					.renderer(() -> ItemBulletRenderer<ButterflyDanmakuBulletEntity>::new)
+					.register();
+
+			// the water droplet: same bullet, but it leaves a wake of falling drops, so it needs its own
+			// entity type
+			WATER_DROPLET = GensokyoLegacy.REGISTRATE
+					.<WaterDropletBulletEntity>entity("droplet_danmaku", WaterDropletBulletEntity::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(1 << 16))
+					.renderer(() -> ItemBulletRenderer<WaterDropletBulletEntity>::new)
 					.register();
 
 			// the directly thrown coin: same bullet, but it leaves the paid coin where it lands

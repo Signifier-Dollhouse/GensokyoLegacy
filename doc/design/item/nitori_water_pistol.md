@@ -58,7 +58,9 @@ The fall is the API's own `RectMover`, constructed as `new RectMover(origin, vel
 
 It is an l2serial `@SerialClass` like the other movers, so it rides the bullet's spawn data and the client integrates the same arc as the server.
 
-A droplet still dies on the first block or body it meets; there is no bounce. Bouncing needs a bullet entity of our own (the shared one discards on block hit), which is a different item's worth of work.
+Droplets leave a **water wake**: the pistol fires `WaterDropletBulletEntity` (the plain pistol through `newBullet`, the pair through its ten-bullet loop), an `ItemBulletEntity` that adds three `FALLING_WATER` drops along the segment it crossed this tick. It has its own entity type for the same reason the butterfly danmaku has one — the shared bullet has no per-tick hook — and the trail lives in the entity's `tick`, so every client draws it from the synced entity and the server's `addParticle` is simply a no-op. The anchor storm's droplets stay on the plain bullet: it fires three hundred at once, and three drops each would be a particle flood.
+
+A droplet still dies on the first block or body it meets; there is no bounce. Bouncing would need the droplet entity to survive the block hit, which it does not — it inherits the base discard like every other danmaku.
 
 ## 4. The arm pose
 

@@ -4,7 +4,8 @@ import dev.xkmc.danmakuapi.api.DanmakuUseEvent;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.danmakuapi.content.spell.item.SpellContainer;
 import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
-import dev.xkmc.danmakuapi.init.registrate.DanmakuEntities;
+import dev.xkmc.gensokyolegacy.content.entity.misc.WaterDropletBulletEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.l2library.content.raytrace.RayTraceUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -122,7 +123,7 @@ public class NitoriWaterPistolItem extends WaterPistolItem {
 				yaw += (random.nextFloat() - 0.5F) * SPREAD_YAW;
 			}
 			Vec3 dir = RayTraceUtil.getRayTerm(Vec3.ZERO, pitch, yaw, SPEED);
-			ItemBulletEntity bullet = new ItemBulletEntity(DanmakuEntities.ITEM_DANMAKU.get(), player, level);
+			ItemBulletEntity bullet = new WaterDropletBulletEntity(GLEntities.WATER_DROPLET.get(), player, level);
 			bullet.setItem(stack);
 			// the mover is absolute, so its origin has to be the point the bullet starts from
 			bullet.mover = new RectMover(origin, dir, fall);

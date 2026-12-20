@@ -1,9 +1,12 @@
 package dev.xkmc.gensokyolegacy.content.item.tool;
 
 import dev.xkmc.danmakuapi.api.DanmakuUseEvent;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+import dev.xkmc.gensokyolegacy.content.entity.misc.WaterDropletBulletEntity;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -86,6 +89,11 @@ public class WaterPistolItem extends DanmakuItem {
 	@Override
 	protected ItemStack bulletStack(Player player, DanmakuUseEvent event) {
 		return GLItems.DROPLET.asStack();
+	}
+
+	@Override
+	protected ItemBulletEntity newBullet(Player player, Level level) {
+		return new WaterDropletBulletEntity(GLEntities.WATER_DROPLET.get(), player, level);
 	}
 
 	@Override
