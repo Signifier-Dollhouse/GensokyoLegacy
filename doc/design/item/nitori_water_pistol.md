@@ -1,12 +1,12 @@
 # Nitori's Water Pistols — Design Doc
 
 > **Status:** implemented — compiles. Dedicated sheets for the icon and for each hand.
-> **Package:** `content/item/tool/NitoriWaterPistolItem.java` (the item), `GLItems` (the three models), `WaterPistolItem` (the hooks the item overrides).
+> **Package:** `content/item/tool/NitoriWaterPistolItem.java` (the item), `GLItems` (the three models).
 > **Related:** `item/minamitsu_anchor.md` (the dowser, the one split-hand item left)
 
 ## What it is
 
-The plain water pistol, plus what it does when you hold two: one stack fires a single droplet, one in each hand fires a fan from both barrels. There is no visual duplication — each pistol is a real stack with its own tank, so the pair costs twice the water and each hand draws its own sheet.
+Nitori's water pistol, and what it does when you hold two: one stack fires a single droplet, one in each hand fires a fan from both barrels. There is no visual duplication — each pistol is a real stack with its own tank, so the pair costs twice the water and each hand draws its own sheet. It is the only water pistol item; the older plain one is gone, and the Nitori trade, the gift tier and the advancement that used it now point here.
 
 ## 1. Single and pair
 
@@ -19,9 +19,9 @@ The plain water pistol, plus what it does when you hold two: one stack fires a s
 | Cooldown | 5 ticks (the base item's) | 10 ticks |
 
 - **The pair needs water on both sides.** `paired(player)` is true only when both hands hold the pistol and both tanks have at least `PAIR_COST`. A dry second pistol drops the trigger back to the single shot rather than firing a volley it cannot pay for.
-- **Both barrels pay.** `WaterPistolItem` asks `shotCost` for the price (10 or 20, decided by the subclass) and pays the firing stack in `shoot`; the subclass then spends the same `cost` from the other hand's stack. One number prices the check and both spends, so a dual trigger cannot half-pay.
+- **Both barrels pay.** `shotCost` prices the trigger (10 or 20), and `shoot` pays the firing stack and then the same `cost` from the other hand's stack. One number prices the check and both spends, so a dual trigger cannot half-pay.
 - **The cooldown is stamped twice.** `DanmakuItem.use` posts its event with `cooldown()`, which takes no player, so the pair's longer recovery cannot come from that hook. The subclass stamps it after the base throw, on both sides — otherwise the client's sweep would be 5 ticks while the server enforces 10.
-- **Refill works one barrel per click.** Right-clicking water fills the pistol in the used hand; if that one is already full, the other hand's pistol takes the click instead (`refillOther`). Otherwise a full main-hand pistol would hide an empty off-hand one, since the block interaction only ever looks at the used stack. The rule lives in `WaterPistolItem`, so a plain pistol paired with any other water pistol gets it too.
+- **Refill works one barrel per click.** Right-clicking water fills the pistol in the used hand; if that one is already full, the other hand's pistol takes the click instead (`refillOther`). Otherwise a full main-hand pistol would hide an empty off-hand one, since the block interaction only ever looks at the used stack.
 
 ## 2. The three sheets
 
@@ -58,7 +58,7 @@ The fall is the API's own `RectMover`, constructed as `new RectMover(origin, vel
 
 It is an l2serial `@SerialClass` like the other movers, so it rides the bullet's spawn data and the client integrates the same arc as the server.
 
-Droplets leave a **water wake**: the pistol fires `WaterDropletBulletEntity` (the plain pistol through `newBullet`, the pair through its ten-bullet loop), an `ItemBulletEntity` that adds three `FALLING_WATER` drops along the segment it crossed this tick. It has its own entity type for the same reason the butterfly danmaku has one — the shared bullet has no per-tick hook — and the trail lives in the entity's `tick`, so every client draws it from the synced entity and the server's `addParticle` is simply a no-op. The anchor storm's droplets stay on the plain bullet: it fires three hundred at once, and three drops each would be a particle flood.
+Droplets leave a **water wake**: every droplet is a `WaterDropletBulletEntity` (the single shot through `newBullet`, the pair through its ten-bullet loop), an `ItemBulletEntity` that adds three `FALLING_WATER` drops along the segment it crossed this tick. It has its own entity type for the same reason the butterfly danmaku has one — the shared bullet has no per-tick hook — and the trail lives in the entity's `tick`, so every client draws it from the synced entity and the server's `addParticle` is simply a no-op. The anchor storm's droplets stay on the plain bullet: it fires three hundred at once, and three drops each would be a particle flood.
 
 A droplet still dies on the first block or body it meets; there is no bounce. Bouncing would need the droplet entity to survive the block hit, which it does not — it inherits the base discard like every other danmaku.
 
@@ -71,5 +71,7 @@ It is its own constant rather than `BOW_AND_ARROW` for one reason: that pose is 
 This is the third-person model only; `getArmPose` is not consulted for the first-person hands, which still draw the item in its ordinary held position.
 
 A shot also **starts the use action with `UseAnim.BOW`** (`getUseAnimation`, 72000-tick `getUseDuration`), so the moment the button goes down the bow's draw animation plays — both arms through the vanilla `BOW_AND_ARROW` use-anim branch, and the item pull-back in first person — and the use ends when the button is released. Without it the held pose showed but right-clicking had no use animation at all.
+
+**Holding the button keeps firing.** `onUseTick` throws the next shot whenever the cooldown has run out, so the held trigger repeats at the same 5/10-tick pace as clicking again (single or pair); the use action keeps running, which is what holds the bow pose while the shots repeat. The next shot is only taken when the tank can still pay `shotCost`, so a dry pistol simply stops firing while the pose stays until release.
 
 In third person the **item itself** sits where a drawn bow sits: the per-hand models copy vanilla `item/bow`'s `thirdperson_righthand` (`rotation [-80, 260, -40]`, `translation [-1, -2, 2.5]`, `scale 0.9`) and `thirdperson_lefthand` (`rotation [-80, -280, 40]`) display transforms, so with the bow arm pose the pistol reads as the bow in hand. First-person display stays the generated default (the use-anim transform does the aiming there). Because the same right/left sub-models are reused for several contexts, the `display` block travels with each copy — harmless outside `thirdperson_*`, which only read their own entry.

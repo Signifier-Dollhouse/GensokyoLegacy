@@ -189,7 +189,6 @@ public class GLItems {
 	public static final ItemEntry<StarDanmakuItem> STAR;
 	public static final ItemEntry<ButterflyDanmakuItem> PINK_BUTTERFLY, BLUE_BUTTERFLY;
 	public static final ItemEntry<StarWandItem> STAR_WAND;
-	public static final ItemEntry<WaterPistolItem> WATER_PISTOL;
 	public static final ItemEntry<NitoriWaterPistolItem> NITORI_WATER_PISTOL;
 	public static final ItemEntry<StrangeGlassesItem> STRANGE_GLASSES;
 	public static final ItemEntry<IceWingsItem> ICE_WINGS;
@@ -840,11 +839,6 @@ public class GLItems {
 			STAR_WAND = reg.item("star_wand", p -> new StarWandItem(p.rarity(Rarity.RARE)))
 					.model((ctx, pvd) -> pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
 					.lang("Star Wand").tab(TAB.key())
-					.register();
-
-			WATER_PISTOL = reg.item("water_pistol", p -> new WaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
-					.lang("Water Pistol").tab(TAB.key())
 					.register();
 
 			// Nitori's pair: one flat icon for the gui and a pistol per hand, so the texture follows the arm

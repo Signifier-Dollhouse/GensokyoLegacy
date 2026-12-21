@@ -319,7 +319,7 @@ public class GiftLootGen {
 						gift(GLItems.TENGU_SAKE, 10),
 						gift(GLItems.GHOST_SAKE, 10)),
 				tier(200, 500, gift(GLItems.NITORI_WRENCH, 10)),
-				tier(500, 0, gift(GLItems.WATER_PISTOL, 10)));
+				tier(500, 0, gift(GLItems.NITORI_WATER_PISTOL, 10)));
 	}
 
 	/**

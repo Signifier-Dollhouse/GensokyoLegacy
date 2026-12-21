@@ -20,7 +20,7 @@ public class WaterDropletBulletEntity extends ItemBulletEntity {
 	 * Drops scattered along the segment the droplet crossed this tick. The bullet covers several blocks a tick,
 	 * so one drop at its current position would leave a dotted line several blocks apart.
 	 */
-	private static final int TRAIL_STEPS = 3;
+	private static final int TRAIL_STEPS = 1;
 
 	public WaterDropletBulletEntity(EntityType<? extends ItemBulletEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
@@ -34,11 +34,6 @@ public class WaterDropletBulletEntity extends ItemBulletEntity {
 	public void tick() {
 		super.tick();
 		Vec3 to = position().add(0, getBbHeight() / 2, 0);
-		Vec3 move = getDeltaMovement();
-		for (int i = 1; i <= TRAIL_STEPS; i++) {
-			Vec3 pos = to.subtract(move.scale((double) i / (TRAIL_STEPS + 1)));
-			level().addParticle(ParticleTypes.FALLING_WATER, pos.x, pos.y, pos.z, 0, 0, 0);
-		}
+		level().addParticle(ParticleTypes.FALLING_WATER, to.x, to.y, to.z, 0, 0, 0);
 	}
-
 }

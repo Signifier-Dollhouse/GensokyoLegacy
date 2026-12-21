@@ -25,12 +25,12 @@ public class WaterPistolFluidHandler implements IFluidHandlerItem {
 
 	@Override
 	public FluidStack getFluidInTank(int tank) {
-		return WaterPistolItem.getFluid(container);
+		return NitoriWaterPistolItem.getFluid(container);
 	}
 
 	@Override
 	public int getTankCapacity(int tank) {
-		return WaterPistolItem.CAPACITY;
+		return NitoriWaterPistolItem.CAPACITY;
 	}
 
 	@Override
@@ -43,13 +43,13 @@ public class WaterPistolFluidHandler implements IFluidHandlerItem {
 		if (resource.isEmpty() || !isFluidValid(0, resource)) return 0;
 		FluidStack current = getFluidInTank(0);
 		if (!current.isEmpty() && !FluidStack.isSameFluidSameComponents(current, resource)) return 0;
-		int amount = Math.min(resource.getAmount(), WaterPistolItem.CAPACITY - current.getAmount());
+		int amount = Math.min(resource.getAmount(), NitoriWaterPistolItem.CAPACITY - current.getAmount());
 		if (amount <= 0) return 0;
 		if (action.execute()) {
 			FluidStack next = current.isEmpty()
 					? resource.copyWithAmount(amount)
 					: current.copyWithAmount(current.getAmount() + amount);
-			WaterPistolItem.setFluid(container, next);
+			NitoriWaterPistolItem.setFluid(container, next);
 		}
 		return amount;
 	}
@@ -70,7 +70,7 @@ public class WaterPistolFluidHandler implements IFluidHandlerItem {
 		if (amount <= 0) return FluidStack.EMPTY;
 		if (action.execute()) {
 			int left = current.getAmount() - amount;
-			WaterPistolItem.setFluid(container, left <= 0 ? FluidStack.EMPTY : current.copyWithAmount(left));
+			NitoriWaterPistolItem.setFluid(container, left <= 0 ? FluidStack.EMPTY : current.copyWithAmount(left));
 		}
 		return current.copyWithAmount(amount);
 	}

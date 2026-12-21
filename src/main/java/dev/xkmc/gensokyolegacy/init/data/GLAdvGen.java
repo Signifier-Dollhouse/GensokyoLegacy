@@ -182,8 +182,8 @@ public class GLAdvGen {
 						CriterionBuilder.item(GLBlocks.NITORI_BACKPACK.asItem()),
 						"Nitori's Backpack", "Obtain Nitori's Backpack")
 				.type(AdvancementType.TASK, true, true, false);
-		wrench.create("obtain_water_pistol", GLItems.WATER_PISTOL.get(),
-						CriterionBuilder.item(GLItems.WATER_PISTOL.get()),
+		wrench.create("obtain_water_pistol", GLItems.NITORI_WATER_PISTOL.get(),
+						CriterionBuilder.item(GLItems.NITORI_WATER_PISTOL.get()),
 						"Water Pistol", "Obtain a Water Pistol")
 				.type(AdvancementType.TASK, false, false, false)
 				// Hidden until unlocked: the page it gates explains the straw hat Morichika sells, so

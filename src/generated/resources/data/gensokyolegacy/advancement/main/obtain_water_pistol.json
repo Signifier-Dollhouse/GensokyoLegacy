@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "gensokyolegacy:water_pistol"
+            "items": "gensokyolegacy:nitori_water_pistol"
           }
         ]
       },
@@ -19,7 +19,7 @@
     },
     "icon": {
       "count": 1,
-      "id": "gensokyolegacy:water_pistol"
+      "id": "gensokyolegacy:nitori_water_pistol"
     },
     "show_toast": false,
     "title": {
