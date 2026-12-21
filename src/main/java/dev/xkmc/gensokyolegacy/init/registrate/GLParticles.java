@@ -10,6 +10,7 @@ import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionOptions;
 import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionParticle;
 import dev.xkmc.gensokyolegacy.content.particle.GapParticle;
 import dev.xkmc.gensokyolegacy.content.particle.GapParticleOptions;
+import dev.xkmc.gensokyolegacy.content.particle.GunShotParticle;
 import dev.xkmc.gensokyolegacy.content.particle.KnifeParticle;
 import dev.xkmc.gensokyolegacy.content.particle.MiasmaParticle;
 import dev.xkmc.gensokyolegacy.content.particle.ScrollHitParticle;
@@ -109,6 +110,13 @@ public class GLParticles {
 	public static final Val<SimpleParticleType> LOCUST_LEAF = GensokyoLegacy.REGISTRATE.particle("locust_leaf",
 			() -> new SimpleParticleType(false),
 			() -> ParticleSupplier.spriteSet(() -> FallingLeafParticle.Provider::new));
+
+	/**
+	 * The water pistol's muzzle flash.
+	 */
+	public static final Val<SimpleParticleType> GUN_SHOT = GensokyoLegacy.REGISTRATE.particle("gun_shot",
+			() -> new SimpleParticleType(false),
+			() -> ParticleSupplier.spriteSet(() -> GunShotParticle.Provider::new));
 
 	public static void register() {
 

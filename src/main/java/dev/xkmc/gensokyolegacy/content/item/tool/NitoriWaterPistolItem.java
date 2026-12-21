@@ -9,8 +9,11 @@ import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
 import dev.xkmc.gensokyolegacy.content.entity.misc.WaterDropletBulletEntity;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2library.content.raytrace.RayTraceUtil;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -78,6 +81,10 @@ public class NitoriWaterPistolItem extends DanmakuItem {
 	 * Recovery of the pair, in ticks. The single pistol keeps the base item's five.
 	 */
 	private static final int PAIR_COOLDOWN = 10;
+	/**
+	 * How far along the view the muzzle flash sits, in blocks.
+	 */
+	private static final double MUZZLE_OFFSET = 0.9;
 
 	public NitoriWaterPistolItem(Properties properties) {
 		super(properties, DanmakuItems.Bullet.BALL, DyeColor.BLUE, 0.7F);
@@ -130,6 +137,16 @@ public class NitoriWaterPistolItem extends DanmakuItem {
 	@Override
 	protected ItemBulletEntity newBullet(Player player, Level level) {
 		return new WaterDropletBulletEntity(GLEntities.WATER_DROPLET.get(), player, level);
+	}
+
+	/**
+	 * The gunshot replaces the shared danmaku throw sound; the server plays it so every client hears one shot, not
+	 * the client's prediction plus the server's broadcast.
+	 */
+	@Override
+	protected void playThrowSound(Level level, Player player) {
+		if (level.isClientSide) return;
+		level.playSound(null, player, GLSounds.GUN_SHOT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	@Override
@@ -197,6 +214,12 @@ public class NitoriWaterPistolItem extends DanmakuItem {
 			consumeShot(player.getItemInHand(hand), cost);
 			// a shot starts the bow-draw use action: the arm pose and the first-person pull, ended on release
 			player.startUsingItem(hand);
+			if (level.isClientSide) {
+				// the flash is drawn client-side so the shooter sees it at once, without a server round trip
+				Vec3 muzzle = RayTraceUtil.getRayTerm(player.getEyePosition(), player.getXRot(), player.getYRot(), MUZZLE_OFFSET);
+				Minecraft.getInstance().levelRenderer.addParticle(GLParticles.GUN_SHOT.get(), false,
+						muzzle.x, muzzle.y, muzzle.z, 0.0, 0.0, 0.0);
+			}
 			if (paired) {
 				consumeShot(player.getItemInHand(hand == InteractionHand.MAIN_HAND
 						? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND), cost);
