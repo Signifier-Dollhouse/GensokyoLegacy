@@ -55,6 +55,12 @@ public class DollLoadoutMenu extends BaseContainerMenu<DollLoadoutMenu> {
 		addLoadoutSlots();
 	}
 
+	@Override
+	protected Slot createSlot(Inventory inv, int slot, int x, int y) {
+		// panel art keeps the slot grid 8px inside the GUI's left edge
+		return super.createSlot(inv, slot, x + 8, y);
+	}
+
 	private void addLoadoutSlots() {
 		getLayout().getSlot("main", (x, y) -> new LoadoutSlot(handler, added++, x, y), this::addSlot);
 		getLayout().getSlot("off", (x, y) -> new LoadoutSlot(handler, added++, x, y), this::addSlot);

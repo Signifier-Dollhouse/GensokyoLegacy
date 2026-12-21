@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Renders {@link DollLoadoutTooltip} in the loadout menu's cross layout — core top-center, main left, cloth
- * center, off right — mirroring ModularGolems' equipment tooltip. Every cell draws the atlas' {@code slot}
- * frame, plus its {@code slotbg_*} ghost at +1,+1 when empty; a filled cell draws the item with decorations.
+ * center, off right — mirroring ModularGolems' equipment tooltip. Every cell draws its {@code slotbg_*} ghost
+ * at +1,+1 when empty; a filled cell draws the item with decorations.
  */
 public record DollClientLoadoutTooltip(DollLoadoutTooltip inv) implements ClientTooltipComponent {
 
@@ -34,7 +34,6 @@ public record DollClientLoadoutTooltip(DollLoadoutTooltip inv) implements Client
 	}
 
 	private static void renderSlot(GuiGraphics g, Font font, int x, int y, ItemStack stack, String bg) {
-		blit(g, x, y, "slot");
 		if (stack.isEmpty()) {
 			blit(g, x + 1, y + 1, bg);
 			return;
