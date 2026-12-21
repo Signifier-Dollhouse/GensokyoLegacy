@@ -103,7 +103,9 @@
 			"thread_wrong": "这根线不适合该配方",
 			"thread_short": "线不够（需要 %s 根）",
 			"prototype_missing": "缺少样板",
-			"prototype_wrong": "这件样板不适合该配方"
+			"prototype_wrong": "这件样板不适合该配方",
+			"hexbrew_missing": "缺少魔药",
+			"hexbrew_wrong": "这瓶魔药不适合该配方"
 		}
 	},
 	"jei": {

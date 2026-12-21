@@ -11,6 +11,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepair
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipeBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapedSewingRecipeBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapelessSewingRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ComponentUpgradeRecipeBuilder;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -20,6 +21,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -27,7 +29,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +39,7 @@ import net.minecraft.world.level.material.Fluids;
 
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 public class GLRecipeGen {
 
@@ -524,13 +529,14 @@ public class GLRecipeGen {
 				.save(pvd, GensokyoLegacy.loc("doll_repair"));
 
 		// doll: four wool around a mystical straw, sewn from an existing doll as the sample; the
-		// top wool decides the doll's colour
+		// top wool decides the doll's colour, and one hexbrew elixir is sewn in
 		unlock(pvd, new DollSewingRecipeBuilder(GLItems.DOLL.get(), 1)::unlockedBy, GLItems.DOLL.get())
 				.pattern(" W ", "WSW", " W ")
 				.define('W', ItemTags.WOOL)
 				.define('S', GLItems.MYSTICAL_STRAW.get())
 				.prototype(GLTagGen.DOLL)
 				.thread(GLItems.MYSTICAL_THREAD.get(), 8)
+				.hexbrew(HexBrew.HEXBREW_ELIXIR.bottle.get())
 				.save(pvd, GensokyoLegacy.loc("doll"));
 
 		// teddy bear: brown and white wool stuffed with string
@@ -561,6 +567,55 @@ public class GLRecipeGen {
 				.prototype(GLTagGen.BACKPACK)
 				.thread(GLItems.MYSTICAL_THREAD.get(), 3)
 				.save(pvd, GensokyoLegacy.loc("backpack_copy"));
+
+		// umbrella upgrades: add one unlock component to the umbrella with the mode's item, one thread
+		unlock(pvd, new ComponentUpgradeRecipeBuilder(GLItems.BORDER_UMBRELLA.get(),
+				DataComponentPatch.builder().set(GLItems.UMBRELLA_TRAVEL_UNLOCK.get(), true).build())::unlockedBy,
+				GLItems.BORDER_UMBRELLA.get())
+				.requires(Items.CHORUS_FRUIT)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 1)
+				.save(pvd, GensokyoLegacy.loc("umbrella_travel"));
+		unlock(pvd, new ComponentUpgradeRecipeBuilder(GLItems.BORDER_UMBRELLA.get(),
+				DataComponentPatch.builder().set(GLItems.UMBRELLA_CAPTURE_UNLOCK.get(), true).build())::unlockedBy,
+				GLItems.BORDER_UMBRELLA.get())
+				.requires(Items.ECHO_SHARD)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 1)
+				.save(pvd, GensokyoLegacy.loc("umbrella_capture"));
+
+		// leather armor: vanilla leather patterns, sewn with mystical thread and a shield hexbrew
+		var protection = pvd.resolve(Enchantments.PROTECTION);
+		UnaryOperator<ItemStack> enchanted = stack -> {
+			stack.enchant(protection, 4);
+			return stack;
+		};
+		unlock(pvd, new ShapedSewingRecipeBuilder(Items.LEATHER_HELMET, 1)::unlockedBy, Items.LEATHER)
+				.pattern("LLL", "L L")
+				.define('L', Items.LEATHER)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 4)
+				.hexbrew(HexBrew.SHIELD_HEXBREW.bottle.get())
+				.result(enchanted)
+				.save(pvd, GensokyoLegacy.loc("leather_armor_helmet"));
+		unlock(pvd, new ShapedSewingRecipeBuilder(Items.LEATHER_CHESTPLATE, 1)::unlockedBy, Items.LEATHER)
+				.pattern("L L", "LLL", "LLL")
+				.define('L', Items.LEATHER)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 4)
+				.hexbrew(HexBrew.SHIELD_HEXBREW.bottle.get())
+				.result(enchanted)
+				.save(pvd, GensokyoLegacy.loc("leather_armor_chestplate"));
+		unlock(pvd, new ShapedSewingRecipeBuilder(Items.LEATHER_LEGGINGS, 1)::unlockedBy, Items.LEATHER)
+				.pattern("LLL", "L L", "L L")
+				.define('L', Items.LEATHER)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 4)
+				.hexbrew(HexBrew.SHIELD_HEXBREW.bottle.get())
+				.result(enchanted)
+				.save(pvd, GensokyoLegacy.loc("leather_armor_leggings"));
+		unlock(pvd, new ShapedSewingRecipeBuilder(Items.LEATHER_BOOTS, 1)::unlockedBy, Items.LEATHER)
+				.pattern("L L", "L L")
+				.define('L', Items.LEATHER)
+				.thread(GLItems.MYSTICAL_THREAD.get(), 4)
+				.hexbrew(HexBrew.SHIELD_HEXBREW.bottle.get())
+				.result(enchanted)
+				.save(pvd, GensokyoLegacy.loc("leather_armor_boots"));
 	}
 
 	private static void myouren(RegistrateRecipeProvider pvd) {

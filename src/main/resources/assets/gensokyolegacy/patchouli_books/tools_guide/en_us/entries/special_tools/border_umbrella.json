@@ -17,11 +17,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Travel$()$(br)Unlock this mode on an anvil using a chorus fruit. Then hold use to charge up and teleport forward through the Border by the selected distance."
+      "text": "$(bold)Travel$()$(br)Unlock this mode on a sewing machine using a chorus fruit and a mystical thread. Then hold use to charge up and teleport forward through the Border by the selected distance."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Capture$()$(br)Unlock this mode on an anvil using an echo shard. Then use the umbrella on a creature to send it to your selected position. This is useful for moving villagers and animals, or containing youkai."
+      "text": "$(bold)Capture$()$(br)Unlock this mode on a sewing machine using an echo shard and a mystical thread. Then use the umbrella on a creature to send it to your selected position. This is useful for moving villagers and animals, or containing youkai."
     }
   ]
 }

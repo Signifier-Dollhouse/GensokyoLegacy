@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Base recipe of the sewing machine: a 3x3 grid plus a thread slot and an optional prototype slot.
+ * Base recipe of the sewing machine: a 3x3 grid plus thread, optional prototype and hexbrew slots.
  *
  * @see "doc/design/item/sewing_machine.md"
  */
@@ -27,6 +27,8 @@ public abstract class AbstractSewingRecipe<T extends AbstractSewingRecipe<T>> ex
 	@SerialField
 	public Ingredient prototype = Ingredient.EMPTY;
 	@SerialField
+	public Ingredient hexbrew = Ingredient.EMPTY;
+	@SerialField
 	public ItemStack result = ItemStack.EMPTY;
 
 	public AbstractSewingRecipe(RecType<T, AbstractSewingRecipe<?>, SewingInv> fac) {
@@ -34,7 +36,7 @@ public abstract class AbstractSewingRecipe<T extends AbstractSewingRecipe<T>> ex
 	}
 
 	/**
-	 * Grid-only matching: thread and prototype are checked by {@link #matches}.
+	 * Grid-only matching: thread, prototype and hexbrew are checked by {@link #matches}.
 	 */
 	public abstract boolean matchesGrid(SewingInv inv, Level level);
 
@@ -55,6 +57,7 @@ public abstract class AbstractSewingRecipe<T extends AbstractSewingRecipe<T>> ex
 			if (!thread.test(stack) || stack.getCount() < cost) return false;
 		}
 		if (!prototype.isEmpty() && !prototype.test(inv.prototype())) return false;
+		if (!hexbrew.isEmpty() && !hexbrew.test(inv.hexbrew())) return false;
 		return matchesGrid(inv, level);
 	}
 
@@ -79,6 +82,7 @@ public abstract class AbstractSewingRecipe<T extends AbstractSewingRecipe<T>> ex
 		list.addAll(getGridIngredients());
 		if (threadCount > 0 && !thread.isEmpty()) list.add(thread);
 		if (!prototype.isEmpty()) list.add(prototype);
+		if (!hexbrew.isEmpty()) list.add(hexbrew);
 		return list;
 	}
 

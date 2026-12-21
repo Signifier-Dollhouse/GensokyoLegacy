@@ -28,6 +28,7 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -124,6 +125,12 @@ public class GLJEIPlugin implements IModPlugin {
 		registration.addRecipeCatalyst(GLFurniture.SHELF.asStack(), SHELF_OFFER);
 		registration.addRecipeCatalyst(GLItems.TREASURE_TOWER.asStack(), TREASURE_TOWER);
 		registration.addRecipeCatalyst(GLFurniture.SEWING_MACHINE.asStack(), SEWING);
+		registration.addRecipeCatalyst(GLFurniture.MAGIC_TABLE.asStack(), SEWING);
+	}
+
+	@Override
+	public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+		registration.addRecipeTransferHandler(new SewingRecipeTransferInfo());
 	}
 
 	@Override

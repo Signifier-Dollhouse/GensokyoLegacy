@@ -25,8 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A sewing recipe: the 3x3 grid with the optional thread and prototype, then the result. The
- * prototype is a sample and is not consumed.
+ * A sewing recipe: the 3x3 grid with the optional thread, prototype and hexbrew, then the result.
+ * The prototype is a sample and is not consumed.
  *
  * @see "doc/design/item/sewing_machine.md"
  */
@@ -39,13 +39,15 @@ public class SewingRecipeCategory extends BaseRecipeCategory<AbstractSewingRecip
 	private static final int GRID_X = PAD + SLOT + GLJeiUtil.GAP;
 	private static final int GRID_Y = PAD;
 	private static final int PROTOTYPE_X = PAD;
-	private static final int PROTOTYPE_Y = GRID_Y + SLOT * 3 + GLJeiUtil.GAP;
+	private static final int PROTOTYPE_Y = THREAD_Y + SLOT;
+	private static final int HEXBREW_X = PAD;
+	private static final int HEXBREW_Y = PROTOTYPE_Y + SLOT;
 	private static final int ARROW_X = GRID_X + SLOT * 3 + GLJeiUtil.GAP;
 	private static final int ARROW_Y = GRID_Y + SLOT;
 	private static final int OUT_X = ARROW_X + GLJeiUtil.ARROW + GLJeiUtil.GAP;
 	private static final int OUT_Y = GRID_Y + SLOT;
 	private static final int WIDTH = OUT_X + SLOT + PAD;
-	private static final int HEIGHT = PROTOTYPE_Y + SLOT + PAD;
+	private static final int HEIGHT = Math.max(GRID_Y + SLOT * 3, HEXBREW_Y + SLOT) + PAD;
 
 	public SewingRecipeCategory() {
 		super(GensokyoLegacy.loc("sewing"), Wrappers.cast(AbstractSewingRecipe.class));
@@ -74,6 +76,10 @@ public class SewingRecipeCategory extends BaseRecipeCategory<AbstractSewingRecip
 		if (!recipe.prototype.isEmpty()) {
 			GLJeiUtil.slot(builder, RecipeIngredientRole.INPUT, PROTOTYPE_X, PROTOTYPE_Y)
 					.addIngredients(recipe.prototype);
+		}
+		if (!recipe.hexbrew.isEmpty()) {
+			GLJeiUtil.slot(builder, RecipeIngredientRole.INPUT, HEXBREW_X, HEXBREW_Y)
+					.addIngredients(recipe.hexbrew);
 		}
 		var level = Minecraft.getInstance().level;
 		if (level != null) {

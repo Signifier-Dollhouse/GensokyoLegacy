@@ -830,8 +830,8 @@ public final class GLLang {
 		MODE("Mode: %s", 1),
 		SLOT("Slot: %s", 1),
 		SLOT_EMPTY_ITEM("Empty slot", 0, ChatFormatting.DARK_GRAY),
-		LOCKED_TRAVEL("Travel mode locked: apply chorus fruit in anvil", 0, ChatFormatting.DARK_RED),
-		LOCKED_CAPTURE("Capture mode locked: apply echo shard in anvil", 0, ChatFormatting.DARK_RED),
+		LOCKED_TRAVEL("Travel mode locked: sew chorus fruit onto the umbrella on a sewing machine", 0, ChatFormatting.DARK_RED),
+		LOCKED_CAPTURE("Capture mode locked: sew an echo shard onto the umbrella on a sewing machine", 0, ChatFormatting.DARK_RED),
 		RECORDED("Recorded position %s: %s", 2),
 		RECORD_OVERWRITE("Slot %s already holds %s — confirming will overwrite it", 2, ChatFormatting.RED),
 		WAYPOINT("Teleported to %s", 1),
@@ -1897,7 +1897,9 @@ public final class GLLang {
 		THREAD_WRONG("Wrong thread for this recipe", 0, ChatFormatting.RED),
 		THREAD_SHORT("Not enough thread (needs %s)", 1, ChatFormatting.RED),
 		PROTOTYPE_MISSING("Missing prototype", 0, ChatFormatting.RED),
-		PROTOTYPE_WRONG("Wrong prototype for this recipe", 0, ChatFormatting.RED);
+		PROTOTYPE_WRONG("Wrong prototype for this recipe", 0, ChatFormatting.RED),
+		HEXBREW_MISSING("Missing hexbrew", 0, ChatFormatting.RED),
+		HEXBREW_WRONG("Wrong hexbrew for this recipe", 0, ChatFormatting.RED);
 
 		private final String def;
 		private final int argn;

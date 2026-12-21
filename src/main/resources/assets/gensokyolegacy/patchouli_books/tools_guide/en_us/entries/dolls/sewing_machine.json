@@ -8,7 +8,7 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:sewing_machine",
       "title": "A Table-top Workshop",
-      "text": "Place it on top of a magic table. The window has a 3x3 grid, a thread slot and a prototype slot, with the result on the right. The thread slot accepts mystical thread or string."
+      "text": "Place it on top of a magic table. The window has a 3x3 grid, a thread slot, a prototype slot and a hexbrew slot, with the result on the right. The thread slot accepts mystical thread or string; the hexbrew slot takes hexbrew bottles and returns the empty bottle."
     },
     {
       "type": "patchouli:text",
@@ -16,7 +16,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Sewing$(br2)Some recipes want a sample in the prototype slot, which is never used up. A doll sample sews a new doll; a teddy bear sample sews a teddy bear; a backpack sample sews a kappa backpack. Use a gap portal instead of a chest to copy the sample: the copy shares the original's contents."
+      "text": "Sewing$(br2)Some recipes want a sample in the prototype slot, which is never used up. A doll sample sews a new doll, a teddy bear sample sews a teddy bear, a backpack sample sews a kappa backpack. A doll also needs a hexbrew elixir in the hexbrew slot. Use a gap portal instead of a chest to copy the sample: the copy shares the original's contents. To unlock a border umbrella's Travel or Capture mode, sew it with a chorus fruit or an echo shard and one mystical thread."
     }
   ]
 }
