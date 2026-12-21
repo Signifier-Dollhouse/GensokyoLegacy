@@ -1,0 +1,32 @@
+{
+  "type": "gensokyolegacy:sewing_shaped",
+  "hexbrew": {
+    "item": "gensokyolegacy:shield_hexbrew_bottle"
+  },
+  "pattern": {
+    "key": {
+      "L": {
+        "item": "minecraft:leather"
+      }
+    },
+    "pattern": [
+      "L L",
+      "L L"
+    ]
+  },
+  "result": {
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:protection": 4
+        }
+      }
+    },
+    "count": 1,
+    "id": "minecraft:leather_boots"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 4
+}

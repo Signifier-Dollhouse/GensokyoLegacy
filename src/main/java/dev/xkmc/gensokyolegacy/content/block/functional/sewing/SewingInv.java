@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Snapshot of the sewing machine inputs handed to recipe matching: nine grid slots, the thread slot
- * and the prototype slot.
+ * Snapshot of the sewing machine inputs handed to recipe matching: nine grid slots, the thread
+ * slot, the prototype slot and the hexbrew slot.
  *
  * @see "doc/design/item/sewing_machine.md"
  */
@@ -18,7 +18,8 @@ public record SewingInv(Container container) implements RecipeInput {
 	public static final int GRID_SIZE = 9;
 	public static final int THREAD = 9;
 	public static final int PROTOTYPE = 10;
-	public static final int SLOT_COUNT = 11;
+	public static final int HEXBREW = 11;
+	public static final int SLOT_COUNT = 12;
 
 	@Override
 	public int size() {
@@ -44,6 +45,10 @@ public record SewingInv(Container container) implements RecipeInput {
 
 	public ItemStack prototype() {
 		return container.getItem(PROTOTYPE);
+	}
+
+	public ItemStack hexbrew() {
+		return container.getItem(HEXBREW);
 	}
 
 	public List<ItemStack> grid() {

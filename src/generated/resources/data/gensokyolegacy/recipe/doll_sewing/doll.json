@@ -1,5 +1,8 @@
 {
   "type": "gensokyolegacy:doll_sewing",
+  "hexbrew": {
+    "item": "gensokyolegacy:hexbrew_elixir_bottle"
+  },
   "pattern": {
     "key": {
       "S": {

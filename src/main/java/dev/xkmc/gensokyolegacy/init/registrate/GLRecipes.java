@@ -15,6 +15,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepair
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapedSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapelessSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ComponentUpgradeRecipe;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.init.reg.simple.SR;
 import dev.xkmc.l2core.init.reg.simple.Val;
@@ -58,6 +59,8 @@ public class GLRecipes {
 			RS.reg("doll_sewing", () -> new BaseRecipe.RecType<>(DollSewingRecipe.class, SEWING_RT));
 	public static final Val<BaseRecipe.RecType<BackpackCopyRecipe, AbstractSewingRecipe<?>, SewingInv>> BACKPACK_COPY =
 			RS.reg("backpack_copy", () -> new BaseRecipe.RecType<>(BackpackCopyRecipe.class, SEWING_RT));
+	public static final Val<BaseRecipe.RecType<ComponentUpgradeRecipe, AbstractSewingRecipe<?>, SewingInv>> COMPONENT_UPGRADE =
+			RS.reg("component_upgrade", () -> new BaseRecipe.RecType<>(ComponentUpgradeRecipe.class, SEWING_RT));
 
 	public static void register() {
 

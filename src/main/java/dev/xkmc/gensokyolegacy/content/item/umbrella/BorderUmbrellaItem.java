@@ -42,7 +42,8 @@ public class BorderUmbrellaItem extends Item {
 	public static void fillCreativeModeTab(DataGenContext<Item, BorderUmbrellaItem> a, CreativeModeTabModifier b) {
 		b.accept(a.get());
 		var stack = new ItemStack(a.get());
-		GLItems.UMBRELLA_UNLOCK.set(stack, new BorderUmbrellaUnlock(true, true));
+		stack.set(GLItems.UMBRELLA_TRAVEL_UNLOCK.get(), true);
+		stack.set(GLItems.UMBRELLA_CAPTURE_UNLOCK.get(), true);
 		b.accept(stack);
 	}
 
@@ -61,7 +62,19 @@ public class BorderUmbrellaItem extends Item {
 	 * both unlockable modes, which selects the upgraded skins.
 	 */
 	public static float upgradedPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
-		return GLItems.UMBRELLA_UNLOCK.getOrDefault(stack, BorderUmbrellaUnlock.DEFAULT).fullyUnlocked() ? 1 : 0;
+		return getUnlock(stack).fullyUnlocked() ? 1 : 0;
+	}
+
+	/**
+	 * Reads the split unlock flags, falling back to the legacy combined component on old stacks.
+	 */
+	public static BorderUmbrellaUnlock getUnlock(ItemStack stack) {
+		BorderUmbrellaUnlock legacy = GLItems.UMBRELLA_UNLOCK.get(stack);
+		boolean travel = Boolean.TRUE.equals(stack.get(GLItems.UMBRELLA_TRAVEL_UNLOCK.get()))
+				|| legacy != null && legacy.travelUnlocked();
+		boolean capture = Boolean.TRUE.equals(stack.get(GLItems.UMBRELLA_CAPTURE_UNLOCK.get()))
+				|| legacy != null && legacy.captureUnlocked();
+		return new BorderUmbrellaUnlock(travel, capture);
 	}
 
 	/**
@@ -82,7 +95,7 @@ public class BorderUmbrellaItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> list, TooltipFlag flag) {
 		var mode = stack.getOrDefault(GLItems.UMBRELLA_TYPE.get(), BorderUmbrellaMode.RECORD);
-		var unlock = GLItems.UMBRELLA_UNLOCK.getOrDefault(stack, BorderUmbrellaUnlock.DEFAULT);
+		var unlock = getUnlock(stack);
 		list.add(GLLang.ItemUmbrella.MODE.get(mode.displayName()).withStyle(ChatFormatting.GRAY));
 		if (mode.showsSlot()) {
 			var selected = GLItems.UMBRELLA_SLOT_SELECTED.getOrDefault(stack, 0);

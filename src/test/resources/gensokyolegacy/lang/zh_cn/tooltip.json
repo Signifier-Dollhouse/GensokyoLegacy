@@ -214,8 +214,8 @@
 			"travel_cancelled": "隙间移动已取消",
 			"rename_title": "重命名位置",
 			"capture_fail": "无法捕捉该实体",
-			"locked_capture": "捕捉模式已锁定：在铁砧中使用回响碎片解锁",
-			"locked_travel": "旅行模式已锁定：在铁砧中使用紫颂果解锁",
+			"locked_capture": "捕捉模式已锁定：在缝纫机上把回响碎片缝入隙间伞解锁",
+			"locked_travel": "旅行模式已锁定：在缝纫机上把紫颂果缝入隙间伞解锁",
 			"manage_slot": "槽位：%s",
 			"manage_no_held": "未手持隙间伞"
 		},

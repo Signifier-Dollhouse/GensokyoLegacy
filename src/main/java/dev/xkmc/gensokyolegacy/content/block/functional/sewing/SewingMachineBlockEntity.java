@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Holds the nine grid slots, the thread slot and the prototype slot. The result is computed by the
- * open menu and is not persisted.
+ * Holds the nine grid slots, the thread slot, the prototype slot and the hexbrew slot. The result
+ * is computed by the open menu and is not persisted.
  *
  * @see "doc/design/item/sewing_machine.md"
  */

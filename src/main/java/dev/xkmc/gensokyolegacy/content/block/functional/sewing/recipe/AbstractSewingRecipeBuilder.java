@@ -9,8 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.function.UnaryOperator;
+
 /**
- * Common thread and prototype fields for every sewing recipe builder.
+ * Common thread, prototype and hexbrew fields for every sewing recipe builder.
  *
  * @see "doc/design/item/sewing_machine.md"
  */
@@ -20,6 +22,11 @@ public abstract class AbstractSewingRecipeBuilder<T extends AbstractSewingRecipe
 	protected AbstractSewingRecipeBuilder(BaseRecipe.RecType<T, AbstractSewingRecipe<?>, SewingInv> type, ItemLike result, int count) {
 		super(type, result.asItem());
 		recipe.result = new ItemStack(result, count);
+	}
+
+	public B result(UnaryOperator<ItemStack> op) {
+		recipe.result = op.apply(recipe.result);
+		return getThis();
 	}
 
 	public B thread(Ingredient ingredient, int count) {
@@ -47,6 +54,19 @@ public abstract class AbstractSewingRecipeBuilder<T extends AbstractSewingRecipe
 
 	public B prototype(TagKey<Item> tag) {
 		return prototype(Ingredient.of(tag));
+	}
+
+	public B hexbrew(Ingredient ingredient) {
+		recipe.hexbrew = ingredient;
+		return getThis();
+	}
+
+	public B hexbrew(ItemLike item) {
+		return hexbrew(Ingredient.of(item));
+	}
+
+	public B hexbrew(TagKey<Item> tag) {
+		return hexbrew(Ingredient.of(tag));
 	}
 
 }

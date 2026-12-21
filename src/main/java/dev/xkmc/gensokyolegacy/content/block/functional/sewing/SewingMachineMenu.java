@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.sewing;
 
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrewBottleItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
@@ -26,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * The sewing machine window: 3x3 grid, thread, optional prototype and the computed result. The
+ * The sewing machine window: 3x3 grid, thread, prototype, hexbrew and the computed result. The
  * result is recalculated on every input change and never persisted with the block.
  *
  * @see "doc/design/item/sewing_machine.md"
@@ -39,7 +40,8 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 	public static final int GRID_START = PLAYER_SIZE;
 	public static final int THREAD = GRID_START + SewingInv.GRID_SIZE;
 	public static final int PROTOTYPE = THREAD + 1;
-	public static final int RESULT = PROTOTYPE + 1;
+	public static final int HEXBREW = PROTOTYPE + 1;
+	public static final int RESULT = HEXBREW + 1;
 
 	private final BlockPos pos;
 	private final SimpleContainer input;
@@ -57,7 +59,8 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 	 * screen reports this.
 	 */
 	public enum Missing {
-		NONE, THREAD_MISSING, THREAD_WRONG, THREAD_SHORT, PROTOTYPE_MISSING, PROTOTYPE_WRONG;
+		NONE, THREAD_MISSING, THREAD_WRONG, THREAD_SHORT, PROTOTYPE_MISSING, PROTOTYPE_WRONG,
+		HEXBREW_MISSING, HEXBREW_WRONG;
 
 		private static final Missing[] VALUES = values();
 
@@ -88,6 +91,12 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 			}
 		}, this::addSlot);
 		getLayout().getSlot("prototype", (x, y) -> new Slot(input, SewingInv.PROTOTYPE, x, y), this::addSlot);
+		getLayout().getSlot("hexbrew", (x, y) -> new Slot(input, SewingInv.HEXBREW, x, y) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return stack.isEmpty() || stack.getItem() instanceof HexBrewBottleItem;
+			}
+		}, this::addSlot);
 		getLayout().getSlot("result", (x, y) -> new SewingResultSlot(resultSlots, 0, x, y), this::addSlot);
 		this.resultIndex = slots.size() - 1;
 
@@ -138,8 +147,8 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 	}
 
 	/**
-	 * The recipe whose grid fits even though its thread or prototype does not, preferring the one
-	 * with the fewest unmet extras so the hint names the nearest missing step.
+	 * The recipe whose grid fits even though its thread, prototype or hexbrew does not,
+	 * preferring the one with the fewest unmet extras so the hint names the nearest missing step.
 	 */
 	@Nullable
 	private AbstractSewingRecipe<?> findCandidate(SewingInv inv) {
@@ -163,6 +172,7 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 		int score = 0;
 		if (cost > 0 && (!recipe.thread.test(inv.thread()) || inv.thread().getCount() < cost)) score++;
 		if (!recipe.prototype.isEmpty() && !recipe.prototype.test(inv.prototype())) score++;
+		if (!recipe.hexbrew.isEmpty() && !recipe.hexbrew.test(inv.hexbrew())) score++;
 		return score;
 	}
 
@@ -179,6 +189,11 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 			if (prototype.isEmpty()) return Missing.PROTOTYPE_MISSING;
 			if (!recipe.prototype.test(prototype)) return Missing.PROTOTYPE_WRONG;
 		}
+		if (!recipe.hexbrew.isEmpty()) {
+			ItemStack hexbrew = inv.hexbrew();
+			if (hexbrew.isEmpty()) return Missing.HEXBREW_MISSING;
+			if (!recipe.hexbrew.test(hexbrew)) return Missing.HEXBREW_WRONG;
+		}
 		return Missing.NONE;
 	}
 
@@ -193,14 +208,21 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 		return threadNeeded.get();
 	}
 
-	private void consume() {
+	private void consume(Player player) {
 		if (current == null) return;
 		SewingInv inv = new SewingInv(input);
-		int cost = current.value().getThreadCount(inv);
+		AbstractSewingRecipe<?> recipe = current.value();
+		int cost = recipe.getThreadCount(inv);
 		for (int i = 0; i < SewingInv.GRID_SIZE; i++) {
 			if (!input.getItem(i).isEmpty()) input.removeItem(i, 1);
 		}
 		if (cost > 0) input.removeItem(SewingInv.THREAD, cost);
+		if (!recipe.hexbrew.isEmpty()) {
+			ItemStack hexbrew = input.getItem(SewingInv.HEXBREW);
+			ItemStack remainder = hexbrew.getCraftingRemainingItem();
+			input.removeItem(SewingInv.HEXBREW, 1);
+			if (!remainder.isEmpty()) player.getInventory().placeItemBackInInventory(remainder);
+		}
 	}
 
 	@Override
@@ -218,6 +240,8 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 		ItemStack original = stack.copy();
 		if (index == resultIndex || index >= GRID_START) {
 			if (!moveItemStackTo(stack, 0, PLAYER_SIZE, true)) return ItemStack.EMPTY;
+		} else if (stack.getItem() instanceof HexBrewBottleItem) {
+			if (!moveItemStackTo(stack, HEXBREW, HEXBREW + 1, false)) return ItemStack.EMPTY;
 		} else if (stack.is(GLTagGen.BACKPACK)) {
 			// a backpack is only ever a prototype here
 			if (!moveItemStackTo(stack, PROTOTYPE, PROTOTYPE + 1, false)) return ItemStack.EMPTY;
@@ -263,7 +287,7 @@ public class SewingMachineMenu extends BaseContainerMenu<SewingMachineMenu> {
 		@Override
 		public void onTake(Player player, ItemStack stack) {
 			super.onTake(player, stack);
-			consume();
+			consume(player);
 		}
 
 	}
