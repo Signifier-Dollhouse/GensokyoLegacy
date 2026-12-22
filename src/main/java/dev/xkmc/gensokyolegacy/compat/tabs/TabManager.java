@@ -50,7 +50,8 @@ public class TabManager<G extends TabGroupData<G>> {
 	}
 
 	/**
-	 * Draws the unselected tabs before the panel, which then covers their inner 4px overlap.
+	 * Draws unselected tabs after the screen background and before the panel, which then covers
+	 * their inner 4px overlap.
 	 */
 	public void renderUnselected(GuiGraphics g) {
 		for (TabBase<G, ?> tab : list) {

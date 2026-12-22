@@ -73,8 +73,10 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> implements
 
 	@Override
 	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+		MenuLayoutConfig layout = menu.getPage().sprite().get();
+		renderBackground(g);
 		if (tabs != null) tabs.renderUnselected(g);
-		menu.getPage().sprite().get().getRenderer(this).start(g);
+		g.blit(layout.getTexture(), leftPos, topPos, 0, 0, imageWidth, imageHeight);
 		if (menu.getPage() == BackpackPage.CONSUMABLE) drawLockButton(g);
 		if (menu.getPage() == BackpackPage.UPGRADE) drawReservedSlots(g);
 	}
