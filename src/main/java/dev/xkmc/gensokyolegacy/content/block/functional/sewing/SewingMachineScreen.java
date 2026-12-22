@@ -1,13 +1,14 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.sewing;
 
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2core.base.menu.base.BaseContainerScreen;
+import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Sewing machine window; the sprite carries the slots, the grid-to-result arrow and the bottle.
@@ -28,17 +29,15 @@ public class SewingMachineScreen extends BaseContainerScreen<SewingMachineMenu> 
 	}
 
 	/**
-	 * The empty thread slot shows a dimmed mystical thread so the slot reads without a label; a
-	 * grid-matching recipe that lacks an extra shows its result dimmed the same way. The slot that
-	 * has to be filled is outlined in red. The hexbrew slot's bottle is painted into the background.
+	 * Empty extra slots show the side sprites as their backgrounds; a grid-matching recipe that
+	 * lacks an extra shows its result dimmed. The slot that has to be filled is outlined in red.
 	 */
 	@Override
 	protected void renderSlot(GuiGraphics g, Slot slot) {
 		SewingMachineMenu.Missing missing = menu.getMissing();
-		if (SewingMachineMenu.THREAD < menu.slots.size()
-				&& slot == menu.slots.get(SewingMachineMenu.THREAD) && slot.getItem().isEmpty()) {
-			g.renderFakeItem(GLItems.MYSTICAL_THREAD.asStack(), slot.x, slot.y);
-			veil(g, slot);
+		String placeholder = placeholderKey(slot);
+		if (placeholder != null && slot.getItem().isEmpty()) {
+			drawSide(g, slot, placeholder);
 		} else if (missing != SewingMachineMenu.Missing.NONE
 				&& slot == menu.slots.get(SewingMachineMenu.RESULT) && !slot.getItem().isEmpty()) {
 			g.renderFakeItem(slot.getItem(), slot.x, slot.y);
@@ -47,6 +46,22 @@ public class SewingMachineScreen extends BaseContainerScreen<SewingMachineMenu> 
 			super.renderSlot(g, slot);
 		}
 		if (slot == hintSlot(missing)) outline(g, slot);
+	}
+
+	@Nullable
+	private String placeholderKey(Slot slot) {
+		if (slot == menu.slots.get(SewingMachineMenu.THREAD)) return "thread";
+		if (slot == menu.slots.get(SewingMachineMenu.PROTOTYPE)) return "prototype";
+		if (slot == menu.slots.get(SewingMachineMenu.HEXBREW)) return "hexbrew";
+		return null;
+	}
+
+	private void drawSide(GuiGraphics g, Slot slot, String key) {
+		MenuLayoutConfig.Rect side = menu.getLayout().getSide(key);
+		if (side.w <= 0) return;
+		g.blit(MenuLayoutConfig.getTexture(SewingMachineMenu.MANAGER.id()),
+				slot.x + (16 - side.w) / 2, slot.y + (16 - side.h) / 2,
+				side.x, side.y, side.w, side.h);
 	}
 
 	private static void veil(GuiGraphics g, Slot slot) {

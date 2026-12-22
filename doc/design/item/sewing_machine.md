@@ -31,13 +31,14 @@ The result is recomputed on every input change by `SewingMachineMenu#updateResul
 client with a slot packet; taking it runs `consume` (one item from every non-empty grid slot, plus
 the thread cost and one hexbrew when the recipe defines one). `SewingMachineBlockEntity` stores only
 the 12 input slots and implements `Container`, so the delegate block drops the grid and the slots on
-break. The screen dims a ghost mystical thread in the empty thread slot, the one place the slot rules
-are visible in game; the hexbrew bottle beside the slot row is painted into the new sprite.
+break. The screen draws the side sprites as the backgrounds of the empty thread, prototype and
+hexbrew slots, so the slots read without labels; the hexbrew bottle beside the slot row is painted
+into the new sprite.
 
 When no recipe matches, `updateResult` rescans for a recipe whose grid alone fits
 (`matchesGrid`), picks the one with the fewest unmet extras and puts its `getResultItem` in the
-result slot. That dummy is drawn dimmed like the ghost thread, cannot be taken (`mayPickup` and the
-quick-move guard both check the synced `Missing` state) and answers the hover tooltip with the
+result slot. That dummy is drawn dimmed, cannot be taken (`mayPickup` and the quick-move guard both
+check the synced `Missing` state) and answers the hover tooltip with the
 reason: missing, wrong or insufficient thread (with the cost), a missing/wrong prototype, or a
 missing/wrong hexbrew. As long as the prototype slot passes its ingredient the dummy is the real
 `assemble`, so a dyed or repaired doll previews correctly; a missing or wrong prototype falls back
