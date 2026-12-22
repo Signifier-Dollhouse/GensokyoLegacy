@@ -246,6 +246,7 @@ public class GLBlocks {
 							new ModelFile.UncheckedModelFile(pvd.modLoc("block/kappa_backpack"))))
 					.lang("Kappa's Backpack")
 					.item(KappaBackpackItem::new)
+					.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
 					.model((ctx, pvd) -> {
 						var icon = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))

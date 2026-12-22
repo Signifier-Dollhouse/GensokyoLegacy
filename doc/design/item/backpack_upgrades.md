@@ -61,10 +61,13 @@ load (`BackpackStorage.onInject`).
 An upgrade at upgrade index `i` that uses a reserved slot designates the adjacent open storage slot
 as that slot directly: open row `i`, column 0, i.e. `BackpackUpgrades.reservedSlot(i) =
 i * BackpackOpenStorage.COLUMNS`. There is no separate reserved-slot storage and no reserved row in
-the GUI. The open slot follows the normal open-storage rules; the upgrade reads and consumes it only
-while `BackpackOpenStorage.enabled(slot)` is true. Installing `doll_upgrade` disables rows 4–5 of
-columns 0–3, so upgrades in slots 4 and 5 lose access to their reserved slot as if it were empty. The
-reserved slot itself is never hidden or locked by the upgrade.
+the GUI. `BackpackUpgrades.appointedSlot(i, stack)` maps the upgrading item to that slot and is shared
+by the fuel logic and screen. `BackpackScreen` fills every active appointed open cell with a
+translucent yellow background behind the lock ghost/frame and item, skipping disabled or
+doll-covered cells. The open slot follows the normal open-storage rules; the upgrade reads and
+consumes it only while `BackpackOpenStorage.enabled(slot)` is true. Installing `doll_upgrade`
+disables rows 4–5 of columns 0–3, so upgrades in slots 4 and 5 lose access to their reserved slot as
+if it were empty. The reserved slot itself is never hidden or locked by the upgrade.
 
 ## Fluid tanks
 
@@ -141,11 +144,13 @@ gadgets.
   placement and back on break, so two worn aliases do not share one reserve.
 - `iron_dragonfly` grants creative flight while its per-handle charge is positive. Its reserved open
   slot is the adjacent cell `i * 8`; fuel priority is that slot's burnable item, then open-storage
-  items matching a burnable lock target of that slot, then lava in a tank. The charge is the
-  `gensokyolegacy:flight_power` component; it is present (even at zero) while a dragonfly is
-  installed, doubling as the client-visible marker for the flight attribute and render layer. The
-  item tick reconciles that marker with shared storage and consumes one shared fuel unit per
-  refuelling handle, so multiple flyers each spend their own per-handle power.
+  items matching a burnable lock target of that slot, then lava in a tank. The generic charge is the
+  `gensokyolegacy:flight_power` long component; a separate `gensokyolegacy:flight_enabled` Unit
+  component is the client-visible marker for the flight attribute and render layer. The item tick
+  reconciles only the marker with shared storage and consumes one shared fuel unit per refuelling
+  handle, so multiple flyers each spend their own per-handle power. Removing the dragonfly clears the
+  marker but keeps leftover power, so re-installing it does not consume fuel again; the placed block
+  carries both the power value and the enable marker across placement and breaking.
 
 ## Doll upgrade
 

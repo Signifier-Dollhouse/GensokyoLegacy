@@ -105,6 +105,14 @@ public class BackpackUpgrades {
 		return upgradeIndex * BackpackOpenStorage.COLUMNS;
 	}
 
+	/**
+	 * Open slot appointed by the upgrade in index {@code upgradeIndex}, or -1 if it appoints none.
+	 */
+	public static int appointedSlot(int upgradeIndex, @Nullable ItemStack upgrade) {
+		if (upgrade == null || !upgrade.is(GLItems.IRON_DRAGONFLY.get())) return -1;
+		return reservedSlot(upgradeIndex);
+	}
+
 	public static boolean hasStacking(BackpackStorage storage) {
 		if (storage == null) return false;
 		for (int i = 0; i < SIZE; i++) {

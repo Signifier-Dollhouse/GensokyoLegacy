@@ -87,8 +87,8 @@ edits them through the `BackpackUpgrades` facade. Tank fluid and lock state live
 - Menu slots are direct item handlers (`ItemHandlerCopySlot` over `BackpackSectionHandler`,
   `BackpackSharedUpgradeHandler` and `BackpackLockHandler`); the shared row edits storage through
   `BackpackUpgrades`. Reads return copies, so shared lists are never mutated in place.
-- Per-handle flight power and air charge remain item components on the handle, not saved data; the
-  placed block carries them across placement and breaking (§7, §16).
+- Per-handle flight power, the flight enable marker and air charge remain item components on the
+  handle, not saved data; the placed block carries them across placement and breaking (§7, §16).
 
 ### 2.3 `BackpackStorage`
 
@@ -387,6 +387,10 @@ The open page appends 48 **inactive mirror slots** after the real open/doll slot
 so the real contents stay on top. The frame uses the slot's 18×18 rect at `(x - 1, y - 1)`, the veil
 the 16×16 item area:
 
+0. active open slot appointed by an installed upgrade (`BackpackUpgrades.appointedSlot`, currently
+   the iron dragonfly's row/column-0 cell): fill the 16×16 item area with translucent yellow
+   (`0x66FFE066`), underneath the lock ghost/frame and the item. Disabled tank columns and
+   doll-overlay cells are inactive and get no fill;
 1. locked and empty: draw the mirror stack (`renderFakeItem`, no count) as the target ghost;
 2. locked and empty: fill the item area with grey at alpha 0.5 (`0x80808080`) through
    `RenderType.guiOverlay`, so the ghost reads as transparent and reserved rather than as a real
@@ -604,17 +608,17 @@ custom shape, use methods) and `BackpackBlockEntity extends BaseBlockEntity`.
 
 - The block is the item's own block: `NitoriBackpackItem extends BlockItem`, so placement and breaking
   are vanilla paths. `stacksTo(1)`.
-- Placement copies the UUID, custom name, flight power and air charge into the block entity;
-  `ensureUuid` runs before `super.useOn`. The block entity stores **only** those: contents, shared
-  upgrades, gadgets and tanks stay in shared saved data.
+- Placement copies the UUID, custom name, flight power, flight enable marker and air charge into the
+  block entity; `ensureUuid` runs before `super.useOn`. The block entity stores **only** those:
+  contents, shared upgrades, gadgets and tanks stay in shared saved data.
 - `Capabilities.ItemHandler.BLOCK` returns the same handler as the item path, over the block entity's
   UUID. Hoppers can insert into and extract from open storage, exactly as with the item; locked open
   slots accept only their target and are not extracted from.
 - Right-click (any hand, not sneaking) opens the open-storage page; the block entity is the
   `MenuProvider`. Sneaking lets a held item place normally.
-- Breaking drops a backpack stack with the same UUID, name, flight power and air charge (`getDrops`
-  and `getCloneItemStack` read the block entity); the shared storage is unaffected. A missing block
-  entity (commands, broken data) drops a fresh backpack.
+- Breaking drops a backpack stack with the same UUID, name, flight power, flight enable marker and air
+  charge (`getDrops` and `getCloneItemStack` read the block entity); the shared storage is unaffected.
+  A missing block entity (commands, broken data) drops a fresh backpack.
 - Placing never writes anything back to the item in hand; only breaking or pick-block copies the
   stored UUID, name and charge onto the stack that leaves the block.
 - One block per UUID is enough: only the item is placeable, and a second item with the same UUID is
@@ -626,9 +630,10 @@ The provided assets are the block's own:
   (rename the `#1` / particle texture references to `gensokyolegacy:block/nitori_backpack`; strip
   Blockbench-only `format_version` / `groups` if the 1.21.1 loader complains).
 - `temp/nitori_backpack.png` → `assets/gensokyolegacy/textures/block/nitori_backpack.png` (64×64).
-- Blockstate via datagen (`pvd.horizontalBlock`) pointing at that model; the facing is tuned in game
-  because the model's straps decide which side is the back. Selection shape covers the body, not the
-  protruding straps.
+- Blockstate via datagen (`pvd.horizontalBlock`) pointing at that model; `BackpackBlock` overrides the
+  horizontal template's placement facing so the block faces the same direction as the placer (its
+  front away from the player), flipped from the template's default. Selection shape covers the body,
+  not the protruding straps.
 - The item icon is **not** the block render: `temp/nitori_backpack_icon.png` (16×16) →
   `assets/gensokyolegacy/textures/item/nitori_backpack.png`.
 - Item model: `neoforge:separate_transforms` with the generated 16×16 icon as `base` and the
@@ -672,7 +677,7 @@ The provided assets are the block's own:
 | `content/item/backpack/BackpackSectionHandler` | menu adapter over a section facade |
 | `content/item/backpack/BackpackSharedUpgradeHandler` | menu adapter over the shared upgrade row |
 | `content/item/backpack/BackpackLockHandler` | read-only lock mirror for hidden menu slots |
-| `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
+| `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; both inherit `Equipable` chest wear from `AbstractBackpackItem` and join `curios:back`, while only Nitori is a doll/ammo supply source |
 | `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
 | `content/item/backpack/BackpackKind` | Nitori (two pages) or Kappa (open only) |
 | `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over open storage (48 slots), with the Kappa handler composing the same open slice |
@@ -687,7 +692,7 @@ The provided assets are the block's own:
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
 | `init/data/GLTagGen` | `backpack_upgrade` (shared upgrades and gadgets) |
-| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_FLIGHT_POWER` marker/power, `DC_AIR_UNITS`, `DC_HOSE_TANK`, item entry, shared helpers |
+| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, generic `DC_FLIGHT_POWER`, `DC_FLIGHT_ENABLED` Unit marker, `DC_AIR_UNITS`, `DC_HOSE_TANK`, item entry, shared helpers |
 | `init/data/GLModConfig` | `dragonflyPowerFactor` server config |
 | `init/registrate/GLItems` | creative tab, item model/lang, gadgets, upgrades and `doll_upgrade` |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
@@ -731,8 +736,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
    on different pages and shared upgrades/tanks.
 5. Move the opened backpack to another slot: the menu closes; contents remain. Switching pages after
    moving it must close instead of reopening.
-6. Place, use, break: same UUID, owner, contents, flight power and air charge; shared upgrades and
-   gadgets remain in storage; block capability works for hoppers while placed.
+6. Place, use, break: same UUID, owner, contents, flight power, flight enable marker and air charge;
+   shared upgrades and gadgets remain in storage; block capability works for hoppers while placed;
+   both backpack blocks face the same direction as the placer (flipped from the horizontal template).
 7. Server restart: contents, shared upgrades, tanks, locks, owner and placements persist.
 8. Files: the first resolve creates `world/data/nitori_backpack/` and a `<uuid>.dat` inside it (the
    `lastAccess` stamp alone marks it dirty); `/save-all` without a further change leaves its mtime
@@ -743,7 +749,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
    clear of the strip; on the open page, a locked empty slot shows the veiled ghost, a locked filled
    slot shows the item with a red frame, a locked tank shows the lock icon and tooltip line, and the
    lock/delete toggles do not overlap a slot; the upgrade column, open grid, tank fluid/config overlays
-   and doll overlay line up with their cells.
+   and doll overlay line up with their cells; the open cell appointed by an installed iron dragonfly
+   shows a translucent yellow background behind its contents or lock ghost, and does not when the
+   cell is disabled by tanks or the doll overlay.
 10. Open/tank modes: the two top-right buttons toggle lock and delete exclusively and draw their icon
     on the cursor while active. Clicking a filled open slot locks it, clicking a locked empty slot
     unlocks it, clicking a tank toggles its lock, delete mode empties the clicked slot or tank, and
@@ -768,11 +776,12 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     and no tabs; the open section, lock/delete modes, shared upgrades, tanks and doll overlay work,
     while the secured page is rejected. Its item and placed block expose 48 open slots (with disabled
     cells skipped, locked slots insertion-only) to a hopper and nothing else; breaking keeps the UUID.
-16. Worn render: a Nitori backpack shows on the wearer's back in third person and for other players
-    whether it is in the chest slot or the visible Curios back slot, follows the body when sneaking
-    or swimming, and stays hidden when the wearer is invisible (unless glowing). The Curios back
-    slot's visibility toggle hides it. A Kappa backpack forced into either slot draws from its own
-    block model; neither item is only an icon in hand or GUI.
+16. Worn render: both a Nitori and a Kappa backpack can be equipped in the chest slot (right-click
+    to equip) or the Curios back slot, show on the wearer's back in third person and for other
+    players, follow the body when sneaking or swimming, and stay hidden when the wearer is invisible
+    (unless glowing). The Curios back slot's visibility toggle hides it. Each draws from its own
+    block model under the `none` perspective; neither item is only an icon in hand or GUI. Kappa
+    still exposes no doll/ammo supply.
 17. Kappa magnet: with 1–5 magnets in the shared upgrade slots a worn or placed backpack pulls
     valid item entities within 8/12/16/20/24 blocks every tick into enabled open storage; items
     beyond the range, invalid contents (such as backpacks) and a full open storage are left in place,
@@ -786,7 +795,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     slot; a doll overlay over rows 4–5 blocks the reserved slots of upgrade indexes 4–5. Iron
     dragonfly fuel priority is the reserved slot's burnable item, then items matching that slot's
     burnable lock target elsewhere in open storage, then lava. Two players wearing copies each spend
-    their own per-handle power and consume their own fuel unit per refuelling event.
+    their own per-handle power and consume their own fuel unit per refuelling event. Removing and
+    re-installing the dragonfly keeps leftover flight power and does not consume fuel again; the
+    `flight_enabled` Unit marker drops with the upgrade while `flight_power` stays on the handle.
 19. Tanks: up to four fluid tank upgrades enable the rightmost columns of the 8×6 open grid, numbered
     left to right; with no mode active, clicking a tank fluid column with a bucket or bottle fills or
     drains that tank and returns the container result; clicking with a stack keeps the remaining
@@ -837,8 +848,9 @@ Settled:
 - Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
   storage only, and a placed backpack stays a separate handle and is not a remote inventory.
 - The Kappa variant is a separate item/block over the same storage, with only the open storage page
-  and no tabs, and is not wearable; it has no recipe or creative-tab entry. Nitori sells it for 8
-  coins, one a day (§13).
+  and no tabs. It is wearable in the chest and Curios back slots like Nitori's, but remains without
+  doll/ammo supply; it has no recipe or creative-tab entry. Nitori sells it for 8 coins, one a day
+  (§13).
 
 Still open:
 
@@ -859,9 +871,10 @@ backpack in exactly three places:
 - **No tab strip.** `BackpackScreen.init` returns before building a `TabManager`, so Kappa reuses
   the `nitori_backpack_open` layout with no tabs; `openLabel()` shows the Kappa title, and
   `allowed(kind)` rejects page switches.
-- **Not wearable and not a supply source.** `KappaBackpackItem` is not `Equipable`, is not in
-  `curios:back`, and `BackpackAccess` only matches `NitoriBackpackItem`. Placed or carried, it is
-  storage only (dolls stored via the overlay are not supplied).
+- **Not a supply source.** Like Nitori's, the Kappa item inherits `Equipable` chest wear from
+  `AbstractBackpackItem` and is tagged in `curios:back`, so it wears/renders/ticks shared upgrades in
+  both slots. `BackpackAccess` still matches only `NitoriBackpackItem`, so a worn Kappa backpack is
+  storage only for dolls and ammo (dolls stored via the overlay are not supplied).
 
 Automation uses `KappaBackpackItemHandler`, which composes the same open handler (48 open slots,
 disabled tank/doll cells rejected, locked slots insertion-only).
@@ -904,9 +917,9 @@ both slots.
   `block/kappa_backpack`, while the base stays the 16×16 icon. `ItemRenderer.renderStatic(...,
   NONE, ...)` applies that perspective and the usual `-0.5` centring; normal contexts never use
   `NONE`, so the icon is unchanged everywhere else.
-- Both variants carry the `none` perspective. Kappa is still not `Equipable` and not in
-  `curios:back`, so it is not wearable in play; if a command forces it into a slot it renders from
-  the Kappa model instead of showing nothing.
+- Both variants carry the `none` perspective and are wearable: `Equipable` handles the chest slot and
+  the generated `curios:back` tag handles Curios, so each draws from its own block model in either
+  slot.
 
 ## 15. Kappa magnet
 
@@ -949,24 +962,25 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
   target is itself burnable; (3) one millibucket of lava from a fluid tank, worth 20 ticks. Unrelated
   open slots are never drained. A fuel unit buys `round(burnTime * factor)` ticks, where
   `dragonflyPowerFactor` is a synced server config defaulting to 0.5 (at least one tick per unit).
-- Remaining power is a `long` item component (`gensokyolegacy:flight_power`), not saved data, so the
-  worn stack can gate its own flight modifier on both client and server. The component is present
-  even at `0` while a dragonfly is installed, doubling as the synced marker for the flight attribute
-  and the render layer; `BackpackFlight.tickWorn` reconciles it with shared storage and clears it
-  when no dragonfly remains. `tickWorn`, called from the item's chest/Curios tick, removes one tick
-  per tick while `abilities.flying` is true. At zero it refuels even while grounded. Refuelling on the
-  ground is what lets a grounded player regain the modifier and take off again. The last power tick
-  refuels before it lapses, so a stocked dragonfly never cuts flight for a tick. Because only the
-  power marker is per handle, two worn aliases of one UUID tick and refuel independently while
-  consuming one unit from the shared fuel pools per refuelling handle.
+- Remaining power is a generic `long` item component (`gensokyolegacy:flight_power`, absent at zero),
+  not saved data, so it can be shared with future features. A separate `gensokyolegacy:flight_enabled`
+  Unit component is the synced marker for the flight attribute and the render layer;
+  `BackpackFlight.tickWorn` reconciles the marker with shared storage and clears it when no dragonfly
+  remains, but preserves `flight_power`. Removing and re-adding the dragonfly therefore resumes with
+  the leftover power instead of consuming fresh fuel. `tickWorn`, called from the item's chest/Curios
+  tick, removes one tick per tick while `abilities.flying` is true. At zero it refuels even while
+  grounded. Refuelling on the ground is what lets a grounded player regain the modifier and take off
+  again. The last power tick refuels before it lapses, so a stocked dragonfly never cuts flight for a
+  tick. Because only the power and marker are per handle, two worn aliases of one UUID tick and refuel
+  independently while consuming one unit from the shared fuel pools per refuelling handle.
 - Flight is an `ADD_VALUE` modifier on NeoForge's syncable `CREATIVE_FLIGHT` attribute, supplied by the
   worn stack itself. `AbstractBackpackItem.getDefaultAttributeModifiers(ItemStack)` serves the vanilla
   chest slot from `ItemAttributeModifiers`, and `getAttributeModifiers(SlotContext, id, stack)` serves
   Curios under the slot's own id, the split `WingItem` uses. Both require the flight marker and
   power > 0, so `IPlayerExtension.mayFly()` drops off at zero and vanilla clears `abilities.flying`.
   No mixin or abilities packet is involved; every component write is treated as an equipment change
-  and reapplies the modifier. The placed block carries only the power value across placement and
-  breaking (a non-zero value restores the marker; otherwise the next worn tick restores it).
+  and reapplies the modifier. The placed block carries both the power value and the enable marker
+  across placement and breaking.
 - The render layer uses `BackpackFlight.hasDragonfly` on the client, which reads the synced marker on
   both the chest slot and visible Curios backpacks, so a worn alias in either slot draws the rig
   regardless of power without reading server-side storage.

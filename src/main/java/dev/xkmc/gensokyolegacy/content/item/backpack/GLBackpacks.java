@@ -7,6 +7,7 @@ import dev.xkmc.l2menustacker.screen.source.PlayerSlot;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +23,7 @@ public class GLBackpacks {
 
 	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
 	public static final DCVal<Long> DC_FLIGHT_POWER = DC.longVal("flight_power");
+	public static final DCVal<Unit> DC_FLIGHT_ENABLED = DC.unit("flight_enabled");
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
 
@@ -46,17 +48,15 @@ public class GLBackpacks {
 	}
 
 	/**
-	 * Whether a dragonfly is installed on this handle. The flight power component doubles as the
-	 * marker so client flight gates and rendering see a shared upgrade without reading saved data;
-	 * {@code tickWorn} keeps it in step with storage.
+	 * Whether a dragonfly is installed on this handle. Shared upgrades live server-side, so
+	 * {@code tickWorn} keeps this client-visible marker in step with storage.
 	 */
 	public static boolean hasFlightMarker(ItemStack stack) {
-		return DC_FLIGHT_POWER.get(stack) != null;
+		return DC_FLIGHT_ENABLED.get(stack) != null;
 	}
 
 	/**
-	 * Remaining iron dragonfly flight ticks. The component is present while a dragonfly is installed,
-	 * including at zero power, so the stack can gate its own flight attribute modifier on both sides.
+	 * Remaining flight power ticks, shared across features that may draw on it.
 	 */
 	public static long getPower(ItemStack stack) {
 		Long val = DC_FLIGHT_POWER.get(stack);
@@ -65,17 +65,21 @@ public class GLBackpacks {
 
 	public static void setPower(ItemStack stack, long val) {
 		long next = Math.max(0, val);
+		if (next <= 0) {
+			if (DC_FLIGHT_POWER.get(stack) != null) stack.remove(DC_FLIGHT_POWER.get());
+			return;
+		}
 		Long cur = DC_FLIGHT_POWER.get(stack);
 		if (cur != null && cur == next) return;
 		DC_FLIGHT_POWER.set(stack, next);
 	}
 
 	public static void ensureFlightMarker(ItemStack stack) {
-		if (DC_FLIGHT_POWER.get(stack) == null) DC_FLIGHT_POWER.set(stack, 0L);
+		if (DC_FLIGHT_ENABLED.get(stack) == null) DC_FLIGHT_ENABLED.set(stack, Unit.INSTANCE);
 	}
 
-	public static void clearFlight(ItemStack stack) {
-		if (DC_FLIGHT_POWER.get(stack) != null) stack.remove(DC_FLIGHT_POWER.get());
+	public static void clearFlightMarker(ItemStack stack) {
+		if (DC_FLIGHT_ENABLED.get(stack) != null) stack.remove(DC_FLIGHT_ENABLED.get());
 	}
 
 	/**

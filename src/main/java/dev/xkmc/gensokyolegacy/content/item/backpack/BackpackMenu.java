@@ -312,6 +312,15 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		return false;
 	}
 
+	public boolean isAppointedOpenSlot(int openIndex) {
+		if (page != BackpackPage.OPEN) return false;
+		for (int i = 0; i < UPGRADE_SIZE; i++) {
+			ItemStack upgrade = slots.get(CONTENT_START + i).getItem();
+			if (BackpackUpgrades.appointedSlot(i, upgrade) == openIndex) return true;
+		}
+		return false;
+	}
+
 	private void addDollOverlay() {
 		IItemHandler doll = sectionHandler(BackpackSection.DOLL);
 		MenuLayoutConfig.Rect r = getLayout().getComp("doll");

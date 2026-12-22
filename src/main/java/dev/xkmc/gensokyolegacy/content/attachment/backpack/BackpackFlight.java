@@ -57,12 +57,12 @@ public final class BackpackFlight {
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
 		UUID id = GLBackpacks.getUuid(backpack);
 		if (id == null || player.server == null) {
-			GLBackpacks.clearFlight(backpack);
+			GLBackpacks.clearFlightMarker(backpack);
 			return;
 		}
 		BackpackStorage storage = BackpackStorage.resolve(player.server, id);
 		if (!hasDragonfly(storage)) {
-			GLBackpacks.clearFlight(backpack);
+			GLBackpacks.clearFlightMarker(backpack);
 			return;
 		}
 		GLBackpacks.ensureFlightMarker(backpack);
@@ -111,9 +111,8 @@ public final class BackpackFlight {
 	}
 
 	private static int reservedSlot(BackpackStorage storage, BackpackOpenStorage open, int upgradeIndex) {
-		if (!storage.rawUpgrade(upgradeIndex).is(GLItems.IRON_DRAGONFLY.get())) return -1;
-		int slot = BackpackUpgrades.reservedSlot(upgradeIndex);
-		return open.enabled(slot) ? slot : -1;
+		int slot = BackpackUpgrades.appointedSlot(upgradeIndex, storage.rawUpgrade(upgradeIndex));
+		return slot >= 0 && open.enabled(slot) ? slot : -1;
 	}
 
 	private static long burn(ItemStack stack) {

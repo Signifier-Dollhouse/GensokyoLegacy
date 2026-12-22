@@ -47,6 +47,8 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 	@SerialField
 	private long power;
 	@SerialField
+	private boolean flightEnabled;
+	@SerialField
 	private long air;
 
 	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -84,6 +86,15 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 
 	public void setPower(long value) {
 		power = value;
+		setChanged();
+	}
+
+	public boolean isFlightEnabled() {
+		return flightEnabled;
+	}
+
+	public void setFlightEnabled(boolean value) {
+		flightEnabled = value;
 		setChanged();
 	}
 

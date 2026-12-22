@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
-import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.l2core.base.menu.base.BaseContainerScreen;
@@ -47,6 +46,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	private static final int CONFIG_ROW_Y = 9;
 	private static final int VEIL = 0x80808080;
 	private static final int HIGHLIGHT = 0x60FFFFFF;
+	private static final int APPOINTED = 0x66FFE066;
 
 	private enum ToggleMode { NONE, LOCK, DELETE }
 
@@ -231,20 +231,22 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	protected void renderLabels(GuiGraphics g, int mx, int my) {
 		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
 		switch (menu.getPage()) {
-			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, menu.getKind().openLabel());
-			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
+			case OPEN -> drawSectionLabel(g, menu.getKind().openLabel());
+			case SECURED -> drawSectionLabel(g, GLLang.Backpack.PAGE_SECURED.get());
 		}
 	}
 
-	private void drawSectionLabel(GuiGraphics g, BackpackSection section, Component text) {
-		MenuLayoutConfig.Rect rect = menu.getLayout().getComp(menu.getPage().comp(section));
-		g.drawString(font, text, rect.x, rect.y - 10, 4210752, false);
+	private void drawSectionLabel(GuiGraphics g, Component text) {
+		g.drawString(font, text, titleLabelX, titleLabelY, 4210752, false);
 	}
 
 	@Override
 	protected void renderSlot(GuiGraphics g, Slot slot) {
 		int index = openIndex(slot);
 		if (index >= 0 && slot.isActive()) {
+			if (menu.isAppointedOpenSlot(index)) {
+				g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, APPOINTED);
+			}
 			ItemStack lock = menu.getSlot(BackpackMenu.OPEN_MIRROR_START + index).getItem();
 			if (!lock.isEmpty()) {
 				int x = slot.x - 1;
