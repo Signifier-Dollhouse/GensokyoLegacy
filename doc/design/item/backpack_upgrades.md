@@ -16,10 +16,9 @@ slots are bound to `BackpackStorage.upgrades`, accepted by `#gensokyolegacy:back
 shown only in the open page's left column. They are shared, so a placed block and every copy of the
 item see the same upgrades.
 
-Nitori has four tabs (open, secured, gadgets, consumables); Kappa has no tabs, opens the same open
-page with its shared upgrade column and never shows the gadget or supply pages.
-`BackpackPage.allowed(BackpackKind)` enforces the same rule on the server when a tab click asks to
-switch pages.
+Nitori has three tabs (open, secured, gadgets); Kappa has no tabs, opens the same open page with its
+shared upgrade column and never shows the gadget page. `BackpackPage.allowed(BackpackKind)` enforces
+the same rule on the server when a tab click asks to switch pages.
 
 The shared row is edited through `BackpackSharedUpgradeHandler` over `BackpackUpgrades`; the gadget
 rows use `BackpackUpgradeHandler`, which replaces the item component or writes the placed block slot
@@ -31,8 +30,8 @@ through the handler.
 `BackpackStorage` is persistence only: serialized fields are private, and raw section/upgrade/tank
 access is package-private and copy-on-write. Every feature rule is enforced by facades in
 `content.attachment.backpack`: `BackpackSectionStorage` (`BackpackOpenStorage`,
-`BackpackSecuredStorage`, `BackpackConsumableStorage`, `BackpackDollStorage`),
-`BackpackUpgrades`, and `BackpackFluids`. Menus and item/fluid handlers only adapt these facades;
+`BackpackSecuredStorage`, `BackpackDollStorage`), `BackpackUpgrades`, and `BackpackFluids`.
+Menus and item/fluid handlers only adapt these facades;
 menu slots are `ItemHandlerCopySlot`s over `IItemHandlerModifiable` adapters
 (`BackpackSectionHandler`, `BackpackSharedUpgradeHandler`, `BackpackUpgradeHandler`,
 `BackpackLockHandler`) that skip no-op writes with `ItemStack.matches`.
@@ -44,8 +43,7 @@ The `BackpackUpgrades` facade validates every transition:
 
 - at most four `fluid_tank` upgrades may be installed (`BackpackStorage.TANK_SLOTS = 4`);
 - removing tanks requires every dropped rightmost tank to be empty;
-- removing the last stacking upgrade requires no oversized stack in open, secured or consumable
-  storage;
+- removing the last stacking upgrade requires no oversized stack in open or secured storage;
 - removing the last `doll_upgrade` is refused while any `DOLL` slot is non-empty;
 - adding a tank or installing `doll_upgrade` relocates items out of newly disabled open slots into
   remaining enabled slots, then the player inventory or the ground.
@@ -84,23 +82,33 @@ Automation and the magnet use the same check, so hoppers cannot insert into or e
 column or a doll-overlay cell. Items in newly disabled columns are merged into the remaining slots
 and the overflow is returned to the player or dropped.
 
+Open slots can also be locked to the item they hold. A locked slot accepts only its target on manual
+placement, shift-click, automation and magnet insertion, but the player can still take items out;
+automation extraction returns nothing from a locked slot, so locks are insertion-only to hoppers and
+pipes. A lock survives emptying the slot. Locks are toggled through the open page's top-right lock
+mode rather than a per-slot button, and delete mode clears a clicked slot without removing its lock.
+
 Each fluid column draws a frame elongated from the open panel's `slot` side sprite (middle rows
 repeated), tiled bottom-up 16×16 unscaled fluid over the five rows, and an 18×18 config panel at the
-bottom (open row 5) with four 9×9 buttons: delete the fluid, lock the tank to its current fluid (the
-lock survives emptying), and swap the tank with its left or right neighbour — those two move the
-stored fluid and lock, not the upgrade items. Clicking the fluid area with a carried container fills
-that tank from it or drains it into it: `BackpackFluids.processContainer` runs
-`FluidUtil.tryEmptyContainer` / `tryFillContainer` over `BackpackTankHandler` on one item of the
-carried stack, replacing the carried item or shrinking the stack and returning the result to the
-inventory. The screen sends `TANK_CLICK + index` as a menu button; an empty hand does nothing. The
-delete button empties the tank. Fluid id, amount and lock id reach the client as data slots per tank,
-alongside the tank count and shared capacity. Hovering a tank shows the fluid name and
-`amount / capacity` in mB; an empty tank shows its capacity plus the click-to-fill/drain hint.
-Hovering an empty shared upgrade slot or an empty doll slot (while the doll upgrade is installed)
-shows a short description and interaction hint. Config-button tooltips still take precedence over
-the tank tooltip. `BackpackItemHandler` is only a composite: it maps
-indices to an `OpenSectionHandler` and a `ConsumableSectionHandler`, each owning its own rules; Kappa
-composes the open handler alone.
+bottom (open row 5) with two 9×9 `<` / `>` swap buttons: each swaps the tank with its left or right
+neighbour, moving the stored fluid and lock, not the upgrade items. Clicking the fluid area with a
+carried container fills that tank from it or drains it into it when no lock/delete mode is active:
+`BackpackFluids.processContainer` runs `FluidUtil.tryEmptyContainer` / `tryFillContainer` over
+`BackpackTankHandler` on one item of the carried stack, replacing the carried item or shrinking the
+stack and returning the result to the inventory. The screen sends `TANK_CLICK + index` as a menu
+button; an empty hand does nothing.
+
+Two 9×9 toggles at the top-right of the open page select the exclusive lock or delete mode; while one
+is active its icon is drawn on the cursor. In lock mode clicking a tank toggles its lock (the lock
+survives emptying and refuses another fluid while set), and in delete mode clicking a tank empties it
+through `clearTank` while leaving the lock. The swap buttons stay active in every mode. A locked tank
+draws a 9×9 lock icon over its frame and adds a `LOCKED` line to its tooltip. Fluid id, amount and
+lock id reach the client as data slots per tank, alongside the tank count and shared capacity.
+Hovering a tank shows the fluid name and `amount / capacity` in mB; an empty tank shows its capacity
+plus the click-to-fill/drain hint. Hovering an empty shared upgrade slot or an empty doll slot
+(while the doll upgrade is installed) shows a short description and interaction hint. Config-button
+tooltips still take precedence over the tank tooltip. `BackpackItemHandler` is only a composite over
+`OpenSectionHandler`, whose rules live in `BackpackOpenStorage`; Kappa composes the same open handler.
 
 `BackpackFluidHandler` exposes the active tanks through `Capabilities.FluidHandler` on both backpack
 items and placed block entities. It reuses the same fill/drain rules as the hose and the container

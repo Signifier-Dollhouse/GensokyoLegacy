@@ -4,7 +4,10 @@
 	"side": [
 		"slot",
 		"lock",
-		"doll_slot"
+		"doll_slot",
+		"lock_frame",
+		"lock_icon",
+		"delete_icon"
 	],
 	"comp": {
 		"upgrade": {

@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Its Open Storage page shares the same six shared upgrades as a Nitori's Backpack, and accepts fluid tanks in its rightmost columns and the Doll Upgrade overlay. These sections are shared between copies.$(br2)A gap portal in the sewing machine sews a copy that shares the original's space. Items put in one can be taken from the other, so you can send items across the world or pass them to another player."
+      "text": "Its Open Storage page shares the same six shared upgrades as a Nitori's Backpack, accepts fluid tanks in its rightmost columns and the Doll Upgrade overlay, and has the same lock/delete mode buttons at the top right. These sections are shared between copies.$(br2)A gap portal in the sewing machine sews a copy that shares the original's space. Items put in one can be taken from the other, so you can send items across the world or pass them to another player."
     }
   ]
 }

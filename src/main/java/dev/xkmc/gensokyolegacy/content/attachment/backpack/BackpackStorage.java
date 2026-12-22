@@ -49,9 +49,7 @@ public class BackpackStorage extends SavedData {
 	@SerialField
 	private ArrayList<ItemStack> doll = filled(BackpackSection.DOLL);
 	@SerialField
-	private ArrayList<ItemStack> consumable = filled(BackpackSection.CONSUMABLE);
-	@SerialField
-	private ArrayList<ItemStack> locks = filled(BackpackSection.CONSUMABLE);
+	private ArrayList<ItemStack> locks = filled(BackpackSection.OPEN);
 	// Shared upgrades and their tanks: unlike gadgets these live with the contents, so every handle sees them.
 	@SerialField
 	private ArrayList<ItemStack> upgrades = filled(BackpackSection.UPGRADE);
@@ -79,8 +77,7 @@ public class BackpackStorage extends SavedData {
 		open = normalize(open, BackpackSection.OPEN.size);
 		secured = normalize(secured, BackpackSection.SECURED.size);
 		doll = normalize(doll, BackpackSection.DOLL.size);
-		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
-		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
+		locks = normalize(locks, BackpackSection.OPEN.size);
 		upgrades = normalize(upgrades, BackpackSection.UPGRADE.size);
 		for (int i = 0; i < upgrades.size(); i++) {
 			ItemStack stack = upgrades.get(i);
@@ -94,7 +91,8 @@ public class BackpackStorage extends SavedData {
 		}
 		for (int i = 0; i < locks.size(); i++) {
 			ItemStack stack = locks.get(i);
-			if (!stack.isEmpty()) locks.set(i, stack.copyWithCount(1));
+			if (stack == null || stack.isEmpty()) locks.set(i, ItemStack.EMPTY);
+			else if (stack.getCount() != 1) locks.set(i, stack.copyWithCount(1));
 		}
 		if (owner == null) owner = Util.NIL_UUID;
 		if (ownerName == null) ownerName = "";
@@ -146,7 +144,6 @@ public class BackpackStorage extends SavedData {
 			case OPEN -> open;
 			case SECURED -> secured;
 			case DOLL -> doll;
-			case CONSUMABLE -> consumable;
 			// Shared upgrades use rawUpgrade/rawUpgradeSet so BackpackUpgrades can validate transitions.
 			case UPGRADE -> throw new IllegalArgumentException("shared upgrades use BackpackUpgrades");
 		};

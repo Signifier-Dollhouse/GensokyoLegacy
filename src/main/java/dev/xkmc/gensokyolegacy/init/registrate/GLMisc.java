@@ -82,7 +82,7 @@ public class GLMisc {
 			TAB_REG.reg("golem", () -> L2Tabs.GROUP.registerTab(
 					() -> QuestTab::new, GLLang.Quest.TAB.get()));
 
-	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 5, false);
+	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 4, false);
 
 	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_OPEN =
 			TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
@@ -98,11 +98,6 @@ public class GLMisc {
 			TAB_REG.reg("backpack_gadget", () -> BACKPACK_TABS.registerTab(
 					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.GADGET),
 					GLLang.Backpack.PAGE_GADGET.get()));
-
-	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_CONSUMABLE =
-			TAB_REG.reg("backpack_consumable", () -> BACKPACK_TABS.registerTab(
-					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.CONSUMABLE),
-					GLLang.Backpack.PAGE_CONSUMABLE.get()));
 
 	public static void register() {
 

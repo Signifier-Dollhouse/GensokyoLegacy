@@ -56,5 +56,13 @@
 	"lock_frame": {
 		"w": 18,
 		"h": 18
+	},
+	"lock_icon": {
+		"w": 9,
+		"h": 9
+	},
+	"delete_icon": {
+		"w": 9,
+		"h": 9
 	}
 }

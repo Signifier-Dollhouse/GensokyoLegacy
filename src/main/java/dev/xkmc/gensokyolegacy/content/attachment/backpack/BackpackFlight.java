@@ -53,10 +53,10 @@ public final class BackpackFlight {
 
 	/**
 	 * Worn item-tick entry. Drains one tick per tick while flying; with no power it refuels from the
-	 * matching reserved slot, drawing from the shared consumable section first when it holds the same item.
+	 * matching reserved slot, drawing from open storage first when it holds the same item.
 	 * Refuelling is not gated on flying, so adding fuel while grounded restores the flight modifier.
 	 * Power and reserved fuel travel with each handle; two worn aliases therefore tick and refuel
-	 * independently, sharing only the consumed consumable/lava pool.
+	 * independently, sharing only the consumed item/lava pool.
 	 */
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
 		BackpackUpgradeData data = GLBackpacks.getUpgrades(backpack);
@@ -81,7 +81,7 @@ public final class BackpackFlight {
 			if (fuel.isEmpty()) continue;
 			int burn = fuel.getBurnTime(null);
 			if (burn <= 0) continue;
-			if (!takeFromConsumable(storage, fuel.getItem())) {
+			if (!takeFromOpen(storage, fuel.getItem())) {
 				ItemStack left = fuel.copy();
 				left.shrink(1);
 				reserved.set(i, left.isEmpty() ? ItemStack.EMPTY : left);
@@ -99,10 +99,10 @@ public final class BackpackFlight {
 	}
 
 	/**
-	 * One unit of the same item from the first matching consumable slot, before the reserved fuel stack.
+	 * One unit of the same item from the first matching open slot, before the reserved fuel stack.
 	 */
-	private static boolean takeFromConsumable(BackpackStorage storage, Item fuel) {
-		return !new BackpackConsumableStorage(storage).takeMatching(s -> s.is(fuel)).isEmpty();
+	private static boolean takeFromOpen(BackpackStorage storage, Item fuel) {
+		return !new BackpackOpenStorage(storage).takeMatching(s -> s.is(fuel)).isEmpty();
 	}
 
 }

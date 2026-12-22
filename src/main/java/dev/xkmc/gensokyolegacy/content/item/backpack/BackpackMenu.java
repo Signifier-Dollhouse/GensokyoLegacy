@@ -1,6 +1,5 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
-import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackConsumableStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
@@ -60,12 +59,11 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public static final int RESERVED_START = CONTENT_START + GADGET_SIZE;
 	public static final int DOLL_SIZE = BackpackSection.DOLL.size;
 	public static final int OPEN_SIZE = BackpackSection.OPEN.size;
-	public static final int CONSUMABLE_START = CONTENT_START;
-	public static final int CONSUMABLE_SIZE = BackpackSection.CONSUMABLE.size;
-	public static final int MIRROR_START = CONSUMABLE_START + CONSUMABLE_SIZE;
 	public static final int OPEN_STORAGE_START = CONTENT_START + UPGRADE_SIZE;
 	public static final int OPEN_DOLL_START = OPEN_STORAGE_START + OPEN_SIZE;
 	public static final int OPEN_END = OPEN_DOLL_START + DOLL_SIZE;
+	public static final int OPEN_MIRROR_START = OPEN_END;
+	public static final int OPEN_MIRROR_END = OPEN_MIRROR_START + OPEN_SIZE;
 	public static final int TANK_SLOTS = BackpackUpgrades.MAX_TANKS;
 	private static final int DATA_TANK_COUNT = TANK_SLOTS * 3;
 	private static final int DATA_TANK_CAPACITY = DATA_TANK_COUNT + 1;
@@ -75,9 +73,15 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private static final int DATA_SIZE = DATA_OVERSIZED + 1;
 
 	public static final int PAGE_BUTTON = 100;
+	public static final int OPEN_CONFIG = 200;
+	public static final int OPEN_ACTIONS = 2;
 	public static final int TANK_CONFIG = 300;
-	public static final int TANK_ACTIONS = 4;
+	public static final int TANK_ACTIONS = 2;
+	public static final int TANK_MODE = 320;
+	public static final int TANK_MODE_ACTIONS = 2;
 	public static final int TANK_CLICK = 400;
+	public static final int LOCK_ACTION = 0;
+	public static final int DELETE_ACTION = 1;
 	private static final int MIRROR_X = -1000;
 
 	private final BackpackKind kind;
@@ -132,7 +136,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			case SECURED -> addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
 					stack -> GLBackpacks.isValidContent(stack));
 			case GADGET -> addGadget(plInv.player);
-			case CONSUMABLE -> addConsumable();
 		}
 	}
 
@@ -248,9 +251,15 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	private void addOpen() {
 		addSharedUpgradeSlots("upgrade");
+		lockMirror = storage != null
+				? new BackpackLockHandler(new BackpackOpenStorage(storage))
+				: new ItemStackHandler(OPEN_SIZE);
 		addSection(BackpackSection.OPEN, page.comp(BackpackSection.OPEN),
 				stack -> GLBackpacks.isValidContent(stack));
 		addDollOverlay();
+		for (int i = 0; i < OPEN_SIZE; i++) {
+			addSlot(new LockSlot(lockMirror, i, MIRROR_X, MIRROR_X));
+		}
 	}
 
 	private void addSection(BackpackSection section, String comp, Predicate<ItemStack> pred) {
@@ -270,7 +279,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return usable() && super.mayPlace(stack);
+						return usable() && super.mayPlace(stack) && (!open || mayPlaceOpen(slotIndex, stack));
 					}
 
 					@Override
@@ -290,6 +299,11 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	private boolean openEnabled(int index) {
 		return BackpackOpenStorage.enabled(index, tankCount(), hasDollUpgrade());
+	}
+
+	private boolean mayPlaceOpen(int index, ItemStack stack) {
+		ItemStack lock = lockMirror == null ? ItemStack.EMPTY : lockMirror.getStackInSlot(index);
+		return lock.isEmpty() || ItemStack.isSameItemSameComponents(lock, stack);
 	}
 
 	public boolean hasDollUpgrade() {
@@ -377,10 +391,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 				start = CONTENT_START;
 				end = CONTENT_START + BackpackSection.SECURED.size;
 			}
-			case CONSUMABLE -> {
-				start = CONSUMABLE_START;
-				end = MIRROR_START;
-			}
 			default -> {
 				return false;
 			}
@@ -448,35 +458,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		return new ItemStackHandler(GADGET_SIZE);
 	}
 
-	private void addConsumable() {
-		IItemHandler consumable = sectionHandler(BackpackSection.CONSUMABLE);
-		lockMirror = storage != null
-				? new BackpackLockHandler(new BackpackConsumableStorage(storage))
-				: new ItemStackHandler(CONSUMABLE_SIZE);
-		MenuLayoutConfig.Rect rect = getLayout().getComp(page.comp(BackpackSection.CONSUMABLE));
-		for (int row = 0; row < rect.ry; row++) {
-			for (int col = 0; col < rect.rx; col++) {
-				int i = col + row * rect.rx;
-				int x = rect.x + col * rect.w;
-				int y = rect.y + row * rect.h;
-				addSlot(new BackpackSlot(consumable, i, x, y, stack -> mayPlaceConsumable(i, stack), stacking()));
-			}
-		}
-
-		for (int i = 0; i < CONSUMABLE_SIZE; i++) {
-			addSlot(new LockSlot(lockMirror, i, MIRROR_X, MIRROR_X));
-		}
-	}
-
-	private boolean mayPlaceConsumable(int index, ItemStack stack) {
-		if (!GLBackpacks.isConsumable(stack)) return false;
-		if (storage == null) {
-			ItemStack lock = lockMirror == null ? ItemStack.EMPTY : lockMirror.getStackInSlot(index);
-			return lock.isEmpty() || ItemStack.isSameItemSameComponents(lock, stack);
-		}
-		return new BackpackConsumableStorage(storage).canPlace(index, stack);
-	}
-
 	public BackpackKind getKind() {
 		return kind;
 	}
@@ -493,6 +474,14 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, Math.max(0, tankAmount[index]));
 	}
 
+	public FluidStack getClientTankLock(int index) {
+		if (index < 0 || index >= TANK_SLOTS) return FluidStack.EMPTY;
+		int id = tankLock[index];
+		if (id < 0) return FluidStack.EMPTY;
+		Fluid fluid = BuiltInRegistries.FLUID.byId(id);
+		return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, 1);
+	}
+
 	public int getTankCapacity(int index) {
 		return tankCapacity();
 	}
@@ -506,7 +495,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			case OPEN -> OPEN_END;
 			case SECURED -> CONTENT_START + BackpackSection.SECURED.size;
 			case GADGET -> RESERVED_START + GADGET_SIZE;
-			case CONSUMABLE -> MIRROR_START;
 		};
 	}
 
@@ -523,13 +511,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		ItemStack stack = slot.getItem();
 		boolean moved;
 		if (index < PLAYER_SIZE) {
-			if (page == BackpackPage.CONSUMABLE) {
-				if (GLBackpacks.isConsumable(stack)) {
-					moved = moveItemStackTo(stack, CONSUMABLE_START, MIRROR_START, false);
-				} else {
-					moved = false;
-				}
-			} else if (page == BackpackPage.OPEN) {
+			if (page == BackpackPage.OPEN) {
 				if (stack.getItem() instanceof DollItem) {
 					moved = moveItemStackTo(stack, OPEN_DOLL_START, OPEN_END, false);
 				} else {
@@ -591,6 +573,20 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			sp.containerMenu.setCarried(carried);
 			return true;
 		}
+		if (button >= OPEN_CONFIG && button < OPEN_CONFIG + OPEN_SIZE * OPEN_ACTIONS) {
+			if (page != BackpackPage.OPEN) return false;
+			if (player.level().isClientSide()) return true;
+			if (storage == null) return false;
+			int index = (button - OPEN_CONFIG) / OPEN_ACTIONS;
+			int action = (button - OPEN_CONFIG) % OPEN_ACTIONS;
+			BackpackOpenStorage open = new BackpackOpenStorage(storage);
+			if (!open.enabled(index)) return false;
+			if (action == LOCK_ACTION) open.toggleLock(index);
+			else if (action == DELETE_ACTION) open.clearSlot(index);
+			else return false;
+			broadcastChanges();
+			return true;
+		}
 		if (button >= TANK_CONFIG && button < TANK_CONFIG + TANK_SLOTS * TANK_ACTIONS) {
 			if (page != BackpackPage.OPEN) return false;
 			if (player.level().isClientSide()) return true;
@@ -602,6 +598,19 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			broadcastChanges();
 			return true;
 		}
+		if (button >= TANK_MODE && button < TANK_MODE + TANK_SLOTS * TANK_MODE_ACTIONS) {
+			if (page != BackpackPage.OPEN) return false;
+			if (player.level().isClientSide()) return true;
+			if (storage == null) return false;
+			int index = (button - TANK_MODE) / TANK_MODE_ACTIONS;
+			int action = (button - TANK_MODE) % TANK_MODE_ACTIONS;
+			if (index >= BackpackFluids.tankCount(storage)) return false;
+			if (action == LOCK_ACTION) BackpackFluids.toggleLock(storage, index);
+			else if (action == DELETE_ACTION) BackpackFluids.clearTank(storage, index);
+			else return false;
+			broadcastChanges();
+			return true;
+		}
 		if (button >= TANK_CLICK && button < TANK_CLICK + TANK_SLOTS) {
 			if (page != BackpackPage.OPEN) return false;
 			if (player.level().isClientSide()) return true;
@@ -609,13 +618,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			int index = button - TANK_CLICK;
 			if (index >= BackpackFluids.tankCount(storage)) return false;
 			return useTank(index, player);
-		}
-		if (button >= 0 && button < CONSUMABLE_SIZE) {
-			if (player.level().isClientSide()) return true;
-			if (page != BackpackPage.CONSUMABLE || storage == null) return false;
-			new BackpackConsumableStorage(storage).toggleLock(button);
-			broadcastChanges();
-			return true;
 		}
 		return false;
 	}
@@ -641,10 +643,8 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private void tankAction(int index, int action) {
 		if (storage == null) return;
 		switch (action) {
-			case 0 -> BackpackFluids.clearTank(storage, index);
-			case 1 -> BackpackFluids.toggleLock(storage, index);
-			case 2 -> BackpackFluids.swapTanks(storage, index, index - 1);
-			case 3 -> BackpackFluids.swapTanks(storage, index, index + 1);
+			case 0 -> BackpackFluids.swapTanks(storage, index, index - 1);
+			case 1 -> BackpackFluids.swapTanks(storage, index, index + 1);
 		}
 	}
 

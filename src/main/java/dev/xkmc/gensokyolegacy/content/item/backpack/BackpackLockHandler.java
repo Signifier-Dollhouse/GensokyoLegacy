@@ -1,29 +1,29 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
-import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackConsumableStorage;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 /**
- * Read-only mirror of the consumable lock row for hidden menu slots. Locks are toggled through the
+ * Read-only mirror of the open-storage lock row for hidden menu slots. Locks are toggled through the
  * menu button; this handler only supplies lock targets for rendering, tooltips and client tests.
  */
 public class BackpackLockHandler implements IItemHandlerModifiable {
 
-	private final BackpackConsumableStorage consumable;
+	private final BackpackOpenStorage open;
 
-	public BackpackLockHandler(BackpackConsumableStorage consumable) {
-		this.consumable = consumable;
+	public BackpackLockHandler(BackpackOpenStorage open) {
+		this.open = open;
 	}
 
 	@Override
 	public int getSlots() {
-		return consumable.size();
+		return open.size();
 	}
 
 	@Override
 	public ItemStack getStackInSlot(int slot) {
-		return consumable.lockTarget(slot);
+		return open.lockTarget(slot);
 	}
 
 	@Override

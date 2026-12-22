@@ -10,8 +10,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 
 /**
- * Fills a projectile weapon from the worn backpack's consumable section when the inventory has
- * no ammo. Only the server acts: the client learns the use from the synced using-item flag.
+ * Fills a projectile weapon from the worn backpack's open storage when the inventory has no ammo.
+ * Only the server acts: the client learns the use from the synced using-item flag.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -24,7 +24,7 @@ public class BackpackEventHandlers {
 		if (!(event.getEntity() instanceof ServerPlayer sp)) return;
 		ItemStack weapon = event.getProjectileWeaponItemStack();
 		if (!(weapon.getItem() instanceof ProjectileWeaponItem item)) return;
-		ItemStack ammo = BackpackAccess.findConsumable(sp, item.getAllSupportedProjectiles(weapon));
+		ItemStack ammo = BackpackAccess.findSupply(sp, item.getAllSupportedProjectiles(weapon));
 		if (!ammo.isEmpty()) event.setProjectileItemStack(ammo);
 	}
 

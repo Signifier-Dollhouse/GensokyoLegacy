@@ -22,7 +22,6 @@ public abstract class BackpackSectionStorage {
 			case OPEN -> new BackpackOpenStorage(storage);
 			case SECURED -> new BackpackSecuredStorage(storage);
 			case DOLL -> new BackpackDollStorage(storage);
-			case CONSUMABLE -> new BackpackConsumableStorage(storage);
 			case UPGRADE -> throw new IllegalArgumentException("shared upgrades use BackpackUpgrades");
 		};
 	}

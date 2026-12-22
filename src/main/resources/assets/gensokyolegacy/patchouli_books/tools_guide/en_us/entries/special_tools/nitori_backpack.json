@@ -13,15 +13,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The $(bold)Open Storage$() page puts six shared upgrade slots along its left edge beside the storage grid. Fluid tanks fill the rightmost columns, up to four; click a tank column with a bucket or bottle to fill or drain it, and use the four buttons below for delete, lock and swap. A $(bold)Doll Upgrade$() overlays eight doll slots on the lower-left of the grid: while it is installed those cells hold dolls instead of ordinary items, and removing the upgrade is refused until the doll slots are empty."
+      "text": "The $(bold)Open Storage$() page puts six shared upgrade slots along its left edge beside the storage grid. Fluid tanks fill the rightmost columns, up to four; click a tank column with a bucket or bottle to fill or drain it, and use the two buttons below to swap tanks. The two small buttons at the top right toggle lock mode and delete mode: click slots or tanks to lock them to their current item or fluid, or to clear them. A $(bold)Doll Upgrade$() overlays eight doll slots on the lower-left of the grid: while it is installed those cells hold dolls instead of ordinary items, and removing the upgrade is refused until the doll slots are empty."
     },
     {
       "type": "patchouli:text",
-      "text": "The $(bold)Consumables$() page holds stackable supplies. Its lock editor turns a consumable slot into a fixed slot: once locked, it only accepts the item you locked it to. The $(bold)Gadgets$() page holds gadgets and the fuel row under them.$(br2)Use the tabs on the right edge to change pages. Worn in the chest slot or a Curios back slot, the backpack also supplies consumables to dolls and the player."
+      "text": "Locked slots only accept the item they were locked to, while you can still take items out; locked tanks only accept their locked fluid. Automation can refill locked slots but cannot take from them. The $(bold)Gadgets$() page holds gadgets and the fuel row under them.$(br2)Use the tabs on the right edge to change pages. Worn in the chest slot or a Curios back slot, the backpack also supplies items from Open Storage to dolls and the player."
     },
     {
       "type": "patchouli:text",
-      "text": "Open Storage is the same space a Kappa Backpack uses, so anything in a linked Kappa Backpack is still there when you open a Nitori's Backpack. Doll, consumable, secured and shared upgrade sections are shared between copies of the same Nitori's Backpack; only gadgets stay with the backpack item itself.$(br2)Automation only reaches part of it: hoppers and pipes can use Open Storage freely, but can only insert into the consumable slots, never take from them. Tank columns, dolls and secured storage are completely isolated from automation."
+      "text": "Open Storage is the same space a Kappa Backpack uses, so anything in a linked Kappa Backpack is still there when you open a Nitori's Backpack. Doll, secured and shared upgrade sections are shared between copies of the same Nitori's Backpack; only gadgets stay with the backpack item itself.$(br2)Automation only reaches Open Storage: hoppers and pipes can use it freely, except that locked slots are insertion-only and never drained. Tank columns, dolls and secured storage are completely isolated from automation."
     }
   ]
 }

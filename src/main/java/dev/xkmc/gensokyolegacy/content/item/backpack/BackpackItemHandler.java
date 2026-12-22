@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -7,8 +8,8 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import java.util.UUID;
 
 /**
- * Composite automation view: consumable slots first (0-26), then open storage (27-74). Each section
- * keeps its own insertion and extraction rules in its own handler; this class only maps indices.
+ * Automation view over open storage (0-47). Locked slots are insertion-only and tank/doll cells are
+ * disabled; these rules live in {@link BackpackOpenStorage}.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -19,7 +20,7 @@ public class BackpackItemHandler implements IItemHandlerModifiable {
 	private final int count;
 
 	public BackpackItemHandler(MinecraftServer server, UUID id) {
-		this(new ConsumableSectionHandler(server, id), new OpenSectionHandler(server, id));
+		this(new OpenSectionHandler(server, id));
 	}
 
 	protected BackpackItemHandler(IItemHandlerModifiable... parts) {

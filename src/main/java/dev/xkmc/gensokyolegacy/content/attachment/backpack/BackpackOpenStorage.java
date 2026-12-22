@@ -5,11 +5,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * Open storage facade: the rightmost columns are reserved for installed fluid tanks and the bottom
  * two rows of the first four columns are reserved while the doll upgrade is installed. Automation
  * and the magnet share the same enabled-slot rule, and installing an upgrade relocates items out of
- * newly disabled slots.
+ * newly disabled slots. A locked slot accepts only its target and automation cannot extract it.
  */
 public class BackpackOpenStorage extends BackpackSectionStorage {
 
@@ -50,6 +52,75 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 		return enabled(slot, BackpackUpgrades.tankCount(storage), BackpackUpgrades.hasDollUpgrade(storage));
 	}
 
+	public ItemStack lockTarget(int index) {
+		if (index < 0 || index >= size()) return ItemStack.EMPTY;
+		ItemStack lock = storage.rawLock(index);
+		return lock.isEmpty() ? ItemStack.EMPTY : lock.copy();
+	}
+
+	public boolean isLocked(int index) {
+		return index >= 0 && index < size() && !storage.rawLock(index).isEmpty();
+	}
+
+	/**
+	 * Reserve the slot for the item currently in it. Locking an empty slot is refused.
+	 */
+	public void lock(int index) {
+		if (index < 0 || index >= size() || isLocked(index)) return;
+		ItemStack stack = raw(index);
+		if (stack.isEmpty()) return;
+		storage.rawLockSet(index, stack);
+	}
+
+	public void unlock(int index) {
+		if (!isLocked(index)) return;
+		storage.rawLockSet(index, ItemStack.EMPTY);
+	}
+
+	public void toggleLock(int index) {
+		if (isLocked(index)) unlock(index);
+		else lock(index);
+	}
+
+	/**
+	 * Clears one slot without touching its lock.
+	 */
+	public void clearSlot(int index) {
+		if (index >= 0 && index < size() && !raw(index).isEmpty()) rawSet(index, ItemStack.EMPTY);
+	}
+
+	/**
+	 * Takes one matching unit; reserved slots are drained like any other.
+	 */
+	public ItemStack takeMatching(Predicate<ItemStack> match) {
+		for (int i = 0; i < size(); i++) {
+			if (!accessible(i)) continue;
+			ItemStack cur = raw(i);
+			if (cur.isEmpty() || !match.test(cur)) continue;
+			ItemStack ans = cur.copyWithCount(1);
+			ItemStack remain = cur.copy();
+			remain.shrink(1);
+			rawSet(i, remain.isEmpty() ? ItemStack.EMPTY : remain);
+			return ans;
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/**
+	 * The live stack a projectile search may use. It is handed over uncopied because the weapon
+	 * splits it in place when it draws; the slot is dirtied first so the shrink saves.
+	 */
+	public ItemStack findLiveMatching(Predicate<ItemStack> match) {
+		for (int i = 0; i < size(); i++) {
+			if (!accessible(i)) continue;
+			ItemStack cur = raw(i);
+			if (cur.isEmpty() || !match.test(cur)) continue;
+			markDirty();
+			return cur;
+		}
+		return ItemStack.EMPTY;
+	}
+
 	@Override
 	protected boolean accessible(int index) {
 		return super.accessible(index) && enabled(index);
@@ -57,12 +128,14 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 
 	@Override
 	protected boolean accepts(int index, ItemStack stack) {
-		return GLBackpacks.isValidContent(stack);
+		if (!GLBackpacks.isValidContent(stack)) return false;
+		ItemStack lock = storage.rawLock(index);
+		return lock.isEmpty() || ItemStack.isSameItemSameComponents(lock, stack);
 	}
 
 	@Override
 	public ItemStack extract(int index, int amount, boolean simulate) {
-		if (amount <= 0 || !accessible(index)) return ItemStack.EMPTY;
+		if (amount <= 0 || !accessible(index) || isLocked(index)) return ItemStack.EMPTY;
 		ItemStack cur = raw(index);
 		if (cur.isEmpty()) return ItemStack.EMPTY;
 		int n = Math.min(amount, cur.getCount());
@@ -86,7 +159,7 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 		ItemStack remain = stack.copy();
 		int limit = slotLimit(remain);
 		for (int i = 0; i < size() && !remain.isEmpty(); i++) {
-			if (!enabled(i)) continue;
+			if (!enabled(i) || !accepts(i, remain)) continue;
 			ItemStack cur = raw(i);
 			if (cur.isEmpty()) {
 				int n = Math.min(limit, remain.getCount());
@@ -113,11 +186,14 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 		for (int i = 0; i < size(); i++) {
 			if (enabled(i)) continue;
 			ItemStack raw = raw(i);
-			if (raw.isEmpty()) continue;
+			if (raw.isEmpty()) {
+				unlock(i);
+				continue;
+			}
 			ItemStack left = raw.copy();
 			int limit = BackpackStacking.slotLimit(left, stackAll);
 			for (int j = 0; j < size() && !left.isEmpty(); j++) {
-				if (!enabled(j)) continue;
+				if (!enabled(j) || !accepts(j, left)) continue;
 				ItemStack cur = raw(j);
 				if (cur.isEmpty()) {
 					int n = Math.min(limit, left.getCount());
@@ -133,6 +209,7 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 			}
 			if (!left.isEmpty() && !player.getInventory().add(left.copy())) player.drop(left.copy(), false);
 			rawSet(i, ItemStack.EMPTY);
+			unlock(i);
 		}
 	}
 

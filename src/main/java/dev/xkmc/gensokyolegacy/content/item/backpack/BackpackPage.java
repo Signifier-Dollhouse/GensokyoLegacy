@@ -16,8 +16,7 @@ public enum BackpackPage {
 
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
 	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
-	GADGET(BackpackSection.UPGRADE, null, "gadget", "gadget", null),
-	CONSUMABLE(BackpackSection.CONSUMABLE, null, "consumable", "consumable", null);
+	GADGET(BackpackSection.UPGRADE, null, "gadget", "gadget", null);
 
 	private final BackpackSection first;
 	private final @Nullable BackpackSection second;
@@ -62,7 +61,6 @@ public enum BackpackPage {
 			case OPEN -> GLLang.Backpack.PAGE_OPEN.get();
 			case SECURED -> GLLang.Backpack.PAGE_SECURED.get();
 			case GADGET -> GLLang.Backpack.PAGE_GADGET.get();
-			case CONSUMABLE -> GLLang.Backpack.PAGE_CONSUMABLE.get();
 		};
 	}
 

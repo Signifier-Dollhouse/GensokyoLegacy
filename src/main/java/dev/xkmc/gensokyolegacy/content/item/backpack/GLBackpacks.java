@@ -113,10 +113,6 @@ public class GLBackpacks {
 				&& stack.getItem().canFitInsideContainerItems();
 	}
 
-	public static boolean isConsumable(ItemStack stack) {
-		return isValidContent(stack) && stack.getMaxStackSize() > 1;
-	}
-
 	@Nullable
 	public static PlayerSlot<?> handSlot(ServerPlayer sp, InteractionHand hand) {
 		ItemStack held = sp.getItemInHand(hand);

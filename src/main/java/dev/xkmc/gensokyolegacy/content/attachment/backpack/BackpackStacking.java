@@ -6,8 +6,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Stacking upgrade: open, secured and consumable slots hold 64 of anything, but taking a stack out
- * still splits at the item's own limit. This is a shared upgrade in {@link BackpackStorage}, read on
+ * Stacking upgrade: open and secured slots hold 64 of anything, but taking a stack out still splits
+ * at the item's own limit. This is a shared upgrade in {@link BackpackStorage}, read on
  * every access so installing it with the menu open takes effect at once.
  *
  * @see "doc/design/item/backpack_upgrades.md"

@@ -16,9 +16,9 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Server-only view over the backpacks a player wears. Doll, consumable and ammo lookups reach
- * these sections before the player inventory; storage is never readable on the client. Merely
- * carrying a backpack does not expose it — only the chest slot and a Curios slot count.
+ * Server-only view over the backpacks a player wears. Doll, item and ammo lookups reach these
+ * sections before the player inventory; storage is never readable on the client. Merely carrying a
+ * backpack does not expose it — only the chest slot and a Curios slot count.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -63,24 +63,24 @@ public final class BackpackAccess {
 	}
 
 	/**
-	 * Takes one matching unit from the consumable section. Locks are insertion rules only, so
-	 * reserved slots are drained like any other.
+	 * Takes one matching unit from open storage. Locks are insertion rules only, so reserved slots
+	 * are drained like any other.
 	 */
-	public static ItemStack takeConsumable(ServerPlayer player, Predicate<ItemStack> match) {
+	public static ItemStack takeSupply(ServerPlayer player, Predicate<ItemStack> match) {
 		for (BackpackStorage st : carried(player)) {
-			ItemStack ans = new BackpackConsumableStorage(st).takeMatching(match);
+			ItemStack ans = new BackpackOpenStorage(st).takeMatching(match);
 			if (!ans.isEmpty()) return ans;
 		}
 		return ItemStack.EMPTY;
 	}
 
 	/**
-	 * The live consumable stack a projectile search may use. It is handed over uncopied because the
-	 * weapon splits it in place when it draws; the slot is dirtied first so the shrink saves.
+	 * The live stack a projectile search may use. It is handed over uncopied because the weapon
+	 * splits it in place when it draws; the slot is dirtied first so the shrink saves.
 	 */
-	public static ItemStack findConsumable(ServerPlayer player, Predicate<ItemStack> match) {
+	public static ItemStack findSupply(ServerPlayer player, Predicate<ItemStack> match) {
 		for (BackpackStorage st : carried(player)) {
-			ItemStack ans = new BackpackConsumableStorage(st).findLiveMatching(match);
+			ItemStack ans = new BackpackOpenStorage(st).findLiveMatching(match);
 			if (!ans.isEmpty()) return ans;
 		}
 		return ItemStack.EMPTY;

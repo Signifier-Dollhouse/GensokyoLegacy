@@ -83,8 +83,7 @@ public class BackpackUpgrades {
 	public static boolean oversized(BackpackStorage storage) {
 		if (storage == null) return false;
 		return new BackpackOpenStorage(storage).hasOversizedWithoutStacking()
-				|| new BackpackSecuredStorage(storage).hasOversizedWithoutStacking()
-				|| new BackpackConsumableStorage(storage).hasOversizedWithoutStacking();
+				|| new BackpackSecuredStorage(storage).hasOversizedWithoutStacking();
 	}
 
 	public static boolean hasStacking(BackpackStorage storage) {
@@ -153,23 +152,27 @@ public class BackpackUpgrades {
 			if (!normalized.is(GLTagGen.BACKPACK_UPGRADE)) return false;
 		}
 		int oldTanks = 0;
-		int oldStacking = 0;
+		int oldFluidStacking = 0;
+		int oldItemStacking = 0;
 		boolean oldDoll = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = view.get(i);
 			if (stack == null || stack.isEmpty()) continue;
 			if (stack.is(GLItems.FLUID_TANK.get())) oldTanks += stack.getCount();
-			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) oldStacking += stack.getCount();
+			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) oldFluidStacking += stack.getCount();
+			if (stack.is(GLItems.STACKING_UPGRADE.get())) oldItemStacking += stack.getCount();
 			if (stack.is(GLItems.DOLL_UPGRADE.get())) oldDoll = true;
 		}
 		int tanks = 0;
-		int stacking = 0;
+		int fluidStacking = 0;
+		int itemStacking = 0;
 		boolean newDoll = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = i == index ? normalized : view.get(i);
 			if (stack == null || stack.isEmpty()) continue;
 			if (stack.is(GLItems.FLUID_TANK.get())) tanks += stack.getCount();
-			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) stacking += stack.getCount();
+			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) fluidStacking += stack.getCount();
+			if (stack.is(GLItems.STACKING_UPGRADE.get())) itemStacking += stack.getCount();
 			if (stack.is(GLItems.DOLL_UPGRADE.get())) newDoll = true;
 		}
 		if (tanks > MAX_TANKS) return false;
@@ -178,12 +181,12 @@ public class BackpackUpgrades {
 		for (int i = newCount; i < oldCount; i++) {
 			if (view.tankAmount(i) > 0) return false;
 		}
-		int cap = BackpackFluids.capacityForCount(stacking);
+		int cap = BackpackFluids.capacityForCount(fluidStacking);
 		for (int i = 0; i < newCount; i++) {
 			if (view.tankAmount(i) > cap) return false;
 		}
 		if (oldDoll && !newDoll && view.dollOccupied()) return false;
-		if (oldStacking > 0 && stacking <= 0 && view.oversized()) return false;
+		if (oldItemStacking > 0 && itemStacking <= 0 && view.oversized()) return false;
 		return true;
 	}
 
