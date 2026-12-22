@@ -52,6 +52,9 @@ as a wisp behind the bullet instead of a petal drifting down.
 
 Every leaf of a cherry, maple or locust tree has a chance per random tick to drop a leaf: one in ten
 for the cherry and the maple, one in twenty for the locust, which litters half as fast.
+`GLModConfig.SERVER.sheddingLeavesCarpet` (default `true`) disables this: shedding leaves
+still spawn particles, but no longer create or modify fallen leaves blocks when it is off.
+
 The leaf falls straight down: the search goes down at most eight blocks, and stops at the first
 block with a full top face — the ground the carpet lies on. Air, plants and the leaves of the tree
 itself are passed through. A still water source is a surface too: the carpet floats on the top water

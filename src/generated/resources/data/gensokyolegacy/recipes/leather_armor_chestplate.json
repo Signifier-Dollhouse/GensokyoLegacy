@@ -1,0 +1,43 @@
+{
+  "type": "gensokyolegacy:sewing_shaped",
+  "height": 3,
+  "hexbrew": {
+    "item": "gensokyolegacy:shield_hexbrew_bottle"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    null,
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "item": "minecraft:leather_chestplate",
+    "nbt": "{Damage:0,Enchantments:[{id:\"minecraft:protection\",lvl:4s}]}"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 4,
+  "width": 3
+}

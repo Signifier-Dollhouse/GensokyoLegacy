@@ -89,7 +89,7 @@ daily restock (item.md §10).
 
 `sell_mystical_thread` is the loop's other half: a stray doll drops 1-2 mystic
 thread (Looting adds up to a strand per level), the thread repairs a damaged
-doll in an anvil (one thread, item.md §3), and whatever the player does not need
+doll on a sewing machine (item.md §3), and whatever the player does not need
 Alice buys four strands for a coin, up to sixteen bundles a day. So a doll that
 comes back beaten from a stray fight pays for its own repair and leaves a little
 change.

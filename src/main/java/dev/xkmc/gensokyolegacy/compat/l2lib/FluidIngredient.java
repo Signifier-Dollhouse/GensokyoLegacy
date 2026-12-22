@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Legacy stand-in for the 1.21 {@code net.neoforged.neoforge.fluids.crafting.FluidIngredient};
+ * Legacy stand-in for the 1.21 {@code net.minecraftforge.fluids.crafting.FluidIngredient};
  * matches a fluid by id or tag. JSON shape follows the generated 1.21 recipes:
  * {@code {"fluid": "..."}} or {@code {"tag": "..."}}.
  */

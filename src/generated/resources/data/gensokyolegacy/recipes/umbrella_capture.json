@@ -1,0 +1,20 @@
+{
+  "type": "gensokyolegacy:component_upgrade",
+  "captureUnlock": true,
+  "ingredients": [
+    {
+      "item": "minecraft:echo_shard"
+    }
+  ],
+  "result": {
+    "item": "gensokyolegacy:border_umbrella"
+  },
+  "target": {
+    "item": "gensokyolegacy:border_umbrella"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 1,
+  "travelUnlock": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "gensokyolegacy:component_upgrade",
+  "captureUnlock": false,
+  "ingredients": [
+    {
+      "item": "minecraft:chorus_fruit"
+    }
+  ],
+  "result": {
+    "item": "gensokyolegacy:border_umbrella"
+  },
+  "target": {
+    "item": "gensokyolegacy:border_umbrella"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 1,
+  "travelUnlock": true
+}

@@ -17,7 +17,8 @@
 			"currency": "与角色交易用的货币",
 			"repair_doll": "可用于修复人偶",
 			"wrench_repair": "右键地上的工具或盔甲，修复 25% 耐久",
-			"wrench_anvil": "右键损坏的铁砧，恢复一级"
+			"wrench_anvil": "右键损坏的铁砧，恢复一级",
+			"place_on_magic_table": "只能放置在魔法道具工作台上"
 		},
 		"debug": {
 			"glass_bed": "显示角色床的状态",
@@ -213,8 +214,8 @@
 			"travel_cancelled": "隙间移动已取消",
 			"rename_title": "重命名位置",
 			"capture_fail": "无法捕捉该实体",
-			"locked_capture": "捕捉模式已锁定：在铁砧中使用回响碎片解锁",
-			"locked_travel": "旅行模式已锁定：在铁砧中使用紫颂果解锁",
+			"locked_capture": "捕捉模式已锁定：在缝纫机上把回响碎片缝入隙间伞解锁",
+			"locked_travel": "旅行模式已锁定：在缝纫机上把紫颂果缝入隙间伞解锁",
 			"manage_slot": "槽位：%s",
 			"manage_no_held": "未手持隙间伞"
 		},
@@ -259,7 +260,7 @@
 			"resync_missing": "人偶实体已消失，正在召回",
 			"resync_orphan": "已移除一只游离的人偶",
 			"resync_tampered": "已移除一只含数据的人偶",
-			"broken": "这只人偶已损坏——在铁砧中用魔法丝线修复它",
+			"broken": "这只人偶已损坏——在缝纫机中用魔法丝线修复它",
 			"too_many": "召唤的人偶过多（上限 %s 只）"
 		},
 		"sekibanki_head": {

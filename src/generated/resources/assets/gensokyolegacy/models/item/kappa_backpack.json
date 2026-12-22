@@ -1,0 +1,15 @@
+{
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "gensokyolegacy:item/kappa_backpack"
+    }
+  },
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "none": {
+      "parent": "gensokyolegacy:block/kappa_backpack"
+    }
+  }
+}

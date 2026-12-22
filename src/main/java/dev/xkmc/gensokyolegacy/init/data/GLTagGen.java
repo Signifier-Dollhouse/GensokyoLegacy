@@ -7,6 +7,7 @@ import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEffects;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
 import dev.xkmc.l2library.init.data.L2TagGen;
@@ -55,6 +56,28 @@ public class GLTagGen {
 	 * Gear the wrench repairs although its repair material is not an ingot.
 	 */
 	public static final TagKey<Item> WRENCH_REPAIRABLE = item("wrench_repairable");
+
+	/**
+	 * Items accepted by the backpack upgrade slots: the Kappa magnets that extend pickup range.
+	 *
+	 * @see "doc/design/item/nitori_backpack.md"
+	 */
+	public static final TagKey<Item> BACKPACK_UPGRADE = item("backpack_upgrade");
+
+	/**
+	 * The doll items the sewing machine repairs or re-sews.
+	 */
+	public static final TagKey<Item> DOLL = item("doll");
+
+	/**
+	 * Backpacks the sewing machine accepts in its prototype slot.
+	 */
+	public static final TagKey<Item> BACKPACK = item("backpack");
+
+	/**
+	 * What the sewing machine's thread slot accepts: mystical thread and plain string.
+	 */
+	public static final TagKey<Item> SEWING_THREAD = item("sewing_thread");
 
 	/**
 	 * Catches the night sparrow's rod keeps. Plain fish plus the crabs Youkai's Feasts injects into the
@@ -225,6 +248,10 @@ public class GLTagGen {
 				Items.COOKED_MUTTON, Items.COOKED_RABBIT, Items.COOKED_COD, Items.COOKED_SALMON);
 		// no mace on 1.20.1
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.SHIELD, Items.FISHING_ROD);
+		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.KAPPA_MAGNET.get(), GLItems.IRON_DRAGONFLY.get());
+		pvd.addTag(DOLL).add(GLItems.DOLL.get());
+		pvd.addTag(BACKPACK).add(GLBlocks.NITORI_BACKPACK.get().asItem(), GLBlocks.KAPPA_BACKPACK.get().asItem());
+		pvd.addTag(SEWING_THREAD).add(GLItems.MYSTICAL_THREAD.get(), Items.STRING);
 		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "crab"))
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "crab"));

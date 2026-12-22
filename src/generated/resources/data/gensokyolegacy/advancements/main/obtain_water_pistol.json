@@ -1,5 +1,5 @@
 {
-  "parent": "gensokyolegacy:main/obtain_nitori_wrench",
+  "parent": "gensokyolegacy:main/obtain_nitori_backpack",
   "criteria": {
     "0": {
       "conditions": {

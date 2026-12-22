@@ -40,6 +40,22 @@
 	  }
 	]
   },
+  "devil_scroll_punch": {
+	"sounds": [
+	  {
+		"type": "file",
+		"name": "gensokyolegacy:doll_slap"
+	  }
+	]
+  },
+  "devil_scroll_smash": {
+	"sounds": [
+	  {
+		"type": "file",
+		"name": "gensokyolegacy:devil_scroll_smash"
+	  }
+	]
+  },
   "dialog_chat_young": {
 	"sounds": [
 	  {

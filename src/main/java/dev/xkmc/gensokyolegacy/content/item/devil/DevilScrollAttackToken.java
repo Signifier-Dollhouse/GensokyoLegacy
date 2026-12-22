@@ -2,17 +2,16 @@ package dev.xkmc.gensokyolegacy.content.item.devil;
 
 import dev.xkmc.gensokyolegacy.compat.l2lib.Conditionals;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
+import dev.xkmc.gensokyolegacy.content.particle.FollowingExplosionOptions;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.util.MaceSmash;
 import dev.xkmc.l2library.capability.conditionals.ConditionalToken;
 import dev.xkmc.l2library.capability.conditionals.TokenKey;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
@@ -41,12 +40,19 @@ public class DevilScrollAttackToken extends ConditionalToken {
 	private final LinkedHashMap<UUID, Tracker> pending = new LinkedHashMap<>();
 
 	/**
-	 * Adds a target from the scroll's knockback code; a later hit on the same target replaces it.
+	 * Tracks the latest shove and plays its explosion once per target per tick.
 	 */
 	public static void track(Player player, LivingEntity target, Vec3 motion) {
-		if (motion.lengthSqr() < MIN_SPEED * MIN_SPEED) return;
-		Conditionals.getOrCreate(player, KEY, DevilScrollAttackToken::new)
-				.pending.put(target.getUUID(), Tracker.of(motion, player.level().getGameTime()));
+		if (!(player.level() instanceof ServerLevel level) || motion.lengthSqr() < MIN_SPEED * MIN_SPEED) return;
+		var token = Conditionals.getOrCreate(player, KEY, DevilScrollAttackToken::new);
+		long now = level.getGameTime();
+		UUID id = target.getUUID();
+		Tracker previous = token.pending.put(id, Tracker.of(motion, now));
+		if (previous == null) previous = token.trackers.get(id);
+		if (previous == null || previous.created != now) {
+			level.sendParticles(new FollowingExplosionOptions(target.getId()),
+					target.getX(), target.getY(0.5), target.getZ(), 1, 0, 0, 0, 0);
+		}
 	}
 
 	@Override
@@ -67,7 +73,6 @@ public class DevilScrollAttackToken extends ConditionalToken {
 				itr.remove();
 				continue;
 			}
-			endRod(level, target);
 			Vec3 motion = target.getDeltaMovement();
 			if (tracker.stopped(motion)) {
 				if (MaceSmash.at(level, target.position()))
@@ -78,14 +83,6 @@ public class DevilScrollAttackToken extends ConditionalToken {
 			}
 		}
 		return trackers.isEmpty() && pending.isEmpty();
-	}
-
-	private static void endRod(ServerLevel level, LivingEntity target) {
-		AABB box = target.getBoundingBox();
-		double x = box.minX + level.random.nextDouble() * box.getXsize();
-		double y = box.minY + level.random.nextDouble() * box.getYsize();
-		double z = box.minZ + level.random.nextDouble() * box.getZsize();
-		level.sendParticles(ParticleTypes.END_ROD, x, y, z, 1, 0, 0, 0, 0);
 	}
 
 	/**

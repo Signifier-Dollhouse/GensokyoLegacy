@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
+import com.mojang.serialization.Codec;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import dev.xkmc.danmakuapi.content.item.DanmakuItem;
@@ -17,6 +18,7 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
@@ -128,6 +130,7 @@ public class GLItems {
 	public static final ItemEntry<NueTridentItem> NUE_TRIDENT;
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
+	public static final ItemEntry<MechaLandmineItem> MECHA_LANDMINE_ITEM;
 
 	public static final ResourceLocation GIFT_BOX_LOOT = GensokyoLegacy.loc("gift_box");
 
@@ -181,6 +184,8 @@ public class GLItems {
 	public static final ItemEntry<FairyWingsItem> FAIRY_WINGS;
 
 	public static final ItemEntry<InvitationLetterItem> INVITATION_LETTER;
+	public static final ItemEntry<Item> KAPPA_MAGNET;
+	public static final ItemEntry<Item> IRON_DRAGONFLY;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 	public static final DCVal<HakkeroPrototype.Data> DC_HAKKERO_PROTOTYPE = DC.reg("mini_furnace_1_data", HakkeroPrototype.Data.class, false);
@@ -198,6 +203,10 @@ public class GLItems {
 	public static final DCVal<Integer> UMBRELLA_SLOT_SELECTED = DC.intVal("border_umbrella_slot_selected");
 	public static final DCVal<BorderUmbrellaMode> UMBRELLA_TYPE = DC.enumVal("border_umbrella_type", EnumCodec.of(BorderUmbrellaMode.class, BorderUmbrellaMode.values()));
 	public static final DCVal<BorderUmbrellaUnlock> UMBRELLA_UNLOCK = DC.reg("border_umbrella_unlock", BorderUmbrellaUnlock.class, false);
+	public static final DCVal<Boolean> UMBRELLA_TRAVEL_UNLOCK =
+			DC.reg("border_umbrella_travel_unlocked", Codec.BOOL, false);
+	public static final DCVal<Boolean> UMBRELLA_CAPTURE_UNLOCK =
+			DC.reg("border_umbrella_capture_unlocked", Codec.BOOL, false);
 	public static final DCVal<BorderUmbrellaTravelData> UMBRELLA_TRAVEL = DC.reg("border_umbrella_travel", BorderUmbrellaTravelData.class, false);
 	public static final DCVal<Integer> UMBRELLA_DISTANCE = DC.intVal("border_umbrella_distance");
 	public static final DCVal<DollItemData> DOLL_DATA = DC.reg("doll_item_data", DollItemData.class, false);
@@ -605,6 +614,16 @@ public class GLItems {
 					.lang("Nitori's Wrench").tab(TAB.key())
 					.register();
 
+			KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.lang("Kappa Magnet").tab(TAB.key())
+					.register();
+
+			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.lang("Iron Dragonfly").tab(TAB.key())
+					.register();
+
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
 							p -> new MystiaFishingRodItem(p.durability(256)))
 					.model((ctx, pvd) -> {
@@ -973,6 +992,16 @@ public class GLItems {
 		GLBlocks.register();
 
 		reg.defaultCreativeTab(TAB.key());
+
+		// mecha boss pickup: one item is one mine
+		{
+			MECHA_LANDMINE_ITEM = reg.item("mecha_landmine", p -> new MechaLandmineItem(p.stacksTo(1)))
+					.model((ctx, pvd) -> pvd.withExistingParent(ctx.getName(), pvd.modLoc("block/mecha_landmine"))
+							.override().predicate(ResourceLocation.withDefaultNamespace("custom_model_data"), 1)
+							.model(new ModelFile.UncheckedModelFile(pvd.modLoc("block/mecha_landmine_player")))
+							.end())
+					.defaultLang().register();
+		}
 
 		// debug
 		{

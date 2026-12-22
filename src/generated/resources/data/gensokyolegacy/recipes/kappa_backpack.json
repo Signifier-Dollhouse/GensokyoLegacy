@@ -1,0 +1,36 @@
+{
+  "type": "gensokyolegacy:sewing_shaped",
+  "height": 3,
+  "ingredients": [
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "tag": "minecraft:wool"
+    },
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    null
+  ],
+  "prototype": {
+    "tag": "gensokyolegacy:backpack"
+  },
+  "result": {
+    "item": "gensokyolegacy:kappa_backpack"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 3,
+  "width": 3
+}

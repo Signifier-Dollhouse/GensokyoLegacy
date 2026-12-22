@@ -4,21 +4,23 @@ import dev.xkmc.danmakuapi.content.entity.DanmakuLaserEntity;
 import dev.xkmc.gensokyolegacy.content.effect.StunEffect;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollAttackToken;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDash;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDashSync;
 import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
@@ -45,6 +47,14 @@ public class DevilScrollEventHandlers {
 		DamageSource source = event.getSource();
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isCreativePlayer()) return;
 		if (DevilScrollDash.isDashing(player)) event.setCanceled(true);
+	}
+
+	@SubscribeEvent
+	public static void onStartTracking(PlayerEvent.StartTracking event) {
+		if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer player
+				&& DevilScrollDash.isDashing(player)) {
+			GensokyoLegacy.HANDLER.toClientPlayer(new DevilScrollDashSync(player.getId(), true), viewer);
+		}
 	}
 
 	@SubscribeEvent

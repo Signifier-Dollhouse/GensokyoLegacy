@@ -1,0 +1,103 @@
+package dev.xkmc.gensokyolegacy.content.item.backpack;
+
+import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.compat.l2lib.DCReg;
+import dev.xkmc.gensokyolegacy.compat.l2lib.DCVal;
+import dev.xkmc.l2screentracker.screen.source.PlayerSlot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+/**
+ * The UUID component and the content rules shared by the item, the handler and the menus.
+ */
+public class GLBackpacks {
+
+	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
+
+	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
+	public static final DCVal<BackpackUpgradeData> DC_BACKPACK_UPGRADES =
+			DC.reg("backpack_upgrades", BackpackUpgradeData.CODEC, false);
+	public static final DCVal<Long> DC_FLIGHT_POWER = DC.longVal("flight_power");
+
+	public static void register() {
+	}
+
+	/**
+	 * Server side only; tooltips and client code must never assign a UUID.
+	 */
+	public static UUID ensureUuid(ItemStack stack) {
+		UUID id = DC_BACKPACK_ID.get(stack);
+		if (id == null) {
+			id = UUID.randomUUID();
+			DC_BACKPACK_ID.set(stack, id);
+		}
+		return id;
+	}
+
+	@Nullable
+	public static UUID getUuid(ItemStack stack) {
+		return DC_BACKPACK_ID.get(stack);
+	}
+
+	/**
+	 * Upgrades travel with the handle, not with the shared storage: two stacks on one UUID keep
+	 * their own lists. Removing the component when both lists are empty keeps dropped backpacks clean.
+	 */
+	public static BackpackUpgradeData getUpgrades(ItemStack stack) {
+		BackpackUpgradeData ans = DC_BACKPACK_UPGRADES.get(stack);
+		return ans == null ? BackpackUpgradeData.empty() : ans;
+	}
+
+	public static void setUpgrades(ItemStack stack, BackpackUpgradeData data) {
+		if (data.isEmpty()) DC_BACKPACK_UPGRADES.remove(stack);
+		else DC_BACKPACK_UPGRADES.set(stack, data);
+	}
+
+	/**
+	 * Remaining iron dragonfly flight ticks. A component rather than saved data so the stack itself can
+	 * gate its own flight attribute modifier; zero has no component at all.
+	 */
+	public static long getPower(ItemStack stack) {
+		Long val = DC_FLIGHT_POWER.get(stack);
+		return val == null ? 0 : val;
+	}
+
+	public static void setPower(ItemStack stack, long val) {
+		if (val <= 0) DC_FLIGHT_POWER.remove(stack);
+		else DC_FLIGHT_POWER.set(stack, val);
+	}
+
+	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {
+		if (id != null) DC_BACKPACK_ID.set(stack, id);
+		if (!name.isEmpty()) stack.setHoverName(Component.literal(name));
+		return stack;
+	}
+
+	public static boolean isValidContent(ItemStack stack) {
+		return !stack.isEmpty() && !(stack.getItem() instanceof BackpackItem)
+				&& stack.getItem().canFitInsideContainerItems();
+	}
+
+	public static boolean isConsumable(ItemStack stack) {
+		return isValidContent(stack) && stack.getMaxStackSize() > 1;
+	}
+
+	@Nullable
+	public static PlayerSlot<?> handSlot(ServerPlayer sp, InteractionHand hand) {
+		ItemStack held = sp.getItemInHand(hand);
+		if (hand == InteractionHand.OFF_HAND) {
+			return sp.getInventory().offhand.get(0) == held
+					? PlayerSlot.ofInventory(sp.getInventory().getContainerSize() - 1) : null;
+		}
+		for (int i = 0; i < 9; i++) {
+			if (sp.getInventory().items.get(i) == held) return PlayerSlot.ofInventory(i);
+		}
+		return null;
+	}
+
+}

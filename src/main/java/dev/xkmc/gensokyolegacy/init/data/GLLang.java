@@ -781,7 +781,8 @@ public final class GLLang {
 		CURRENCY("Currency to trade with characters", 0, ChatFormatting.GRAY),
 		REPAIR_DOLL("Can be used to repair a doll", 0, ChatFormatting.GRAY),
 		WRENCH_REPAIR("Right-click a dropped tool or armor to repair 25% durability", 0, ChatFormatting.GRAY),
-		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY);
+		WRENCH_ANVIL("Right-click a damaged anvil to restore one stage", 0, ChatFormatting.GRAY),
+		PLACE_ON_MAGIC_TABLE("May only be placed on the magic table", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;
@@ -829,8 +830,8 @@ public final class GLLang {
 		MODE("Mode: %s", 1),
 		SLOT("Slot: %s", 1),
 		SLOT_EMPTY_ITEM("Empty slot", 0, ChatFormatting.DARK_GRAY),
-		LOCKED_TRAVEL("Travel mode locked: apply chorus fruit in anvil", 0, ChatFormatting.DARK_RED),
-		LOCKED_CAPTURE("Capture mode locked: apply echo shard in anvil", 0, ChatFormatting.DARK_RED),
+		LOCKED_TRAVEL("Travel mode locked: sew chorus fruit onto the umbrella on a sewing machine", 0, ChatFormatting.DARK_RED),
+		LOCKED_CAPTURE("Capture mode locked: sew an echo shard onto the umbrella on a sewing machine", 0, ChatFormatting.DARK_RED),
 		RECORDED("Recorded position %s: %s", 2),
 		RECORD_OVERWRITE("Slot %s already holds %s — confirming will overwrite it", 2, ChatFormatting.RED),
 		WAYPOINT("Teleported to %s", 1),
@@ -1032,7 +1033,8 @@ public final class GLLang {
 		GIFT("jei.gensokyolegacy.gift", "Party Gifts"),
 		INTERACTION("jei.gensokyolegacy.interaction", "Entity Interaction"),
 		SHELF_OFFER("jei.gensokyolegacy.shelf_offer", "Morichika Shelf Offers"),
-		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower");
+		TREASURE_TOWER("jei.gensokyolegacy.treasure_tower", "Treasure Tower"),
+		SEWING("jei.gensokyolegacy.sewing", "Sewing Machine");
 
 		private final String def;
 		private final int argn;
@@ -1100,7 +1102,9 @@ public final class GLLang {
 		SHELF_STOCK("Stock: %s", 1),
 		SHELF_NOTE("Morichika restocks shelves at random; the shelf rolls the price and stock each time", 0),
 		TREASURE_TOWER_TAG("Stone tag: #%s", 1),
-		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0);
+		TREASURE_TOWER_NOTE("The gem is spent; the tower flies out and returns to the hand", 0),
+		SEWING_REPAIR_NOTE("One thread per quarter of missing health, up to four", 0),
+		SEWING_COPY_NOTE("The copy keeps the prototype's id and name", 0);
 
 		private final String def;
 		private final int argn;
@@ -1789,12 +1793,63 @@ public final class GLLang {
 		}
 	}
 
+	public enum Backpack implements LangEntry {
+		PAGE_OPEN("Open Storage"),
+		PAGE_SECURED("Secured Storage"),
+		PAGE_UPGRADE("Upgrade"),
+		PAGE_CONSUMABLE("Doll & Consumable"),
+		KAPPA_TITLE("Kappa's Backpack"),
+		SECTION_DOLL("Dolls"),
+		SECTION_CONSUMABLE("Consumables"),
+		LOCK("Click to lock this slot", 0, ChatFormatting.GRAY),
+		UNLOCK("Click to unlock this slot", 0, ChatFormatting.GRAY),
+		LOCKED("Locked to %s", 1, ChatFormatting.RED),
+		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY),
+		FUEL("Fuel");
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Backpack(String def) {
+			this(def, 0, null);
+		}
+
+		Backpack(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".backpack." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public enum Doll implements LangEntry {
 		NO_SPACE("No inventory space"),
 		RESYNC_MISSING("Doll entity missing — restoring"),
 		RESYNC_ORPHAN("Removed a strayed doll"),
 		RESYNC_TAMPERED("Removed a tampered doll"),
-		BROKEN("This doll is broken — repair it in an anvil with mystical thread", 0, ChatFormatting.RED),
+		BROKEN("This doll is broken — repair it on a sewing machine with mystical thread", 0, ChatFormatting.RED),
 		TOO_MANY("Too many summoned dolls (max %s)", 1, ChatFormatting.RED);
 
 		private final String def;
@@ -1834,15 +1889,60 @@ public final class GLLang {
 		}
 	}
 
+	/**
+	 * Sewing machine hints shown when the grid fits but an extra slot does not.
+	 */
+	public enum Sewing implements LangEntry {
+		THREAD_MISSING("Missing thread", 0, ChatFormatting.RED),
+		THREAD_WRONG("Wrong thread for this recipe", 0, ChatFormatting.RED),
+		THREAD_SHORT("Not enough thread (needs %s)", 1, ChatFormatting.RED),
+		PROTOTYPE_MISSING("Missing prototype", 0, ChatFormatting.RED),
+		PROTOTYPE_WRONG("Wrong prototype for this recipe", 0, ChatFormatting.RED),
+		HEXBREW_MISSING("Missing hexbrew", 0, ChatFormatting.RED),
+		HEXBREW_WRONG("Wrong hexbrew for this recipe", 0, ChatFormatting.RED);
+
+		private final String def;
+		private final int argn;
+		private final String key;
+		private final @Nullable ChatFormatting format;
+
+		Sewing(String def, int argn, @Nullable ChatFormatting format) {
+			this.def = def;
+			this.argn = argn;
+			this.key = GensokyoLegacy.MODID + ".sewing." + name().toLowerCase(Locale.ROOT);
+			this.format = format;
+		}
+
+		@Override
+		public String key() {
+			return key;
+		}
+
+		@Override
+		public String def() {
+			return def;
+		}
+
+		@Override
+		public int argn() {
+			return argn;
+		}
+
+		@Override
+		public @Nullable ChatFormatting format() {
+			return format;
+		}
+	}
+
 	public static void genLang(RegistrateLangProvider pvd) {
 		for (var group : new LangEntry[][]{
 				Quest.values(), MissingTower.values(), Info.values(), Trade.values(), Misc.values(), Biome.values(),
 				ItemDebug.values(), ItemFurnace.values(), ItemLores.values(), ItemCommon.values(), ItemUmbrella.values(), ItemGlove.values(), ItemDaggerGlove.values(), Alchemy.values(), Jei.values(), JeiExtra.values(),
-				Talisman.values(), Doll.values(), Party.values(), ItemSekibankiHead.values(),
+				Talisman.values(), Doll.values(), Sewing.values(), Party.values(), ItemSekibankiHead.values(),
 				Spiritual.values(), Ghost.values(), ItemBoneFlute.values(), ItemYuyukoFan.values(),
 				ItemAnchor.values(), ItemUfo.values(), ItemTreasureTower.values(), ItemGiftBox.values(),
 				ItemDevilScroll.values(), Grill.values(),
-				Jizo.values(), Gravestone.values()}) {
+				Jizo.values(), Gravestone.values(), Backpack.values()}) {
 			for (var e : group) {
 				pvd.add(e.key(), e.def());
 			}

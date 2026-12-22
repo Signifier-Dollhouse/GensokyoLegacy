@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.nature;
 
+import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -62,6 +63,7 @@ public class SheddingLeavesBlock extends LeavesBlock {
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		super.randomTick(state, level, pos, random);
 		if (!level.getBlockState(pos).is(this)) return;
+		if (!GLModConfig.SERVER.sheddingLeavesCarpet.get()) return;
 		var kind = FallenLeafKind.of(this);
 		if (kind != null && random.nextFloat() < shedChance) {
 			FallenLeavesBlock.accumulate(level, pos, kind, random);

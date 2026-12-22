@@ -9,6 +9,14 @@ import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchM
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.AlchemyStageRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.PotionStageRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.SimpleAlchemyStageRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingInv;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.BackpackCopyRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepairRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapedSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.SimpleShapelessSewingRecipe;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ComponentUpgradeRecipe;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2library.serial.recipe.BaseRecipe;
 import net.minecraft.core.registries.Registries;
@@ -47,6 +55,35 @@ public class GLRecipes {
 			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<WitchEnhanceRecipe, AlchemyRecipe<?>, AlchemyInv>>simple(
 					"witch_enhance", Registries.RECIPE_SERIALIZER,
 					() -> new BaseRecipe.RecType<>(WitchEnhanceRecipe.class, ALCHEMY_RT));
+
+	public static final RegistryEntry<RecipeType<AbstractSewingRecipe<?>>> SEWING_RT =
+			GensokyoLegacy.REGISTRATE.<RecipeType<?>, RecipeType<AbstractSewingRecipe<?>>>simple(
+					"sewing", Registries.RECIPE_TYPE,
+					() -> RecipeType.simple(GensokyoLegacy.loc("sewing")));
+	public static final RegistryEntry<BaseRecipe.RecType<SimpleShapedSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> SEWING_SHAPED =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<SimpleShapedSewingRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"sewing_shaped", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(SimpleShapedSewingRecipe.class, SEWING_RT));
+	public static final RegistryEntry<BaseRecipe.RecType<SimpleShapelessSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> SEWING_SHAPELESS =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<SimpleShapelessSewingRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"sewing_shapeless", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(SimpleShapelessSewingRecipe.class, SEWING_RT));
+	public static final RegistryEntry<BaseRecipe.RecType<DollRepairRecipe, AbstractSewingRecipe<?>, SewingInv>> DOLL_REPAIR =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<DollRepairRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"doll_repair", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(DollRepairRecipe.class, SEWING_RT));
+	public static final RegistryEntry<BaseRecipe.RecType<DollSewingRecipe, AbstractSewingRecipe<?>, SewingInv>> DOLL_SEWING =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<DollSewingRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"doll_sewing", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(DollSewingRecipe.class, SEWING_RT));
+	public static final RegistryEntry<BaseRecipe.RecType<BackpackCopyRecipe, AbstractSewingRecipe<?>, SewingInv>> BACKPACK_COPY =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<BackpackCopyRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"backpack_copy", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(BackpackCopyRecipe.class, SEWING_RT));
+	public static final RegistryEntry<BaseRecipe.RecType<ComponentUpgradeRecipe, AbstractSewingRecipe<?>, SewingInv>> COMPONENT_UPGRADE =
+			GensokyoLegacy.REGISTRATE.<RecipeSerializer<?>, BaseRecipe.RecType<ComponentUpgradeRecipe, AbstractSewingRecipe<?>, SewingInv>>simple(
+					"component_upgrade", Registries.RECIPE_SERIALIZER,
+					() -> new BaseRecipe.RecType<>(ComponentUpgradeRecipe.class, SEWING_RT));
 
 	public static void register() {
 

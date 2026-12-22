@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * The superhuman dash: one three-blocks-per-tick impulse and a token that sweeps the path, hitting
@@ -48,6 +50,16 @@ public class DevilScrollDash extends ConditionalToken {
 	@SerialField
 	private int tick = 0;
 
+	private boolean visualsSynced;
+
+	/** Client mirror of the server token: 1.20.1 has no attachment to hold this. */
+	private static final Set<Integer> CLIENT_DASH = new HashSet<>();
+
+	public static void setClientDashing(int id, boolean active) {
+		if (active) CLIENT_DASH.add(id);
+		else CLIENT_DASH.remove(id);
+	}
+
 	/**
 	 * Starts (or restarts) the dash on the server. The token's presence is the dash's immunity.
 	 */
@@ -69,13 +81,21 @@ public class DevilScrollDash extends ConditionalToken {
 		player.hasImpulse = true;
 		player.fallDistance = 0;
 		player.hurtMarked = true;
+		liftFromGround(player);
+		token.syncVisuals(player, true);
+	}
+
+	static void liftFromGround(Player player) {
+		if (player.onGround()) player.move(MoverType.SELF, new Vec3(0, 1.2F, 0));
 	}
 
 	/**
-	 * True while the dash token is active; the damage handler reads this to grant immunity.
+	 * Reads the dash token on the server and its synced presence on the client.
 	 */
 	public static boolean isDashing(Player player) {
-		return Conditionals.hasData(player, KEY);
+		return player.level().isClientSide()
+				? player.isAlive() && CLIENT_DASH.contains(player.getId())
+				: Conditionals.hasData(player, KEY);
 	}
 
 	@Override
@@ -92,11 +112,19 @@ public class DevilScrollDash extends ConditionalToken {
 			hit.add(e.getId());
 			if (e.hurt(player.damageSources().playerAttack(player), damage)) {
 				snap(e, player, dir);
+				DevilScrollItem.playHitFeedback(e, true);
 				DevilScrollEventHandlers.applyKnockback(player, e, dir, KNOCK_SPEED);
 			}
 		}
 		from = to;
-		return tick > DURATION || player.getDeltaMovement().dot(dir) < MIN_FORWARD_SPEED;
+		boolean finished = tick > DURATION || player.getDeltaMovement().dot(dir) < MIN_FORWARD_SPEED;
+		if (finished || !visualsSynced) syncVisuals(player, !finished);
+		return finished;
+	}
+
+	private void syncVisuals(Player player, boolean active) {
+		visualsSynced = active;
+		GensokyoLegacy.HANDLER.toTrackingPlayers(new DevilScrollDashSync(player.getId(), active), player);
 	}
 
 	/**

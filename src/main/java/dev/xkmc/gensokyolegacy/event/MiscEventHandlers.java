@@ -1,4 +1,6 @@
 package dev.xkmc.gensokyolegacy.event;
+import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
+import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 
 import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
 import dev.xkmc.gensokyolegacy.content.attachment.misc.FrogGodCapability;
@@ -8,8 +10,6 @@ import dev.xkmc.gensokyolegacy.content.entity.foundation.IDimensionBoundEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.tool.CatBell;
-import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
-import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
 import dev.xkmc.gensokyolegacy.content.rpg.trigger.KillTrigger;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLDamageTypes;
@@ -26,18 +26,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = GensokyoLegacy.MODID)
 public class MiscEventHandlers {
@@ -58,6 +58,8 @@ public class MiscEventHandlers {
 				|| item == GLDecoBlocks.SCROLL_PILE.get().asItem()
 				|| item == GLDecoBlocks.GREEN_SCROLL_PILE.get().asItem())
 			event.setBurnTime(100);
+		if (item == GLFurniture.SEWING_MACHINE.get().asItem())
+			event.setBurnTime(300);
 	}
 
 	/** Umbrella craft */
@@ -70,14 +72,14 @@ public class MiscEventHandlers {
 		if (right.is(Items.CHORUS_FRUIT)) {
 			if (unlock.travelUnlocked()) return;
 			ItemStack out = left.copy();
-			GLItems.UMBRELLA_UNLOCK.set(out, unlock.withTravel(true));
+			GLItems.UMBRELLA_UNLOCK.set(out, new BorderUmbrellaUnlock(true, unlock.captureUnlocked()));
 			e.setOutput(out);
 			e.setCost(5);
 			e.setMaterialCost(1);
 		} else if (right.is(Items.ECHO_SHARD)) {
 			if (unlock.captureUnlocked()) return;
 			ItemStack out = left.copy();
-			GLItems.UMBRELLA_UNLOCK.set(out, unlock.withCapture(true));
+			GLItems.UMBRELLA_UNLOCK.set(out, new BorderUmbrellaUnlock(unlock.travelUnlocked(), true));
 			e.setOutput(out);
 			e.setCost(10);
 			e.setMaterialCost(1);

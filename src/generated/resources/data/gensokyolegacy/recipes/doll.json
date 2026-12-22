@@ -1,0 +1,39 @@
+{
+  "type": "gensokyolegacy:doll_sewing",
+  "height": 3,
+  "hexbrew": {
+    "item": "gensokyolegacy:hexbrew_elixir_bottle"
+  },
+  "ingredients": [
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    {
+      "item": "gensokyolegacy:mystical_straw"
+    },
+    {
+      "tag": "minecraft:wool"
+    },
+    null,
+    {
+      "tag": "minecraft:wool"
+    },
+    null
+  ],
+  "prototype": {
+    "tag": "gensokyolegacy:doll"
+  },
+  "result": {
+    "item": "gensokyolegacy:doll"
+  },
+  "thread": {
+    "item": "gensokyolegacy:mystical_thread"
+  },
+  "threadCount": 8,
+  "width": 3
+}

@@ -52,6 +52,7 @@ public class GLModConfig {
 		public final ForgeConfigSpec.IntValue curiosSkillCost;
 		public final ForgeConfigSpec.IntValue hauntingSkillCost;
 
+		public final ForgeConfigSpec.BooleanValue sheddingLeavesCarpet;
 		public final ForgeConfigSpec.IntValue sealingPotRadius;
 		public final ForgeConfigSpec.IntValue treasureBasketRadius;
 		public final ForgeConfigSpec.IntValue treasureBasketExpirySpeed;
@@ -63,6 +64,8 @@ public class GLModConfig {
 		public final ForgeConfigSpec.IntValue partyGuestRadius;
 
 		public final ForgeConfigSpec.DoubleValue cooldownMaxRate;
+
+		public final ForgeConfigSpec.DoubleValue dragonflyPowerFactor;
 
 		public final ForgeConfigSpec.IntValue fairyScanRate;
 		public final ForgeConfigSpec.IntValue fairyBoostedScanRate;
@@ -88,6 +91,8 @@ public class GLModConfig {
 
 			builder.push("blocks", "Blocks");
 			{
+				sheddingLeavesCarpet = builder.text("Whether shedding leaves create and modify fallen leaves carpets below them")
+						.define("sheddingLeavesCarpet", true);
 				sealingPotRadius = builder.text("Radius in chunks of the area around sealing pot that prevents hostile natural mob spawning")
 						.defineInRange("sealingPotRadius", 4, 1, 8);
 				treasureBasketRadius = builder.text("Radius in chunks of the area around a treasure basket that catches expiring items")
@@ -116,6 +121,14 @@ public class GLModConfig {
 			{
 				cooldownMaxRate = builder.text("Upper bound on the cooldown speed, applied after the sources multiply")
 						.defineInRange("cooldownMaxRate", 4.0, 1.0, 16.0);
+			}
+			builder.pop();
+
+			builder.push("backpack", "Backpack");
+			{
+				dragonflyPowerFactor = builder.text("Flight ticks gained per fuel burn time by an iron dragonfly; "
+						+ "0.5 turns a 1600-tick fuel into 800 flight ticks")
+						.defineInRange("dragonflyPowerFactor", 0.5, 0, 16);
 			}
 			builder.pop();
 

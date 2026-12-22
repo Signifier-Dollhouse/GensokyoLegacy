@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.compat.curios;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.AbstractBackpackItem;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.content.item.character.WingItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.TalismanCurioItem;
@@ -14,6 +15,7 @@ import top.theillusivec4.curios.api.SlotResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class CuriosManager {
 
@@ -40,6 +42,25 @@ public class CuriosManager {
 		return Optional.empty();
 	}
 
+	/**
+	 * The worn backpack, chest slot first, then a visible Curios slot. Tooltips and rendering must
+	 * never assign a UUID, so this only reads the stack.
+	 */
+	public static Optional<ItemStack> getBackpack(LivingEntity le, boolean checkRender) {
+		ItemStack chest = le.getItemBySlot(EquipmentSlot.CHEST);
+		if (chest.getItem() instanceof AbstractBackpackItem) return Optional.of(chest);
+		if (ModList.get().isLoaded("curios")) {
+			var ans = new java.util.ArrayList<ItemStack>();
+			CuriosApi.getCuriosInventory(le).ifPresent(inv -> {
+				for (var e : inv.findCurios(s -> s.getItem() instanceof AbstractBackpackItem)) {
+					if (!checkRender || e.slotContext().visible()) ans.add(e.stack());
+				}
+			});
+			return ans.stream().findFirst();
+		}
+		return Optional.empty();
+	}
+
 	public static List<ItemStack> getCurioHats(LivingEntity le) {
 		List<ItemStack> ans = new ArrayList<>();
 		if (ModList.get().isLoaded("curios")) {
@@ -49,6 +70,18 @@ public class CuriosManager {
 					ans.add(e.stack());
 				}
 			});
+		}
+		return ans;
+	}
+
+	/**
+	 * Every curio stack matching {@code filter}, across all curio slots. Empty when curios is absent.
+	 */
+	public static List<ItemStack> findCurios(LivingEntity le, Predicate<ItemStack> filter) {
+		List<ItemStack> ans = new ArrayList<>();
+		if (ModList.get().isLoaded("curios")) {
+			CuriosApi.getCuriosInventory(le)
+					.ifPresent(inv -> inv.findCurios(filter).forEach(e -> ans.add(e.stack())));
 		}
 		return ans;
 	}

@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -124,6 +125,11 @@ public class NitoriQDGen extends QuestDialogData {
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 32));
 		trade("sell_nitori_wrench", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.NITORI_WRENCH.get()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
+
+		// One a day: the simpler kappa pack, open storage only.
+		trade("buy_kappa_backpack", GLEntities.KAWASHIRO_NITORI.get(),
+				new ItemStack(GLBlocks.KAPPA_BACKPACK.asItem()),
+				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 8));
 	}
 
 }

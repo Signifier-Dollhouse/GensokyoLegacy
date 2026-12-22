@@ -1,0 +1,23 @@
+{
+  "name": "荷取背包",
+  "icon": "gensokyolegacy:nitori_backpack",
+  "category": "gensokyolegacy:special_tools",
+  "advancement": "gensokyolegacy:main/obtain_nitori_backpack",
+  "sortnum": 29,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "gensokyolegacy:nitori_backpack",
+      "title": "河童收纳·升级版",
+      "text": "河童背包的升级版，空间更大、功能更多。普通物品可以放在$(bold)开放存储$()或$(bold)安全存储$()，人偶则有自己的一页。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)人偶与消耗品$()页把人偶和它们要用的物品分开存放。开启锁定编辑后点击一个消耗品格，就能把它固定为只接受该物品的槽位。$(br2)用右侧的标签页切换页面。装备在胸甲栏或背部饰品栏时，背包还会用这些栏位为人偶和玩家提供消耗品补给。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)开放存储$()与河童背包使用的是同一片空间，因此在绑定的河童背包里的东西，打开荷取背包时依然都在。人偶/消耗品/安全存储栏位也会在同一个荷取背包的所有副本之间共享。升级不共享。$(br2)自动化能触及的只是一部分：漏斗和管道可以自由使用开放存储，对消耗品栏则只能放入、不能取出。人偶和安全存储则完全隔离。"
+    }
+  ]
+}

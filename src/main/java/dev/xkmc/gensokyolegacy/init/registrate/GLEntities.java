@@ -6,6 +6,11 @@ import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyTaste;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.NothingRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotRenderer;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissileRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.broom.BroomEntity;
 import dev.xkmc.gensokyolegacy.content.entity.broom.BroomRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.characters.byakuren.ByakurenEntity;
@@ -106,6 +111,9 @@ public class GLEntities {
 	public static final EntityEntry<NueTridentProjectile> NUE_TRIDENT;
 	public static final EntityEntry<TreasureTowerEntity> TREASURE_TOWER;
 	public static final EntityEntry<MissingTowerEntity> MISSING_TOWER;
+	public static final EntityEntry<MechaBotEntity> MECHA_BOT;
+	public static final EntityEntry<MechaMissile> MECHA_MISSILE;
+	public static final EntityEntry<MechaLandmine> MECHA_LANDMINE;
 
 	// Authored beside each character so the config generator can emit both data maps without
 	// restating the entity list a second time. The entry is kept unresolved: {@code get()} is
@@ -387,6 +395,18 @@ public class GLEntities {
 					.properties(p -> p.sized(0.45F, 0.45F).clientTrackingRange(12).updateInterval(2))
 					.renderer(() -> MissingTowerRenderer::new)
 					.register();
+
+			MECHA_MISSILE = GensokyoLegacy.REGISTRATE
+					.<MechaMissile>entity("mecha_missile", MechaMissile::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(2))
+					.renderer(() -> MechaMissileRenderer::new)
+					.register();
+
+			MECHA_LANDMINE = GensokyoLegacy.REGISTRATE
+					.<MechaLandmine>entity("mecha_landmine", MechaLandmine::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.4F, 0.2F).clientTrackingRange(6).updateInterval(2))
+					.renderer(() -> ThrownItemRenderer::new)
+					.register();
 		}
 
 		// characters
@@ -561,6 +581,16 @@ public class GLEntities {
 					.renderer(() -> MystiaRenderer::new)
 					.loot(EntityLootGen::mystia)
 					.tag(GLTagGen.CARRYON_BLACKLIST)
+					.register();
+
+			// no summon method or loot yet: only spawned in-game for the fight
+			MECHA_BOT = GensokyoLegacy.REGISTRATE
+					.entity("mecha_bot", MechaBotEntity::new, MobCategory.CREATURE)
+					.properties(p -> p.sized(1.2F, 2.4F).clientTrackingRange(16).updateInterval(1))
+					.attributes(MechaBotEntity::createAttributes)
+					.renderer(() -> MechaBotRenderer::new)
+					.loot(EntityLootGen::noLoot)
+					.tag(GLTagGen.CARRYON_BLACKLIST, EntityTypeTags.FALL_DAMAGE_IMMUNE)
 					.register();
 		}
 
