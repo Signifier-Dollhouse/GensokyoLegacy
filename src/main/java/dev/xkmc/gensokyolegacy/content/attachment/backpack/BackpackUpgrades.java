@@ -17,10 +17,49 @@ public class BackpackUpgrades {
 	public static final int SIZE = BackpackSection.UPGRADE.size;
 	public static final int MAX_TANKS = BackpackStorage.TANK_SLOTS;
 
+	/**
+	 * Read-only state needed to validate one upgrade slot transition on either side of the menu.
+	 */
+	public interface View {
+
+		ItemStack get(int index);
+
+		int tankAmount(int index);
+
+		boolean dollOccupied();
+
+		boolean oversized();
+
+	}
+
 	private final BackpackStorage storage;
+	private final View view;
 
 	public BackpackUpgrades(BackpackStorage storage) {
 		this.storage = storage;
+		this.view = new View() {
+			@Override
+			public ItemStack get(int index) {
+				return BackpackUpgrades.this.get(index);
+			}
+
+			@Override
+			public int tankAmount(int index) {
+				if (index < 0 || index >= MAX_TANKS) return 0;
+				FluidStack fluid = storage.rawTank(index);
+				return fluid.isEmpty() ? 0 : fluid.getAmount();
+			}
+
+			@Override
+			public boolean dollOccupied() {
+				return BackpackUpgrades.dollOccupied(storage);
+			}
+
+			@Override
+			public boolean oversized() {
+				return BackpackUpgrades.oversized(storage);
+			}
+		};
 	}
 
 	public int size() {
@@ -31,6 +70,21 @@ public class BackpackUpgrades {
 		if (index < 0 || index >= SIZE) return ItemStack.EMPTY;
 		ItemStack stack = storage.rawUpgrade(index);
 		return stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+	}
+
+	public static boolean dollOccupied(BackpackStorage storage) {
+		if (storage == null) return false;
+		for (int i = 0; i < BackpackSection.DOLL.size; i++) {
+			if (!storage.rawGet(BackpackSection.DOLL, i).isEmpty()) return true;
+		}
+		return false;
+	}
+
+	public static boolean oversized(BackpackStorage storage) {
+		if (storage == null) return false;
+		return new BackpackOpenStorage(storage).hasOversizedWithoutStacking()
+				|| new BackpackSecuredStorage(storage).hasOversizedWithoutStacking()
+				|| new BackpackConsumableStorage(storage).hasOversizedWithoutStacking();
 	}
 
 	public static boolean hasStacking(BackpackStorage storage) {
@@ -82,82 +136,97 @@ public class BackpackUpgrades {
 
 	private static ItemStack normalize(@Nullable ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
-		ItemStack copy = stack.copy();
-		copy.limitSize(64);
-		return copy;
+		return stack.copy();
 	}
 
 	/**
 	 * Whether replacing the upgrade at {@code index} with {@code next} leaves the backpack valid:
-	 * only upgrade items fit, dropped rightmost tanks must be empty, no tank may exceed the new
-	 * capacity, and removing the last stacking upgrade must not leave an oversized item stack.
+	 * shared upgrade slots hold one upgrade item each; dropped rightmost tanks must be empty, no
+	 * tank may exceed the new capacity, and removing the last stacking upgrade must not leave an
+	 * oversized item stack.
 	 */
-	public boolean canSet(int index, @Nullable ItemStack next) {
+	public static boolean canSet(View view, int index, @Nullable ItemStack next) {
 		if (index < 0 || index >= SIZE) return false;
 		ItemStack normalized = normalize(next);
-		if (!normalized.isEmpty() && !normalized.is(GLTagGen.BACKPACK_UPGRADE)) return false;
+		if (!normalized.isEmpty()) {
+			if (normalized.getCount() != 1) return false;
+			if (!normalized.is(GLTagGen.BACKPACK_UPGRADE)) return false;
+		}
+		int oldTanks = 0;
+		int oldStacking = 0;
+		boolean oldDoll = false;
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = view.get(i);
+			if (stack == null || stack.isEmpty()) continue;
+			if (stack.is(GLItems.FLUID_TANK.get())) oldTanks += stack.getCount();
+			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) oldStacking += stack.getCount();
+			if (stack.is(GLItems.DOLL_UPGRADE.get())) oldDoll = true;
+		}
 		int tanks = 0;
 		int stacking = 0;
-		boolean oldDoll = hasDollUpgrade(storage);
 		boolean newDoll = false;
 		for (int i = 0; i < SIZE; i++) {
-			ItemStack stack = i == index ? normalized : storage.rawUpgrade(i);
-			if (stack.isEmpty()) continue;
+			ItemStack stack = i == index ? normalized : view.get(i);
+			if (stack == null || stack.isEmpty()) continue;
 			if (stack.is(GLItems.FLUID_TANK.get())) tanks += stack.getCount();
 			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) stacking += stack.getCount();
 			if (stack.is(GLItems.DOLL_UPGRADE.get())) newDoll = true;
 		}
 		if (tanks > MAX_TANKS) return false;
 		int newCount = Math.min(tanks, MAX_TANKS);
-		int oldCount = tankCount(storage);
+		int oldCount = Math.min(oldTanks, MAX_TANKS);
 		for (int i = newCount; i < oldCount; i++) {
-			if (!storage.rawTank(i).isEmpty()) return false;
+			if (view.tankAmount(i) > 0) return false;
 		}
 		int cap = BackpackFluids.capacityForCount(stacking);
 		for (int i = 0; i < newCount; i++) {
-			if (storage.rawTank(i).getAmount() > cap) return false;
+			if (view.tankAmount(i) > cap) return false;
 		}
-		if (oldDoll && !newDoll) {
-			for (int i = 0; i < BackpackSection.DOLL.size; i++) {
-				if (!storage.rawGet(BackpackSection.DOLL, i).isEmpty()) return false;
-			}
-		}
-		if (hasStacking(storage) && stacking <= 0) {
-			BackpackSectionStorage[] sections = {
-					new BackpackOpenStorage(storage),
-					new BackpackSecuredStorage(storage),
-					new BackpackConsumableStorage(storage)
-			};
-			for (BackpackSectionStorage section : sections) {
-				if (section.hasOversizedWithoutStacking()) return false;
-			}
-		}
+		if (oldDoll && !newDoll && view.dollOccupied()) return false;
+		if (oldStacking > 0 && stacking <= 0 && view.oversized()) return false;
 		return true;
 	}
 
-	public boolean canPlace(int index, ItemStack incoming) {
+	public static boolean canPlace(View view, int index, @Nullable ItemStack incoming) {
 		if (incoming == null || incoming.isEmpty() || index < 0 || index >= SIZE) return false;
-		ItemStack cur = get(index);
-		ItemStack next = incoming.copy();
-		next.limitSize(64);
-		if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, incoming)) {
-			next = cur.copy();
-			next.setCount(Math.min(64, cur.getCount() + incoming.getCount()));
-		}
-		return canSet(index, next);
+		ItemStack cur = view.get(index);
+		if (cur != null && !cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, incoming))
+			return canSet(view, index, cur);
+		return canSet(view, index, incoming.copyWithCount(1));
 	}
 
-	public boolean canRemove(int index) {
-		return canSet(index, ItemStack.EMPTY);
-	}
-
-	public boolean canRemove(int index, int count) {
-		ItemStack stack = get(index);
-		if (stack.isEmpty() || count <= 0) return true;
+	public static boolean canRemove(View view, int index, int count) {
+		ItemStack stack = view.get(index);
+		if (stack == null || stack.isEmpty() || count <= 0) return true;
 		int take = Math.min(count, stack.getCount());
 		ItemStack next = stack.copy();
 		next.shrink(take);
-		return canSet(index, next.isEmpty() ? ItemStack.EMPTY : next);
+		return canSet(view, index, next.isEmpty() ? ItemStack.EMPTY : next);
+	}
+
+	public static int maxRemovable(View view, int index) {
+		ItemStack stack = view.get(index);
+		if (stack == null || stack.isEmpty()) return 0;
+		for (int i = stack.getCount(); i >= 1; i--) {
+			if (canRemove(view, index, i)) return i;
+		}
+		return 0;
+	}
+
+	public boolean canSet(int index, @Nullable ItemStack next) {
+		return canSet(view, index, next);
+	}
+
+	public boolean canPlace(int index, ItemStack incoming) {
+		return canPlace(view, index, incoming);
+	}
+
+	public boolean canRemove(int index) {
+		return canSet(view, index, ItemStack.EMPTY);
+	}
+
+	public boolean canRemove(int index, int count) {
+		return canRemove(view, index, count);
 	}
 
 	/**
@@ -165,12 +234,7 @@ public class BackpackUpgrades {
 	 * only the rightmost tanks they actually remove.
 	 */
 	public int maxRemovable(int index) {
-		ItemStack stack = get(index);
-		if (stack.isEmpty()) return 0;
-		for (int i = stack.getCount(); i >= 1; i--) {
-			if (canRemove(index, i)) return i;
-		}
-		return 0;
+		return maxRemovable(view, index);
 	}
 
 	public boolean set(int index, @Nullable ItemStack next, @Nullable Player actor) {

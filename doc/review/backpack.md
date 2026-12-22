@@ -148,10 +148,10 @@ The backpack layout was later tightened and shared upgrades moved into storage:
 - Shared upgrades (`stacking_upgrade`, `fluid_tank`, `fluid_stacking_upgrade`, `doll_upgrade`) live
   in `BackpackStorage.upgrades` and are shared across handles. Gadgets (`kappa_magnet`,
   `iron_dragonfly`, `air_tank`) stay in the item component/placed block entity per handle.
-- The dedicated gadget page keeps 9 active + 9 hidden reserved fuel slots. The dedicated upgrade page
-  is 6 slots. The consumable page holds only consumables (the old doll row is removed; title
-  "Consumables"/"消耗品"). The open page also shows the six shared upgrade slots.
-- Kappa uses two tabs (open, upgrade) with shared upgrades, tanks and doll overlay; gadget and
+- The dedicated gadget page keeps 9 active + 9 hidden reserved fuel slots. The open page's left
+  column holds the six shared upgrade slots; there is no separate upgrade page. The consumable page
+  holds only consumables (the old doll row is removed; title "Consumables"/"消耗品").
+- Kappa opens only the open page (no tabs) with shared upgrades, tanks and doll overlay; gadget and
   consumable pages remain rejected.
 - Generated layouts/templates/textures, lang, tags (`doll_upgrade` in
   `#gensokyolegacy:backpack_upgrade`), Patchouli guide entries and design docs were updated with the
@@ -165,3 +165,17 @@ The backpack layout was later tightened and shared upgrades moved into storage:
 - `BackpackItemHandler` composite mapping to consumable/open handlers.
 - Tank columns and doll-overlay cells are hidden from menu slot input/output and automation at every
   tank count/doll-upgrade state.
+
+## Slot verification and hover hints
+
+- Shared upgrade slots hold one item each: `BackpackUpgrades.canSet` rejects counts other than one,
+  `BackpackSharedUpgradeHandler` stops merging and inserts one unit at a time, and `SharedUpgradeSlot`
+  reports max stack 1 on both sides. Older saves trim stacked upgrades to one item on load.
+- `BackpackUpgrades` validation is now static over a `View`. `ClientUpgradeMirror` in `BackpackMenu`
+  runs the same transition checks on the client from synced upgrade slots and data-slot flags for
+  stacking, doll occupancy and oversized content, plus synced tank amounts/count/capacity. Content
+  slots use the synced stacking flag so max stack and take limits match the server without waiting
+  for correction packets.
+- Tank tooltips show fluid name, amount and capacity (or empty-tank capacity plus a fill/drain
+  hint). Empty shared upgrade slots and empty doll slots show usage hints; config-button tooltips
+  still take precedence.

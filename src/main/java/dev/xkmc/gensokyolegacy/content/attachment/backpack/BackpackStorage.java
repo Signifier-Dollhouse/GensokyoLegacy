@@ -82,6 +82,10 @@ public class BackpackStorage extends SavedData {
 		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
 		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
 		upgrades = normalize(upgrades, BackpackSection.UPGRADE.size);
+		for (int i = 0; i < upgrades.size(); i++) {
+			ItemStack stack = upgrades.get(i);
+			if (!stack.isEmpty() && stack.getCount() != 1) upgrades.set(i, stack.copyWithCount(1));
+		}
 		tanks = normalizeTanks(tanks);
 		tankLocks = normalizeTanks(tankLocks);
 		for (int i = 0; i < tankLocks.size(); i++) {

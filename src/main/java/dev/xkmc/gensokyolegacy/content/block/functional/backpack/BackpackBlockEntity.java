@@ -180,7 +180,7 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 
 	/**
 	 * The component value is read-only, so its stacks must be copied before this block can mutate
-	 * them through the upgrade page.
+	 * them through the gadget page.
 	 */
 	private static ArrayList<ItemStack> copyList(List<ItemStack> list) {
 		ArrayList<ItemStack> ans = new ArrayList<>(BackpackUpgradeData.SIZE);

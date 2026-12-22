@@ -15,11 +15,12 @@ not gadgets.
 Worn in the chest slot or a Curios slot, the item is also a supply source for dolls and
 projectile weapons (§3.5). A backpack merely carried in the inventory is storage only.
 
-The screen has five pages — open storage (default), secured storage, gadgets, consumables and
-upgrades — one menu each, switched through the l2tabs tab strip.
+The screen has four pages — open storage (default), secured storage, gadgets and consumables — one
+menu each, switched through the l2tabs tab strip.
 
 The Kappa backpack (`kappa_backpack`, §13) is the same saved-data storage with only the open section
-and shared upgrades: two tabs, no gadget or consumable pages, and sold by Nitori rather than crafted.
+and shared upgrades: no tab strip, no gadget or consumable pages, and sold by Nitori rather than
+crafted.
 
 The placed block uses the Blockbench model and 64×64 texture already in `temp/`; the item icon is the
 provided 16×16 `temp/` art.
@@ -51,7 +52,7 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 |---|---|---|---|---|
 | `OPEN` | 48 | open | indices 27–74 | any valid content (§3.1); tank columns and doll-overlay cells disabled |
 | `SECURED` | 54 | secured | no | any valid content |
-| `UPGRADE` | 6 | upgrade and open | no | `#gensokyolegacy:backpack_upgrade` (shared storage, §2.2) |
+| `UPGRADE` | 6 | open | no | `#gensokyolegacy:backpack_upgrade` (shared storage, §2.2) |
 | `DOLL` | 8 | open (overlay) | no | `DollItem`, only while `doll_upgrade` is installed |
 | `CONSUMABLE` | 27 | consumable | indices 0–26 | any stackable item (§3.1); locked slots target-only |
 
@@ -85,9 +86,8 @@ public final class BackpackUpgradeData {
 ```
 
 - Shared upgrades are six slots in `BackpackStorage.upgrades`, accepted by
-  `#gensokyolegacy:backpack_upgrade`; every handle of the UUID sees them. The open page and the
-  upgrade page edit the same `BackpackUpgrades` facade. Tank fluid and lock state lives in the same
-  storage.
+  `#gensokyolegacy:backpack_upgrade`; every handle of the UUID sees them. The open page edits them
+  through the `BackpackUpgrades` facade. Tank fluid and lock state lives in the same storage.
 - The constructor copies both gadget lists to nine slots, turns a null or empty stack into `EMPTY`
   and caps each stack at 64, so decode and stream decode always yield a full-size, read-only value.
   The accessors expose the immutable lists; a caller that changes a stack copies it first.
@@ -325,7 +325,9 @@ through a capability.
   `null` when `ServerLifecycleHooks.getCurrentServer()` is null (client) or the stack has no UUID,
   because storage lives on the server and only a player action assigns it. Menus do not need a live
   client handler: client slots are backed by an empty `ItemStackHandler` of the same size, filled
-  by vanilla menu sync.
+  by vanilla menu sync, and apply the same membership predicates, stacking limits and shared-upgrade
+  transition mirror as the server from synced data-slot flags (stacking active, doll occupancy,
+  oversized content).
 
 ### 3.5 Player supply: dolls and ammo
 
@@ -431,8 +433,8 @@ the neutral outline from §4.1 is drawn on every consumable slot as well.
 
 `BackpackMenu extends BaseContainerMenu` and `BackpackScreen extends BaseContainerScreen`
 are registered once as `GLMisc.NITORI_BACKPACK`, and both take a `BackpackKind` and a
-`BackpackPage`. The Kappa variant reuses the same menu and open/upgrade pages with
-`BackpackKind.KAPPA` and its own two-tab strip (§13).
+`BackpackPage`. The Kappa variant reuses the same menu and open page with `BackpackKind.KAPPA`
+and no tab strip (§13).
 
 ### 5.1 Why a menu per page
 
@@ -460,7 +462,6 @@ Player inventory is bound first by `BaseContainerMenu` (indices 0–35) in every
 | secured | 36–89 | `SECURED` 0–53 |
 | gadget | 36–44 / 45–53 | `GADGET` active 0–8 / reserved 0–8 |
 | consumable | 36–62 / 63–89 | `CONSUMABLE` 0–26 / lock mirrors 0–26 |
-| upgrade | 36–41 | `UPGRADE` 0–5 |
 
 The item handler's 0–74 is independent of these indices; only its mapping array relates them.
 
@@ -480,12 +481,11 @@ viewer changing storage without a custom update path.
 limits. `SharedUpgradeSlot` adds the partial-removal cap, `LockSlot` keeps the mirror inactive, and
 open-page slots disable tank columns (rightmost columns) and doll-overlay cells (bottom-left 4×2 while
 `doll_upgrade` is installed). The doll overlay slots are active only while `doll_upgrade` is present.
-On the open page the shared upgrade column is the same `UPGRADE` section as the separate upgrade
-page, so both edit one storage list.
+The open page's left column is the `UPGRADE` section over one shared storage list.
 
 ### 5.3 Layouts
 
-Five generated layouts, all 176 wide and 222 tall, player inventory at `getPlInvX() = 8` and
+Four generated layouts, all 176 wide and 222 tall, player inventory at `getPlInvX() = 8` and
 `getPlInvY() = height - 82`:
 
 | layout | content |
@@ -493,7 +493,6 @@ Five generated layouts, all 176 wide and 222 tall, player inventory at `getPlInv
 | `nitori_backpack_open` | `upgrade` 1×6 at (8, 18); `open` 8×6 at (26, 18); hidden `doll` 4×2 at (26, 90); hidden `fluid` 8×5 at (26, 18) and `fluid_config` 8×1 at (26, 108) for tanks |
 | `nitori_backpack_secured` | `secured` 9×6 at (8, 18) |
 | `nitori_backpack_gadget` | `gadget` 9×1 at (8, 18), hidden `reserved` 9×1 at (8, 46), hint at 70 |
-| `nitori_backpack_upgrade` | `upgrade` 6×1 at (8, 18), hint at 70 |
 | `nitori_backpack_consumable` | `consumable` 9×3 at (8, 18), lock editor button at (8, 104) |
 
 - Every page is the same 222 tall even where its grid is short, so the panel, the player inventory
@@ -501,48 +500,47 @@ Five generated layouts, all 176 wide and 222 tall, player inventory at `getPlInv
 - Player inventory sits at 140 everywhere, hotbar 58 below it; the inventory label is
   `getPlInvY() - 11`.
 - Section labels are drawn by `renderLabels` 10 above the grid (first grid at 8 everywhere). The
-  upgrade page and gadget page draw a `UPGRADE_HINT` / `GADGET_HINT` line at y=70; the gadget page's
-  hidden reserved row has no label.
+  gadget page draws a `GADGET_HINT` line at y=70; its hidden reserved row has no label.
 - The consumable page keeps its lock-editor button (§4.1) at (8, 104), between the grid and the
   inventory label. The screen draws and hit-tests it over the `lock` side sprite; the generator needs
   no comp for it.
 - The consumable page's 27 lock mirrors are placed outside the panel (the generator accepts any
   coordinate) because they are never drawn.
 - The open page's tank fluid rendering uses the `fluid` comp over rows 0–4 of the open grid and the
-  `fluid_config` comp at row 5; both are overlays, not real slots. The doll overlay template uses
-  template y=82, generated y=90, aligning with open rows 4–5.
+  `fluid_config` comp at row 5; both are overlays, not real slots. The tank frame repeats the middle
+  rows of the `slot` side sprite over all five rows; fluid tiles bottom-up at 16×16 without scaling.
+  The doll overlay template uses y=82, generated y=90, aligning with open rows 4–5, and the screen
+  draws its `doll_slot` red frames only while `doll_upgrade` is installed. Upgrade slots use the
+  green `upgrade_slot` sprite baked into the open panel.
 - Coordinates are tuned in game; the generator derives the layout JSON from the template, so they are
   never hand-written.
 
 ### 5.4 Tab strip
 
-The five pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group. Sprite,
-icon and order all come from l2tabs; nothing is drawn by hand.
+The four Nitori pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group.
+Sprite, icon and order all come from l2tabs; nothing is drawn by hand.
 
-- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.RIGHT, 6, false)` — our own group, so
+- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.RIGHT, 5, false)` — our own group, so
   the tabs never appear on the inventory tab strip, which uses `L2Tabs.GROUP`. l2tabs breaks a page
-  once the running index reaches `max - 1`, so `max` is one more than the tabs on a page: `max = 6`
-  puts all five on one page and leaves the manager's flip buttons hidden. `enableLast` is false
+  once the running index reaches `max - 1`, so `max` is one more than the tabs on a page: `max = 5`
+  puts all four on one page and leaves the manager's flip buttons hidden. `enableLast` is false
   because no token carries the last-tab index, so the strip ends on a middle sprite.
-- Kappa has a smaller own group, `KAPPA_TABS = new TabGroup<KappaTabData>(TabType.RIGHT, 3, false)`,
-  with two tokens `kappa_open` and `kappa_upgrade`; `BackpackPage.allowed(KAPPA)` permits only
-  `OPEN` and `UPGRADE`.
+- Kappa has no tabs; `BackpackPage.allowed(KAPPA)` permits only `OPEN`.
 - Tokens go through the `TAB_REG` that already registers the quest tab:
   `TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
   () -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, page),
-  GLLang.Backpack.PAGE_OPEN.get()))` — ids `gensokyolegacy:backpack_{open,secured,gadget,consumable,upgrade}`
-  and `gensokyolegacy:kappa_{open,upgrade}`.
+  GLLang.Backpack.PAGE_OPEN.get()))` — ids
+  `gensokyolegacy:backpack_{open,secured,gadget,consumable}`.
 - Order and icon are l2tabs data maps, datagen'd from `GLDataMapGen` exactly like `QUEST_TAB`:
   `pvd.builder(L2Tabs.ORDER.reg()).add(BACKPACK_OPEN.id(), 0, false)` … and
   `pvd.builder(L2Tabs.ICON.reg()).add(BACKPACK_OPEN.id(), Items.BARREL, false)` (barrel, shulker box,
-  anvil, the mod doll, bucket; Kappa open barrel, upgrade bucket). `TabToken.getOrder` and
-  `TabBase.renderIcon` read them through the registry entry, so neither needs an override.
-- `BackpackTab extends TabBase<BackpackTabData, BackpackTab>` binds one `BackpackPage`; `KappaTab`
-  mirrors it for the smaller group. `BackpackTabData`/`KappaTabData` carry only their group.
-  `onTabClicked` asks the screen to switch page (§5.5).
-- The screen's `init()` builds a fresh `TabManager` with `BackpackTabData` for Nitori or
-  `KappaTabData` for Kappa and calls `init(this::addRenderableWidget, token)` with the token for
-  `menu.page`, so a resize rebuilds the strip with the current page still selected.
+  anvil, the mod doll). `TabToken.getOrder` and `TabBase.renderIcon` read them through the registry
+  entry, so neither needs an override.
+- `BackpackTab extends TabBase<BackpackTabData, BackpackTab>` binds one `BackpackPage`;
+  `BackpackTabData` carries only its group. `onTabClicked` asks the screen to switch page (§5.5).
+- The screen's `init()` builds a fresh `TabManager` with `BackpackTabData` for Nitori and calls
+  `init(this::addRenderableWidget, token)` with the token for `menu.page`, so a resize rebuilds the
+  strip with the current page still selected. Kappa returns before creating a manager.
 - l2tabs' `AbstractContainerScreenMixin` draws the whole strip (selected and unselected) just before
   `renderBg`, so `renderBg` only draws the panel (`getRenderer().start(g)`), the lock button and the
   tank/reserved overlays.
@@ -563,7 +561,7 @@ A tab click becomes a menu button id, not a client-side field write:
 
 - `BackpackTab.onTabClicked` → `BackpackScreen.switchPage(page)` → `click(100 + page.ordinal())`.
 - `clickMenuButton` on the server rejects the current page, pages not `allowed(kind)` and ids outside
-  100–104; otherwise it reopens the menu:
+  the page range; otherwise it reopens the menu:
   `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), player); player.openMenu(provider.withPage(page), buf -> buf.writeByte(page.ordinal())); player.containerMenu.setCarried(carried);`
   That is exactly `CuriosEventHandler.openMenuWrapped`'s idiom, needed because a plain reopen hands the
   carried stack to the inventory menu and the new menu starts with an empty one.
@@ -705,16 +703,16 @@ The provided assets are the block's own:
 | `content/item/backpack/BackpackLockHandler` | read-only lock mirror for hidden menu slots |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
 | `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
-| `content/item/backpack/BackpackKind` | Nitori (five tabs) or Kappa (open + upgrade) |
+| `content/item/backpack/BackpackKind` | Nitori (four pages) or Kappa (open only) |
 | `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over consumable + open (75 slots), or open only (48 slots) |
 | `content/item/backpack/BackpackPage` | page enum: sections, layout id, lang key |
 | `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` | GUI, page- and kind-parameterised |
-| `content/item/backpack/BackpackTab` / `BackpackTabData` / `KappaTab` / `KappaTabData` | one l2tabs tab widget and its group data per kind |
+| `content/item/backpack/BackpackTab` / `BackpackTabData` | one l2tabs tab widget and its group data |
 | `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
 | `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form, gadget rows, charge and block capability |
 | `content/block/functional/backpack/KappaBackpackBlockEntity` | Kappa menu and open-only capability |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
-| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` and `KAPPA_TABS` groups and their tokens (next to `QUEST_TAB`) |
+| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and its tokens (next to `QUEST_TAB`) |
 | `init/data/GLDataMapGen` | tab order + icon data maps |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
 | `init/data/GLTagGen` | `backpack_upgrade` (shared upgrades) and `backpack_gadget` (gadgets) |
@@ -728,12 +726,13 @@ The provided assets are the block's own:
 - Block model/texture: the `temp/` pair above (moved, not regenerated).
 - Item icon: the provided 16×16 `temp/` art (`nitori_backpack_icon.png`, `kappa_backpack_icon.png`).
 - GUI: `organize.GUIGenerator` is used **unchanged** — 176-wide panels are exactly its supported
-  shape. Add `lock` (the editor button's padlock icon, drawn with `getSide("lock")`) and `lock_frame`
-  (the 18×18 locked-slot frame, drawn per locked slot) side sprites to
-  `src/test/.../gui/-templates/info.json` and the consumable template's `side` list, and five
-  templates `container/gensokyolegacy/nitori_backpack_{open,secured,gadget,consumable,upgrade}.json`
-  with the §5.3 comps (`height` plus `open`/`secured`/`upgrade`/`doll`/`gadget`/`reserved`/`fluid`/
-  `fluid_config`/`consumable`). The five textures and the five `menu_layout` JSONs come from the
+  shape. Add `lock` (the editor button's padlock icon, drawn with `getSide("lock")`), `lock_frame`
+  (the 18×18 locked-slot frame, drawn per locked slot), `upgrade_slot` (green upgrade slot art) and
+  `doll_slot` (red doll slot art) side sprites to
+  `src/test/.../gui/-templates/info.json` and the consumable/open template `side` lists, and four
+  templates `container/gensokyolegacy/nitori_backpack_{open,secured,gadget,consumable}.json` with
+  the §5.3 comps (`height` plus `open`/`secured`/`upgrade`/`doll`/`gadget`/`reserved`/`fluid`/
+  `fluid_config`/`consumable`). The four textures and the four `menu_layout` JSONs come from the
   generator; the slot veil, tank fluid and unlocked reserved row are drawn by the screen, not baked
   into the textures.
 - Tab order and icon: two `pvd.builder(...)` calls in `GLDataMapGen` (the DATA_MAP provider is already
@@ -742,8 +741,8 @@ The provided assets are the block's own:
 - Blockstate/model/lang from `runData`; zh_cn stays hand-authored in the split files and is merged
   with `organize.ResourceOrganizer`.
 - New lang group `GLLang.Backpack`: item name, page names (`page.open`, `page.secured`,
-  `page.gadget`, `page.consumable`, `page.upgrade`, also the tab titles), lock/unlock and
-  locked-target tooltip, upgrade/gadget hints, fluid controls.
+  `page.gadget`, `page.consumable`, also the tab titles), lock/unlock and locked-target tooltip,
+  the gadget hint, fluid controls.
 - Bump `mod_version` when the feature lands.
 
 ## 11. Verification
@@ -752,9 +751,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 
 1. Fresh backpack in a chest: first open assigns a UUID, records the owner and shows the open page;
    reopen reads the same storage.
-2. Tabs: the five Nitori tabs and two Kappa tabs show their data-map icons and page order, the
-   inventory tab strip does **not** show them, each page shows only its own menu, and switching pages
-   keeps the carried stack. A window resize keeps the current page selected.
+2. Tabs: the four Nitori tabs show their data-map icons and page order, the inventory tab strip
+   does **not** show them, each page shows only its own menu, and switching pages keeps the carried
+   stack. Kappa shows no tabs. A window resize keeps the current page selected.
 3. Hopper: consumable first, only stack filling; locked slot refills from empty; iron ingots and
    pickaxes behave as in §3.2; secured/upgrade/doll never receive automation; extraction takes **only**
    from open storage; tank columns and doll-overlay cells are invisible to insertion and extraction.
@@ -793,8 +792,8 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     while the client still shows the draw; releasing too early consumes nothing, and inventory ammo
     still wins.
 15. Kappa: `/give` one (no recipe, no creative tab); opening shows the open grid with the kappa title
-    and its two tabs (open, upgrade); the open section, shared upgrades, tanks and doll overlay work,
-    while gadget/consumable pages are rejected. Its item and placed block expose 48 open slots (with
+    and no tabs; the open section, shared upgrades, tanks and doll overlay work, while
+    gadget/consumable pages are rejected. Its item and placed block expose 48 open slots (with
     disabled cells skipped) to a hopper and nothing else; breaking keeps the UUID.
 16. Worn render: a Nitori backpack shows on the wearer's back in third person and for other players
     whether it is in the chest slot or the visible Curios back slot, follows the body when sneaking
@@ -812,8 +811,8 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     loaded backpack and confirm the block's gadget page shows the rows while the item in hand does
     not change; break it and confirm the dropped stack gets them back. With empty gadget rows the
     stack carries no `backpack_upgrades` component (`/data get entity @s SelectedItem`), and the
-    reserved row on the gadget page stays hidden. Shared upgrades on the upgrade page or open column
-    are shared by both copies instead.
+    reserved row on the gadget page stays hidden. Shared upgrades in the open column are shared by
+    both copies instead.
 19. Tanks: up to four fluid tank upgrades enable the rightmost columns of the 8×6 open grid, numbered
     left to right; clicking a tank fluid column with a bucket or bottle fills or drains that tank and
     returns the container result; clicking with a stack keeps the remaining containers; clicking with
@@ -834,7 +833,7 @@ Settled:
 - Shared upgrade slots are fixed at six and only accept `#gensokyolegacy:backpack_upgrade`
   (`stacking_upgrade`, `fluid_tank`, `fluid_stacking_upgrade`, `doll_upgrade`). They live in
   `BackpackStorage.upgrades`, so every handle of the UUID shares them; the open page's left column
-  and the upgrade page edit the same list. Upgrades never resize a section.
+  edits that list. Upgrades never resize a section.
 - Gadgets (`#gensokyolegacy:backpack_gadget`: `kappa_magnet`, `iron_dragonfly`, `air_tank`) belong to
   the handle, not to the UUID: they live in the `backpack_upgrades` item component and in the placed
   block entity, so copied handles share contents and shared upgrades but not gadgets (§2.2).
@@ -864,8 +863,8 @@ Settled:
   click never changes a lock.
 - Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
   storage only, and a placed backpack stays a separate handle and is not a remote inventory.
-- The Kappa variant is a separate item/block over the same storage, with only open storage and shared
-  upgrade pages, and is not wearable; it has no recipe or creative-tab entry. Nitori sells it for 8
+- The Kappa variant is a separate item/block over the same storage, with only the open storage page
+  and no tabs, and is not wearable; it has no recipe or creative-tab entry. Nitori sells it for 8
   coins, one a day (§13).
 
 Still open:
@@ -879,15 +878,13 @@ Still open:
 `kappa_backpack` is a second handle on the same saved-data system. It differs from the Nitori
 backpack in exactly three places:
 
-- **Open and shared upgrades only.** `BackpackKind.KAPPA` opens `BackpackPage.OPEN` and
-  `BackpackPage.allowed(KAPPA)` permits only `OPEN` and `UPGRADE`; the menu has no gadget or
-  consumable pages, so no lock editor, gadgets or consumables are reachable. The open page still
-  includes the shared upgrade column, tanks and the `doll_upgrade` overlay, and the upgrade page edits
-  the same six shared slots as Nitori.
-- **Own two-tab strip.** `BackpackScreen.init` builds a `TabManager` with `KappaTabData` and
-  `KAPPA_TABS` tokens for `OPEN` and `UPGRADE`, so Kappa has tabs but not Nitori's gadget/consumable
-  tabs. The screen reuses `nitori_backpack_open` / `nitori_backpack_upgrade` layouts;
-  `openLabel()` shows the Kappa title, and `allowed(kind)` rejects disallowed page switches.
+- **Open storage only.** `BackpackKind.KAPPA` opens `BackpackPage.OPEN` and
+  `BackpackPage.allowed(KAPPA)` permits only `OPEN`; the menu has no gadget or consumable pages, so
+  no lock editor, gadgets or consumables are reachable. The open page still includes the six shared
+  upgrade slots, tanks and the `doll_upgrade` overlay.
+- **No tab strip.** `BackpackScreen.init` returns before building a `TabManager`, so Kappa reuses
+  the `nitori_backpack_open` layout with no tabs; `openLabel()` shows the Kappa title, and
+  `allowed(kind)` rejects page switches.
 - **Not wearable and not a supply source.** `KappaBackpackItem` is not `Equipable`, is not in
   `curios:back`, and `BackpackAccess` only matches `NitoriBackpackItem`. Placed or carried, it is
   storage only (dolls stored via the overlay are not supplied).
@@ -908,10 +905,11 @@ the same shape and uses `temp/kappa_backpack.png` (64×64) plus `temp/kappa_back
 The advancement chain runs `obtain_nitori_wrench` → `obtain_kappa_backpack` → `obtain_nitori_backpack`,
 one page each in the tools guide under `special_tools`. The Patchouli text covers storage, pages and
 upgrades in gameplay terms with no mention of saved data: neither page tells the reader how to get
-the item. The Kappa page explains opening (hand, inventory, placed), the two tabs, tanks/doll overlay
-and the sewing-machine copy that shares its space; the Nitori page introduces it as the upgraded pack
-and names the extra pages, the lock editor, the worn supply, the shared open/upgrade layout, tanks,
-doll overlay and the automation limits. Both entries have a zh_cn copy under the same book folder.
+the item. The Kappa page explains opening (hand, inventory, placed), the shared upgrades on the open
+page, tanks/doll overlay and the sewing-machine copy that shares its space; the Nitori page
+introduces it as the upgraded pack and names the extra pages, the lock editor, the worn supply, the
+shared upgrades, tanks, doll overlay and the automation limits. Both entries have a zh_cn copy under
+the same book folder.
 
 ## 14. Worn rendering
 

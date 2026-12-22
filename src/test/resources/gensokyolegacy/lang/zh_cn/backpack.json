@@ -4,20 +4,23 @@
 			"page_open": "开放存储",
 			"page_secured": "安全存储",
 			"page_gadget": "背包装置",
-			"page_upgrade": "升级",
 			"page_consumable": "消耗品",
 			"kappa_title": "河童背包",
 			"section_consumable": "消耗品",
-			"lock": "点击锁定此格",
-			"unlock": "点击解锁此格",
+			"lock": "锁定格子",
+			"unlock": "解锁格子",
 			"locked": "已锁定为 %s",
-			"upgrade_hint": "升级槽只接受升级物品",
-			"gadget_hint": "装置只属于这个背包，不与存储内容共享",
-			"fluid_delete": "点击倒掉此储罐中的流体",
-			"fluid_lock": "点击将此储罐锁定为当前流体",
-			"fluid_move_left": "点击与左侧储罐交换位置",
-			"fluid_move_right": "点击与右侧储罐交换位置",
-			"fuel": "燃料"
+			"gadget_hint": "背包挂件",
+			"fluid_delete": "清空储罐",
+			"fluid_lock": "锁定为当前流体",
+			"fluid_move_left": "与左侧储罐交换",
+			"fluid_move_right": "与右侧储罐交换",
+			"fuel": "燃料",
+			"tank_empty": "空储罐",
+			"tank_amount": "储量：%s / %s mB",
+			"tank_hint": "手持流体容器点击以填充或倒出此储罐",
+			"upgrade_slot": "升级槽",
+			"doll_slot": "人偶槽"
 		}
 	}
 }

@@ -4,9 +4,6 @@
     "gensokyolegacy:backpack_gadget": "minecraft:anvil",
     "gensokyolegacy:backpack_open": "minecraft:barrel",
     "gensokyolegacy:backpack_secured": "minecraft:shulker_box",
-    "gensokyolegacy:backpack_upgrade": "minecraft:bucket",
-    "gensokyolegacy:golem": "minecraft:book",
-    "gensokyolegacy:kappa_open": "minecraft:barrel",
-    "gensokyolegacy:kappa_upgrade": "minecraft:bucket"
+    "gensokyolegacy:golem": "minecraft:book"
   }
 }

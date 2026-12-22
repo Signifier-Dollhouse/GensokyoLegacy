@@ -68,7 +68,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 
 	/**
 	 * The upgrade component decides whether the worn stack grants flight. An equipment change reapplies the
-	 * modifier when the upgrade page is edited, without needing a tick on the item.
+	 * modifier when the gadget page is edited, without needing a tick on the item.
 	 */
 	@Override
 	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {

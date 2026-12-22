@@ -1,5 +1,10 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
@@ -11,9 +16,11 @@ import dev.xkmc.l2tabs.tabs.core.TabManager;
 import dev.xkmc.l2tabs.tabs.core.TabToken;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -36,7 +43,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	private static final int NEUTRAL = 0x80FFFFFF;
 	private static final int VEIL = 0x80808080;
 	private static final int HIGHLIGHT = 0x60FFFFFF;
-	private static final int PANEL_BG = 0xFF8B8B8B;
 
 	private boolean lockEditor = false;
 
@@ -47,11 +53,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	@Override
 	public void init() {
 		super.init();
-		if (menu.getKind() == BackpackKind.KAPPA) {
-			TabManager<KappaTabData> manager = new TabManager<>(new DelegateTabScreen(this), new KappaTabData());
-			manager.init(this::addRenderableWidget, kappaToken(menu.getPage()));
-			return;
-		}
+		if (menu.getKind() == BackpackKind.KAPPA) return;
 		TabManager<BackpackTabData> manager = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
 		manager.init(this::addRenderableWidget, token(menu.getPage()));
 	}
@@ -62,12 +64,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			case SECURED -> GLMisc.BACKPACK_TAB_SECURED.get();
 			case GADGET -> GLMisc.BACKPACK_TAB_GADGET.get();
 			case CONSUMABLE -> GLMisc.BACKPACK_TAB_CONSUMABLE.get();
-			case UPGRADE -> GLMisc.BACKPACK_TAB_UPGRADE.get();
 		};
-	}
-
-	private static TabToken<KappaTabData, KappaTab> kappaToken(BackpackPage page) {
-		return page == BackpackPage.UPGRADE ? GLMisc.KAPPA_TAB_UPGRADE.get() : GLMisc.KAPPA_TAB_OPEN.get();
 	}
 
 	public void switchPage(BackpackPage page) {
@@ -80,7 +77,10 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		getRenderer().start(g);
 		if (menu.getPage() == BackpackPage.CONSUMABLE) drawLockButton(g);
 		if (menu.getPage() == BackpackPage.GADGET) drawReservedSlots(g);
-		if (menu.getPage() == BackpackPage.OPEN) drawTanks(g);
+		if (menu.getPage() == BackpackPage.OPEN) {
+			drawDollSlots(g);
+			drawTanks(g);
+		}
 	}
 
 	// The reserved row is not baked into the panel: a slot appears only while its dragonfly is in place.
@@ -104,6 +104,17 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		if (lockEditor) g.fill(x, y, x + rect.w, y + rect.h, HIGHLIGHT);
 	}
 
+	// The doll slots only appear while their upgrade is installed; the grid cells underneath stay open otherwise.
+	private void drawDollSlots(GuiGraphics g) {
+		if (!menu.hasDollUpgrade()) return;
+		MenuLayoutConfig.Rect rect = menu.getLayout().getComp("doll");
+		if (rect.w <= 0) return;
+		var renderer = getRenderer();
+		for (int row = 0; row < rect.ry; row++)
+			for (int col = 0; col < rect.rx; col++)
+				renderer.draw(g, "doll", "doll_slot", col * rect.w - 1, row * rect.h - 1);
+	}
+
 	/**
 	 * The rightmost columns of the open grid are one tank each: five rows of fluid rendering and a
 	 * four-button configuration panel.
@@ -112,14 +123,31 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		MenuLayoutConfig.Rect open = menu.getLayout().getComp("open");
 		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
+		MenuLayoutConfig.Rect slot = menu.getLayout().getSide("slot");
+		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
 		int count = menu.tankCount();
+		int height = fluid.h * fluid.ry;
 		for (int i = 0; i < count; i++) {
 			int col = BackpackOpenStorage.COLUMNS - count + i;
-			int x = leftPos + open.x + col * open.w;
-			g.fill(x, topPos + open.y, x + open.w, topPos + conf.y + conf.h, PANEL_BG);
-			drawFluid(g, i, x, topPos + fluid.y, fluid.h * fluid.ry);
-			drawConfig(g, i, x, topPos + conf.y);
+			int x = leftPos + open.x + col * open.w - 1;
+			int y = topPos + fluid.y - 1;
+			drawElongatedSlot(g, texture, slot, x, y, height);
+			drawFluid(g, i, x, y, height);
+			drawConfig(g, i, x, topPos + conf.y - 1);
 		}
+	}
+
+	// Repeat the flat middle rows of the side slot sprite so the tank frame spans the fluid rows.
+	private void drawElongatedSlot(GuiGraphics g, ResourceLocation texture, MenuLayoutConfig.Rect slot,
+								   int x, int y, int height) {
+		g.blit(texture, x, y, slot.x, slot.y, slot.w, 1);
+		int mid = height - 2;
+		for (int done = 0; done < mid; ) {
+			int h = Math.min(slot.h - 2, mid - done);
+			g.blit(texture, x, y + 1 + done, slot.x, slot.y + 1, slot.w, h);
+			done += h;
+		}
+		g.blit(texture, x, y + height - 1, slot.x, slot.y + slot.h - 1, slot.w, 1);
 	}
 
 	private int hoveredTank(double mx, double my) {
@@ -128,8 +156,8 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int count = menu.tankCount();
 		for (int i = 0; i < count; i++) {
 			int col = BackpackOpenStorage.COLUMNS - count + i;
-			int x = fluid.x + col * fluid.w;
-			if (isHovering(x, fluid.y, fluid.w, fluid.h * fluid.ry, mx, my)) return i;
+			int x = fluid.x + col * fluid.w - 1;
+			if (isHovering(x, fluid.y - 1, fluid.w, fluid.h * fluid.ry, mx, my)) return i;
 		}
 		return -1;
 	}
@@ -140,12 +168,34 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int cap = menu.getTankCapacity(index);
 		if (cap <= 0) return;
 		int fill = Math.max(1, Math.round((height - 2) * Math.min(cap, fluid.getAmount()) / cap));
+		IClientFluidTypeExtensions fluidType = IClientFluidTypeExtensions.of(fluid.getFluid());
 		TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-				.apply(IClientFluidTypeExtensions.of(fluid.getFluid()).getStillTexture(fluid));
-		int color = IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
-		g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 1f);
-		g.blit(x + 1, y + height - 1 - fill, 0, 16, fill, sprite);
-		g.setColor(1f, 1f, 1f, 1f);
+				.apply(fluidType.getStillTexture(fluid));
+		int color = fluidType.getTintColor(fluid);
+		float red = (color >> 16 & 255) / 255f;
+		float green = (color >> 8 & 255) / 255f;
+		float blue = (color & 255) / 255f;
+		RenderSystem.setShaderTexture(0, sprite.atlasLocation());
+		RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		var matrix = g.pose().last().pose();
+		var buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+		int left = x + 1;
+		int right = left + 16;
+		int bottom = y + height - 1;
+		for (int drawn = 0; drawn < fill; ) {
+			int tile = Math.min(16, fill - drawn);
+			int top = bottom - drawn - tile;
+			float v0 = sprite.getV((16 - tile) / 16f);
+			float v1 = sprite.getV(1f);
+			buffer.addVertex(matrix, left, top, 0).setUv(sprite.getU0(), v0).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, left, top + tile, 0).setUv(sprite.getU0(), v1).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, right, top + tile, 0).setUv(sprite.getU1(), v1).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, right, top, 0).setUv(sprite.getU1(), v0).setColor(red, green, blue, 1f);
+			drawn += tile;
+		}
+		BufferUploader.drawWithShader(buffer.buildOrThrow());
 	}
 
 	private void drawConfig(GuiGraphics g, int index, int x, int y) {
@@ -170,10 +220,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			case GADGET -> {
 				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_GADGET.get());
 				g.drawString(font, GLLang.Backpack.GADGET_HINT.get(), 8, 70, 4210752, false);
-			}
-			case UPGRADE -> {
-				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_UPGRADE.get());
-				g.drawString(font, GLLang.Backpack.UPGRADE_HINT.get(), 8, 70, 4210752, false);
 			}
 		}
 	}
@@ -225,6 +271,24 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			if (isHovering(slot.x, slot.y, 16, 16, mx, my)) return i;
 		}
 		return -1;
+	}
+
+	private boolean hoveredEmptyUpgrade(double mx, double my) {
+		if (menu.getPage() != BackpackPage.OPEN) return false;
+		for (int i = 0; i < BackpackMenu.UPGRADE_SIZE; i++) {
+			Slot slot = menu.getSlot(BackpackMenu.CONTENT_START + i);
+			if (slot.getItem().isEmpty() && isHovering(slot.x, slot.y, 16, 16, mx, my)) return true;
+		}
+		return false;
+	}
+
+	private boolean hoveredEmptyDoll(double mx, double my) {
+		if (menu.getPage() != BackpackPage.OPEN || !menu.hasDollUpgrade()) return false;
+		for (int i = 0; i < BackpackMenu.DOLL_SIZE; i++) {
+			Slot slot = menu.getSlot(BackpackMenu.OPEN_DOLL_START + i);
+			if (slot.getItem().isEmpty() && isHovering(slot.x, slot.y, 16, 16, mx, my)) return true;
+		}
+		return false;
 	}
 
 	/**
@@ -315,6 +379,29 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 				default -> GLLang.Backpack.FLUID_MOVE_RIGHT.get();
 			};
 			g.renderTooltip(font, key, mx, my);
+			return;
+		}
+		int tank = hoveredTank(mx, my);
+		if (tank >= 0) {
+			FluidStack fluid = menu.getClientTank(tank);
+			List<Component> list = new ArrayList<>();
+			if (fluid.isEmpty()) {
+				list.add(GLLang.Backpack.TANK_EMPTY.get());
+				list.add(GLLang.Backpack.TANK_AMOUNT.get(0, menu.getTankCapacity(tank)));
+				list.add(GLLang.Backpack.TANK_HINT.get());
+			} else {
+				list.add(fluid.getHoverName());
+				list.add(GLLang.Backpack.TANK_AMOUNT.get(fluid.getAmount(), menu.getTankCapacity(tank)));
+			}
+			g.renderComponentTooltip(font, list, mx, my);
+			return;
+		}
+		if (hoveredEmptyUpgrade(mx, my)) {
+			g.renderTooltip(font, GLLang.Backpack.UPGRADE_SLOT.get(), mx, my);
+			return;
+		}
+		if (hoveredEmptyDoll(mx, my)) {
+			g.renderTooltip(font, GLLang.Backpack.DOLL_SLOT.get(), mx, my);
 			return;
 		}
 		super.renderTooltip(g, mx, my);
