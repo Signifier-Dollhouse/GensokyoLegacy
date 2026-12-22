@@ -89,6 +89,10 @@ public final class BackpackFlight {
 			GLBackpacks.setPower(backpack, gain);
 			return;
 		}
+		if (BackpackFluids.takeLava(storage)) {
+			GLBackpacks.setPower(backpack, 20);
+			return;
+		}
 		if (power > 0) GLBackpacks.setPower(backpack, 0);
 	}
 

@@ -14,6 +14,8 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTab;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTabData;
+import dev.xkmc.gensokyolegacy.content.item.backpack.KappaTab;
+import dev.xkmc.gensokyolegacy.content.item.backpack.KappaTabData;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroScreen;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketMenu;
@@ -82,7 +84,8 @@ public class GLMisc {
 			TAB_REG.reg("golem", () -> L2Tabs.GROUP.registerTab(
 					() -> QuestTab::new, GLLang.Quest.TAB.get()));
 
-	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 5, false);
+	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 6, false);
+	public static final TabGroup<KappaTabData> KAPPA_TABS = new TabGroup<>(TabType.RIGHT, 3, false);
 
 	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_OPEN =
 			TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
@@ -94,15 +97,30 @@ public class GLMisc {
 					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.SECURED),
 					GLLang.Backpack.PAGE_SECURED.get()));
 
-	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_UPGRADE =
-			TAB_REG.reg("backpack_upgrade", () -> BACKPACK_TABS.registerTab(
-					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.UPGRADE),
-					GLLang.Backpack.PAGE_UPGRADE.get()));
+	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_GADGET =
+			TAB_REG.reg("backpack_gadget", () -> BACKPACK_TABS.registerTab(
+					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.GADGET),
+					GLLang.Backpack.PAGE_GADGET.get()));
 
 	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_CONSUMABLE =
 			TAB_REG.reg("backpack_consumable", () -> BACKPACK_TABS.registerTab(
 					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.CONSUMABLE),
 					GLLang.Backpack.PAGE_CONSUMABLE.get()));
+
+	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_UPGRADE =
+			TAB_REG.reg("backpack_upgrade", () -> BACKPACK_TABS.registerTab(
+					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.UPGRADE),
+					GLLang.Backpack.PAGE_UPGRADE.get()));
+
+	public static final Val<TabToken<KappaTabData, KappaTab>> KAPPA_TAB_OPEN =
+			TAB_REG.reg("kappa_open", () -> KAPPA_TABS.registerTab(
+					() -> (index, token, manager, title) -> new KappaTab(index, token, manager, title, BackpackPage.OPEN),
+					GLLang.Backpack.KAPPA_TITLE.get()));
+
+	public static final Val<TabToken<KappaTabData, KappaTab>> KAPPA_TAB_UPGRADE =
+			TAB_REG.reg("kappa_upgrade", () -> KAPPA_TABS.registerTab(
+					() -> (index, token, manager, title) -> new KappaTab(index, token, manager, title, BackpackPage.UPGRADE),
+					GLLang.Backpack.PAGE_UPGRADE.get()));
 
 	public static void register() {
 

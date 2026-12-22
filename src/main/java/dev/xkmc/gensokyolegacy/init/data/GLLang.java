@@ -1796,8 +1796,9 @@ public final class GLLang {
 	public enum Backpack implements LangEntry {
 		PAGE_OPEN("Open Storage"),
 		PAGE_SECURED("Secured Storage"),
-		PAGE_UPGRADE("Upgrade"),
+		PAGE_GADGET("Gadgets"),
 		PAGE_CONSUMABLE("Doll & Consumable"),
+		PAGE_UPGRADE("Upgrades"),
 		KAPPA_TITLE("Kappa's Backpack"),
 		SECTION_DOLL("Dolls"),
 		SECTION_CONSUMABLE("Consumables"),
@@ -1805,6 +1806,11 @@ public final class GLLang {
 		UNLOCK("Click to unlock this slot", 0, ChatFormatting.GRAY),
 		LOCKED("Locked to %s", 1, ChatFormatting.RED),
 		UPGRADE_HINT("Upgrade slots accept upgrade items", 0, ChatFormatting.GRAY),
+		GADGET_HINT("Gadgets stay with this backpack, not with its contents", 0, ChatFormatting.GRAY),
+		FLUID_DELETE("Click to discard the fluid in this tank", 0, ChatFormatting.GRAY),
+		FLUID_LOCK("Click to lock this tank to its current fluid", 0, ChatFormatting.GRAY),
+		FLUID_MOVE_LEFT("Click to swap this tank with the one on the left", 0, ChatFormatting.GRAY),
+		FLUID_MOVE_RIGHT("Click to swap this tank with the one on the right", 0, ChatFormatting.GRAY),
 		FUEL("Fuel");
 
 		private final String def;

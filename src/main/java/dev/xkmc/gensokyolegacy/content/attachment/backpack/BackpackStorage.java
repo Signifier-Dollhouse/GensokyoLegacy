@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -31,6 +33,8 @@ import java.util.UUID;
  */
 @SerialClass
 public class BackpackStorage extends SavedData {
+
+	public static final int TANK_SLOTS = BackpackSection.UPGRADE.size;
 
 	private static final SavedData.Factory<BackpackStorage> FACTORY =
 			new SavedData.Factory<>(BackpackStorage::new, BackpackStorage::new);
@@ -49,6 +53,14 @@ public class BackpackStorage extends SavedData {
 	ArrayList<ItemStack> consumable = filled(BackpackSection.CONSUMABLE);
 	@SerialField
 	ArrayList<ItemStack> locks = filled(BackpackSection.CONSUMABLE);
+	// Shared upgrades and their tanks: unlike gadgets these live with the contents, so every handle sees them.
+	@SerialField
+	ArrayList<ItemStack> upgrades = filled(BackpackSection.UPGRADE);
+	@SerialField
+	ArrayList<FluidStack> tanks = filledFluids();
+	// A lock target survives emptying, so the tank keeps accepting only that fluid.
+	@SerialField
+	ArrayList<FluidStack> tankLocks = filledFluids();
 	@SerialField
 	UUID owner = Util.NIL_UUID;
 	@SerialField
@@ -70,6 +82,13 @@ public class BackpackStorage extends SavedData {
 		doll = normalize(doll, BackpackSection.DOLL.size);
 		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
 		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
+		upgrades = normalize(upgrades, BackpackSection.UPGRADE.size);
+		tanks = normalizeTanks(tanks);
+		tankLocks = normalizeTanks(tankLocks);
+		for (int i = 0; i < tankLocks.size(); i++) {
+			FluidStack lock = tankLocks.get(i);
+			if (!lock.isEmpty()) tankLocks.set(i, lock.copyWithAmount(1));
+		}
 		for (int i = 0; i < locks.size(); i++) {
 			ItemStack stack = locks.get(i);
 			if (!stack.isEmpty()) locks.set(i, stack.copyWithCount(1));
@@ -98,6 +117,22 @@ public class BackpackStorage extends SavedData {
 		return ans;
 	}
 
+	private static ArrayList<FluidStack> filledFluids() {
+		ArrayList<FluidStack> ans = new ArrayList<>(BackpackSection.UPGRADE.size);
+		for (int i = 0; i < BackpackSection.UPGRADE.size; i++) ans.add(FluidStack.EMPTY);
+		return ans;
+	}
+
+	private static ArrayList<FluidStack> normalizeTanks(@Nullable ArrayList<FluidStack> data) {
+		ArrayList<FluidStack> ans = filledFluids();
+		if (data == null) return ans;
+		for (int i = 0; i < Math.min(ans.size(), data.size()); i++) {
+			FluidStack stack = data.get(i);
+			if (stack != null && !stack.isEmpty()) ans.set(i, stack);
+		}
+		return ans;
+	}
+
 	private ArrayList<ItemStack> list(BackpackSection section) {
 		return switch (section) {
 			case OPEN -> open;
@@ -121,14 +156,53 @@ public class BackpackStorage extends SavedData {
 		setDirty();
 	}
 
+	public List<ItemStack> getUpgrades() {
+		return upgrades;
+	}
+
+	public ItemStack getUpgrade(int index) {
+		return index >= 0 && index < upgrades.size() ? upgrades.get(index) : ItemStack.EMPTY;
+	}
+
+	public void setUpgrade(int index, ItemStack stack) {
+		if (index < 0 || index >= upgrades.size()) return;
+		upgrades.set(index, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack);
+		setDirty();
+	}
+
+	public FluidStack getTank(int index) {
+		return index >= 0 && index < tanks.size() ? tanks.get(index) : FluidStack.EMPTY;
+	}
+
+	public FluidStack getTankLock(int index) {
+		return index >= 0 && index < tankLocks.size() ? tankLocks.get(index) : FluidStack.EMPTY;
+	}
+
+	public void setTankLock(int index, FluidStack stack) {
+		if (index < 0 || index >= tankLocks.size()) return;
+		tankLocks.set(index, stack == null || stack.isEmpty()
+				? FluidStack.EMPTY : stack.copyWithAmount(1));
+		setDirty();
+	}
+
+	public void setTank(int index, FluidStack stack) {
+		if (index < 0 || index >= tanks.size()) return;
+		tanks.set(index, stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack);
+		setDirty();
+	}
+
 	/**
 	 * Inserts stackable-content into open storage, merging first then filling empty slots.
 	 * Returns the remainder without mutating the input stack.
 	 */
 	public ItemStack insertOpen(ItemStack stack) {
+		return insertOpen(stack, false);
+	}
+
+	public ItemStack insertOpen(ItemStack stack, boolean stackAll) {
 		if (!GLBackpacks.isValidContent(stack)) return stack;
 		ItemStack remain = stack.copy();
-		int limit = Math.min(64, remain.getMaxStackSize());
+		int limit = stackAll ? 64 : Math.min(64, remain.getMaxStackSize());
 		for (int i = 0; i < open.size() && !remain.isEmpty(); i++) {
 			ItemStack cur = open.get(i);
 			if (cur.isEmpty()) {

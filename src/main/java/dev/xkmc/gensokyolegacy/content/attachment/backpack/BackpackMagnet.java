@@ -67,7 +67,7 @@ public final class BackpackMagnet {
 				e -> !e.isRemoved() && GLBackpacks.isValidContent(e.getItem())
 						&& e.position().distanceToSqr(center) <= sq && e.getPersistentData().getLong(RETRY_KEY) <= now)) {
 			ItemStack stack = item.getItem();
-			ItemStack remain = storage.insertOpen(stack);
+			ItemStack remain = storage.insertOpen(stack, BackpackStacking.hasUpgrade(storage));
 			if (remain.isEmpty()) {
 				item.discard();
 				continue;

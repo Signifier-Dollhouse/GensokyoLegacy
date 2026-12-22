@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.block.functional.backpack;
 
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStorage;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackFluidHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackKind;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +55,8 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 	private ArrayList<ItemStack> reserved = BackpackUpgradeData.blank();
 	@SerialField
 	private long power;
+	@SerialField
+	private long air;
 
 	public BackpackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -165,6 +169,15 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 		setChanged();
 	}
 
+	public long getAir() {
+		return air;
+	}
+
+	public void setAir(long value) {
+		air = value;
+		setChanged();
+	}
+
 	/**
 	 * The component value is read-only, so its stacks must be copied before this block can mutate
 	 * them through the upgrade page.
@@ -176,6 +189,14 @@ public class BackpackBlockEntity extends BaseBlockEntity implements MenuProvider
 			ans.add(stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
 		}
 		return ans;
+	}
+
+	@Nullable
+	public IFluidHandler getFluidCap(@Nullable Direction dir) {
+		if (level == null || level.isClientSide()) return null;
+		MinecraftServer server = level.getServer();
+		UUID uuid = getId();
+		return server == null || uuid == null ? null : new BackpackFluidHandler(server, uuid);
 	}
 
 	@Nullable

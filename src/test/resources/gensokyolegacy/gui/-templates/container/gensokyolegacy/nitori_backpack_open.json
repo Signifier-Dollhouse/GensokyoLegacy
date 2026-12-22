@@ -12,6 +12,38 @@
 			"y": 10,
 			"rx": 9,
 			"ry": 6
+		},
+		"fluid_input": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 10,
+			"rx": 9,
+			"ry": 1,
+			"hidden": true
+		},
+		"fluid": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 28,
+			"rx": 9,
+			"ry": 3,
+			"hidden": true
+		},
+		"fluid_output": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 82,
+			"rx": 9,
+			"ry": 1,
+			"hidden": true
+		},
+		"fluid_config": {
+			"sprite": "slot",
+			"x": 16,
+			"y": 100,
+			"rx": 9,
+			"ry": 1,
+			"hidden": true
 		}
 	}
 }

@@ -12,6 +12,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.move.YoukaiNodeEvaluatorR
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackFluidHandlerItem;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItemHandler;
@@ -150,6 +151,14 @@ public class GensokyoLegacy {
 				Capabilities.FluidHandler.BLOCK,
 				GLBlocks.ALCHEMY_POT_BE.get(),
 				(be, dir) -> be.getTankCap(dir));
+		event.registerBlockEntity(
+				Capabilities.FluidHandler.BLOCK,
+				GLBlocks.NITORI_BACKPACK_BE.get(),
+				(be, dir) -> be.getFluidCap(dir));
+		event.registerBlockEntity(
+				Capabilities.FluidHandler.BLOCK,
+				GLBlocks.KAPPA_BACKPACK_BE.get(),
+				(be, dir) -> be.getFluidCap(dir));
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new HexBrewWrapper(stack),
 				Items.GLASS_BOTTLE);
 		var hexBottles = Arrays.stream(HexBrew.values()).map(e -> e.bottle.asItem()).toArray(Item[]::new);
@@ -157,6 +166,11 @@ public class GensokyoLegacy {
 				hexBottles);
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new WaterPistolFluidHandler(stack),
 				GLItems.WATER_PISTOL.get());
+		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> {
+			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+			UUID id = GLBackpacks.getUuid(stack);
+			return server == null || id == null ? null : new BackpackFluidHandlerItem(stack, server, id);
+		}, GLBlocks.NITORI_BACKPACK.asItem(), GLBlocks.KAPPA_BACKPACK.asItem());
 	}
 
 	@SubscribeEvent

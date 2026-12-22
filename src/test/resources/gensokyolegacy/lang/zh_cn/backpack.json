@@ -3,6 +3,7 @@
 		"backpack": {
 			"page_open": "开放存储",
 			"page_secured": "安全存储",
+			"page_gadget": "背包装置",
 			"page_upgrade": "升级",
 			"page_consumable": "人偶与消耗品",
 			"kappa_title": "河童背包",
@@ -12,6 +13,11 @@
 			"unlock": "点击解锁此格",
 			"locked": "已锁定为 %s",
 			"upgrade_hint": "升级槽只接受升级物品",
+			"gadget_hint": "装置只属于这个背包，不与存储内容共享",
+			"fluid_delete": "点击倒掉此储罐中的流体",
+			"fluid_lock": "点击将此储罐锁定为当前流体",
+			"fluid_move_left": "点击与左侧储罐交换位置",
+			"fluid_move_right": "点击与右侧储罐交换位置",
 			"fuel": "燃料"
 		}
 	}

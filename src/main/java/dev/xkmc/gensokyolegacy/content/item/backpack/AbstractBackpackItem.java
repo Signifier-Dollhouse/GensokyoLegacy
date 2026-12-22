@@ -2,7 +2,9 @@ package dev.xkmc.gensokyolegacy.content.item.backpack;
 
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackAir;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
@@ -116,6 +118,8 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (entity instanceof ServerPlayer sp && slotId == 38) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
+			BackpackAir.tickWorn(sp, stack);
+			BackpackFluids.tickWorn(sp, stack);
 		}
 	}
 
@@ -124,6 +128,8 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (slotContext.entity() instanceof ServerPlayer sp) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
+			BackpackAir.tickWorn(sp, stack);
+			BackpackFluids.tickWorn(sp, stack);
 		}
 	}
 
@@ -142,6 +148,7 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
 			be.setUpgrades(GLBackpacks.getUpgrades(stack));
 			be.setPower(GLBackpacks.getPower(stack));
+			be.setAir(GLBackpacks.getAir(stack));
 		}
 		return ans;
 	}

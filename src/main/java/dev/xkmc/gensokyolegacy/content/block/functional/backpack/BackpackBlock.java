@@ -97,6 +97,7 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 			GLBackpacks.copyIdentity(stack, be.getId(), be.getName());
 			GLBackpacks.setUpgrades(stack, be.getUpgrades());
 			GLBackpacks.setPower(stack, be.getPower());
+			GLBackpacks.setAir(stack, be.getAir());
 		}
 		return List.of(stack);
 	}
@@ -108,6 +109,7 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 			GLBackpacks.copyIdentity(stack, be.getId(), be.getName());
 			GLBackpacks.setUpgrades(stack, be.getUpgrades());
 			GLBackpacks.setPower(stack, be.getPower());
+			GLBackpacks.setAir(stack, be.getAir());
 		}
 		return stack;
 	}

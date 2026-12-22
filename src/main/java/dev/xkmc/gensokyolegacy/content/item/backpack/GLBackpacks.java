@@ -24,6 +24,8 @@ public class GLBackpacks {
 	public static final DCVal<BackpackUpgradeData> DC_BACKPACK_UPGRADES =
 			DC.reg("backpack_upgrades", BackpackUpgradeData.CODEC, BackpackUpgradeData.STREAM, false);
 	public static final DCVal<Long> DC_FLIGHT_POWER = DC.longVal("flight_power");
+	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
+	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
 
 	public static void register() {
 	}
@@ -71,6 +73,32 @@ public class GLBackpacks {
 	public static void setPower(ItemStack stack, long val) {
 		if (val <= 0) stack.remove(DC_FLIGHT_POWER.get());
 		else DC_FLIGHT_POWER.set(stack, val);
+	}
+
+	/**
+	 * Air tank charge, kept on the handle so two worn aliases cannot refill the same reserve twice.
+	 */
+	public static long getAir(ItemStack stack) {
+		Long val = DC_AIR_UNITS.get(stack);
+		return val == null ? 0 : val;
+	}
+
+	public static void setAir(ItemStack stack, long val) {
+		if (val <= 0) stack.remove(DC_AIR_UNITS.get());
+		else DC_AIR_UNITS.set(stack, val);
+	}
+
+	/**
+	 * The tank a hose last used, so it keeps emptying the same fluid when more than one is carried.
+	 */
+	public static int getHoseTank(ItemStack stack) {
+		Integer val = DC_HOSE_TANK.get(stack);
+		return val == null ? -1 : val;
+	}
+
+	public static void setHoseTank(ItemStack stack, int val) {
+		if (val < 0) stack.remove(DC_HOSE_TANK.get());
+		else DC_HOSE_TANK.set(stack, val);
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {

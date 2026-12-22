@@ -16,8 +16,9 @@ public enum BackpackPage {
 
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
 	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
-	UPGRADE(BackpackSection.UPGRADE, null, "upgrade", "upgrade", null),
-	CONSUMABLE(BackpackSection.DOLL, BackpackSection.CONSUMABLE, "consumable", "doll", "consumable");
+	GADGET(BackpackSection.UPGRADE, null, "gadget", "gadget", null),
+	CONSUMABLE(BackpackSection.DOLL, BackpackSection.CONSUMABLE, "consumable", "doll", "consumable"),
+	UPGRADE(BackpackSection.UPGRADE, null, "upgrade", "upgrade", null);
 
 	private final BackpackSection first;
 	private final @Nullable BackpackSection second;
@@ -61,9 +62,17 @@ public enum BackpackPage {
 		return switch (this) {
 			case OPEN -> GLLang.Backpack.PAGE_OPEN.get();
 			case SECURED -> GLLang.Backpack.PAGE_SECURED.get();
-			case UPGRADE -> GLLang.Backpack.PAGE_UPGRADE.get();
+			case GADGET -> GLLang.Backpack.PAGE_GADGET.get();
 			case CONSUMABLE -> GLLang.Backpack.PAGE_CONSUMABLE.get();
+			case UPGRADE -> GLLang.Backpack.PAGE_UPGRADE.get();
 		};
+	}
+
+	/**
+	 * Kappa has no gadget or supply pages: only open storage and the shared upgrades.
+	 */
+	public boolean allowed(BackpackKind kind) {
+		return kind == BackpackKind.NITORI || this == OPEN || this == UPGRADE;
 	}
 
 	public static BackpackPage byNetwork(int ordinal) {
