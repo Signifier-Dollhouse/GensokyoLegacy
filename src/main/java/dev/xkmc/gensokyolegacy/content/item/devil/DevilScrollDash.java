@@ -60,6 +60,10 @@ public class DevilScrollDash extends ConditionalToken {
 		else CLIENT_DASH.remove(id);
 	}
 
+	public static void clearClientDashing() {
+		CLIENT_DASH.clear();
+	}
+
 	/**
 	 * Starts (or restarts) the dash on the server. The token's presence is the dash's immunity.
 	 */

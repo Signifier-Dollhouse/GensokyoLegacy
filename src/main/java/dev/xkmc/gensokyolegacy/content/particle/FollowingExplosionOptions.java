@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.particle;
 
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import net.minecraft.core.particles.ParticleOptions;
@@ -34,7 +35,7 @@ public record FollowingExplosionOptions(int targetId) implements ParticleOptions
 					public FollowingExplosionOptions fromCommand(ParticleType<FollowingExplosionOptions> type,
 							StringReader reader) {
 						try { return new FollowingExplosionOptions(reader.readInt()); }
-						catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { return new FollowingExplosionOptions(0); }
+						catch (CommandSyntaxException e) { return new FollowingExplosionOptions(0); }
 					}
 
 					@Override

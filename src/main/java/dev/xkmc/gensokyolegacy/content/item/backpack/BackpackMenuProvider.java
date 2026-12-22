@@ -5,6 +5,7 @@ import dev.xkmc.l2screentracker.screen.source.PlayerSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -55,7 +56,10 @@ public record BackpackMenuProvider(@Nullable PlayerSlot<?> slot, @Nullable Block
 	}
 
 	static void open(ServerPlayer sp, BackpackMenuProvider provider) {
-		sp.openMenu(provider);
+		NetworkHooks.openScreen(sp, provider, buf -> {
+			buf.writeByte(provider.kind().ordinal());
+			buf.writeByte(provider.page().ordinal());
+		});
 	}
 
 }

@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
+import dev.xkmc.gensokyolegacy.content.item.common.SlotOverlayScreen;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.l2library.base.menu.base.BaseContainerScreen;
@@ -14,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,7 @@ import java.util.List;
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
-public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
+public class BackpackScreen extends BaseContainerScreen<BackpackMenu> implements SlotOverlayScreen {
 
 	private static final int LOCK_X = 8;
 	private static final int LOCK_Y = 104;
@@ -32,6 +34,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	private static final int HIGHLIGHT = 0x60FFFFFF;
 
 	private boolean lockEditor = false;
+	private @Nullable TabManager<BackpackTabData> tabs;
 
 	public BackpackScreen(BackpackMenu cont, Inventory plInv, Component title) {
 		super(cont, plInv, title);
@@ -40,9 +43,12 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	@Override
 	public void init() {
 		super.init();
-		if (!menu.getKind().tabbed()) return;
-		TabManager<BackpackTabData> manager = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
-		manager.init(this::addRenderableWidget, token(menu.getPage()));
+		if (!menu.getKind().tabbed()) {
+			tabs = null;
+			return;
+		}
+		tabs = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
+		tabs.init(this::addRenderableWidget, token(menu.getPage()));
 	}
 
 	private static TabToken<BackpackTabData, BackpackTab> token(BackpackPage page) {
@@ -60,7 +66,14 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	}
 
 	@Override
+	public void render(GuiGraphics g, int mx, int my, float partial) {
+		super.render(g, mx, my, partial);
+		if (tabs != null) tabs.onToolTipRender(g, mx, my);
+	}
+
+	@Override
 	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+		if (tabs != null) tabs.renderUnselected(g);
 		menu.getPage().sprite().get().getRenderer(this).start(g);
 		if (menu.getPage() == BackpackPage.CONSUMABLE) drawLockButton(g);
 		if (menu.getPage() == BackpackPage.UPGRADE) drawReservedSlots(g);
@@ -109,7 +122,8 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		g.drawString(font, text, rect.x, rect.y - 10, 4210752, false);
 	}
 
-	protected void drawLockOverlay(GuiGraphics g, Slot slot) {
+	@Override
+	public boolean renderSlotBefore(GuiGraphics g, Slot slot) {
 		int index = consumableIndex(slot);
 		if (index >= 0) {
 			int x = slot.x - 1;
@@ -127,6 +141,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 						x, y, frame.x, frame.y, frame.w, frame.h);
 			}
 		}
+		return false;
 	}
 
 	private static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
@@ -193,6 +208,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			if (!lock.isEmpty()) {
 				ItemStack hovered = menu.getSlot(BackpackMenu.CONSUMABLE_START + index).getItem();
 				List<Component> list = new ArrayList<>();
+				if (!hovered.isEmpty()) list.addAll(getTooltipFromContainerItem(hovered));
 				list.add(GLLang.Backpack.LOCKED.get(lock.getHoverName()));
 				g.renderComponentTooltip(font, list, mx, my);
 				return;

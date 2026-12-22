@@ -17,8 +17,6 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.debug.InteriorWandSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorSelectionListener;
-import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
-import dev.xkmc.gensokyolegacy.content.item.dagger.DaggerGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
@@ -41,6 +39,7 @@ import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureLootGen;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureTagGen;
 import dev.xkmc.gensokyolegacy.init.data.structure.ReportBlocksInStructure;
 import dev.xkmc.gensokyolegacy.init.registrate.*;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
 import dev.xkmc.gensokyolegacy.mixin.accessors.ItemAccessor;
 import dev.xkmc.gensokyolegacy.util.ProjectileDispenser;
 import dev.xkmc.l2damagetracker.contents.attack.AttackEventHandler;
@@ -129,6 +128,7 @@ public class GensokyoLegacy {
 	public static void commonSetup(FMLCommonSetupEvent event) {
 		event.enqueueWork(() -> {
 			BlockFoods.register();
+			GLNaturalBlocks.registerCompostables();
 			BorderUmbrellaSelectionListener.register();
 			DollGloveSelectionListener.register();
 			DaggerGloveSelectionListener.register();

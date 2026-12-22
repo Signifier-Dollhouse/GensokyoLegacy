@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -40,10 +41,7 @@ public class IronDragonflyLayer<T extends LivingEntity, M extends HumanoidModel<
 		if (entity.isInvisible() && !Minecraft.getInstance().shouldEntityAppearGlowing(entity)) return;
 		// baked first: the bones do not exist for the animation controller until this has run
 		BakedGeoModel baked = model.getBakedModel(model.getModelResource(animatable));
-		// able to fly is not the same as flying: only the owner is sent the abilities flag, so remote
-		// flyers are read from their synced flight attribute plus being off the ground
-		boolean flying = entity instanceof Player player && (player.getAbilities().flying
-				|| player.getAbilities().flying && !player.onGround());
+		boolean flying = entity instanceof Player player && isFlying(player);
 		AnimationState<IronDragonflyAnimatable> state = new AnimationState<>(animatable, limbSwing,
 				limbSwingAmount, partialTick, flying);
 		// keyed by wearer, so one flying player does not spin the rotor on everyone else drawn by this layer
@@ -60,6 +58,16 @@ public class IronDragonflyLayer<T extends LivingEntity, M extends HumanoidModel<
 				false, partialTick, light, LivingEntityRenderer.getOverlayCoords(entity, 0),
 				1F, 1F, 1F, 1F);
 		pose.popPose();
+	}
+
+	/**
+	 * The owner gets the abilities packet; remote players do not, so their no-packet flight flag is
+	 * never set. Approximate remote flight by being airborne outside elytra, water and vehicles.
+	 */
+	private static boolean isFlying(Player player) {
+		if (player instanceof LocalPlayer) return player.getAbilities().flying;
+		return !player.onGround() && !player.isFallFlying() && !player.isInWater()
+				&& !player.isPassenger() && !player.onClimbable();
 	}
 
 	@Override

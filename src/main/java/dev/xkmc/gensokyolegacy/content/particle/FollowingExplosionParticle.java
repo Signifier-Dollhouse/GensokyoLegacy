@@ -1,17 +1,13 @@
 package dev.xkmc.gensokyolegacy.content.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.HugeExplosionParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
 
 public class FollowingExplosionParticle extends HugeExplosionParticle {
 
@@ -26,9 +22,18 @@ public class FollowingExplosionParticle extends HugeExplosionParticle {
 	public void tick() {
 		if (target.isRemoved()) {
 			remove();
-		} else {
-			super.tick();
+			return;
 		}
+		super.tick();
+		if (!removed) {
+			Vec3 pos = followPosition(1);
+			setPos(pos.x, pos.y, pos.z);
+		}
+	}
+
+	@Override
+	public boolean shouldCull() {
+		return false;
 	}
 
 	private Vec3 followPosition(float partialTick) {

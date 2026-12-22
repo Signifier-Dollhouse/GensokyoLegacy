@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.block.deco.misc.TableDecoBlock;
 import dev.xkmc.l2modularblock.mult.UseWithoutItemBlockMethod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -27,7 +28,7 @@ public class SewingMachineBlock extends TableDecoBlock implements UseWithoutItem
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 		if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof SewingMachineBlockEntity be))
 			return InteractionResult.PASS;
-		sp.openMenu(be);
+		NetworkHooks.openScreen(sp, be, buf -> buf.writeBlockPos(pos));
 		return InteractionResult.SUCCESS;
 	}
 

@@ -9,6 +9,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.Level;
 @SerialClass
 public class DollRepairRecipe extends AbstractShapelessSewingRecipe<DollRepairRecipe> {
 
-	public DollRepairRecipe(net.minecraft.resources.ResourceLocation id) {
+	public DollRepairRecipe(ResourceLocation id) {
 		super(id, GLRecipes.DOLL_REPAIR.get());
 	}
 

@@ -4,7 +4,6 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import net.minecraft.core.particles.DustParticleOptions;
 import org.joml.Vector3f;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -61,6 +60,11 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 	@Override
 	protected void defineSynchedData() {
 		// no client-side state: the projectile is fully predicted by its motion
+	}
+
+	@Override
+	protected float getGravity() {
+		return 0;
 	}
 
 	@Override

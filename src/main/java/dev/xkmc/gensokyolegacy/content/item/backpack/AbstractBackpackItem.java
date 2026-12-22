@@ -4,7 +4,6 @@ import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
-import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2screentracker.init.L2ScreenTracker;
 import dev.xkmc.l2screentracker.screen.packets.CacheMouseToClient;
 import dev.xkmc.l2screentracker.screen.source.PlayerSlot;
@@ -17,7 +16,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -53,18 +51,6 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		return kind;
 	}
 
-	/**
-	 * 1.20.1 Forge has no creative-flight attribute, so the worn upgrade toggles the ability directly.
-	 */
-	private static void updateFlight(ServerPlayer player, ItemStack stack) {
-		boolean canFly = BackpackFlight.hasUpgrade(stack) && GLBackpacks.getPower(stack) > 0;
-		if (player.getAbilities().mayfly != canFly) {
-			player.getAbilities().mayfly = canFly;
-			if (!canFly) player.getAbilities().flying = false;
-			player.onUpdateAbilities();
-		}
-	}
-
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
@@ -94,7 +80,6 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (entity instanceof ServerPlayer sp && slotId == 38) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
-			updateFlight(sp, stack);
 		}
 	}
 
@@ -103,7 +88,6 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (slotContext.entity() instanceof ServerPlayer sp) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
-			updateFlight(sp, stack);
 		}
 	}
 

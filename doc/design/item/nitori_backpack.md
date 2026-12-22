@@ -14,7 +14,7 @@ Worn in the chest slot or a Curios slot, the item is also a supply source for do
 projectile weapons (§3.5). A backpack merely carried in the inventory is storage only.
 
 The screen has four pages — open storage (default), secured storage, upgrade, doll + consumable — one
-menu each, switched through the l2tabs tab strip.
+menu each, switched through a screen-scoped tab strip (§5.4).
 
 The Kappa backpack (`kappa_backpack`, §13) is the same saved-data storage with only the open section:
 no tab strip, no other lists, and no way to obtain it yet.
@@ -373,8 +373,9 @@ appends 27 **inactive mirror slots** after the real ones, one per consumable slo
 
 ### 4.4 Rendering
 
-`BackpackScreen` overrides `renderSlot` for the 27 consumable slots and draws before
-`super.renderSlot`, so the real contents stay on top. The frame uses the slot's 18×18 rect at
+`BackpackScreen` implements `SlotOverlayScreen.renderSlotBefore`, called from the 1.20.1
+`AbstractContainerScreenMixin` at the head of vanilla's private `renderSlot`, so the pass runs
+before the real item is drawn. The frame uses the slot's 18×18 rect at
 `(x - 1, y - 1)`, the veil the 16×16 item area:
 
 1. locked and empty: draw the mirror stack (`renderFakeItem`, no count) as the target ghost;
@@ -386,7 +387,7 @@ appends 27 **inactive mirror slots** after the real ones, one per consumable slo
 3. locked: blit the `lock_frame` side sprite over the 18×18 rect, whether the slot holds an item or
    not. The frame is generated art (`sprites/lock_frame.png`, a red bevel matching the slot sprite),
    not four `fill` lines, so its corners and colours stay in the texture;
-4. `super.renderSlot` draws the actual item, or nothing.
+4. vanilla draws the actual item, or nothing.
 
 Unlocked slots get no extra pass. The frame is the only always-on cue, so a locked filled slot shows
 its real item framed in red, and a locked empty slot shows the veiled target. With the lock editor on,
@@ -466,37 +467,44 @@ Four generated layouts, all 176 wide and 222 tall, player inventory at `getPlInv
 
 ### 5.4 Tab strip
 
-The four pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group. Sprite,
-icon and order all come from l2tabs; nothing is drawn by hand.
+The four pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group. 1.20.1's
+l2tabs 0.4.0 only has a global tab registry, which would put these tabs on every container screen, so
+`compat/tabs` is a self-contained copy of the 1.21.1 screen-scoped model: `ITabScreen`,
+`DelegateTabScreen`, `TabType`, `TabSprites`, `FloatingButton`, `DefaultTabs`, `TabGroupData`,
+`TabBase`, `TabGroup`, `TabToken`, `TabManager` and `SideTabProperties`.
+The quest tab keeps using the real l2tabs registry.
 
-- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.RIGHT, 5, false)` — our own group, so
-  the four tokens never appear on the inventory tab strip, which uses `L2Tabs.GROUP`. l2tabs breaks
-  a page once the running index reaches `max - 1`, so `max` is one more than the tabs on a page:
-  `max = 5` puts all four on one page and leaves the manager's flip buttons hidden. `enableLast` is
-  false because no token carries the last-tab index, so the strip ends on a middle sprite.
-- Tokens go through the `TAB_REG` that already registers the quest tab:
-  `TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
-  () -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, page),
-  GLLang.Backpack.PAGE_OPEN.get()))` — ids `gensokyolegacy:backpack_{open,secured,upgrade,consumable}`.
-- Order and icon are l2tabs data maps, datagen'd from `GLDataMapGen` exactly like `QUEST_TAB`:
-  `pvd.builder(L2Tabs.ORDER.reg()).add(BACKPACK_OPEN.id(), 0, false)` … and
-  `pvd.builder(L2Tabs.ICON.reg()).add(BACKPACK_OPEN.id(), Items.BARREL, false)` (barrel, shulker box,
-  anvil, the mod doll). `TabToken.getOrder` and `TabBase.renderIcon` read them through the registry
-  entry, so neither needs an override.
-- `BackpackTab extends TabBase<BackpackTabData, BackpackTab>` binds one `BackpackPage`; there is no
-  `TabGroupData` state beyond `GROUP`, so `BackpackTabData extends TabGroupData<BackpackTabData>` is a
-  one-line type. `onTabClicked` asks the screen to switch page (§5.5).
+- `GLMisc.BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 5, false)` — our own group, so the four tokens
+  never appear on the inventory tab strip. A group breaks a page once the running index reaches
+  `max - 1`, so `max` is one more than the tabs on a page: `max = 5` puts all four on one page and
+  leaves the manager's flip buttons hidden. `enableLast` is false because no token carries the last-tab
+  index, so the strip ends on a middle sprite.
+- Tokens are registered directly on the group:
+  `BACKPACK_TABS.registerTab(() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, page), GLLang.Backpack.PAGE_OPEN.get(), () -> Items.BARREL.getDefaultInstance())`
+  — the icons are barrel, shulker box, anvil and `GLItems.DOLL::asStack`. They travel on the token
+  (`TabToken.icon()`), because 1.20.1 has no l2tabs data-map registry; there is no `GLDataMapGen`
+  output.
+- `BackpackTab extends TabBase<BackpackTabData, BackpackTab>` binds one `BackpackPage`;
+  `BackpackTabData` only supplies `GROUP`, so it is a one-line type. `onTabClicked` asks the screen to
+  switch page (§5.5).
 - The screen's `init()` builds a fresh `TabManager<>(new DelegateTabScreen(this), new BackpackTabData())`
   and calls `init(this::addRenderableWidget, token)` with the token for `menu.page` (a switch over the
   four `GLMisc` vals), so a resize rebuilds the strip with the current page still selected.
-- l2tabs' `AbstractContainerScreenMixin` draws the whole strip (selected and unselected) just before
-  `renderBg`, so `renderBg` only draws the panel (`getRenderer().start(g)`) and the lock button.
-- `TabType.RIGHT` positions them at `guiLeft + 172, guiTop + 25 * i` (28×24), 4px overlapping the
-  panel and 24px past its right edge.
+- `FloatingButton` positions each tab from `screen::getGuiLeft` / `screen::getGuiTop`, so tabs move with
+  the panel when the screen resizes.
+- Rendering is owned by `BackpackScreen`, not a container mixin: `renderBg` calls
+  `tabs.renderUnselected(g)` before the panel renderer, so the four unselected tabs are drawn behind
+  the panel and their inner 4px overlap is covered, then the panel and lock/button overlays. The widget
+  pass draws only the selected tab over the panel. `render` calls `tabs.onToolTipRender(g, mx, my)`
+  after `super.render` so hovered tab titles sit above everything.
+- `TabType.RIGHT` places the 28×24 sprites at `guiLeft + 172, guiTop + 25 * i`, 4px overlapping the
+  panel and 24px past its right edge. The tab sprite PNGs are copied from l2tabs 1.21.1 to
+  `assets/gensokyolegacy/textures/gui/sprites/{up,bottom,left,right}/` and drawn through
+  `GuiSprites.blit`, since 1.20.1 has no GUI sprite atlas.
 - `GLJEIPlugin.registerGuiHandlers` hands JEI a `SideTabProperties` screen handler for
-  `BackpackScreen`, which reports the panel rect widened to the strip's right edge. JEI draws its
-  ingredient list beside that rect, so the list never covers the tabs. l2tabs ships the helper
-  because only the mod knows which group a screen uses; the other screens here leave the default.
+  `BackpackScreen`; `SideTabProperties` widens the panel rect to the strip's edge, so JEI's ingredient
+  list is placed beside the tabs instead of over them. The helper only reads the screen's
+  `ITabScreen` geometry, so other screens keep JEI's default.
 
 Why the side and not above: a 9×6 grid plus the player inventory needs a 222-tall panel, which
 leaves 9px of headroom on a 240-GUI-pixel screen (720p at scale 3), so tabs hanging 24px above the
@@ -509,15 +517,15 @@ A tab click becomes a menu button id, not a client-side field write:
 - `BackpackTab.onTabClicked` → `BackpackScreen.switchPage(page)` → `click(100 + page.ordinal())`.
 - `clickMenuButton` on the server rejects the current page and ids outside 100–103; otherwise it
   reopens the menu:
-  `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), player); player.openMenu(provider.withPage(page), buf -> buf.writeByte(page.ordinal())); player.containerMenu.setCarried(carried);`
+  `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); L2ScreenTracker.PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), player); BackpackMenuProvider.open(sp, provider.withPage(target)); sp.containerMenu.setCarried(carried);`
   That is exactly `CuriosEventHandler.openMenuWrapped`'s idiom, needed because a plain reopen hands the
   carried stack to the inventory menu and the new menu starts with an empty one.
 - `CacheMouseToClient` is sent just before `openMenu`, the order `SimpleMenuAction` uses, so
   `MouseCache.onReleaseMouse` re-grabs the cursor where the tab was clicked when the new screen is
   installed instead of leaving the reopened menu with a stale pointer.
-- `player.openMenu(provider, writer)` makes NeoForge send the extra byte in `AdvancedOpenScreenPayload`,
-  so `fromNetwork` can read the page; a `null` buffer (a path that opens without extra data) means
-  `OPEN`.
+- `NetworkHooks.openScreen(sp, provider, writer)` sends the extra data (kind + page bytes), so
+  `BackpackMenu.fromNetwork` can read both; a `null` buffer (a path that opens without extra data)
+  defaults to Nitori / `OPEN`.
 - On the client `clickMenuButton` only returns true for ids 100–103 (the packet does the work), the
   same split as the lock toggle.
 - Reopening re-runs the provider, so the item path re-resolves the `PlayerSlot`; if the backpack has
@@ -635,7 +643,7 @@ The provided assets are the block's own:
 | `content/attachment/backpack/BackpackFlight` | iron dragonfly upgrade read, power drain and fuel refill from the matching reserved slot |
 | `content/client/model/IronDragonflyLayer` / `IronDragonflyModel` / `IronDragonflyAnimatable` | geckolib rig on the player's back, spun while flying |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
-| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised, flight attribute modifiers |
+| `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised; ticks `BackpackFlight.tickWorn` from chest and Curios slots |
 | `content/item/backpack/BackpackUpgradeData` | the two nine-slot upgrade lists in one item component |
 | `content/item/backpack/BackpackUpgradeContainer` | both upgrade rows: buffered over the item, live over a block entity |
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; Nitori is `Equipable`, Kappa is not |
@@ -644,13 +652,13 @@ The provided assets are the block's own:
 | `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over consumable + open, or open only |
 | `content/item/backpack/BackpackPage` | page enum: sections, layout id, lang key |
 | `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` / `BackpackContainer` | GUI, page- and kind-parameterised |
-| `content/item/backpack/BackpackTab` / `BackpackTabData` | one l2tabs tab widget and its group data |
+| `content/item/backpack/BackpackTab` / `BackpackTabData` | one tab widget bound to a page, and its group data |
 | `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
 | `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form, upgrade lists and block capability |
 | `content/block/functional/backpack/KappaBackpackBlockEntity` | open-only menu and capability |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
-| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (next to `QUEST_TAB`) |
-| `init/data/GLDataMapGen` | tab order + icon data maps |
+| `compat/tabs/*` | self-contained 1.20.1 copy of the 1.21.1 screen-scoped tab group/manager/widget model |
+| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and the four tokens (with their icons) |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
 | `init/data/GLTagGen` | `backpack_upgrade` (Kappa magnet, iron dragonfly) |
 | `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, `DC_BACKPACK_UPGRADES`, `DC_FLIGHT_POWER`, item entry, shared helpers |
@@ -670,9 +678,9 @@ The provided assets are the block's own:
   comps (`height` plus `open`/`secured`/`upgrade`/`doll`/`consumable`). The four textures and the four
   `menu_layout` JSONs come from the generator; the slot veil is drawn by the screen, not baked into the
   textures.
-- Tab order and icon: two `pvd.builder(...)` calls in `GLDataMapGen` (the DATA_MAP provider is already
-  registered), one line per tab, like `QUEST_TAB`. Output lands under `data/l2tabs/data_maps/tab/`,
-  which is generated and committed with the rest.
+- Tab sprites: 24 PNGs copied from l2tabs 1.21.1 to
+  `src/main/resources/assets/gensokyolegacy/textures/gui/sprites/{up,bottom,left,right}/`; icons live
+  on the token suppliers in `GLMisc`, so no datagen output is needed for tabs.
 - Blockstate/model/lang from `runData`; zh_cn stays hand-authored in the split files and is merged
   with `organize.ResourceOrganizer`.
 - New lang group `GLLang.Backpack`: item name, page names (`page.open`, `page.secured`,
@@ -759,8 +767,9 @@ Settled:
   while the player's dolls and projectile weapons read them directly (§3.5).
 - Consumable slots take any stackable item; no tag, no food/potion list.
 - One menu and one layout per page, switched by reopening the menu; storage is unaffected.
-- Pages are l2tabs `TabBase` widgets on a backpack-owned `TabGroup`, registered through `TAB_REG` with
-  order/icon datagen'd — the same mechanism as the quest tab.
+- Pages are `TabBase` widgets on a backpack-owned screen-scoped `TabGroup` (self-contained
+  `compat/tabs`, copied from l2tabs 1.21.1); the four tokens carry their own icons and are only built
+  by `BackpackScreen`.
 - Storage is one `SavedData` per backpack at `world/data/nitori_backpack/<uuid>.dat`, using vanilla's
   dirty flag and never `BaseSavedData` (§2.4); the owner is recorded on first player access.
 - The backpack always opens on the open-storage page; the last page is not remembered.
@@ -882,26 +891,26 @@ page through the same `#gensokyolegacy:backpack_upgrade` tag. The supplied 16×1
   matches, so locked slots are absent from rendering, hit-testing and tooltips rather than greyed. The
   predicate is `getBurnTime(null) > 0` plus that upgrade, so any fuel item fits and nothing else does.
 - Remaining power is a `long` item component (`gensokyolegacy:flight_power`), not saved data, so the
-  worn stack can gate its own flight modifier on both client and server. `BackpackFlight.tickWorn`,
+  worn stack can gate flight on both client and server. `BackpackFlight.tickWorn`,
   called from the item's chest/Curios tick, removes one tick per tick while `abilities.flying` is true.
   At zero it refuels even while grounded: one fuel unit buys `round(burnTime * factor)` ticks, where
   `dragonflyPowerFactor` is a synced server config defaulting to 0.5 (at least one tick per unit).
-  Refuelling on the ground is what lets a grounded player regain the modifier and take off again.
+  Refuelling on the ground is what lets a grounded player regain flight and take off again.
   The last power tick refuels before it lapses, so a stocked dragonfly never cuts flight for a tick.
 - The matching consumable slot is drained first when it holds the same item as the fuel slot; only
   when no consumable stack matches does the reserved stack itself shrink.
-- Flight is an `ADD_VALUE` modifier on NeoForge's syncable `CREATIVE_FLIGHT` attribute, supplied by the
-  worn stack itself. `AbstractBackpackItem.getDefaultAttributeModifiers(ItemStack)` serves the vanilla
-  chest slot from `ItemAttributeModifiers`, and `getAttributeModifiers(SlotContext, id, stack)` serves
-  Curios under the slot's own id, the split `WingItem` uses. Both require the upgrade and power > 0,
-  so `IPlayerExtension.mayFly()` drops off at zero and vanilla clears `abilities.flying`. No mixin or
-  abilities packet is involved; every component write is treated as an equipment change and reapplies
-  the modifier. The placed block carries the charge across placement and breaking.
+- 1.20.1 has no `CREATIVE_FLIGHT` attribute, so flight is enforced on the server by
+  `BackpackFlight.tickPlayer` from `BackpackEventHandlers.onPlayerTick`. While `hasDragonflyPower` is
+  true (a worn chest or Curios backpack has the upgrade and power > 0) it sets `abilities.mayfly` and
+  records ownership with the persistent boolean `gensokyolegacy:dragonfly_flight`; it only revokes
+  `mayfly`/`flying` when that flag says this mod granted them, so creative, spectator and other mods'
+  flight are left alone. Creative and spectator players are skipped and the flag is cleared. The placed
+  block carries the charge across placement and breaking.
 - The render layer uses `BackpackFlight.hasDragonfly` on the client to check both the chest slot and
   visible Curios backpacks, so a worn alias in either slot draws the rig regardless of power.
 - The geckolib rig rides the wearer's `body` bone above `BackpackLayer` at `translate(0, 0.5, 0.2)`,
   scaled to 0.2. `IronDragonflyLayer` is swept in with the other humanoid layers in
   `GLClient.addCharacterLayers`, bakes the model and keys animation state per wearer like
   `IceWingsLayer`, and runs the supplied `spin` clip only while flying — holding the upgrade does not
-  spin the rotor. Only the owner gets the abilities packet, so remote flyers are read from their synced
-  flight attribute plus being off the ground.
+  spin the rotor. Only the owner receives the abilities state, so remote players are approximated as
+  flying while airborne and not elytra-flying, in water, on a vehicle or on a climbable.

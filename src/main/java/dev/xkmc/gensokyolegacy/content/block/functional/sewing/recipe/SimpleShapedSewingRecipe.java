@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe;
 
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.l2serial.serialization.SerialClass;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Ordinary shaped sewing recipe: the result comes from the JSON, with no prototype-dependent output.
@@ -11,7 +12,7 @@ import dev.xkmc.l2serial.serialization.SerialClass;
 @SerialClass
 public class SimpleShapedSewingRecipe extends AbstractShapedSewingRecipe<SimpleShapedSewingRecipe> {
 
-	public SimpleShapedSewingRecipe(net.minecraft.resources.ResourceLocation id) {
+	public SimpleShapedSewingRecipe(ResourceLocation id) {
 		super(id, GLRecipes.SEWING_SHAPED.get());
 	}
 

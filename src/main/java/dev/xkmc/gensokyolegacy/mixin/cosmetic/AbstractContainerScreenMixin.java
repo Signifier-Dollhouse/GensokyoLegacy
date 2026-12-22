@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.mixin.cosmetic;
 
+import dev.xkmc.gensokyolegacy.content.item.common.SlotOverlayScreen;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeScreen;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeSlot;
 import dev.xkmc.gensokyolegacy.event.GLClientEventHandlers;
@@ -16,12 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class AbstractContainerScreenMixin {
 
 	/**
-	 * {@code renderSlot} is private in 1.20.1, so the trade board draws its own slots from here.
+	 * {@code renderSlot} is private in 1.20.1, so screens with custom slot drawing hook in here.
 	 */
 	@Inject(method = "renderSlot", at = @At("HEAD"), cancellable = true)
-	public void gensokyolegacy$renderTradeSlot(GuiGraphics g, Slot slot, CallbackInfo ci) {
+	public void gensokyolegacy$renderSlotBefore(GuiGraphics g, Slot slot, CallbackInfo ci) {
 		if (slot instanceof TradeSlot && Minecraft.getInstance().screen instanceof TradeScreen screen) {
 			screen.renderTradeSlot(g, slot);
+			ci.cancel();
+		} else if (Minecraft.getInstance().screen instanceof SlotOverlayScreen screen
+				&& screen.renderSlotBefore(g, slot)) {
 			ci.cancel();
 		}
 	}
@@ -29,6 +33,9 @@ public class AbstractContainerScreenMixin {
 	@Inject(method = "renderSlot", at = @At("TAIL"))
 	public void gensokyolegacy$renderSlotContent(GuiGraphics g, Slot slot, CallbackInfo ci) {
 		GLClientEventHandlers.onSlotRender(g, slot.getItem(), slot);
+		if (Minecraft.getInstance().screen instanceof SlotOverlayScreen screen) {
+			screen.renderSlotAfter(g, slot);
+		}
 	}
 
 }

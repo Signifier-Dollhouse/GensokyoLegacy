@@ -102,7 +102,7 @@ public class BorderUmbrellaItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> list, TooltipFlag flag) {
 		var mode = GLItems.UMBRELLA_TYPE.getOrDefault(stack, BorderUmbrellaMode.RECORD);
-		var unlock = GLItems.UMBRELLA_UNLOCK.getOrDefault(stack, BorderUmbrellaUnlock.DEFAULT);
+		var unlock = getUnlock(stack);
 		list.add(GLLang.ItemUmbrella.MODE.get(mode.displayName()).withStyle(ChatFormatting.GRAY));
 		if (mode.showsSlot()) {
 			var selected = GLItems.UMBRELLA_SLOT_SELECTED.getOrDefault(stack, 0);

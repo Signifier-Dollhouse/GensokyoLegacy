@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
 
-	@WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;canSwimInFluidType(Lnet/minecraftforge/fluids/FluidType;)Z"))
+	@WrapOperation(method = "aiStep", at = @At(value = "INVOKE", remap = false, target = "Lnet/minecraft/client/player/LocalPlayer;canSwimInFluidType(Lnet/minecraftforge/fluids/FluidType;)Z"))
 	public boolean gensokyolegacy$canSwim$lavaSwim(LocalPlayer instance, FluidType fluidType, Operation<Boolean> original) {
 		return original.call(instance, fluidType) || fluidType == ForgeMod.LAVA_TYPE.get() && LavaEffectsHelper.canLavaSwim(instance);
 	}

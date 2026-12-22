@@ -92,14 +92,6 @@ public class GLClient {
 						if (entity.getMainHandItem().getItem() instanceof FishingRodItem) off = false;
 						return (main || off) && entity instanceof Player player && player.fishing != null ? 1 : 0;
 					});
-			ItemProperties.register(GLItems.MYSTIA_FISHING_ROD.get(), GensokyoLegacy.loc("cast"),
-					(stack, level, entity, seed) -> {
-						if (entity == null) return 0;
-						boolean main = entity.getMainHandItem() == stack;
-						boolean off = entity.getOffhandItem() == stack;
-						if (entity.getMainHandItem().getItem() instanceof FishingRodItem) off = false;
-						return (main || off) && entity instanceof Player player && player.fishing != null ? 1 : 0;
-					});
 			ItemProperties.register(GLItems.YUYUKO_FAN.get(), GensokyoLegacy.loc("yuyuko_fan_mode"), YuyukoFanItem::modePredicate);
 			ItemProperties.register(GLItems.YUYUKO_FAN.get(), GensokyoLegacy.loc("yuyuko_fan_display"), YuyukoFanItem::displayPredicate);
 			ItemProperties.register(GLDecoBlocks.LOCUST_PLAQUE.asItem(), PlaqueItem.ALTERNATE_MODEL,

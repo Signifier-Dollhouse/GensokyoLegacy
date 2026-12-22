@@ -5,6 +5,8 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 @SerialClass
 public class DollSewingRecipe extends AbstractShapedSewingRecipe<DollSewingRecipe> {
 
-	public DollSewingRecipe(net.minecraft.resources.ResourceLocation id) {
+	public DollSewingRecipe(ResourceLocation id) {
 		super(id, GLRecipes.DOLL_SEWING.get());
 	}
 
@@ -29,8 +31,8 @@ public class DollSewingRecipe extends AbstractShapedSewingRecipe<DollSewingRecip
 
 	private static DyeColor woolColor(ItemStack stack) {
 		for (DyeColor color : DyeColor.values()) {
-			var wool = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-					net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", color.getName() + "_wool"));
+			var wool = BuiltInRegistries.ITEM.get(
+					ResourceLocation.fromNamespaceAndPath("minecraft", color.getName() + "_wool"));
 			if (stack.is(wool)) return color;
 		}
 		return DyeColor.RED;

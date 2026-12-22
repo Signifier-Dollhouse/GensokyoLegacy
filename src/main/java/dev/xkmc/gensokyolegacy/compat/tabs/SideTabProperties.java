@@ -18,18 +18,22 @@ public record SideTabProperties(TabGroup<?> group) {
 
 	@Nullable
 	public IGuiProperties create(AbstractContainerScreen<?> screen) {
-		DelegateTabScreen host = new DelegateTabScreen(screen);
+		ITabScreen host = new DelegateTabScreen(screen);
 		if (host.screenWidth() <= 0 || host.screenHeight() <= 0 || host.getXSize() <= 0) return null;
 		int x0 = host.getGuiLeft();
 		int y0 = host.getGuiTop();
 		int w = host.getXSize();
 		int h = host.getYSize();
-		int tx = dev.xkmc.l2tabs.tabs.core.TabType.ABOVE.getX(w);
-		int ty = dev.xkmc.l2tabs.tabs.core.TabType.ABOVE.getY(h);
-		int left = Math.min(x0 + tx, x0 - host.getLeftExpansion());
-		int top = Math.min(y0 + ty, y0);
-		int right = Math.max(x0 + w, left + 28);
-		int bottom = Math.max(y0 + h, top + 28);
+		int left = x0 - host.getLeftExpansion();
+		int top = y0;
+		int right = x0 + w + host.getRightExpansion();
+		int bottom = y0 + h;
+		switch (group.type) {
+			case LEFT -> left -= group.type.width - 4;
+			case RIGHT -> right += group.type.width - 4;
+			case ABOVE -> top -= group.type.height - 4;
+			case BELOW -> bottom += group.type.height - 4;
+		}
 		return new GuiProperties(host.asScreen().getClass(), left, top,
 				right - left, bottom - top, host.screenWidth(), host.screenHeight());
 	}

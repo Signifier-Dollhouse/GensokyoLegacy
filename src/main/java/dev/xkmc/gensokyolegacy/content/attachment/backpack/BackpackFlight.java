@@ -9,6 +9,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,12 +18,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Reads the iron dragonfly out of a worn backpack and runs its fuel economy. Flight itself is an item
- * attribute modifier on the worn stack, gated on remaining power; this only drains and refills it.
+ * Reads the iron dragonfly out of a worn backpack, runs its fuel economy, and keeps the 1.20.1
+ * flight ability in sync. 1.21 gates flight with an attribute modifier; this branch owns the
+ * {@code mayfly} flag on the server instead.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
 public final class BackpackFlight {
+
+	private static final String FLIGHT_KEY = "gensokyolegacy:dragonfly_flight";
 
 	private BackpackFlight() {
 	}
@@ -32,7 +36,7 @@ public final class BackpackFlight {
 	 */
 	public static boolean hasDragonfly(LivingEntity entity) {
 		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-		if (hasUpgrade(chest)) return true;
+		if (chest.getItem() instanceof AbstractBackpackItem && hasUpgrade(chest)) return true;
 		for (ItemStack stack : CuriosManager.findCurios(entity, s -> s.getItem() instanceof AbstractBackpackItem)) {
 			if (hasUpgrade(stack)) return true;
 		}
@@ -41,6 +45,19 @@ public final class BackpackFlight {
 
 	public static boolean hasUpgrade(ItemStack backpack) {
 		return index(GLBackpacks.getUpgrades(backpack)) >= 0;
+	}
+
+	private static boolean hasPower(ItemStack backpack) {
+		return backpack.getItem() instanceof AbstractBackpackItem && hasUpgrade(backpack)
+				&& GLBackpacks.getPower(backpack) > 0;
+	}
+
+	public static boolean hasDragonflyPower(LivingEntity entity) {
+		if (hasPower(entity.getItemBySlot(EquipmentSlot.CHEST))) return true;
+		for (ItemStack stack : CuriosManager.findCurios(entity, s -> s.getItem() instanceof AbstractBackpackItem)) {
+			if (hasPower(stack)) return true;
+		}
+		return false;
 	}
 
 	private static int index(BackpackUpgradeData data) {
@@ -90,6 +107,38 @@ public final class BackpackFlight {
 			return;
 		}
 		if (power > 0) GLBackpacks.setPower(backpack, 0);
+	}
+
+	/**
+	 * Server tick enforcement, independent of the worn item still ticking. Only a grant this mod
+	 * made is revoked, so creative/spectator and other mods' flight survive a backpack change.
+	 */
+	public static void tickPlayer(ServerPlayer player) {
+		if (player.isCreative() || player.isSpectator()) {
+			player.getPersistentData().remove(FLIGHT_KEY);
+			return;
+		}
+		Abilities abilities = player.getAbilities();
+		if (hasDragonflyPower(player)) {
+			if (!abilities.mayfly) {
+				abilities.mayfly = true;
+				player.getPersistentData().putBoolean(FLIGHT_KEY, true);
+				player.onUpdateAbilities();
+			}
+			return;
+		}
+		if (!player.getPersistentData().getBoolean(FLIGHT_KEY)) return;
+		player.getPersistentData().remove(FLIGHT_KEY);
+		boolean changed = false;
+		if (abilities.mayfly) {
+			abilities.mayfly = false;
+			changed = true;
+		}
+		if (abilities.flying) {
+			abilities.flying = false;
+			changed = true;
+		}
+		if (changed) player.onUpdateAbilities();
 	}
 
 	/**

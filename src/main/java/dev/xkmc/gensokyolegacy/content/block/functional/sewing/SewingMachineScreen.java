@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.block.functional.sewing;
 
+import dev.xkmc.gensokyolegacy.content.item.common.SlotOverlayScreen;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2library.base.menu.base.BaseContainerScreen;
@@ -14,7 +15,7 @@ import net.minecraft.world.inventory.Slot;
  *
  * @see "doc/design/item/sewing_machine.md"
  */
-public class SewingMachineScreen extends BaseContainerScreen<SewingMachineMenu> {
+public class SewingMachineScreen extends BaseContainerScreen<SewingMachineMenu> implements SlotOverlayScreen {
 
 	private static final int VEIL = 0x80808080;
 
@@ -32,18 +33,29 @@ public class SewingMachineScreen extends BaseContainerScreen<SewingMachineMenu> 
 	 * grid-matching recipe that lacks an extra shows its result dimmed the same way. The slot that
 	 * has to be filled is outlined in red. The hexbrew slot's bottle is painted into the background.
 	 */
-	protected void drawSlotOverlay(GuiGraphics g, Slot slot) {
+	@Override
+	public boolean renderSlotBefore(GuiGraphics g, Slot slot) {
 		SewingMachineMenu.Missing missing = menu.getMissing();
 		if (SewingMachineMenu.THREAD < menu.slots.size()
 				&& slot == menu.slots.get(SewingMachineMenu.THREAD) && slot.getItem().isEmpty()) {
 			g.renderFakeItem(GLItems.MYSTICAL_THREAD.asStack(), slot.x, slot.y);
 			veil(g, slot);
-		} else if (missing != SewingMachineMenu.Missing.NONE
+			if (slot == hintSlot(missing)) outline(g, slot);
+			return true;
+		}
+		if (missing != SewingMachineMenu.Missing.NONE
 				&& slot == menu.slots.get(SewingMachineMenu.RESULT) && !slot.getItem().isEmpty()) {
 			g.renderFakeItem(slot.getItem(), slot.x, slot.y);
 			veil(g, slot);
+			if (slot == hintSlot(missing)) outline(g, slot);
+			return true;
 		}
-		if (slot == hintSlot(missing)) outline(g, slot);
+		return false;
+	}
+
+	@Override
+	public void renderSlotAfter(GuiGraphics g, Slot slot) {
+		if (slot == hintSlot(menu.getMissing())) outline(g, slot);
 	}
 
 	private static void veil(GuiGraphics g, Slot slot) {

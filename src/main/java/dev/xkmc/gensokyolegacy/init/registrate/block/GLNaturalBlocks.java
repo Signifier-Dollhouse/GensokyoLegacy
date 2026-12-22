@@ -483,6 +483,48 @@ public class GLNaturalBlocks {
 	}
 
 	/**
+	 * The 1.20.1 stand-in for the 1.21 {@code compostables} data map.
+	 */
+	public static void registerCompostables() {
+		compost(STAR_FLOWER, 0.65F);
+		compost(RED_SPIDER_LILY, 0.65F);
+		compost(GOLDEN_LOTUS, 0.65F);
+		compost(SPOOKY_BUSH, 0.3F);
+		compost(FLAME_CATTAIL, 0.65F);
+		compost(BROOM_GRASS, 0.5F);
+		compost(BRACKEN, 0.65F);
+		compost(EVERGREEN_VINE, 0.5F);
+		compost(EUGUNE_RED, 0.65F);
+		compost(EUGUNE_BROWN, 0.65F);
+		compost(EUGUNE_GHOST_FIRE, 0.65F);
+		compost(HYPHAE, 0.5F);
+		for (var block : new BlockEntry[]{
+				CEDAR_FALLEN_LEAVES, ORANGE_MAPLE_FALLEN_LEAVES, RED_MAPLE_FALLEN_LEAVES,
+				YELLOW_MAPLE_FALLEN_LEAVES, MIXED_MAPLE_FALLEN_LEAVES, PINK_CHERRY_FALLEN_LEAVES,
+				PURPLE_CHERRY_FALLEN_LEAVES, LOCUST_FALLEN_LEAVES, MIXED_FALLEN_LEAVES}) {
+			compost(block, 0.3F);
+		}
+		for (var set : new TreeSet[]{
+				BLUE_FUR_SET, ORANGE_MAPLE_SET, RED_MAPLE_SET, YELLOW_MAPLE_SET,
+				PINK_CHERRY_SET, PURPLE_CHERRY_SET, LOCUST_SET}) {
+			compost(set.sapling, 0.3F);
+			compost(set.leaves, 0.3F);
+		}
+		for (var stem : new BlockEntry[]{CYAN_MUSHROOM_STEM, PURPLE_MUSHROOM_STEM, RED_MUSHROOM_STEM}) {
+			compost(stem, 0.65F);
+		}
+		for (var set : new MushroomSet[]{
+				GHOST_FIRE_MUSHROOM_SET, DREAM_MUSHROOM_SET, DEMONIC_MIASMA_MUSHROOM_SET}) {
+			compost(set.cap, 0.65F);
+			compost(set.block, 0.85F);
+		}
+	}
+
+	private static void compost(BlockEntry<?> block, float chance) {
+		ComposterBlock.COMPOSTABLES.put(block.get().asItem(), chance);
+	}
+
+	/**
 	 * The log and wood of one species, shared by every leaf colour grown on it. An axe strips both to the block
 	 * supplied by the caller, which may be a vanilla block or one of this mod's own.
 	 */

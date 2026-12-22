@@ -1,6 +1,4 @@
 package dev.xkmc.gensokyolegacy.event;
-import dev.xkmc.gensokyolegacy.content.item.umbrella.data.BorderUmbrellaUnlock;
-import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 
 import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
 import dev.xkmc.gensokyolegacy.content.attachment.misc.FrogGodCapability;
@@ -17,16 +15,17 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLDecoBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
+import dev.xkmc.gensokyolegacy.init.registrate.block.GLNaturalBlocks;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -43,12 +42,21 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 public class MiscEventHandlers {
 
 	/**
-	 * Paper deco is fuel: the 1.20.1 stand-in for the 1.21 {@code furnace_fuels} data map.
+	 * The 1.20.1 stand-in for the 1.21 {@code furnace_fuels} data map.
 	 */
 	@SubscribeEvent
 	public static void onFuel(FurnaceFuelBurnTimeEvent event) {
 		Item item = event.getItemStack().getItem();
-		if (item == GLFurniture.PAPER_LANTERN.get().asItem()
+		int burn = fuelBurnTime(item);
+		if (burn > 0) event.setBurnTime(burn);
+	}
+
+	private static int fuelBurnTime(Item item) {
+		if (item == GLItems.MAGIC_BOOK.get()) return 40000;
+		if (item == GLDecoBlocks.STURDY_TEDDY_BEAR.get().asItem()
+				|| item == GLDecoBlocks.GLASS.get().asItem()
+				|| item == GLDecoBlocks.SHOJI_FRAME.get().asItem()
+				|| item == GLDecoBlocks.PAPER_SLIDING_DOOR.get().asItem()
 				|| item == GLDecoBlocks.SCROLL_EMPTY.get().asItem()
 				|| item == GLDecoBlocks.SCROLL_CLOUD.get().asItem()
 				|| item == GLDecoBlocks.SCROLL_BISHAMONTEN.get().asItem()
@@ -56,34 +64,47 @@ public class MiscEventHandlers {
 				|| item == GLDecoBlocks.SCROLL_TEMPLE.get().asItem()
 				|| item == GLDecoBlocks.SCROLL_TEXT.get().asItem()
 				|| item == GLDecoBlocks.SCROLL_PILE.get().asItem()
-				|| item == GLDecoBlocks.GREEN_SCROLL_PILE.get().asItem())
-			event.setBurnTime(100);
-		if (item == GLFurniture.SEWING_MACHINE.get().asItem())
-			event.setBurnTime(300);
-	}
-
-	/** Umbrella craft */
-	@SubscribeEvent
-	public static void onAnvilUpdate(AnvilUpdateEvent e) {
-		ItemStack left = e.getLeft();
-		ItemStack right = e.getRight();
-		if (!(left.getItem() instanceof BorderUmbrellaItem)) return;
-		var unlock = GLItems.UMBRELLA_UNLOCK.getOrDefault(left, BorderUmbrellaUnlock.DEFAULT);
-		if (right.is(Items.CHORUS_FRUIT)) {
-			if (unlock.travelUnlocked()) return;
-			ItemStack out = left.copy();
-			GLItems.UMBRELLA_UNLOCK.set(out, new BorderUmbrellaUnlock(true, unlock.captureUnlocked()));
-			e.setOutput(out);
-			e.setCost(5);
-			e.setMaterialCost(1);
-		} else if (right.is(Items.ECHO_SHARD)) {
-			if (unlock.captureUnlocked()) return;
-			ItemStack out = left.copy();
-			GLItems.UMBRELLA_UNLOCK.set(out, new BorderUmbrellaUnlock(unlock.travelUnlocked(), true));
-			e.setOutput(out);
-			e.setCost(10);
-			e.setMaterialCost(1);
+				|| item == GLDecoBlocks.GREEN_SCROLL_PILE.get().asItem()
+				|| item == GLFurniture.PAPER_LANTERN.get().asItem())
+			return 100;
+		if (item == GLDecoBlocks.GLASS_PANE.get().asItem()
+				|| item == GLDecoBlocks.SHOJI_FRAME_PANE.get().asItem())
+			return 25;
+		if (item == GLDecoBlocks.SCARLET_CHAIR.get().asItem())
+			return 400;
+		if (item == GLDecoBlocks.CUSHION.get().asItem())
+			return 50;
+		for (DyeColor col : DyeColor.values()) {
+			if (item == BuiltInRegistries.ITEM.get(GensokyoLegacy.loc(col.getName() + "_cushion")))
+				return 50;
 		}
+		for (var e : GLDecoBlocks.WoodType.values()) {
+			if (item == e.wall.get().asItem()) return 150;
+			if (item == e.largeTable.get().asItem() || item == e.largeChair.get().asItem()
+					|| item == e.stool.get().asItem() || item == e.door.get().asItem())
+				return 300;
+		}
+		if (item == GLDecoBlocks.LOCUST_PLAQUE.get().asItem()
+				|| item == GLFurniture.SHELF.get().asItem()
+				|| item == GLFurniture.DRAWER_CABINET.get().asItem()
+				|| item == GLFurniture.DOOR_CABINET.get().asItem()
+				|| item == GLFurniture.TEA_TABLE.get().asItem()
+				|| item == GLFurniture.BOOK_SHELF.get().asItem()
+				|| item == GLFurniture.CRATE.get().asItem()
+				|| item == GLFurniture.FLAGPOLE.get().asItem()
+				|| item == GLFurniture.MAGIC_TABLE.get().asItem()
+				|| item == GLFurniture.SEWING_MACHINE.get().asItem()
+				|| item == GLFurniture.DONATION_BOX.get().asItem()
+				|| item == GLFurniture.MYOUREN_DONATION_BOX.get().asItem()
+				|| item == GLFurniture.RED_LANTERN.get().asItem()
+				|| item == GLFurniture.WHITE_LANTERN.get().asItem()
+				|| item == GLFurniture.LETTERED_RED_LANTERN.get().asItem()
+				|| item == GLFurniture.LETTERED_WHITE_LANTERN.get().asItem()
+				|| item == GLFurniture.GREEN_FRAME_LANTERN.get().asItem())
+			return 300;
+		if (item == GLNaturalBlocks.LOCUST_WALL.get().asItem())
+			return 150;
+		return 0;
 	}
 
 	/** Hakkero, Shelf storage*/

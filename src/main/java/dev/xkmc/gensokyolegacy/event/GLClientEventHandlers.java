@@ -11,6 +11,7 @@ import dev.xkmc.gensokyolegacy.content.client.party.PartyBossBarRenderer;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
+import dev.xkmc.gensokyolegacy.content.item.devil.DevilScrollDash;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroPrototypeDeco;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -43,6 +44,7 @@ public class GLClientEventHandlers {
 	@SubscribeEvent
 	public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		ClientAreaEffectTracker.clear();
+		DevilScrollDash.clearClientDashing();
 	}
 
 	@SubscribeEvent

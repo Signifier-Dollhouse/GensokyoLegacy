@@ -50,7 +50,7 @@ public class CuriosManager {
 		ItemStack chest = le.getItemBySlot(EquipmentSlot.CHEST);
 		if (chest.getItem() instanceof AbstractBackpackItem) return Optional.of(chest);
 		if (ModList.get().isLoaded("curios")) {
-			var ans = new java.util.ArrayList<ItemStack>();
+			var ans = new ArrayList<ItemStack>();
 			CuriosApi.getCuriosInventory(le).ifPresent(inv -> {
 				for (var e : inv.findCurios(s -> s.getItem() instanceof AbstractBackpackItem)) {
 					if (!checkRender || e.slotContext().visible()) ans.add(e.stack());

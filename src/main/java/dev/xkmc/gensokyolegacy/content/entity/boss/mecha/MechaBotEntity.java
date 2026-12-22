@@ -6,7 +6,7 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmin
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiFeatureSet;
-import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.l2library.util.math.MathHelper;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -53,10 +53,10 @@ import java.util.UUID;
 @SerialClass
 public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 
-	private static final java.util.UUID PHASE_ARMOR =
-			dev.xkmc.l2library.util.math.MathHelper.getUUIDFromString("gensokyolegacy:mecha_phase_armor");
-	private static final java.util.UUID PHASE_TOUGHNESS =
-			dev.xkmc.l2library.util.math.MathHelper.getUUIDFromString("gensokyolegacy:mecha_phase_toughness");
+	private static final UUID PHASE_ARMOR =
+			MathHelper.getUUIDFromString("gensokyolegacy:mecha_phase_armor");
+	private static final UUID PHASE_TOUGHNESS =
+			MathHelper.getUUIDFromString("gensokyolegacy:mecha_phase_toughness");
 
 	private static final float BASE_ARMOR = 20, BASE_TOUGHNESS = 12;
 	private static final int BASE_STUN = 100, STUN_TRIGGER = 100;
@@ -328,8 +328,10 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		float mult = isStunned() ? 0.5f : 1f;
 		float targetArmor = (phase == 0 ? 20 : phase == 1 ? 16 : 0) * mult;
 		float targetTough = (phase == 0 ? 12 : phase == 1 ? 8 : 0) * mult;
-		armor.addPermanentModifier(new AttributeModifier(PHASE_ARMOR, PHASE_ARMOR.toString(), targetArmor - BASE_ARMOR, AttributeModifier.Operation.ADDITION));
-		tough.addPermanentModifier(new AttributeModifier(PHASE_TOUGHNESS, PHASE_TOUGHNESS.toString(), targetTough - BASE_TOUGHNESS, AttributeModifier.Operation.ADDITION));
+		armor.addPermanentModifier(new AttributeModifier(PHASE_ARMOR, PHASE_ARMOR.toString(),
+				targetArmor - BASE_ARMOR, AttributeModifier.Operation.ADDITION));
+		tough.addPermanentModifier(new AttributeModifier(PHASE_TOUGHNESS, PHASE_TOUGHNESS.toString(),
+				targetTough - BASE_TOUGHNESS, AttributeModifier.Operation.ADDITION));
 	}
 
 	public void syncMove() {
@@ -714,7 +716,10 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	public void handleEntityEvent(byte id) {
 		if (level().isClientSide()) {
 			if (id == MechaBotAnim.STOP_EVENT) {
-				
+				// 1.20.1 GeckoLib has no stopTriggeredAnim: stop the controller and let it clear the trigger
+				var controller = getAnimatableInstanceCache().<MechaBotEntity>getManagerForId(getId())
+						.getAnimationControllers().get(ONE_SHOT_CONTROLLER);
+				if (controller != null) controller.stop();
 				return;
 			}
 			MechaBotAnim anim = MechaBotAnim.byEvent(id);

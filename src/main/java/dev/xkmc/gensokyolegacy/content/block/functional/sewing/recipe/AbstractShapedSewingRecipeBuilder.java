@@ -2,20 +2,18 @@ package dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe;
 
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingInv;
 import dev.xkmc.l2library.serial.recipe.BaseRecipe;
+import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.core.NonNullList;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.resources.ResourceLocation;
-import java.util.function.Consumer;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Builder for shaped sewing recipes; rows and keys are folded into a vanilla pattern on save.
@@ -56,7 +54,8 @@ public abstract class AbstractShapedSewingRecipeBuilder<T extends AbstractShaped
 		int h = pattern.size();
 		recipe.width = w;
 		recipe.height = h;
-		recipe.ingredients = NonNullList.withSize(9, Ingredient.EMPTY);
+		recipe.ingredients = new ArrayList<>(9);
+		for (int i = 0; i < 9; i++) recipe.ingredients.add(Ingredient.EMPTY);
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				char c = pattern.get(y).charAt(x);
