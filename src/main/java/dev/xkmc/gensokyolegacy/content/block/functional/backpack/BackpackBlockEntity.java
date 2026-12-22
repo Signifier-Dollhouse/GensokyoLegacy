@@ -37,8 +37,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Stores the UUID, display name and the handle's own upgrade lists; the contents live in the
- * backpack's saved data.
+ * Stores the UUID, display name, the handle's own gadget rows and charge; the contents and shared
+ * upgrades live in the backpack's saved data.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

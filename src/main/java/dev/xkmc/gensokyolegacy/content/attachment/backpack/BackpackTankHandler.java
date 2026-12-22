@@ -4,23 +4,18 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.IntSupplier;
-
 /**
- * One shared-storage tank exposed as an {@link IFluidHandler}, so a container in the upgrade page can
- * be filled or emptied with the ordinary fluid utilities. The capacity supplier is read on each call
- * because removing a fluid stacking upgrade changes it.
+ * One shared-storage tank exposed as an {@link IFluidHandler}. Rules and capacity are read from
+ * {@link BackpackFluids} on each call, so removing a fluid stacking upgrade takes effect at once.
  */
 public class BackpackTankHandler implements IFluidHandler {
 
 	private final BackpackStorage storage;
 	private final int index;
-	private final IntSupplier capacity;
 
-	public BackpackTankHandler(BackpackStorage storage, int index, IntSupplier capacity) {
+	public BackpackTankHandler(BackpackStorage storage, int index) {
 		this.storage = storage;
 		this.index = index;
-		this.capacity = capacity;
 	}
 
 	@Override
@@ -30,55 +25,32 @@ public class BackpackTankHandler implements IFluidHandler {
 
 	@Override
 	public @NotNull FluidStack getFluidInTank(int tank) {
-		return tank == 0 ? storage.getTank(index) : FluidStack.EMPTY;
+		return tank == 0 ? BackpackFluids.fluid(storage, index) : FluidStack.EMPTY;
 	}
 
 	@Override
 	public int getTankCapacity(int tank) {
-		return tank == 0 ? capacity.getAsInt() : 0;
+		return tank == 0 ? BackpackFluids.capacity(storage, index) : 0;
 	}
 
 	@Override
 	public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-		if (tank != 0 || stack.isEmpty()) return false;
-		FluidStack lock = storage.getTankLock(index);
-		return lock.isEmpty() || FluidStack.isSameFluidSameComponents(lock, stack);
+		return tank == 0 && BackpackFluids.canFill(storage, index, stack);
 	}
 
 	@Override
 	public int fill(FluidStack resource, FluidAction action) {
-		if (resource.isEmpty() || !isFluidValid(0, resource)) return 0;
-		FluidStack cur = storage.getTank(index);
-		if (!cur.isEmpty() && !FluidStack.isSameFluidSameComponents(cur, resource)) return 0;
-		int cap = capacity.getAsInt();
-		int amount = Math.min(resource.getAmount(), cap - cur.getAmount());
-		if (amount <= 0) return 0;
-		if (action.execute()) {
-			FluidStack next = cur.isEmpty() ? resource.copyWithAmount(amount)
-					: cur.copyWithAmount(cur.getAmount() + amount);
-			storage.setTank(index, next);
-		}
-		return amount;
+		return BackpackFluids.fill(storage, index, resource, action == FluidAction.SIMULATE);
 	}
 
 	@Override
 	public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-		if (resource.isEmpty()) return FluidStack.EMPTY;
-		FluidStack cur = storage.getTank(index);
-		if (!FluidStack.isSameFluidSameComponents(cur, resource)) return FluidStack.EMPTY;
-		return drain(Math.min(resource.getAmount(), cur.getAmount()), action);
+		return BackpackFluids.drain(storage, index, resource, action == FluidAction.SIMULATE);
 	}
 
 	@Override
 	public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-		FluidStack cur = storage.getTank(index);
-		int amount = Math.min(maxDrain, cur.getAmount());
-		if (amount <= 0) return FluidStack.EMPTY;
-		if (action.execute()) {
-			storage.setTank(index, cur.getAmount() <= amount ? FluidStack.EMPTY
-					: cur.copyWithAmount(cur.getAmount() - amount));
-		}
-		return cur.copyWithAmount(amount);
+		return BackpackFluids.drain(storage, index, maxDrain, action == FluidAction.SIMULATE);
 	}
 
 }

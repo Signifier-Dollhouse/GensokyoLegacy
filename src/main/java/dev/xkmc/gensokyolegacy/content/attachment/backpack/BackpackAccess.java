@@ -46,9 +46,7 @@ public final class BackpackAccess {
 
 	public static boolean hasDollSpace(ServerPlayer player) {
 		for (BackpackStorage st : carried(player)) {
-			for (int i = 0; i < BackpackSection.DOLL.size; i++) {
-				if (st.get(BackpackSection.DOLL, i).isEmpty()) return true;
-			}
+			if (new BackpackDollStorage(st).hasSpace()) return true;
 		}
 		return false;
 	}
@@ -59,11 +57,7 @@ public final class BackpackAccess {
 	 */
 	public static boolean insertDoll(ServerPlayer player, ItemStack stack) {
 		for (BackpackStorage st : carried(player)) {
-			for (int i = 0; i < BackpackSection.DOLL.size; i++) {
-				if (!st.get(BackpackSection.DOLL, i).isEmpty()) continue;
-				st.set(BackpackSection.DOLL, i, stack.copy());
-				return true;
-			}
+			if (new BackpackDollStorage(st).insertDoll(stack)) return true;
 		}
 		return false;
 	}
@@ -74,14 +68,8 @@ public final class BackpackAccess {
 	 */
 	public static ItemStack takeConsumable(ServerPlayer player, Predicate<ItemStack> match) {
 		for (BackpackStorage st : carried(player)) {
-			for (int i = 0; i < BackpackSection.CONSUMABLE.size; i++) {
-				ItemStack cur = st.get(BackpackSection.CONSUMABLE, i);
-				if (cur.isEmpty() || !match.test(cur)) continue;
-				ItemStack ans = cur.copyWithCount(1);
-				cur.shrink(1);
-				st.set(BackpackSection.CONSUMABLE, i, cur.isEmpty() ? ItemStack.EMPTY : cur);
-				return ans;
-			}
+			ItemStack ans = new BackpackConsumableStorage(st).takeMatching(match);
+			if (!ans.isEmpty()) return ans;
 		}
 		return ItemStack.EMPTY;
 	}
@@ -92,12 +80,8 @@ public final class BackpackAccess {
 	 */
 	public static ItemStack findConsumable(ServerPlayer player, Predicate<ItemStack> match) {
 		for (BackpackStorage st : carried(player)) {
-			for (int i = 0; i < BackpackSection.CONSUMABLE.size; i++) {
-				ItemStack cur = st.get(BackpackSection.CONSUMABLE, i);
-				if (cur.isEmpty() || !match.test(cur)) continue;
-				st.set(BackpackSection.CONSUMABLE, i, cur);
-				return cur;
-			}
+			ItemStack ans = new BackpackConsumableStorage(st).findLiveMatching(match);
+			if (!ans.isEmpty()) return ans;
 		}
 		return ItemStack.EMPTY;
 	}

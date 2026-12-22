@@ -238,7 +238,7 @@ public class GLTagGen {
 		pvd.addTag(BACKPACK_GADGET).add(GLItems.KAPPA_MAGNET.get(), GLItems.IRON_DRAGONFLY.get(),
 				GLItems.AIR_TANK.get());
 		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.STACKING_UPGRADE.get(), GLItems.FLUID_TANK.get(),
-				GLItems.FLUID_STACKING_UPGRADE.get());
+				GLItems.FLUID_STACKING_UPGRADE.get(), GLItems.DOLL_UPGRADE.get());
 		pvd.addTag(DOLL).add(GLItems.DOLL.get());
 		pvd.addTag(BACKPACK).add(GLBlocks.NITORI_BACKPACK.get().asItem(), GLBlocks.KAPPA_BACKPACK.get().asItem());
 		pvd.addTag(SEWING_THREAD).add(GLItems.MYSTICAL_THREAD.get(), Items.STRING);

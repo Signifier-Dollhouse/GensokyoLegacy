@@ -202,6 +202,7 @@ public class GLItems {
 	public static final ItemEntry<Item> FLUID_TANK;
 	public static final ItemEntry<Item> STACKING_UPGRADE;
 	public static final ItemEntry<Item> FLUID_STACKING_UPGRADE;
+	public static final ItemEntry<Item> DOLL_UPGRADE;
 	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
@@ -669,6 +670,11 @@ public class GLItems {
 			FLUID_STACKING_UPGRADE = reg.item("fluid_stacking_upgrade", Item::new)
 					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
 					.lang("Fluid Stacking Upgrade").tab(TAB.key())
+					.register();
+
+			DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.lang("Doll Upgrade").tab(TAB.key())
 					.register();
 
 			BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)

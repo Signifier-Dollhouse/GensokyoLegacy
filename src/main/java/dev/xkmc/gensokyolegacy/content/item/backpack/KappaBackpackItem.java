@@ -3,7 +3,7 @@ package dev.xkmc.gensokyolegacy.content.item.backpack;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The Kappa backpack: open storage only, no tabs and no supply.
+ * The Kappa backpack: open storage and shared upgrades, two tabs and no supply.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

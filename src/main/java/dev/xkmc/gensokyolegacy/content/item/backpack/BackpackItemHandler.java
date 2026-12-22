@@ -7,7 +7,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import java.util.UUID;
 
 /**
- * Composite automation view: consumable slots first (0-26), then open storage (27-80). Each section
+ * Composite automation view: consumable slots first (0-26), then open storage (27-74). Each section
  * keeps its own insertion and extraction rules in its own handler; this class only maps indices.
  *
  * @see "doc/design/item/nitori_backpack.md"

@@ -17,7 +17,7 @@ public enum BackpackPage {
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
 	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
 	GADGET(BackpackSection.UPGRADE, null, "gadget", "gadget", null),
-	CONSUMABLE(BackpackSection.DOLL, BackpackSection.CONSUMABLE, "consumable", "doll", "consumable"),
+	CONSUMABLE(BackpackSection.CONSUMABLE, null, "consumable", "consumable", null),
 	UPGRADE(BackpackSection.UPGRADE, null, "upgrade", "upgrade", null);
 
 	private final BackpackSection first;

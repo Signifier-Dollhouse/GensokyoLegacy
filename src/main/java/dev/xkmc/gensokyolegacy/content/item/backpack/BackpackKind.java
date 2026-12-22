@@ -4,8 +4,8 @@ import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import net.minecraft.network.chat.Component;
 
 /**
- * Which backpack opened the menu. Nitori has four pages and a tab strip; Kappa has only the open
- * section and no tabs.
+ * Which backpack opened the menu. Nitori has five pages; Kappa has only open storage and shared
+ * upgrades, with its own two-tab strip.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

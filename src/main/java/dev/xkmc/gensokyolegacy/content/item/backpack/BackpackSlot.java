@@ -1,9 +1,10 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
-import dev.xkmc.l2core.base.menu.base.PredSlot;
-import net.minecraft.world.Container;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStacking;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerCopySlot;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -14,23 +15,30 @@ import java.util.function.Predicate;
  * shared stacking upgrade the slot holds 64 of anything, but a click takes only the item's limit.
  * The supplier is queried on each access so installing the upgrade with the menu open takes effect.
  */
-public class BackpackSlot extends PredSlot {
+public class BackpackSlot extends ItemHandlerCopySlot {
 
+	private final Predicate<ItemStack> pred;
 	private final BooleanSupplier stacking;
 
-	public BackpackSlot(Container container, int index, int x, int y, Predicate<ItemStack> pred) {
-		this(container, index, x, y, pred, () -> false);
+	public BackpackSlot(IItemHandler handler, int index, int x, int y, Predicate<ItemStack> pred) {
+		this(handler, index, x, y, pred, () -> false);
 	}
 
-	public BackpackSlot(Container container, int index, int x, int y, Predicate<ItemStack> pred,
+	public BackpackSlot(IItemHandler handler, int index, int x, int y, Predicate<ItemStack> pred,
 						BooleanSupplier stacking) {
-		super(container, index, x, y, pred);
+		super(handler, index, x, y);
+		this.pred = pred;
 		this.stacking = stacking;
 	}
 
 	@Override
+	public boolean mayPlace(ItemStack stack) {
+		return pred.test(stack) && super.mayPlace(stack);
+	}
+
+	@Override
 	public int getMaxStackSize(ItemStack stack) {
-		return stacking.getAsBoolean() ? container.getMaxStackSize() : super.getMaxStackSize(stack);
+		return BackpackStacking.slotLimit(stack, stacking.getAsBoolean());
 	}
 
 	@Override

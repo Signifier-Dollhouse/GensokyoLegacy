@@ -48,8 +48,9 @@ public class GLBackpacks {
 	}
 
 	/**
-	 * Upgrades travel with the handle, not with the shared storage: two stacks on one UUID keep
-	 * their own lists. Removing the component when both lists are empty keeps dropped backpacks clean.
+	 * Gadget upgrade rows travel with the handle, not with the shared storage: two stacks on one
+	 * UUID keep their own gadget rows. Removing the component when both lists are empty keeps dropped
+	 * backpacks clean.
 	 */
 	public static BackpackUpgradeData getUpgrades(ItemStack stack) {
 		BackpackUpgradeData ans = DC_BACKPACK_UPGRADES.get(stack);

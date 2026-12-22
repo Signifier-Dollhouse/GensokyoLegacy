@@ -1,0 +1,218 @@
+package dev.xkmc.gensokyolegacy.content.attachment.backpack;
+
+import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Shared upgrade facade: validates an upgrade transition against tanks, stacking and doll limits,
+ * applies it atomically, trims fluid and lock state of dropped rightmost tanks, and asks open
+ * storage to relocate items when tank columns or doll slots cover more open slots.
+ */
+public class BackpackUpgrades {
+
+	public static final int SIZE = BackpackSection.UPGRADE.size;
+	public static final int MAX_TANKS = BackpackStorage.TANK_SLOTS;
+
+	private final BackpackStorage storage;
+
+	public BackpackUpgrades(BackpackStorage storage) {
+		this.storage = storage;
+	}
+
+	public int size() {
+		return SIZE;
+	}
+
+	public ItemStack get(int index) {
+		if (index < 0 || index >= SIZE) return ItemStack.EMPTY;
+		ItemStack stack = storage.rawUpgrade(index);
+		return stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+	}
+
+	public static boolean hasStacking(BackpackStorage storage) {
+		if (storage == null) return false;
+		for (int i = 0; i < SIZE; i++) {
+			if (storage.rawUpgrade(i).is(GLItems.STACKING_UPGRADE.get())) return true;
+		}
+		return false;
+	}
+
+	public static boolean hasTanks(BackpackStorage storage) {
+		if (storage == null) return false;
+		for (int i = 0; i < SIZE; i++) {
+			if (storage.rawUpgrade(i).is(GLItems.FLUID_TANK.get())) return true;
+		}
+		return false;
+	}
+
+	public static boolean hasDollUpgrade(BackpackStorage storage) {
+		if (storage == null) return false;
+		for (int i = 0; i < SIZE; i++) {
+			if (storage.rawUpgrade(i).is(GLItems.DOLL_UPGRADE.get())) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * One tank per fluid tank upgrade item, numbered left to right rather than by upgrade slot.
+	 */
+	public static int tankCount(BackpackStorage storage) {
+		if (storage == null) return 0;
+		int count = 0;
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = storage.rawUpgrade(i);
+			if (stack.is(GLItems.FLUID_TANK.get())) count += stack.getCount();
+		}
+		return Math.min(count, MAX_TANKS);
+	}
+
+	public static int stackingCount(BackpackStorage storage) {
+		if (storage == null) return 0;
+		int count = 0;
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = storage.rawUpgrade(i);
+			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) count += stack.getCount();
+		}
+		return count;
+	}
+
+	private static ItemStack normalize(@Nullable ItemStack stack) {
+		if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
+		ItemStack copy = stack.copy();
+		copy.limitSize(64);
+		return copy;
+	}
+
+	/**
+	 * Whether replacing the upgrade at {@code index} with {@code next} leaves the backpack valid:
+	 * only upgrade items fit, dropped rightmost tanks must be empty, no tank may exceed the new
+	 * capacity, and removing the last stacking upgrade must not leave an oversized item stack.
+	 */
+	public boolean canSet(int index, @Nullable ItemStack next) {
+		if (index < 0 || index >= SIZE) return false;
+		ItemStack normalized = normalize(next);
+		if (!normalized.isEmpty() && !normalized.is(GLTagGen.BACKPACK_UPGRADE)) return false;
+		int tanks = 0;
+		int stacking = 0;
+		boolean oldDoll = hasDollUpgrade(storage);
+		boolean newDoll = false;
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = i == index ? normalized : storage.rawUpgrade(i);
+			if (stack.isEmpty()) continue;
+			if (stack.is(GLItems.FLUID_TANK.get())) tanks += stack.getCount();
+			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) stacking += stack.getCount();
+			if (stack.is(GLItems.DOLL_UPGRADE.get())) newDoll = true;
+		}
+		if (tanks > MAX_TANKS) return false;
+		int newCount = Math.min(tanks, MAX_TANKS);
+		int oldCount = tankCount(storage);
+		for (int i = newCount; i < oldCount; i++) {
+			if (!storage.rawTank(i).isEmpty()) return false;
+		}
+		int cap = BackpackFluids.capacityForCount(stacking);
+		for (int i = 0; i < newCount; i++) {
+			if (storage.rawTank(i).getAmount() > cap) return false;
+		}
+		if (oldDoll && !newDoll) {
+			for (int i = 0; i < BackpackSection.DOLL.size; i++) {
+				if (!storage.rawGet(BackpackSection.DOLL, i).isEmpty()) return false;
+			}
+		}
+		if (hasStacking(storage) && stacking <= 0) {
+			BackpackSectionStorage[] sections = {
+					new BackpackOpenStorage(storage),
+					new BackpackSecuredStorage(storage),
+					new BackpackConsumableStorage(storage)
+			};
+			for (BackpackSectionStorage section : sections) {
+				if (section.hasOversizedWithoutStacking()) return false;
+			}
+		}
+		return true;
+	}
+
+	public boolean canPlace(int index, ItemStack incoming) {
+		if (incoming == null || incoming.isEmpty() || index < 0 || index >= SIZE) return false;
+		ItemStack cur = get(index);
+		ItemStack next = incoming.copy();
+		next.limitSize(64);
+		if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, incoming)) {
+			next = cur.copy();
+			next.setCount(Math.min(64, cur.getCount() + incoming.getCount()));
+		}
+		return canSet(index, next);
+	}
+
+	public boolean canRemove(int index) {
+		return canSet(index, ItemStack.EMPTY);
+	}
+
+	public boolean canRemove(int index, int count) {
+		ItemStack stack = get(index);
+		if (stack.isEmpty() || count <= 0) return true;
+		int take = Math.min(count, stack.getCount());
+		ItemStack next = stack.copy();
+		next.shrink(take);
+		return canSet(index, next.isEmpty() ? ItemStack.EMPTY : next);
+	}
+
+	/**
+	 * How many items may be removed from this upgrade slot right now; partial stacks can still drop
+	 * only the rightmost tanks they actually remove.
+	 */
+	public int maxRemovable(int index) {
+		ItemStack stack = get(index);
+		if (stack.isEmpty()) return 0;
+		for (int i = stack.getCount(); i >= 1; i--) {
+			if (canRemove(index, i)) return i;
+		}
+		return 0;
+	}
+
+	public boolean set(int index, @Nullable ItemStack next, @Nullable Player actor) {
+		if (!canSet(index, next)) return false;
+		ItemStack normalized = normalize(next);
+		int oldCount = tankCount(storage);
+		boolean oldDoll = hasDollUpgrade(storage);
+		storage.rawUpgradeSet(index, normalized);
+		int newCount = tankCount(storage);
+		boolean newDoll = hasDollUpgrade(storage);
+		int start = Math.min(oldCount, newCount);
+		for (int i = start; i < MAX_TANKS; i++) {
+			if (!storage.rawTank(i).isEmpty()) storage.rawTankSet(i, FluidStack.EMPTY);
+			if (!storage.rawTankLock(i).isEmpty()) storage.rawTankLockSet(i, FluidStack.EMPTY);
+		}
+		if (newCount > oldCount || newDoll && !oldDoll) {
+			new BackpackOpenStorage(storage).relocateDisabledColumns(actor);
+		}
+		return true;
+	}
+
+	public ItemStack remove(int index, int count, @Nullable Player actor) {
+		if (index < 0 || index >= SIZE || count <= 0) return ItemStack.EMPTY;
+		ItemStack cur = get(index);
+		if (cur.isEmpty()) return ItemStack.EMPTY;
+		int take = Math.min(count, maxRemovable(index));
+		if (take <= 0) return ItemStack.EMPTY;
+		ItemStack remain = cur.copy();
+		ItemStack ans = remain.split(take);
+		if (!set(index, remain.isEmpty() ? ItemStack.EMPTY : remain, actor)) return ItemStack.EMPTY;
+		return ans;
+	}
+
+	public void clear(@Nullable Player actor) {
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack cur = get(i);
+			if (!cur.isEmpty()) remove(i, cur.getCount(), actor);
+		}
+	}
+
+	public void markDirty() {
+		storage.setDirty();
+	}
+
+}

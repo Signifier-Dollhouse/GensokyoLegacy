@@ -5,10 +5,10 @@ package dev.xkmc.gensokyolegacy.content.attachment.backpack;
  */
 public enum BackpackSection {
 
-	OPEN(54),
+	OPEN(48),
 	SECURED(54),
-	UPGRADE(9),
-	DOLL(9),
+	UPGRADE(6),
+	DOLL(8),
 	CONSUMABLE(27);
 
 	public final int size;

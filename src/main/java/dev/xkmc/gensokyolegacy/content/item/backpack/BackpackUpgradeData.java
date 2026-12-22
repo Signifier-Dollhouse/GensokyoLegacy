@@ -10,9 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The two nine-slot upgrade lists of one handle, carried by the item component and copied into a
+ * The two nine-slot gadget lists of one handle, carried by the item component and copied into a
  * placed block. Read-only, and the hash is cached because {@code ItemStack} hashing is identity
- * based. The reserved list has no page or consumer yet.
+ * based. The reserved list is the fuel row on the gadget page; shared upgrades live in storage.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

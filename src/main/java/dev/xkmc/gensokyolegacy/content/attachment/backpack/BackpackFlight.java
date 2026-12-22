@@ -55,6 +55,8 @@ public final class BackpackFlight {
 	 * Worn item-tick entry. Drains one tick per tick while flying; with no power it refuels from the
 	 * matching reserved slot, drawing from the shared consumable section first when it holds the same item.
 	 * Refuelling is not gated on flying, so adding fuel while grounded restores the flight modifier.
+	 * Power and reserved fuel travel with each handle; two worn aliases therefore tick and refuel
+	 * independently, sharing only the consumed consumable/lava pool.
 	 */
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
 		BackpackUpgradeData data = GLBackpacks.getUpgrades(backpack);
@@ -100,15 +102,7 @@ public final class BackpackFlight {
 	 * One unit of the same item from the first matching consumable slot, before the reserved fuel stack.
 	 */
 	private static boolean takeFromConsumable(BackpackStorage storage, Item fuel) {
-		for (int i = 0; i < BackpackSection.CONSUMABLE.size; i++) {
-			ItemStack cur = storage.get(BackpackSection.CONSUMABLE, i);
-			if (cur.isEmpty() || !cur.is(fuel)) continue;
-			ItemStack left = cur.copy();
-			left.shrink(1);
-			storage.set(BackpackSection.CONSUMABLE, i, left.isEmpty() ? ItemStack.EMPTY : left);
-			return true;
-		}
-		return false;
+		return !new BackpackConsumableStorage(storage).takeMatching(s -> s.is(fuel)).isEmpty();
 	}
 
 }

@@ -2,6 +2,7 @@
   "values": [
     "gensokyolegacy:stacking_upgrade",
     "gensokyolegacy:fluid_tank",
-    "gensokyolegacy:fluid_stacking_upgrade"
+    "gensokyolegacy:fluid_stacking_upgrade",
+    "gensokyolegacy:doll_upgrade"
   ]
 }

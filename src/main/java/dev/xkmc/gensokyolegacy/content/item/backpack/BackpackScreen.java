@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
@@ -37,7 +37,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	private static final int VEIL = 0x80808080;
 	private static final int HIGHLIGHT = 0x60FFFFFF;
 	private static final int PANEL_BG = 0xFF8B8B8B;
-	private static final int GRID_COLS = 9;
 
 	private boolean lockEditor = false;
 
@@ -89,7 +88,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		MenuLayoutConfig.Rect rect = menu.getLayout().getComp("reserved");
 		if (rect.w <= 0) return;
 		var renderer = getRenderer();
-		for (int i = 0; i < BackpackMenu.UPGRADE_SIZE; i++) {
+		for (int i = 0; i < BackpackMenu.GADGET_SIZE; i++) {
 			if (!menu.isSlotUnlocked(i)) continue;
 			renderer.draw(g, "reserved", "slot", (i % rect.rx) * rect.w - 1, (i / rect.rx) * rect.h - 1);
 		}
@@ -106,27 +105,33 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	}
 
 	/**
-	 * The rightmost columns of the open grid are one tank each: input, three rows of fluid rendering,
-	 * output, then a four-button configuration panel.
+	 * The rightmost columns of the open grid are one tank each: five rows of fluid rendering and a
+	 * four-button configuration panel.
 	 */
 	private void drawTanks(GuiGraphics g) {
 		MenuLayoutConfig.Rect open = menu.getLayout().getComp("open");
-		MenuLayoutConfig.Rect in = menu.getLayout().getComp("fluid_input");
 		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
-		MenuLayoutConfig.Rect out = menu.getLayout().getComp("fluid_output");
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
-		MenuLayoutConfig.Rect slot = menu.getLayout().getSide("slot");
-		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
 		int count = menu.tankCount();
 		for (int i = 0; i < count; i++) {
-			int col = GRID_COLS - count + i;
+			int col = BackpackOpenStorage.COLUMNS - count + i;
 			int x = leftPos + open.x + col * open.w;
 			g.fill(x, topPos + open.y, x + open.w, topPos + conf.y + conf.h, PANEL_BG);
-			g.blit(texture, x - 1, topPos + in.y - 1, slot.x, slot.y, slot.w, slot.h);
 			drawFluid(g, i, x, topPos + fluid.y, fluid.h * fluid.ry);
-			g.blit(texture, x - 1, topPos + out.y - 1, slot.x, slot.y, slot.w, slot.h);
 			drawConfig(g, i, x, topPos + conf.y);
 		}
+	}
+
+	private int hoveredTank(double mx, double my) {
+		if (menu.getPage() != BackpackPage.OPEN) return -1;
+		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
+		int count = menu.tankCount();
+		for (int i = 0; i < count; i++) {
+			int col = BackpackOpenStorage.COLUMNS - count + i;
+			int x = fluid.x + col * fluid.w;
+			if (isHovering(x, fluid.y, fluid.w, fluid.h * fluid.ry, mx, my)) return i;
+		}
+		return -1;
 	}
 
 	private void drawFluid(GuiGraphics g, int index, int x, int y, int height) {
@@ -159,10 +164,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	protected void renderLabels(GuiGraphics g, int mx, int my) {
 		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
 		switch (menu.getPage()) {
-			case CONSUMABLE -> {
-				drawSectionLabel(g, BackpackSection.DOLL, GLLang.Backpack.SECTION_DOLL.get());
-				drawSectionLabel(g, BackpackSection.CONSUMABLE, GLLang.Backpack.SECTION_CONSUMABLE.get());
-			}
+			case CONSUMABLE -> drawSectionLabel(g, BackpackSection.CONSUMABLE, GLLang.Backpack.SECTION_CONSUMABLE.get());
 			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, menu.getKind().openLabel());
 			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
 			case GADGET -> {
@@ -233,7 +235,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
 		int count = menu.tankCount();
 		for (int i = 0; i < count; i++) {
-			int col = GRID_COLS - count + i;
+			int col = BackpackOpenStorage.COLUMNS - count + i;
 			int bx = conf.x + col * conf.w - 1;
 			int by = conf.y - 1;
 			for (int b = 0; b < BackpackMenu.TANK_ACTIONS; b++) {
@@ -273,6 +275,11 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			int config = hoveredConfig(mx, my);
 			if (config >= 0) {
 				click(config);
+				return true;
+			}
+			int tank = hoveredTank(mx, my);
+			if (tank >= 0) {
+				click(BackpackMenu.TANK_CLICK + tank);
 				return true;
 			}
 		}

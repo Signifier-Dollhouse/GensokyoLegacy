@@ -1,63 +1,88 @@
 # Backpack gadgets, shared upgrades and fluid tanks
 
-Four more items join the backpack. Gadgets (`iron_dragonfly`, `kappa_magnet`, `air_tank`) stay on the
-handle; shared upgrades (`stacking_upgrade`, `fluid_tank`, `fluid_stacking_upgrade`) live with the
-contents in `BackpackStorage`. The two sets have separate pages. `backpack_hose` moves fluid between
-the world and the tanks of a worn backpack. No new art yet: upgrades borrow `item/kappa_magnet.png`
-and the hose borrows `item/debug/debug_wand.png`.
+More items join the backpack. Gadgets (`iron_dragonfly`, `kappa_magnet`, `air_tank`) stay on the
+handle; shared upgrades (`stacking_upgrade`, `fluid_tank`, `fluid_stacking_upgrade`, `doll_upgrade`)
+live with the contents in `BackpackStorage`. The two sets have separate pages and tags. `backpack_hose`
+moves fluid between the world and the tanks of a worn backpack. `kappa_magnet` and `iron_dragonfly`
+use their own 16×16 icons; the other added items borrow `item/kappa_magnet.png`, and the hose borrows
+`item/debug/debug_wand.png`.
 
 ## Two rows, two pages
 
 `BackpackPage.GADGET` keeps the original nine active slots plus the nine hidden reserved fuel slots;
-its predicate is `#gensokyolegacy:backpack_gadget` and the row is still an item component on the
-handle (or the placed block), so aliases share contents but not gadgets. `BackpackPage.UPGRADE` is
-new: nine slots bound to `BackpackStorage.upgrades`, accepted by `#gensokyolegacy:backpack_upgrade`.
-It is shared, so a placed block and every copy of the item see the same upgrades.
+its predicate is `#gensokyolegacy:backpack_gadget` and the rows stay in an item component on the
+handle (or the placed block), so aliases share contents but not gadgets. `BackpackPage.UPGRADE` has
+six slots bound to `BackpackStorage.upgrades`, accepted by `#gensokyolegacy:backpack_upgrade`. It is
+shared, so a placed block and every copy of the item see the same upgrades. The open page also shows
+the same six shared upgrade slots in its left column.
 
 Nitori has five tabs (open, secured, gadgets, consumables, upgrades); Kappa has its own two-tab group
 (open, upgrades) and never shows the gadget or supply pages. `BackpackPage.allowed(BackpackKind)`
 enforces the same rule on the server when a tab click asks to switch pages.
 
-The shared row is edited through `BackpackSharedUpgradeContainer` in place, slot by slot. The gadget
-row keeps the buffered `BackpackUpgradeContainer` because component values are immutable.
+The shared row is edited through `BackpackSharedUpgradeHandler` over `BackpackUpgrades`; the gadget
+rows use `BackpackUpgradeHandler`, which replaces the item component or writes the placed block slot
+by slot. Both sit behind `ItemHandlerCopySlot`s, so vanilla reads cached copies and writes them back
+through the handler.
 
-## Stacking
+## Shared storage and upgrade rules
 
-`stacking_upgrade` lets open, secured and consumable slots hold 64 of any item. The menu slots take a
-`BooleanSupplier` that reads `BackpackStorage.getUpgrades()` on every query, so installing the
-upgrade with the menu already open works immediately — a cached boolean at menu construction did not.
-Vanilla insert and quick-move use the slot's `getMaxStackSize(ItemStack)`, overridden to 64;
-`tryRemove` still caps a pickup at the item's own limit, so clicking 64 ender pearls picks up 16.
-`BackpackItemHandler` and `BackpackStorage.insertOpen` read the same shared flag for automation.
+`BackpackStorage` is persistence only: serialized fields are private, and raw section/upgrade/tank
+access is package-private and copy-on-write. Every feature rule is enforced by facades in
+`content.attachment.backpack`: `BackpackSectionStorage` (`BackpackOpenStorage`,
+`BackpackSecuredStorage`, `BackpackConsumableStorage`, `BackpackDollStorage`),
+`BackpackUpgrades`, and `BackpackFluids`. Menus and item/fluid handlers only adapt these facades;
+menu slots are `ItemHandlerCopySlot`s over `IItemHandlerModifiable` adapters
+(`BackpackSectionHandler`, `BackpackSharedUpgradeHandler`, `BackpackUpgradeHandler`,
+`BackpackLockHandler`) that skip no-op writes with `ItemStack.matches`.
+
+Shared upgrade slots are fixed at six and only accept `#gensokyolegacy:backpack_upgrade`. The
+`BackpackUpgrades` facade validates every transition:
+
+- at most four `fluid_tank` upgrades may be installed (`BackpackStorage.TANK_SLOTS = 4`);
+- removing tanks requires every dropped rightmost tank to be empty;
+- removing the last stacking upgrade requires no oversized stack in open, secured or consumable
+  storage;
+- removing the last `doll_upgrade` is refused while any `DOLL` slot is non-empty;
+- adding a tank or installing `doll_upgrade` relocates items out of newly disabled open slots into
+  remaining enabled slots, then the player inventory or the ground.
+
+The stacking flag is read through `BackpackUpgrades`/`BackpackStacking` on every access, and the item
+handler, automation adapters and menu handlers share `BackpackStacking.slotLimit`.
 
 ## Fluid tanks
 
 Every fluid tank upgrade item unlocks one tank, numbered left to right; the upgrade's own slot no
-longer decides which tank it is. One tank holds one fluid, and no two tanks of one backpack hold the
-same fluid: a fill prefers a tank already holding it and only uses an empty one when no other tank of
-that backpack does. Base capacity is 64000 mB.
+longer decides which tank it is. At most four tanks can be installed. One tank holds one fluid, and no
+two tanks of one backpack hold the same fluid: a fill prefers a tank already holding it and only uses
+an empty one when no other tank of that backpack does. Base capacity is 64000 mB.
 
-`fluid_stacking_upgrade` doubles every tank: cap = `64000 << count`, clamped to avoid overflow. It
-is global rather than assigned per tank, so removing one is checked against every tank. Removing a
+`fluid_stacking_upgrade` doubles every tank: cap = `64000 << count`, clamped to avoid overflow. It is
+global rather than assigned per tank, so removing one is checked against every tank. Removing a
 fluid tank drops the rightmost tanks, so those must be empty first; removing a stacking upgrade that
 would leave any tank above the smaller cap is refused too. Both gates live on the menu slot and in
-`BackpackSharedUpgradeContainer`, so swaps and shift-clicks cannot bypass them.
+`BackpackSharedUpgradeHandler`/`BackpackUpgrades`, so swaps and shift-clicks cannot bypass them.
 
-Tanks are drawn in the open-storage region, one 1x6 column each. The rightmost N columns belong to
-the N installed tanks; the left 9-N columns stay item slots. Items in columns taken by new tanks are
-merged into the remaining slots and the overflow is returned to the player or dropped. The item
-handler disables the same rightmost columns (`r*9+9-x` through `r*9+8` for every row `r`), so hoppers
-cannot insert into or extract from a tank column. `BackpackItemHandler` is only a composite: it maps
+Tanks are drawn in the open-storage region, one 1×6 column each. The open grid is 8 columns by 6
+rows; the rightmost N columns belong to the N installed tanks, and the left `8 - N` columns stay
+item slots. The shared check is `BackpackOpenStorage.enabled(slot, tankCount, dollUpgrade)`: columns
+`0 .. 8 - N - 1` are enabled, minus columns 0–3 of rows 4–5 while `doll_upgrade` is installed.
+Automation and the magnet use the same check, so hoppers cannot insert into or extract from a tank
+column or a doll-overlay cell. Items in newly disabled columns are merged into the remaining slots
+and the overflow is returned to the player or dropped.
+
+Each fluid column shows five rows of fluid rendering over the column and an 18×18 config panel at the
+bottom (open row 5) with four 9×9 buttons: delete the fluid, lock the tank to its current fluid (the
+lock survives emptying), and swap the tank with its left or right neighbour — those two move the
+stored fluid and lock, not the upgrade items. Clicking the fluid area with a carried container fills
+that tank from it or drains it into it: `BackpackFluids.processContainer` runs
+`FluidUtil.tryEmptyContainer` / `tryFillContainer` over `BackpackTankHandler` on one item of the
+carried stack, replacing the carried item or shrinking the stack and returning the result to the
+inventory. The screen sends `TANK_CLICK + index` as a menu button; an empty hand does nothing. The
+delete button empties the tank. Fluid id, amount and lock id reach the client as data slots per tank,
+alongside the tank count and shared capacity. `BackpackItemHandler` is only a composite: it maps
 indices to an `OpenSectionHandler` and a `ConsumableSectionHandler`, each owning its own rules; Kappa
-composes the open handler alone. Each fluid
-column is, top to bottom, an input slot, three rows of fluid rendering, an output slot and a 18x18
-config panel with four 9x9 buttons: delete the fluid, lock the tank to its current fluid (the lock
-survives emptying), and swap the tank with its left or right neighbour — those two move the stored
-fluid and lock, not the upgrade items. An empty container in the input slot is filled from the tank;
-a filled one is emptied into it; either result moves to the output slot through
-`FluidUtil.tryFillContainer` / `tryEmptyContainer` over `BackpackTankHandler`. The delete button
-discards the remainder that no container could take. Fluid id, amount and lock id reach the client
-as data slots per tank, alongside the tank count and shared capacity.
+composes the open handler alone.
 
 `BackpackFluidHandler` exposes the active tanks through `Capabilities.FluidHandler` on both backpack
 items and placed block entities. It reuses the same fill/drain rules as the hose and the container
@@ -66,7 +91,18 @@ slots, so pipes see locks and the one-fluid-per-tank rule.
 Two passive consumers read the same tanks: one millibucket of water puts out the wearer's fire, and
 an iron dragonfly with nothing burnable in its reserved row burns one millibucket of lava for 20
 ticks of flight. Item fuel still wins; the 20-ticks-per-mB rate is fixed rather than using
-`dragonflyPowerFactor`.
+`dragonflyPowerFactor`. Fire extinguishing clears the wearer's fire ticks, so a second worn alias of
+the same UUID sees no fire and spends no second millibucket.
+
+## Doll upgrade
+
+`doll_upgrade` is a shared upgrade item accepted by `#gensokyolegacy:backpack_upgrade`. While one is
+installed, the open page overlays eight `DOLL` slots on the bottom-left 4×2 cells of the 8×6 open grid
+(columns 0–3 of rows 4–5), on top of the open slots there. Those cells are disabled for open storage,
+and `BackpackDollStorage` only exposes its eight slots while the upgrade is installed. Installing the
+upgrade relocates any open items out of those cells; removing the last `doll_upgrade` is refused while
+any `DOLL` slot holds a doll, and otherwise frees the cells for ordinary open storage. Doll slots are
+not affected by the stacking upgrade.
 
 ## Air tank
 

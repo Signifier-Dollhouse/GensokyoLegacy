@@ -18,7 +18,7 @@ public final class BackpackStacking {
 	}
 
 	public static boolean hasUpgrade(BackpackStorage storage) {
-		return storage != null && hasUpgrade(storage.getUpgrades());
+		return BackpackUpgrades.hasStacking(storage);
 	}
 
 	public static boolean hasUpgrade(List<ItemStack> upgrades) {
@@ -33,6 +33,7 @@ public final class BackpackStacking {
 	 * upgrade lets even ender pearls reach 64.
 	 */
 	public static int slotLimit(ItemStack stack, boolean stacking) {
+		if (stack.isEmpty()) return 0;
 		return stacking ? 64 : Math.min(64, stack.getMaxStackSize());
 	}
 
