@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Field medic$(br2)A folded Healing talisman in either hand slot turns a doll into a medic. It moves to within a couple of blocks of whoever needs healing, consumes one use, and restores 30% of that target's maximum health."
+      "text": "Field medic$(br2)A folded Healing talisman in either hand slot turns a doll into a medic. It moves to within a couple of blocks of whoever is at or below 70% health, consumes one use, and restores 30% of that target's maximum health."
     },
     {
       "type": "patchouli:text",
