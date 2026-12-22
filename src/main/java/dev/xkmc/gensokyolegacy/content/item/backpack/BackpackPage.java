@@ -15,8 +15,7 @@ import org.jetbrains.annotations.Nullable;
 public enum BackpackPage {
 
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
-	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
-	GADGET(BackpackSection.UPGRADE, null, "gadget", "gadget", null);
+	SECURED(BackpackSection.SECURED, null, "secured", "secured", null);
 
 	private final BackpackSection first;
 	private final @Nullable BackpackSection second;
@@ -60,12 +59,11 @@ public enum BackpackPage {
 		return switch (this) {
 			case OPEN -> GLLang.Backpack.PAGE_OPEN.get();
 			case SECURED -> GLLang.Backpack.PAGE_SECURED.get();
-			case GADGET -> GLLang.Backpack.PAGE_GADGET.get();
 		};
 	}
 
 	/**
-	 * Kappa has no gadget or supply pages: only open storage.
+	 * Kappa has no secured page: only open storage.
 	 */
 	public boolean allowed(BackpackKind kind) {
 		return kind == BackpackKind.NITORI || this == OPEN;

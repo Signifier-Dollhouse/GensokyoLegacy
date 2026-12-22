@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
@@ -84,6 +85,24 @@ public class BackpackUpgrades {
 		if (storage == null) return false;
 		return new BackpackOpenStorage(storage).hasOversizedWithoutStacking()
 				|| new BackpackSecuredStorage(storage).hasOversizedWithoutStacking();
+	}
+
+	public static int count(BackpackStorage storage, Item item) {
+		if (storage == null) return 0;
+		int count = 0;
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = storage.rawUpgrade(i);
+			if (stack.is(item)) count += stack.getCount();
+		}
+		return count;
+	}
+
+	/**
+	 * Open slot designated by upgrade index {@code i}: the adjacent cell in row {@code i}, column 0.
+	 */
+	public static int reservedSlot(int upgradeIndex) {
+		if (upgradeIndex < 0 || upgradeIndex >= SIZE) return -1;
+		return upgradeIndex * BackpackOpenStorage.COLUMNS;
 	}
 
 	public static boolean hasStacking(BackpackStorage storage) {

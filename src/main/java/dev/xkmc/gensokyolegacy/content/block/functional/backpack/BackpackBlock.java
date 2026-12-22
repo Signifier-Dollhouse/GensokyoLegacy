@@ -95,9 +95,7 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 		ItemStack stack = new ItemStack(state.getBlock().asItem());
 		if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof BackpackBlockEntity be) {
 			GLBackpacks.copyIdentity(stack, be.getId(), be.getName());
-			GLBackpacks.setUpgrades(stack, be.getUpgrades());
-			GLBackpacks.setPower(stack, be.getPower());
-			GLBackpacks.setAir(stack, be.getAir());
+			restoreCharge(stack, be);
 		}
 		return List.of(stack);
 	}
@@ -107,11 +105,15 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 		ItemStack stack = new ItemStack(state.getBlock().asItem());
 		if (world.getBlockEntity(pos) instanceof BackpackBlockEntity be) {
 			GLBackpacks.copyIdentity(stack, be.getId(), be.getName());
-			GLBackpacks.setUpgrades(stack, be.getUpgrades());
-			GLBackpacks.setPower(stack, be.getPower());
-			GLBackpacks.setAir(stack, be.getAir());
+			restoreCharge(stack, be);
 		}
 		return stack;
+	}
+
+	private static void restoreCharge(ItemStack stack, BackpackBlockEntity be) {
+		if (be.getPower() > 0) GLBackpacks.setPower(stack, be.getPower());
+		else GLBackpacks.clearFlight(stack);
+		GLBackpacks.setAir(stack, be.getAir());
 	}
 
 }

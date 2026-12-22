@@ -1,6 +1,5 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackUpgradeData;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.MinecraftServer;
@@ -11,12 +10,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
- * Kappa magnet pickup: the upgrade list gives 8 blocks for the first magnet and 4 more for each up
- * to 24, and pulls dropped items into open storage each tick for worn or placed backpacks.
+ * Kappa magnet pickup: the shared upgrade slots give 8 blocks for the first magnet and 4 more for
+ * each up to 24, and pull dropped items into open storage each tick for worn or placed backpacks.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -30,35 +28,28 @@ public final class BackpackMagnet {
 	private BackpackMagnet() {
 	}
 
-	public static int count(List<ItemStack> upgrades) {
-		int count = 0;
-		for (int i = 0; i < Math.min(BackpackUpgradeData.SIZE, upgrades.size()); i++) {
-			ItemStack stack = upgrades.get(i);
-			if (stack.is(GLItems.KAPPA_MAGNET.get())) count += stack.getCount();
-		}
-		return Math.min(count, MAX_MAGNETS);
+	public static int count(BackpackStorage storage) {
+		return Math.min(BackpackUpgrades.count(storage, GLItems.KAPPA_MAGNET.get()), MAX_MAGNETS);
 	}
 
-	public static double range(List<ItemStack> upgrades) {
-		int count = count(upgrades);
+	public static double range(BackpackStorage storage) {
+		int count = count(storage);
 		return count == 0 ? 0 : RANGE[count - 1];
 	}
 
 	/**
-	 * Item-tick entry for a worn backpack. Each stack scans with its own magnets, so a copied alias
-	 * may cover a different range even though both write into the same shared storage.
+	 * Item-tick entry for a worn backpack. Every worn handle uses the same shared upgrade list.
 	 */
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
 		if (!(player.level() instanceof ServerLevel level)) return;
 		MinecraftServer server = level.getServer();
 		UUID id = GLBackpacks.getUuid(backpack);
 		if (server == null || id == null) return;
-		tick(level, player.position(), GLBackpacks.getUpgrades(backpack).active(),
-				BackpackStorage.resolve(server, id));
+		tick(level, player.position(), BackpackStorage.resolve(server, id));
 	}
 
-	public static void tick(ServerLevel level, Vec3 center, List<ItemStack> upgrades, BackpackStorage storage) {
-		double range = range(upgrades);
+	public static void tick(ServerLevel level, Vec3 center, BackpackStorage storage) {
+		double range = range(storage);
 		if (range <= 0) return;
 		double sq = range * range;
 		AABB box = AABB.ofSize(center, range * 2, range * 2, range * 2);

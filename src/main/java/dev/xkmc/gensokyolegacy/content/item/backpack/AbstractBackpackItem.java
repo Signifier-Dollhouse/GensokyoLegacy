@@ -67,8 +67,8 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 	}
 
 	/**
-	 * The upgrade component decides whether the worn stack grants flight. An equipment change reapplies the
-	 * modifier when the gadget page is edited, without needing a tick on the item.
+	 * The flight marker and charge decide whether the worn stack grants flight. An equipment change
+	 * reapplies the modifier when the dragonfly is installed or removed, without needing a tick.
 	 */
 	@Override
 	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
@@ -146,7 +146,6 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (level.getBlockEntity(pos) instanceof BackpackBlockEntity be) {
 			Component name = stack.get(DataComponents.CUSTOM_NAME);
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
-			be.setUpgrades(GLBackpacks.getUpgrades(stack));
 			be.setPower(GLBackpacks.getPower(stack));
 			be.setAir(GLBackpacks.getAir(stack));
 		}

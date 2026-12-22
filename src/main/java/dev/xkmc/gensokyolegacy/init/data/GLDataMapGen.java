@@ -32,12 +32,10 @@ public class GLDataMapGen {
 		icon.add(GLMisc.QUEST_TAB.id(), Items.BOOK, false);
 		icon.add(GLMisc.BACKPACK_TAB_OPEN.id(), Items.BARREL, false);
 		icon.add(GLMisc.BACKPACK_TAB_SECURED.id(), Items.SHULKER_BOX, false);
-		icon.add(GLMisc.BACKPACK_TAB_GADGET.id(), Items.ANVIL, false);
 		var order = pvd.builder(L2Tabs.ORDER.reg());
 		order.add(GLMisc.QUEST_TAB.id(), 3750, false);
 		order.add(GLMisc.BACKPACK_TAB_OPEN.id(), 0, false);
 		order.add(GLMisc.BACKPACK_TAB_SECURED.id(), 1, false);
-		order.add(GLMisc.BACKPACK_TAB_GADGET.id(), 2, false);
 	}
 
 	private static void donation(RegistrateDataMapProvider pvd) {

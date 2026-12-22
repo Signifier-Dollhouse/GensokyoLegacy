@@ -21,8 +21,6 @@ public class GLBackpacks {
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 
 	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
-	public static final DCVal<BackpackUpgradeData> DC_BACKPACK_UPGRADES =
-			DC.reg("backpack_upgrades", BackpackUpgradeData.CODEC, BackpackUpgradeData.STREAM, false);
 	public static final DCVal<Long> DC_FLIGHT_POWER = DC.longVal("flight_power");
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
@@ -48,23 +46,17 @@ public class GLBackpacks {
 	}
 
 	/**
-	 * Gadget upgrade rows travel with the handle, not with the shared storage: two stacks on one
-	 * UUID keep their own gadget rows. Removing the component when both lists are empty keeps dropped
-	 * backpacks clean.
+	 * Whether a dragonfly is installed on this handle. The flight power component doubles as the
+	 * marker so client flight gates and rendering see a shared upgrade without reading saved data;
+	 * {@code tickWorn} keeps it in step with storage.
 	 */
-	public static BackpackUpgradeData getUpgrades(ItemStack stack) {
-		BackpackUpgradeData ans = DC_BACKPACK_UPGRADES.get(stack);
-		return ans == null ? BackpackUpgradeData.empty() : ans;
-	}
-
-	public static void setUpgrades(ItemStack stack, BackpackUpgradeData data) {
-		if (data.isEmpty()) stack.remove(DC_BACKPACK_UPGRADES.get());
-		else DC_BACKPACK_UPGRADES.set(stack, data);
+	public static boolean hasFlightMarker(ItemStack stack) {
+		return DC_FLIGHT_POWER.get(stack) != null;
 	}
 
 	/**
-	 * Remaining iron dragonfly flight ticks. A component rather than saved data so the stack itself can
-	 * gate its own flight attribute modifier; zero has no component at all.
+	 * Remaining iron dragonfly flight ticks. The component is present while a dragonfly is installed,
+	 * including at zero power, so the stack can gate its own flight attribute modifier on both sides.
 	 */
 	public static long getPower(ItemStack stack) {
 		Long val = DC_FLIGHT_POWER.get(stack);
@@ -72,8 +64,18 @@ public class GLBackpacks {
 	}
 
 	public static void setPower(ItemStack stack, long val) {
-		if (val <= 0) stack.remove(DC_FLIGHT_POWER.get());
-		else DC_FLIGHT_POWER.set(stack, val);
+		long next = Math.max(0, val);
+		Long cur = DC_FLIGHT_POWER.get(stack);
+		if (cur != null && cur == next) return;
+		DC_FLIGHT_POWER.set(stack, next);
+	}
+
+	public static void ensureFlightMarker(ItemStack stack) {
+		if (DC_FLIGHT_POWER.get(stack) == null) DC_FLIGHT_POWER.set(stack, 0L);
+	}
+
+	public static void clearFlight(ItemStack stack) {
+		if (DC_FLIGHT_POWER.get(stack) != null) stack.remove(DC_FLIGHT_POWER.get());
 	}
 
 	/**

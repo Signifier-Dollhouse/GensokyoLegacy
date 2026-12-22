@@ -3,6 +3,9 @@
     "gensokyolegacy:stacking_upgrade",
     "gensokyolegacy:fluid_tank",
     "gensokyolegacy:fluid_stacking_upgrade",
-    "gensokyolegacy:doll_upgrade"
+    "gensokyolegacy:doll_upgrade",
+    "gensokyolegacy:kappa_magnet",
+    "gensokyolegacy:iron_dragonfly",
+    "gensokyolegacy:air_tank"
   ]
 }

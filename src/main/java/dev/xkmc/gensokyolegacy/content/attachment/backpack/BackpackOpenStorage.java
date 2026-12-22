@@ -90,6 +90,20 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 	}
 
 	/**
+	 * Takes one unit from one open slot, ignoring its lock target. Used by a dragonfly's reserved slot.
+	 */
+	public ItemStack takeOne(int index) {
+		if (!accessible(index)) return ItemStack.EMPTY;
+		ItemStack cur = raw(index);
+		if (cur.isEmpty()) return ItemStack.EMPTY;
+		ItemStack ans = cur.copyWithCount(1);
+		ItemStack remain = cur.copy();
+		remain.shrink(1);
+		rawSet(index, remain.isEmpty() ? ItemStack.EMPTY : remain);
+		return ans;
+	}
+
+	/**
 	 * Takes one matching unit; reserved slots are drained like any other.
 	 */
 	public ItemStack takeMatching(Predicate<ItemStack> match) {

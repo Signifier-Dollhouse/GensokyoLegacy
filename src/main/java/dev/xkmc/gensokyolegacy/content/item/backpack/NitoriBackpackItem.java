@@ -9,7 +9,7 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The Nitori backpack: four pages, and a worn chest/Curios supply source.
+ * The Nitori backpack: open and secured pages, and a worn chest/Curios supply source.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

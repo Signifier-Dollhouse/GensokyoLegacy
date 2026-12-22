@@ -1,6 +1,5 @@
 {
   "values": {
-    "gensokyolegacy:backpack_gadget": "minecraft:anvil",
     "gensokyolegacy:backpack_open": "minecraft:barrel",
     "gensokyolegacy:backpack_secured": "minecraft:shulker_box",
     "gensokyolegacy:golem": "minecraft:book"

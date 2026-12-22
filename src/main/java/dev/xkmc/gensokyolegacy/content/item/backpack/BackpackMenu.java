@@ -45,8 +45,8 @@ import java.util.function.Predicate;
 
 /**
  * One menu per page. The rightmost columns of the open page are fluid tanks; item slots there are
- * inactive and their contents are pushed left or returned when a tank is installed. Gadgets stay on
- * the handle, shared upgrades and tanks live in saved data.
+ * inactive and their contents are pushed left or returned when a tank is installed. Shared upgrades,
+ * gadgets and tanks live in saved data.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */
@@ -54,9 +54,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	public static final int PLAYER_SIZE = 36;
 	public static final int CONTENT_START = 36;
-	public static final int GADGET_SIZE = BackpackUpgradeData.SIZE;
 	public static final int UPGRADE_SIZE = BackpackUpgrades.SIZE;
-	public static final int RESERVED_START = CONTENT_START + GADGET_SIZE;
 	public static final int DOLL_SIZE = BackpackSection.DOLL.size;
 	public static final int OPEN_SIZE = BackpackSection.OPEN.size;
 	public static final int OPEN_STORAGE_START = CONTENT_START + UPGRADE_SIZE;
@@ -135,7 +133,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			case OPEN -> addOpen();
 			case SECURED -> addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
 					stack -> GLBackpacks.isValidContent(stack));
-			case GADGET -> addGadget(plInv.player);
 		}
 	}
 
@@ -380,82 +377,14 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	private boolean clientOversized() {
 		if (clientOversizeFlag) return true;
-		int start;
-		int end;
-		switch (page) {
-			case OPEN -> {
-				start = OPEN_STORAGE_START;
-				end = OPEN_DOLL_START;
-			}
-			case SECURED -> {
-				start = CONTENT_START;
-				end = CONTENT_START + BackpackSection.SECURED.size;
-			}
-			default -> {
-				return false;
-			}
-		}
+		boolean open = page == BackpackPage.OPEN;
+		int start = open ? OPEN_STORAGE_START : CONTENT_START;
+		int end = open ? OPEN_DOLL_START : CONTENT_START + BackpackSection.SECURED.size;
 		for (int i = start; i < end; i++) {
 			ItemStack stack = slots.get(i).getItem();
 			if (!stack.isEmpty() && stack.getCount() > BackpackStacking.slotLimit(stack, false)) return true;
 		}
 		return false;
-	}
-
-	private void addGadget(Player player) {
-		IItemHandler active = gadgetHandler(player, false);
-		MenuLayoutConfig.Rect r = getLayout().getComp(page.comp(BackpackSection.UPGRADE));
-		for (int row = 0; row < r.ry; row++) {
-			for (int col = 0; col < r.rx; col++) {
-				int i = col + row * r.rx;
-				int x = r.x + col * r.w;
-				int y = r.y + row * r.h;
-				addSlot(new BackpackSlot(active, i, x, y, stack -> stack.is(GLTagGen.BACKPACK_GADGET)));
-			}
-		}
-		IItemHandler fuel = gadgetHandler(player, true);
-		MenuLayoutConfig.Rect rr = getLayout().getComp("reserved");
-		for (int row = 0; row < rr.ry; row++) {
-			for (int col = 0; col < rr.rx; col++) {
-				int i = col + row * rr.rx;
-				int x = rr.x + col * rr.w;
-				int y = rr.y + row * rr.h;
-				BackpackSlot slot = new BackpackSlot(fuel, i, x, y, stack -> mayPlaceReserved(i, stack)) {
-					@Override
-					public boolean mayPickup(Player p) {
-						return isSlotUnlocked(i) && super.mayPickup(p);
-					}
-
-					@Override
-					public boolean isActive() {
-						return isSlotUnlocked(i);
-					}
-				};
-				addSlot(slot);
-			}
-		}
-	}
-
-	private boolean mayPlaceReserved(int index, ItemStack stack) {
-		return isSlotUnlocked(index) && stack.getBurnTime(null) > 0;
-	}
-
-	public boolean isSlotUnlocked(int index) {
-		if (page != BackpackPage.GADGET || index < 0 || index >= GADGET_SIZE) return false;
-		return getSlot(CONTENT_START + index).getItem().is(GLItems.IRON_DRAGONFLY.get());
-	}
-
-	private IItemHandler gadgetHandler(Player player, boolean reserved) {
-		if (player.level().isClientSide()) return new ItemStackHandler(GADGET_SIZE);
-		if (slot != null) {
-			ItemStack stack = slot.getItem(player);
-			if (!(stack.getItem() instanceof AbstractBackpackItem)) return new ItemStackHandler(GADGET_SIZE);
-			return new BackpackUpgradeHandler(slot, player, id, reserved);
-		}
-		if (pos != null && player.level().getBlockEntity(pos) instanceof BackpackBlockEntity be) {
-			return new BackpackUpgradeHandler(be, reserved);
-		}
-		return new ItemStackHandler(GADGET_SIZE);
 	}
 
 	public BackpackKind getKind() {
@@ -494,14 +423,13 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		return switch (page) {
 			case OPEN -> OPEN_END;
 			case SECURED -> CONTENT_START + BackpackSection.SECURED.size;
-			case GADGET -> RESERVED_START + GADGET_SIZE;
 		};
 	}
 
 	private int upgradeIndexAt(int index) {
+		if (page != BackpackPage.OPEN) return -1;
 		if (index < CONTENT_START || index >= CONTENT_START + UPGRADE_SIZE) return -1;
-		if (page == BackpackPage.OPEN) return index - CONTENT_START;
-		return -1;
+		return index - CONTENT_START;
 	}
 
 	@Override

@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Page screen: tabs, gadget fuel row, open-storage lock/delete modes and the fluid columns.
+ * Page screen: tabs, open-storage lock/delete modes and the fluid columns.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */
@@ -68,7 +68,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		return switch (page) {
 			case OPEN -> GLMisc.BACKPACK_TAB_OPEN.get();
 			case SECURED -> GLMisc.BACKPACK_TAB_SECURED.get();
-			case GADGET -> GLMisc.BACKPACK_TAB_GADGET.get();
 		};
 	}
 
@@ -91,22 +90,10 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	@Override
 	protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
 		getRenderer().start(g);
-		if (menu.getPage() == BackpackPage.GADGET) drawReservedSlots(g);
 		if (menu.getPage() == BackpackPage.OPEN) {
 			drawDollSlots(g);
 			drawTanks(g);
 			drawToggles(g);
-		}
-	}
-
-	// The reserved row is not baked into the panel: a slot appears only while its dragonfly is in place.
-	private void drawReservedSlots(GuiGraphics g) {
-		MenuLayoutConfig.Rect rect = menu.getLayout().getComp("reserved");
-		if (rect.w <= 0) return;
-		var renderer = getRenderer();
-		for (int i = 0; i < BackpackMenu.GADGET_SIZE; i++) {
-			if (!menu.isSlotUnlocked(i)) continue;
-			renderer.draw(g, "reserved", "slot", (i % rect.rx) * rect.w - 1, (i / rect.rx) * rect.h - 1);
 		}
 	}
 
@@ -246,10 +233,6 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		switch (menu.getPage()) {
 			case OPEN -> drawSectionLabel(g, BackpackSection.OPEN, menu.getKind().openLabel());
 			case SECURED -> drawSectionLabel(g, BackpackSection.SECURED, GLLang.Backpack.PAGE_SECURED.get());
-			case GADGET -> {
-				drawSectionLabel(g, BackpackSection.UPGRADE, GLLang.Backpack.PAGE_GADGET.get());
-				g.drawString(font, GLLang.Backpack.GADGET_HINT.get(), 8, 70, 4210752, false);
-			}
 		}
 	}
 

@@ -6,7 +6,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
+import java.util.UUID;
 
 /**
  * Air tank: a worn backpack recharges one unit per tick out of water and spends one unit to add one
@@ -19,15 +19,15 @@ public final class BackpackAir {
 	private BackpackAir() {
 	}
 
-	public static boolean hasUpgrade(List<ItemStack> upgrades) {
-		for (ItemStack stack : upgrades) {
-			if (stack.is(GLItems.AIR_TANK.get())) return true;
-		}
-		return false;
+	public static boolean hasUpgrade(BackpackStorage storage) {
+		return BackpackUpgrades.count(storage, GLItems.AIR_TANK.get()) > 0;
 	}
 
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
-		if (!hasUpgrade(GLBackpacks.getUpgrades(backpack).active())) return;
+		UUID id = GLBackpacks.getUuid(backpack);
+		if (id == null || player.server == null) return;
+		BackpackStorage storage = BackpackStorage.resolve(player.server, id);
+		if (!hasUpgrade(storage)) return;
 		long units = GLBackpacks.getAir(backpack);
 		long cap = GLModConfig.SERVER.airTankCapacity.get();
 		if (player.isInWater()) {

@@ -1796,22 +1796,19 @@ public final class GLLang {
 	public enum Backpack implements LangEntry {
 		PAGE_OPEN("Open Storage"),
 		PAGE_SECURED("Secured Storage"),
-		PAGE_GADGET("Gadgets"),
 		KAPPA_TITLE("Kappa's Backpack"),
 		LOCK_MODE("Lock slots and tanks", 0, ChatFormatting.GRAY),
 		DELETE_MODE("Delete items and fluids", 0, ChatFormatting.GRAY),
 		LOCK("Click to lock", 0, ChatFormatting.GRAY),
 		UNLOCK("Click to unlock", 0, ChatFormatting.GRAY),
 		LOCKED("Locked to %s", 1, ChatFormatting.RED),
-		GADGET_HINT("Gadgets", 0, ChatFormatting.GRAY),
 		FLUID_MOVE_LEFT("Swap with the left", 0, ChatFormatting.GRAY),
 		FLUID_MOVE_RIGHT("Swap with the right", 0, ChatFormatting.GRAY),
 		TANK_EMPTY("Empty tank"),
 		TANK_AMOUNT("Amount: %s / %s mB", 2, ChatFormatting.GRAY),
 		TANK_HINT("Click with a fluid container to fill or drain this tank", 0, ChatFormatting.GRAY),
 		UPGRADE_SLOT("Upgrade Slot", 0, ChatFormatting.GRAY),
-		DOLL_SLOT("Doll slot", 0, ChatFormatting.GRAY),
-		FUEL("Fuel");
+		DOLL_SLOT("Doll slot", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;

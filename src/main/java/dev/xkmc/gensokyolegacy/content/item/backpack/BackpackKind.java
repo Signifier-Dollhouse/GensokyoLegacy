@@ -4,7 +4,7 @@ import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import net.minecraft.network.chat.Component;
 
 /**
- * Which backpack opened the menu. Nitori has four pages; Kappa has only open storage.
+ * Which backpack opened the menu. Nitori has two pages; Kappa has only open storage.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */

@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackUpgrades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,9 +65,9 @@ public class BackpackHose extends Item {
 	private static void cycle(ServerPlayer player, ItemStack hose) {
 		List<BackpackFluids.Tank> tanks = BackpackFluids.worn(player);
 		int cur = GLBackpacks.getHoseTank(hose);
-		for (int i = 1; i <= BackpackUpgradeData.SIZE; i++) {
+		for (int i = 1; i <= BackpackUpgrades.MAX_TANKS; i++) {
 			int next = cur + i;
-			if (next >= BackpackUpgradeData.SIZE) next = -1;
+			if (next >= BackpackUpgrades.MAX_TANKS) next = -1;
 			boolean found = false;
 			for (BackpackFluids.Tank tank : tanks) {
 				if (tank.index() == next) found = true;
