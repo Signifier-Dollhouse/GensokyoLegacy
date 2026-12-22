@@ -166,7 +166,7 @@ Apply the talisman's own effect on the scheduled target (§6). There is no glove
 
 - Capability: either hand holds a folded heal talisman (`FoldedPaperTalisman` whose paper is a `HealTalisman`) with remaining durability.
 - Goal: navigate to within ~2 blocks of the target (self needs no move) → stop → trigger on the **live** held stack: `new TalismanContext(target, heldStack, 0, heldStack, paper)` (same worn-directly shape as `FoldedPaperTalisman`, so `hurtItem()` wears the ledger stack in place) → `paper.trigger(ctx)` (`HealTalisman`: heal 30% max, 100-tick target-side cooldown, 1 durability use) → `complete()`.
-- If the target vanished, is full health, or the talisman broke mid-approach, the action is a no-op pop.
+- If the target vanished, is above 70% health, or the talisman broke mid-approach, the action is a no-op pop.
 - An auto heal holds its ticket to completion like anything else, but any player command aborts it the same way a running regular is aborted — only `stop()` or a preempting order interrupts it, and it is short anyway.
 - The talisman stays in the hand it was burned from for `DollHandLock.HOLD` (10) ticks after the trigger, even though the ticket ends on the trigger tick: `ensureMainHand` stamps the lock on every behavior's pre-use call, so an arming host cannot take or swap the item out mid-swing (host.md §4).
 
@@ -196,7 +196,7 @@ for doll in summoned dolls, idle and not suppressed:
     if target != null: doll.actions.tryStart(HEAL/AUTO -> target)
 ```
 
-Target priority is **owner > self > marked**. `HealTalisman.test` (damaged + alive) is the validity check everywhere; the 100-tick repeat guard is target-side (`TalismanContext.isOnCooldown`), so the ledger keeps no heal timestamps.
+Target priority is **owner > self > marked**. `HealTalisman.test` (at or below 70% health and alive) is the validity check everywhere; the 100-tick repeat guard is target-side (`TalismanContext.isOnCooldown`), so the ledger keeps no heal timestamps.
 
 The same target set is available as `DollCommander.healNeeded(owner)` — the cheap form of the question above, "would this pass find anyone to heal?", asked once per tick rather than once per doll. It exists for a host that arms its own dolls and has to decide whether a talisman belongs in a hand at all (host.md §4), and it goes through the static `HealTalisman.needsHeal`, which `test` itself delegates to, so the scheduling check and the arming check cannot drift apart.
 

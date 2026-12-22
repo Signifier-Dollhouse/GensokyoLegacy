@@ -1020,7 +1020,7 @@
   "gensokyolegacy.talisman.equip": "Equip in a charm curio slot to activate",
   "gensokyolegacy.talisman.fold": "Right-click to fold into a folded talisman",
   "gensokyolegacy.talisman.folded": "Folded Paper Talisman: %s",
-  "gensokyolegacy.talisman.heal": "Recovers %s%% of max health when health is low",
+  "gensokyolegacy.talisman.heal": "Recovers %s%% of max health when health is at or below 70%",
   "gensokyolegacy.talisman.hydrophobic": "Restores air supply while drowning",
   "gensokyolegacy.talisman.kind_heal": "Healing",
   "gensokyolegacy.talisman.kind_hydrophobic": "Hydrophobic",

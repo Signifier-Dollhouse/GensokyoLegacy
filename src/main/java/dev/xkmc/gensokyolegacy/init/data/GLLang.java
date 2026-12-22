@@ -55,7 +55,7 @@ public final class GLLang {
 		FOLD("Right-click to fold into a folded talisman", 0, ChatFormatting.GRAY),
 		UNFOLD("At full durability, right-click to unfold into talisman paper", 0, ChatFormatting.GRAY),
 		EQUIP("Equip in a charm curio slot to activate"),
-		HEAL("Recovers %s%% of max health when health is low", 1),
+		HEAL("Recovers %s%% of max health when health is at or below 70%", 1),
 		SPEED("Grants speed while sprinting"),
 		HYDROPHOBIC("Restores air supply while drowning"),
 		LAVA("Grants lava affinity while on fire or in lava: faster swim speed, clear lava vision, fire immunity"),
