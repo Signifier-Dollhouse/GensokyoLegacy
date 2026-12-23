@@ -16,7 +16,6 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -150,7 +149,7 @@ public class YoukaiMoveTask<E extends YoukaiEntity> extends Behavior<E> {
 			BrainUtils.setMemory(brain, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, entity.level().getGameTime());
 		}
 		if (this.path != null) return true;
-		Vec3 nextPos = DefaultRandomPos.getPosTowards(entity, 10, 7, pos, Mth.HALF_PI);
+		Vec3 nextPos = YoukaiStroll.getPosTowards(entity, 10, 7, pos, Mth.HALF_PI);
 		if (nextPos != null) {
 			entity.getNavigation().moveTo(nextPos.x(), nextPos.y(), nextPos.z(), 0, 1);
 			this.path = entity.navCtrl.getPath();

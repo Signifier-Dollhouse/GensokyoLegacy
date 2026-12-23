@@ -3,6 +3,8 @@ package dev.xkmc.gensokyolegacy.content.attachment.home.custom;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeSearchUtil;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.IHomeHolder;
+import dev.xkmc.gensokyolegacy.content.attachment.home.core.IHomeHolder.RoofBound;
+import dev.xkmc.gensokyolegacy.content.attachment.home.core.MultiStructureBound;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.StructureAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.home.datamap.StructureInterior;
 import dev.xkmc.gensokyolegacy.content.attachment.index.StructureKey;
@@ -68,13 +70,23 @@ public record CustomHomeHolder(
 	@Nullable
 	public Vec3 getRandomPosInBound(YoukaiEntity e) {
 		if (!data.checkInit(this)) return null;
-		return HomeSearchUtil.getRandomPos(data.getTotalBound(), e, ans -> true);
+		var roof = getRoofBound();
+		return HomeSearchUtil.getRandomPos(data.getTotalBound(), e,
+				ans -> roof == null || !roof.isRoof(ans));
 	}
 
 	@Nullable
 	public BlockPos getBlockAround(HomeBlockKind kind, BlockPos pos) {
 		if (!data.checkInit(this)) return null;
 		return data.getBlockAround(kind, this, pos);
+	}
+
+	@Nullable
+	public RoofBound getRoofBound() {
+		if (!data.checkInit(this)) return null;
+		var room = data.getRoomBound();
+		return new RoofBound(MultiStructureBound.of(data.getTotalBound()),
+				data.room::isInside, MultiStructureBound.of(room));
 	}
 
 	public StructureInterior getInterior() {

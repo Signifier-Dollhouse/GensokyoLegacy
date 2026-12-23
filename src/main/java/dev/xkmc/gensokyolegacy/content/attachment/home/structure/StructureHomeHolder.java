@@ -87,9 +87,10 @@ public record StructureHomeHolder(
 	public Vec3 getRandomPosInBound(YoukaiEntity e) {
 		if (!data.checkInit(this)) return null;
 		var rooms = data.getRooms(config);
+		var roof = getRoofBound();
 		EntityType<?> type = e.getType();
 		return HomeSearchUtil.getRandomPos(data.getTotalBound(), e,
-				ans -> !inForeignRoom(rooms, type, ans));
+				ans -> !inForeignRoom(rooms, type, ans) && (roof == null || !roof.isRoof(ans)));
 	}
 
 	private static boolean inForeignRoom(List<InteriorRoom> rooms, EntityType<?> type, BlockPos pos) {
@@ -104,6 +105,12 @@ public record StructureHomeHolder(
 	public BlockPos getBlockAround(HomeBlockKind kind, BlockPos pos) {
 		if (!data.checkInit(this)) return null;
 		return data.getBlockAround(kind, this, pos);
+	}
+
+	@Nullable
+	public RoofBound getRoofBound() {
+		if (!data.checkInit(this)) return null;
+		return new RoofBound(data.getPieceBounds(), data.getRoomBounds(config)::isInside, data.getHouseBounds(config));
 	}
 
 	public StructureInterior getInterior() {
