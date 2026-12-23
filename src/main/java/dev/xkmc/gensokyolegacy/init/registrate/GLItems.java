@@ -642,38 +642,38 @@ public class GLItems {
 					.register();
 
 			KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Kappa Magnet").tab(TAB.key())
 					.register();
 
 			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Iron Dragonfly").tab(TAB.key())
 					.register();
 
-			// borrowed textures until the upgrades and the hose get their own art
+			// air tank and hose still borrow textures
 			AIR_TANK = reg.item("air_tank", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
 					.lang("Air Tank").tab(TAB.key())
 					.register();
 
 			FLUID_TANK = reg.item("fluid_tank", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/fluid_tank_upgrade")))
 					.lang("Fluid Tank").tab(TAB.key())
 					.register();
 
 			STACKING_UPGRADE = reg.item("stacking_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Stacking Upgrade").tab(TAB.key())
 					.register();
 
 			FLUID_STACKING_UPGRADE = reg.item("fluid_stacking_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Fluid Stacking Upgrade").tab(TAB.key())
 					.register();
 
 			DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/kappa_magnet")))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Doll Upgrade").tab(TAB.key())
 					.register();
 

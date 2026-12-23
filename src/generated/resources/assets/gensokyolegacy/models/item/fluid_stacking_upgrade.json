@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "gensokyolegacy:item/kappa_magnet"
+    "layer0": "gensokyolegacy:item/backpack/fluid_stacking_upgrade"
   }
 }

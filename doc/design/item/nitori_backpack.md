@@ -635,7 +635,7 @@ The provided assets are the block's own:
   front away from the player), flipped from the template's default. Selection shape covers the body,
   not the protruding straps.
 - The item icon is **not** the block render: `temp/nitori_backpack_icon.png` (16×16) →
-  `assets/gensokyolegacy/textures/item/nitori_backpack.png`.
+  `assets/gensokyolegacy/textures/item/backpack/nitori_backpack.png`.
 - Item model: `neoforge:separate_transforms` with the generated 16×16 icon as `base` and the
   `block/` model under the `none` perspective, which only the worn layer uses (§14). GUI, hands and
   the dropped item keep the flat icon.
@@ -927,7 +927,7 @@ both slots.
 
 `kappa_magnet` is a plain item accepted by the shared upgrade slots through
 `#gensokyolegacy:backpack_upgrade`. It has no recipe yet, appears in the creative tab, and ships the
-provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
+provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/kappa_magnet.png`.
 
 - Each magnet in the shared upgrade slots adds range; the total item count is capped at five:
   1/2/3/4/5 magnets give 8/12/16/20/24 blocks. More than five stays at 24. Stacks count by total.
@@ -951,7 +951,7 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/kappa_magnet.png`.
 
 `iron_dragonfly` is a plain item with no recipe yet, accepted by the shared upgrade slots through
 `#gensokyolegacy:backpack_upgrade`. The supplied 16×16 icon is shipped as
-`assets/gensokyolegacy/textures/item/iron_dragonfly.png`.
+`assets/gensokyolegacy/textures/item/backpack/iron_dragonfly.png`.
 
 - One in a shared upgrade slot of a worn backpack grants creative flight while it has power. Its
   reserved slot is the adjacent open slot: upgrade index `i` maps to open row `i`, column 0

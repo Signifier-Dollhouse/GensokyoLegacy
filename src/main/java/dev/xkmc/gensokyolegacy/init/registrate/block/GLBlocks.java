@@ -219,7 +219,7 @@ public class GLBlocks {
 					.model((ctx, pvd) -> {
 						var icon = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+								.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
 						var worn = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
 						pvd.getBuilder(ctx.getName())
@@ -250,7 +250,7 @@ public class GLBlocks {
 					.model((ctx, pvd) -> {
 						var icon = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+								.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
 						var worn = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
 						pvd.getBuilder(ctx.getName())

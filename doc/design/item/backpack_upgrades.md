@@ -4,9 +4,9 @@ More items join the backpack. Upgrades and gadgets (`stacking_upgrade`, `fluid_t
 `fluid_stacking_upgrade`, `doll_upgrade`, `iron_dragonfly`, `kappa_magnet`, `air_tank`) all live in
 `BackpackStorage.upgrades` and are accepted by `#gensokyolegacy:backpack_upgrade`. There is one
 upgrade column on the open page and no gadget page or item component. `backpack_hose` moves fluid
-between the world and the tanks of a worn backpack. `kappa_magnet` and `iron_dragonfly` use their
-own 16×16 icons; the other added items borrow `item/kappa_magnet.png`, and the hose borrows
-`item/debug/debug_wand.png`.
+between the world and the tanks of a worn backpack. Backpack and upgrade textures live under
+`textures/item/backpack/`; every upgrade has its own 16×16 icon except `air_tank`, which borrows
+`item/backpack/kappa_magnet.png`, and the hose borrows `item/debug/debug_wand.png`.
 
 ## Shared upgrade column
 
