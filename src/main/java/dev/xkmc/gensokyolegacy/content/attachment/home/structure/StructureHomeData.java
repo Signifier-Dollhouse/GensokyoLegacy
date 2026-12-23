@@ -87,6 +87,15 @@ public class StructureHomeData implements IBlockSearchCache {
 		return piece.getLocatorPosition();
 	}
 
+	/**
+	 * Bounds of every generated structure piece in this start.
+	 */
+	public MultiStructureBound getPieceBounds() {
+		List<BoundingBox> boxes = new ArrayList<>(start.getPieces().size());
+		for (var p : start.getPieces()) boxes.add(p.getBoundingBox());
+		return new MultiStructureBound(boxes);
+	}
+
 	public boolean isInRoom(StructureConfig config, BlockPos pos) {
 		return getRoomBounds(config).isInside(pos);
 	}
