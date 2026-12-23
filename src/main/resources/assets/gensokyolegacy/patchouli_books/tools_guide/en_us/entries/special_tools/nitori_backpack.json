@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The $(bold)Open Storage$() page puts six shared upgrade slots along its left edge beside the storage grid; upgrades and gadgets such as the Kappa Magnet, Air Tank and Iron Dragonfly all go there. Fluid tanks fill the rightmost columns, up to four; click a tank column with a bucket or bottle to fill or drain it, and use the two buttons below to swap tanks. The two small buttons at the top right toggle lock mode and delete mode: click slots or tanks to lock them to their current item or fluid, or to clear them. A $(bold)Doll Upgrade$() overlays eight doll slots on the lower-left of the grid: while it is installed those cells hold dolls instead of ordinary items, and removing the upgrade is refused until the doll slots are empty."
+      "text": "The $(bold)Open Storage$() page puts six shared upgrade slots along its left edge beside the storage grid; upgrades and gadgets such as the Kappa Magnet, Air Tank and Iron Dragonfly all go there. Fluid tanks fill the rightmost columns, up to four; click a tank column with a bucket or bottle to fill or drain it, and use the two buttons below to swap tanks. The two small buttons at the top right toggle lock mode and delete mode: click slots or tanks to lock them to their current item or fluid, or to clear them. A $(bold)Doll Upgrade$() overlays eight doll slots on the lower-left of the grid: while it is installed those cells hold dolls instead of ordinary items, and removing the upgrade moves any stored dolls into the open slots beneath."
     },
     {
       "type": "patchouli:text",

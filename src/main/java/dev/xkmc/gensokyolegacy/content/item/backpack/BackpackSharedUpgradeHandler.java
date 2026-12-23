@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Menu adapter over the shared upgrade row. Placement, removal and partial-stack caps all go
- * through {@link BackpackUpgrades}; the actor is forwarded so added tank columns can relocate items.
+ * through {@link BackpackUpgrades}; the actor is forwarded so tank and doll changes can relocate items.
  * Each slot holds one upgrade item; insertion never merges stacks.
  */
 public class BackpackSharedUpgradeHandler implements SharedUpgradeHandler {

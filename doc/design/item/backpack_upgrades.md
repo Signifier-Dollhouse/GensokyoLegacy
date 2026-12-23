@@ -39,7 +39,8 @@ The `BackpackUpgrades` facade validates every transition:
 - at most four `fluid_tank` upgrades may be installed (`BackpackStorage.TANK_SLOTS = 4`);
 - removing tanks requires every dropped rightmost tank to be empty;
 - removing the last stacking upgrade requires no oversized stack in open or secured storage;
-- removing the last `doll_upgrade` is refused while any `DOLL` slot is non-empty;
+- removing the last `doll_upgrade` moves stored dolls into the open cells the overlay covered, then
+  any enabled open slot, then the player inventory or the ground;
 - adding a tank or installing `doll_upgrade` relocates items out of newly disabled open slots into
   remaining enabled slots, then the player inventory or the ground.
 
@@ -159,8 +160,9 @@ installed, the open page overlays eight red-framed `DOLL` slots on the bottom-le
 8×6 open grid (columns 0–3 of rows 4–5), on top of the open slots there. Those cells are disabled for
 open storage, and `BackpackDollStorage` only exposes its eight slots while the upgrade is installed.
 Installing the upgrade relocates any open items out of those cells; removing the last `doll_upgrade`
-is refused while any `DOLL` slot holds a doll, and otherwise frees the cells for ordinary open
-storage. Doll slots are not affected by the stacking upgrade.
+moves each stored doll into the open cell it covered (falling back to any enabled open slot, then the
+player or the ground) and frees the cells for ordinary open storage. Doll slots are not affected by
+the stacking upgrade.
 
 ## Hose
 

@@ -9,9 +9,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Shared upgrade facade: validates an upgrade transition against tanks, stacking and doll limits,
- * applies it atomically, trims fluid and lock state of dropped rightmost tanks, and asks open
- * storage to relocate items when tank columns or doll slots cover more open slots.
+ * Shared upgrade facade: validates an upgrade transition against tanks and stacking limits,
+ * applies it atomically, trims fluid and lock state of dropped rightmost tanks, and relocates items
+ * when tank columns or the doll overlay change which open slots are available.
  */
 public class BackpackUpgrades {
 
@@ -26,8 +26,6 @@ public class BackpackUpgrades {
 		ItemStack get(int index);
 
 		int tankAmount(int index);
-
-		boolean dollOccupied();
 
 		boolean oversized();
 
@@ -52,11 +50,6 @@ public class BackpackUpgrades {
 			}
 
 			@Override
-			public boolean dollOccupied() {
-				return BackpackUpgrades.dollOccupied(storage);
-			}
-
-			@Override
 			public boolean oversized() {
 				return BackpackUpgrades.oversized(storage);
 			}
@@ -71,14 +64,6 @@ public class BackpackUpgrades {
 		if (index < 0 || index >= SIZE) return ItemStack.EMPTY;
 		ItemStack stack = storage.rawUpgrade(index);
 		return stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
-	}
-
-	public static boolean dollOccupied(BackpackStorage storage) {
-		if (storage == null) return false;
-		for (int i = 0; i < BackpackSection.DOLL.size; i++) {
-			if (!storage.rawGet(BackpackSection.DOLL, i).isEmpty()) return true;
-		}
-		return false;
 	}
 
 	public static boolean oversized(BackpackStorage storage) {
@@ -212,7 +197,6 @@ public class BackpackUpgrades {
 		for (int i = 0; i < newCount; i++) {
 			if (view.tankAmount(i) > cap) return false;
 		}
-		if (oldDoll && !newDoll && view.dollOccupied()) return false;
 		if (oldItemStacking > 0 && itemStacking <= 0 && view.oversized()) return false;
 		return true;
 	}
@@ -282,6 +266,9 @@ public class BackpackUpgrades {
 		}
 		if (newCount > oldCount || newDoll && !oldDoll) {
 			new BackpackOpenStorage(storage).relocateDisabledColumns(actor);
+		}
+		if (oldDoll && !newDoll) {
+			new BackpackDollStorage(storage).relocateToOpen(actor);
 		}
 		return true;
 	}

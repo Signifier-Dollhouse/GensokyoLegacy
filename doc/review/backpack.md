@@ -55,8 +55,8 @@ Fix: `BackpackOpenStorage.relocateDisabledColumns` iterates disabled columns by 
 only into enabled columns and runs when the tank count increases at the storage transition with the
 acting player available, not from a broadcast. `doll_upgrade` installation disables the bottom-left
 4×2 cells and triggers the same relocation; the open page also calls relocation when built.
-Decreasing the tank count or removing the doll upgrade only frees columns/cells (which were required
-empty before removal).
+Decreasing the tank count only frees columns; removing the doll upgrade frees the bottom-left cells
+and moves any stored dolls into those cells (then any open slot, player or ground).
 
 ### 3. Open storage insertion ignores disabled columns
 The old `BackpackStorage.insertOpen()` path is gone. `BackpackOpenStorage.insertAnywhere` shares
@@ -79,9 +79,9 @@ same fluid.
 ### 6. Upgrade removal gate is count-unaware and leaves stale locks
 `BackpackUpgrades.maxRemovable` finds the largest removable count, `canSet` computes the resulting
 tank and stacking totals (and whether any `doll_upgrade` remains) from the replacement stack, checks
-the four-tank cap, dropped-tank emptiness, doll-slot emptiness on removing the last doll upgrade,
-tank capacity after stacking changes and oversized stacks, and `set` trims fluid and lock state for
-dropped rightmost tanks. Shared upgrades live in `BackpackStorage.upgrades`, so all handles see the
+the four-tank cap, dropped-tank emptiness, tank capacity after stacking changes and oversized stacks,
+and `set` trims fluid and lock state for dropped rightmost tanks and moves stored dolls into open
+storage when the last doll upgrade is removed. Shared upgrades live in `BackpackStorage.upgrades`, so all handles see the
 same six slots. `BackpackSharedUpgradeHandler` and `SharedUpgradeSlot` both cap partial removal, so
 splitting one tank or stacking upgrade works when the remaining state is valid instead of refusing
 the whole stack.
@@ -140,8 +140,9 @@ The backpack layout was later tightened and shared upgrades moved into storage:
   `CONSUMABLE` stays 27.
 - Open page: screen column 0 holds the six shared upgrade slots; screen columns 1–8 hold the 48 open
   slots. `doll_upgrade` overlays screen columns 1–4 rows 4–5 (8 doll slots), disabling the matching
-  bottom-left 4×2 open cells; removing the last `doll_upgrade` is refused while any doll slot is
-  non-empty. Installing it relocates items out of newly disabled cells.
+  bottom-left 4×2 open cells; removing the last `doll_upgrade` moves stored dolls into the cells
+  they covered, then any open slot, player or ground. Installing it relocates items out of newly
+  disabled cells.
 - Tanks occupy the rightmost open columns, at most four. `BackpackOpenStorage.COLUMNS = 8` and the
   tank column formula is `8 - tankCount + i`; fluid rendering spans rows 0–4 with the config panel
   at row 5. `BackpackStorage.TANK_SLOTS = 4` and `BackpackUpgrades.MAX_TANKS = 4`.

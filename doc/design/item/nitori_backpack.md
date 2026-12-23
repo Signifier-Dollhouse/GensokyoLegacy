@@ -120,7 +120,7 @@ tanks with lock targets, 48 open-slot lock targets and the owner (`TANK_SLOTS = 
   the package-private `rawUpgrade`/`rawUpgradeSet` accessors instead.
 - Shared upgrades live in `upgrades` (`BackpackSection.UPGRADE` = six slots). `BackpackUpgrades`
   validates every transition: only upgrade-tag items fit; tank count is capped at four; removing the
-  last `doll_upgrade` is refused while any `DOLL` slot is non-empty; removing a tank requires the
+  last `doll_upgrade` moves stored dolls into open storage; removing a tank requires the
   dropped rightmost tanks to be empty; removing the last stacking upgrade requires no oversized
   stack; adding a tank or installing `doll_upgrade` relocates items out of newly disabled open slots.
 - Fluid tank state lives in `tanks` and `tankLocks` (four slots each). Tank arrays are addressed by
@@ -763,8 +763,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 12. Dolls: the glove summons worn-backpack doll-section items before inventory dolls only while
     `doll_upgrade` is installed; recall fills free doll slots, and a full inventory with a free doll
     slot still recalls. Installing `doll_upgrade` overlays the bottom-left 4×2 cells and moves any
-    items there into remaining open slots or the player; removing the last `doll_upgrade` is refused
-    while any doll slot is occupied and otherwise returns the cells to open storage. A backpack in the
+    items there into remaining open slots or the player; removing the last `doll_upgrade` moves stored
+    dolls into the open cells they covered (then any open slot or the player) and returns the cells to
+    open storage. A backpack in the
     inventory is storage only and is never a supply source. Duplicate handles on one UUID are not
     searched twice.
 13. Doll supply: a hexbrew in open storage is spent before the loadout stack; a heal or core
@@ -808,9 +809,9 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     refused.
 20. Doll upgrade: installing one in the shared upgrades adds eight doll slots over the bottom-left
     4×2 open cells; those cells no longer accept ordinary items and items there relocate. Removing the
-    last doll upgrade is refused while any doll slot holds a doll; removing it with empty doll slots
-    frees the cells. Open-page shift-click routes dolls to the overlay, upgrades to the left column
-    and other valid items to open storage.
+    last doll upgrade moves stored dolls into the open cells they covered, falling back to any open
+    slot or the player, and frees the cells. Open-page shift-click routes dolls to the overlay,
+    upgrades to the left column and other valid items to open storage.
 
 ## 12. Decisions and open questions
 
@@ -826,9 +827,10 @@ Settled:
   overlay disabling that cell removes the upgrade's access as if the slot were empty.
 - The open grid is 8×6 = 48 slots. Installed fluid tanks disable the rightmost columns (max four);
   `doll_upgrade` overlays and disables the bottom-left 4×2 cells (8 `DOLL` slots). Removing the last
-  `doll_upgrade` is refused while any doll slot holds a doll; adding a tank or installing the doll
-  upgrade relocates items out of newly disabled open slots to remaining enabled slots, then the
-  player inventory or the ground.
+  `doll_upgrade` moves stored dolls into the open cells they covered, then any enabled open slot,
+  then the player inventory or the ground; adding a tank or installing the doll upgrade relocates
+  items out of newly disabled open slots to remaining enabled slots, then the player inventory or
+  the ground.
 - No shadow backpack in v1: the placed block is the second handle, and duplicating the item stack still
   aliases contents and shared upgrades (including gadgets) deliberately.
 - Automation reaches open storage only; locked open slots accept only their target and are

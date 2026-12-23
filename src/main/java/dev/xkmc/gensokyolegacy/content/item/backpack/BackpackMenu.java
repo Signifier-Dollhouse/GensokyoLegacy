@@ -66,8 +66,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private static final int DATA_TANK_COUNT = TANK_SLOTS * 3;
 	private static final int DATA_TANK_CAPACITY = DATA_TANK_COUNT + 1;
 	private static final int DATA_STACKING = DATA_TANK_CAPACITY + 1;
-	private static final int DATA_DOLL_OCCUPIED = DATA_STACKING + 1;
-	private static final int DATA_OVERSIZED = DATA_DOLL_OCCUPIED + 1;
+	private static final int DATA_OVERSIZED = DATA_STACKING + 1;
 	private static final int DATA_SIZE = DATA_OVERSIZED + 1;
 
 	public static final int PAGE_BUTTON = 100;
@@ -96,7 +95,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private int clientTankCount;
 	private int clientTankCapacity;
 	private boolean clientStacking;
-	private boolean clientDollFlag;
 	private boolean clientOversizeFlag;
 
 	private @Nullable IItemHandler lockMirror;
@@ -138,7 +136,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	/**
 	 * Two synced ints per tank (fluid id and amount), the lock ids, tank count, shared capacity and
-	 * the upgrade validation flags (stacking active, doll slots occupied, oversized content).
+	 * the upgrade validation flags (stacking active, oversized content).
 	 * On the server the getters read saved data; on the client the setters fill these fields.
 	 */
 	private ContainerData tankData() {
@@ -154,7 +152,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 					case DATA_TANK_COUNT -> tankCount();
 					case DATA_TANK_CAPACITY -> tankCapacity();
 					case DATA_STACKING -> stackingFlag() ? 1 : 0;
-					case DATA_DOLL_OCCUPIED -> dollOccupiedFlag() ? 1 : 0;
 					case DATA_OVERSIZED -> oversizedFlag() ? 1 : 0;
 					default -> 0;
 				};
@@ -174,8 +171,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 					clientTankCapacity = value;
 				} else if (index == DATA_STACKING) {
 					clientStacking = value != 0;
-				} else if (index == DATA_DOLL_OCCUPIED) {
-					clientDollFlag = value != 0;
 				} else if (index == DATA_OVERSIZED) {
 					clientOversizeFlag = value != 0;
 				}
@@ -190,10 +185,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 	private boolean stackingFlag() {
 		return player.level().isClientSide() ? clientStacking : BackpackUpgrades.hasStacking(storage);
-	}
-
-	private boolean dollOccupiedFlag() {
-		return player.level().isClientSide() ? clientDollFlag : BackpackUpgrades.dollOccupied(storage);
 	}
 
 	private boolean oversizedFlag() {
@@ -373,15 +364,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private int maxRemovableUpgrade(int index) {
 		if (storage != null) return new BackpackUpgrades(storage).maxRemovable(index);
 		return clientUpgrades == null ? 0 : clientUpgrades.maxRemovable(index);
-	}
-
-	private boolean clientDollOccupied() {
-		if (clientDollFlag) return true;
-		if (page != BackpackPage.OPEN) return false;
-		for (int i = OPEN_DOLL_START; i < OPEN_END; i++) {
-			if (!slots.get(i).getItem().isEmpty()) return true;
-		}
-		return false;
 	}
 
 	private boolean clientOversized() {
@@ -606,11 +588,6 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		@Override
 		public int tankAmount(int index) {
 			return index >= 0 && index < TANK_SLOTS ? BackpackMenu.this.tankAmount[index] : 0;
-		}
-
-		@Override
-		public boolean dollOccupied() {
-			return clientDollOccupied();
 		}
 
 		@Override
