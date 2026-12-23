@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.youkai;
 
 import com.mojang.serialization.Dynamic;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
+import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.SmartBrain;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.TaskBoard;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
@@ -78,6 +79,15 @@ public class SmartYoukaiEntity extends YoukaiEntity {
 	protected void customServerAiStep() {
 		super.customServerAiStep();
 		getBrain().tick((ServerLevel) level(), Wrappers.cast(this));
+		// A chair is a pose owned by its activity: any other activity or a walk order stands her up.
+		// PartyModule keeps the claim, so PARTY can walk her back to it.
+		if (isPassenger() && getVehicle() instanceof ChairEntity) {
+			var activity = getActivity();
+			if ((activity != GLBrains.AT_HOME.get() && activity != GLBrains.PARTY.get())
+					|| getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				stopRiding();
+			}
+		}
 		boolean playing = getActivity() == Activity.PLAY;
 		if (getFlag(YoukaiFlags.PLAYING) != playing)
 			setFlag(YoukaiFlags.PLAYING, playing);

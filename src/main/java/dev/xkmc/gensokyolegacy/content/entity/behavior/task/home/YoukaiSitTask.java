@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeSearchUtil;
 import dev.xkmc.gensokyolegacy.content.attachment.index.BedRefData;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import dev.xkmc.gensokyolegacy.util.BrainUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,8 @@ import java.util.Map;
 public class YoukaiSitTask<E extends SmartYoukaiEntity> extends AbstractHomeHolderTask<E> {
 
 	private BlockPos chair;
+	/** Whether this run already put her on the chair; an external dismount ends it instead of re-seating. */
+	private boolean seated;
 
 	public YoukaiSitTask(int minDur, int maxDur) {
 		super(Map.of(
@@ -39,20 +42,24 @@ public class YoukaiSitTask<E extends SmartYoukaiEntity> extends AbstractHomeHold
 
 	@Override
 	protected void start(ServerLevel level, E entity, long gameTime) {
+		seated = false;
 		BrainUtils.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(chair.above(), 1, 1));
 		BrainUtils.setMemory(entity, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(chair));
 	}
 
 	@Override
 	protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
+		if (entity.getActivity() != GLBrains.AT_HOME.get()) return false;
 		if (!home.isValid()) return false;
 		if (!HomeBlockKind.CHAIR.isValid(level, chair)) return false;
-		if (entity.isPassenger()) return true;
+		if (seated) return entity.isPassenger();
+		if (entity.isPassenger()) return false;
 		if (entity.distanceToSqr(chair.getCenter()) < 2) {
 			HomeSearchUtil.setSitting(level, chair, entity);
 			BrainUtils.clearMemory(entity, MemoryModuleType.WALK_TARGET);
 			BrainUtils.clearMemory(entity, MemoryModuleType.LOOK_TARGET);
-			return entity.isPassenger();
+			seated = entity.isPassenger();
+			return seated;
 		}
 		return true;
 	}
@@ -62,6 +69,7 @@ public class YoukaiSitTask<E extends SmartYoukaiEntity> extends AbstractHomeHold
 		if (entity.isPassenger())
 			entity.stopRiding();
 		chair = null;
+		seated = false;
 		super.stop(level, entity, gameTime);
 	}
 

@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAttachment;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartySend;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.Behavior;
@@ -41,8 +42,8 @@ public class PartyDirectorTask extends PartyTask {
 
 	@Override
 	protected boolean canStillUse(ServerLevel level, SmartYoukaiEntity entity, long gameTime) {
-		// an always-task: it is not part of the cascade and never yields, not even to the walk
-		return true;
+		// an always-task: not part of the cascade and never yields to the walk, but it ends with PARTY
+		return entity.getActivity() == GLBrains.PARTY.get();
 	}
 
 	@Override

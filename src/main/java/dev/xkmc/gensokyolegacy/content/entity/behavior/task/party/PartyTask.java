@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.entity.behavior.task.party;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyAttachment;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
+import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import dev.xkmc.gensokyolegacy.util.BrainUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.Behavior;
@@ -74,6 +75,9 @@ public abstract class PartyTask extends Behavior<SmartYoukaiEntity> {
 
 	@Override
 	protected boolean canStillUse(ServerLevel level, SmartYoukaiEntity entity, long gameTime) {
+		// Brain does not stop a behavior whose activity it leaves: without this the machine keeps
+		// ticking under TALK or FIGHT. The claim lives on PartyModule, so it survives the switch.
+		if (entity.getActivity() != GLBrains.PARTY.get()) return false;
 		// an outstanding walk order means YoukaiMoveTask has her, not us
 		if (BrainUtils.getMemory(entity, MemoryModuleType.WALK_TARGET) != null) return false;
 		var module = entity.getModule(PartyModule.class).orElseThrow();
