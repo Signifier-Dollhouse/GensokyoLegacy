@@ -51,6 +51,8 @@ public class YoukaiMoveTask<E extends YoukaiEntity> extends Behavior<E> {
 	protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
 		if (entity.isSleeping()) return false;
 		if (cooldown > entity.tickCount) return false;
+		// a passenger does not walk; any order to move stands her up first
+		if (entity.isPassenger()) entity.stopRiding();
 		Brain<?> brain = entity.getBrain();
 		WalkTarget walkTarget = BrainUtils.getMemory(brain, MemoryModuleType.WALK_TARGET);
 		if (walkTarget != null &&
