@@ -1116,7 +1116,7 @@
   "gensokyolegacy.talisman.fold": "右键折叠成折叠护符",
   "gensokyolegacy.talisman.unfold": "耐久全满时右键展开成符纸",
   "gensokyolegacy.talisman.equip": "装备到护身符槽位以激活",
-  "gensokyolegacy.talisman.heal": "生命值过低时恢复%s%%的最大生命值",
+  "gensokyolegacy.talisman.heal": "生命值不高于70%时恢复%s%%的最大生命值",
   "gensokyolegacy.talisman.speed": "疾跑时提供速度效果",
   "gensokyolegacy.talisman.hydrophobic": "溺水时恢复氧气值",
   "gensokyolegacy.talisman.lava": "着火或在熔岩中时，获得熔岩亲和：熔岩中游泳更快，熔岩下视野清晰，免疫火焰伤害",

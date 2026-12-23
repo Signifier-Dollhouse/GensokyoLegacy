@@ -3,12 +3,8 @@ package dev.xkmc.gensokyolegacy.content.entity.broom;
 import dev.xkmc.fastprojectileapi.entity.SimplifiedEntity;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.mixin.accessors.LivingEntityJumpingAccessor;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,14 +29,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * ({@link BroomItem} is what creates it).
  */
 public class BroomEntity extends SimplifiedEntity implements GeoEntity {
-
-	/**
-	 * Seat offset in blocks: on top of the shaft (model y ~11) and a little ahead of the
-	 * midpoint, so the bristle bundle trails behind the rider. Rotated by the entity yaw
-	 * only.
-	 */
-	private static final double SEAT_UP = 0.7;
-	private static final double SEAT_FORWARD = 0.4;
 
 	/**
 	 * A Multi Fakkero in the rider's other hand adds thrust on top of the keys for a
@@ -147,22 +135,20 @@ public class BroomEntity extends SimplifiedEntity implements GeoEntity {
 		if (power > 0) ahead = Math.max(ahead, 0) + power;
 		if (ahead == 0 && aside == 0 && up == 0) return coast();
 		Vec3 motion = getDeltaMovement();
+		var dir = getLookAngle();
 		Vec3 push = getLookAngle().scale(ahead * THRUST)
 				.add(Vec3.directionFromRotation(0, getYRot() - 90).scale(aside * STRAFE))
 				.add(0, up * LIFT, 0);
 		// pushing into the current motion, i.e. braking or reversing: bite harder,
 		// so turning the broom around does not take as long as winding it up
-		if (push.dot(motion) < 0) push = push.scale(BRAKE);
+		var axialPush = push.dot(dir);
+		var axialMotion = motion.dot(dir);
+		var axialCoast = axialMotion < 0 ? 0.9 : 0.96;
+		motion = motion.add(dir.scale(-axialMotion)).scale(0.9)
+				.add(dir.scale(axialMotion * axialCoast));
+		if (axialPush < 0) push.add(dir.scale(axialPush * (BRAKE - 1)));
 		motion = motion.add(push);
-		double flat = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
-		// a boosted broom is allowed past the normal cap, or the extra thrust would only
-		// buy it the first few ticks before friction pinned it at the usual ceiling
-		double cap = MAX_SPEED * Math.max(1.0F, power);
-		if (flat > cap) {
-			double shrink = cap / flat;
-			motion = new Vec3(motion.x * shrink, motion.y, motion.z * shrink);
-		}
-		return motion.with(Direction.Axis.Y, Mth.clamp(motion.y, -MAX_RISE, MAX_RISE));
+		return motion;
 	}
 
 	/**
@@ -237,22 +223,16 @@ public class BroomEntity extends SimplifiedEntity implements GeoEntity {
 
 	@Override
 	public Vec3 getPassengerRidingPosition(Entity passenger) {
-		return position().add(Vec3.directionFromRotation(0, getYRot()).scale(SEAT_FORWARD)).add(0, SEAT_UP, 0);
+		return position().add(0, 0.7, 0);
 	}
 
 	/**
-	 * Right-click the broom itself to get off. Sneak is taken by the descend
-	 * key, so it cannot double as the dismount.
+	 * A ridden broom's box contains the rider's camera, so a pickable one would swallow every
+	 * right-click before the held item runs; dismounting goes through the broom item instead.
 	 */
 	@Override
-	public InteractionResult interact(Player player, InteractionHand hand) {
-		if (!level().isClientSide && getRider() == player) player.stopRiding();
-		return InteractionResult.sidedSuccess(level().isClientSide);
-	}
-
-	@Override
 	public boolean isPickable() {
-		return true;
+		return getRider() == null;
 	}
 
 	/**
