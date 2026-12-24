@@ -1,7 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.attachment.doll;
 
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackAccess;
-import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackDollStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStorage;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
@@ -262,12 +262,12 @@ public class DollAttachment extends PlayerCapabilityTemplate<DollAttachment> imp
 			if (data.state == DollState.TEMP && trySummon(player, data)) n++;
 		}
 		for (BackpackStorage st : BackpackAccess.carried(player)) {
-			for (int i = 0; i < BackpackSection.DOLL.size && !summonCapped(); i++) {
-				ItemStack stack = st.get(BackpackSection.DOLL, i);
+			BackpackDollStorage dolls = new BackpackDollStorage(st);
+			for (int i = 0; i < dolls.size() && !summonCapped(); i++) {
+				ItemStack stack = dolls.get(i);
 				if (stack.isEmpty() || !(stack.getItem() instanceof DollItem)) continue;
 				if (!summon(player, stack, summonPos(player, n))) continue;
-				stack.shrink(1);
-				st.set(BackpackSection.DOLL, i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+				dolls.remove(i, 1);
 				n++;
 			}
 			if (summonCapped()) break;

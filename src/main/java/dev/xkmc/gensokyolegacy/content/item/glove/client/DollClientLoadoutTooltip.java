@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Renders {@link DollLoadoutTooltip} in the loadout menu's cross layout — core top-center, main left, cloth
+ * Renders {@link DollLoadoutTooltip} in the loadout menu's cross layout — cloth top-center, main left, core
  * center, off right — mirroring ModularGolems' equipment tooltip. Every cell draws its {@code slotbg_*} ghost
  * at +1,+1 when empty; a filled cell draws the item with decorations.
  */
@@ -25,9 +25,9 @@ public record DollClientLoadoutTooltip(DollLoadoutTooltip inv) implements Client
 
 	@Override
 	public void renderImage(Font font, int mx, int my, GuiGraphics g) {
-		renderSlot(g, font, mx + 18, my, inv.core(), "slotbg_core");
+		renderSlot(g, font, mx + 18, my, inv.cloth(), "slotbg_cloth");
 		renderSlot(g, font, mx, my + 18, inv.main(), "slotbg_main");
-		renderSlot(g, font, mx + 18, my + 18, inv.cloth(), "slotbg_cloth");
+		renderSlot(g, font, mx + 18, my + 18, inv.core(), "slotbg_core");
 		renderSlot(g, font, mx + 36, my + 18, inv.off(), "slotbg_off");
 	}
 

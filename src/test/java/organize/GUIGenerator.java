@@ -118,33 +118,43 @@ public class GUIGenerator {
             JsonObject out = new JsonObject();
             List<Item> side = new ArrayList<>();
             List<Comp> comp = new ArrayList<>();
-            int height = 0;
-            if (e.has("height")) {
-                height = e.get("height").getAsInt();
-            }
-            Item bottom = ITEM_MAP.get(e.get("isContainer").getAsBoolean() ? "bottom" : "bottom_screen");
-            e.get("side").getAsJsonArray().forEach(s -> side.add(ITEM_MAP.get(s.getAsString())));
+            Item base = e.has("base") ? ITEM_MAP.get(e.get("base").getAsString()) : null;
+            int height = e.has("height") ? e.get("height").getAsInt() : 0;
+            Item bottom = base == null
+                    ? ITEM_MAP.get(e.get("isContainer").getAsBoolean() ? "bottom" : "bottom_screen") : null;
+            int startW = base != null ? base.w : top.w;
+            if (e.has("side"))
+                e.get("side").getAsJsonArray().forEach(s -> side.add(ITEM_MAP.get(s.getAsString())));
             for (Map.Entry<String, JsonElement> ent : e.get("comp").getAsJsonObject().entrySet())
                 comp.add(new Comp(ent.getKey(), ent.getValue().getAsJsonObject()));
             int y0 = 0, y1 = 0;
-            for (Comp c : comp) {
-                y0 = Math.min(y0, c.gety0());
-                y1 = Math.max(y1, c.gety1());
+            if (base == null) {
+                for (Comp c : comp) {
+                    y0 = Math.min(y0, c.gety0());
+                    y1 = Math.max(y1, c.gety1());
+                }
+                if (top.h + y1 - y0 + bottom.h < height) {
+                    y1 = height - bottom.h - top.h + y0;
+                }
+                out.addProperty("height", top.h + y1 - y0 + bottom.h);
+            } else {
+                if (height <= 0) height = base.h;
+                out.addProperty("height", height);
             }
-            if (top.h + y1 - y0 + bottom.h < height) {
-                y1 = height - bottom.h - top.h + y0;
-            }
-            out.addProperty("height", top.h + y1 - y0 + bottom.h);
             BufferedImage bimg = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
             Graphics g = bimg.getGraphics();
-            g.drawImage(top.getImg(), 0, 0, null);
-            for (int i = 0; i < y1 - y0; i++)
-                g.drawImage(middle.getImg(), 0, top.h + i, null);
-            g.drawImage(bottom.getImg(), 0, top.h + y1 - y0, null);
+            if (base != null) {
+                g.drawImage(base.getImg(), 0, 0, null);
+            } else {
+                g.drawImage(top.getImg(), 0, 0, null);
+                for (int i = 0; i < y1 - y0; i++)
+                    g.drawImage(middle.getImg(), 0, top.h + i, null);
+                g.drawImage(bottom.getImg(), 0, top.h + y1 - y0, null);
+            }
             JsonObject jarr = new JsonObject();
             for (Comp c : comp) {
                 int cx = c.x - c.it.w / 2;
-                int cy = c.y - c.it.h / 2 - y0 + top.h;
+                int cy = c.y - c.it.h / 2 - (base == null ? y0 - top.h : 0);
                 if (!c.hidden)
                     c.draw(g, cx, cy);
                 JsonObject co = new JsonObject();
@@ -157,26 +167,46 @@ public class GUIGenerator {
                 jarr.add(c.name, co);
             }
             out.add("comp", jarr);
-            int dx = 0, dy = 0;
-            Item pre = null;
             JsonObject jside = new JsonObject();
-            for (Item s : side) {
-                JsonObject so = new JsonObject();
-                if (pre != null) {
-                    if (pre.h == s.h && top.w + dx + pre.w + s.w < 256) {
-                        dx += pre.w;
-                    } else {
-                        dx = 0;
-                        dy += pre.h;
-                    }
+            if (base != null) {
+                int[] colY = new int[2];
+                for (Item s : side) {
+                    int col = colY[0] <= colY[1] ? 0 : 1;
+                    if (colY[col] + s.h > 256) col = 1 - col;
+                    if (colY[col] + s.h > 256)
+                        throw new IllegalStateException("side sprites overflow: " + s);
+                    int sx = startW + col * 18;
+                    int sy = colY[col];
+                    JsonObject so = new JsonObject();
+                    so.addProperty("x", sx);
+                    so.addProperty("y", sy);
+                    so.addProperty("w", s.w);
+                    so.addProperty("h", s.h);
+                    jside.add(s.toString(), so);
+                    g.drawImage(s.getImg(), sx, sy, null);
+                    colY[col] += s.h;
                 }
-                so.addProperty("x", top.w + dx);
-                so.addProperty("y", dy);
-                so.addProperty("w", s.w);
-                so.addProperty("h", s.h);
-                jside.add(s.toString(), so);
-                g.drawImage(s.getImg(), top.w + dx, dy, null);
-                pre = s;
+            } else {
+                int dx = 0, dy = 0;
+                Item pre = null;
+                for (Item s : side) {
+                    JsonObject so = new JsonObject();
+                    if (pre != null) {
+                        if (pre.h == s.h && startW + dx + pre.w + s.w < 256) {
+                            dx += pre.w;
+                        } else {
+                            dx = 0;
+                            dy += pre.h;
+                        }
+                    }
+                    so.addProperty("x", startW + dx);
+                    so.addProperty("y", dy);
+                    so.addProperty("w", s.w);
+                    so.addProperty("h", s.h);
+                    jside.add(s.toString(), so);
+                    g.drawImage(s.getImg(), startW + dx, dy, null);
+                    pre = s;
+                }
             }
             out.add("side", jside);
             g.dispose();

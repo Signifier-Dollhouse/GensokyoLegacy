@@ -219,7 +219,7 @@ public class GLBlocks {
 					.model((ctx, pvd) -> {
 						var icon = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+								.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
 						var worn = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
 						pvd.getBuilder(ctx.getName())
@@ -246,10 +246,11 @@ public class GLBlocks {
 							new ModelFile.UncheckedModelFile(pvd.modLoc("block/kappa_backpack"))))
 					.lang("Kappa's Backpack")
 					.item(KappaBackpackItem::new)
+					.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
 					.model((ctx, pvd) -> {
 						var icon = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
+								.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
 						var worn = pvd.nested()
 								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
 						pvd.getBuilder(ctx.getName())

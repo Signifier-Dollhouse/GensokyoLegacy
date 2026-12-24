@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Supply lines from the owner's worn backpack to a doll: a held consumable spends the backpack
+ * Supply lines from the owner's worn backpack to a doll: a held item spends the open storage
  * stock before the loadout, and a spent folded talisman is replaced from a matching paper.
  *
  * @see "doc/design/doll/loadout.md"
@@ -26,7 +26,7 @@ public final class DollSupplies {
 	public static boolean spend(DollEntity doll, ItemStack template) {
 		ServerPlayer owner = owner(doll);
 		if (owner == null || template.isEmpty()) return false;
-		return !BackpackAccess.takeConsumable(owner,
+		return !BackpackAccess.takeSupply(owner,
 				s -> ItemStack.isSameItemSameTags(s, template)).isEmpty();
 	}
 
@@ -36,7 +36,7 @@ public final class DollSupplies {
 	public static ItemStack refillTalisman(DollEntity doll, TalismanPaperItem paper) {
 		ServerPlayer owner = owner(doll);
 		if (owner == null) return ItemStack.EMPTY;
-		ItemStack taken = BackpackAccess.takeConsumable(owner, s -> s.getItem() == paper);
+		ItemStack taken = BackpackAccess.takeSupply(owner, s -> s.getItem() == paper);
 		return taken.isEmpty() ? ItemStack.EMPTY : FoldedPaperTalisman.fold(taken);
 	}
 

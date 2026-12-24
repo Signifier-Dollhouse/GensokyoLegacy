@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Menu provider carrying the kind and page, rebuilt with {@link #withPage} on a tab switch.
+ * Menu provider carrying the kind and page, rebuilt with {@link #withPage} on a page switch.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -37,7 +37,7 @@ public record BackpackMenuProvider(@Nullable PlayerSlot<?> slot, @Nullable Block
 
 	@Override
 	public Component getDisplayName() {
-		return kind.tabbed() ? page.title() : kind.openLabel();
+		return kind == BackpackKind.KAPPA ? kind.openLabel() : page.title();
 	}
 
 	@Override

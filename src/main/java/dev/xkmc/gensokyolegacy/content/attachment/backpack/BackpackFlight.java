@@ -2,7 +2,6 @@ package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
 import dev.xkmc.gensokyolegacy.compat.curios.CuriosManager;
 import dev.xkmc.gensokyolegacy.content.item.backpack.AbstractBackpackItem;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackUpgradeData;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -10,17 +9,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 /**
- * Reads the iron dragonfly out of a worn backpack, runs its fuel economy, and keeps the 1.20.1
- * flight ability in sync. 1.21 gates flight with an attribute modifier; this branch owns the
- * {@code mayfly} flag on the server instead.
+ * Reads the iron dragonfly from the shared upgrade slots and runs its per-handle fuel economy. 1.21
+ * gates flight with an item attribute modifier; this branch keeps the server-side {@code mayfly} flag
+ * in sync instead.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -32,19 +28,26 @@ public final class BackpackFlight {
 	}
 
 	/**
-	 * Either worn slot counts. The render layer uses the same read on the client.
+	 * Either worn slot counts. The render layer uses the same marker read on the client.
 	 */
 	public static boolean hasDragonfly(LivingEntity entity) {
 		ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-		if (chest.getItem() instanceof AbstractBackpackItem && hasUpgrade(chest)) return true;
+		if (hasUpgrade(chest)) return true;
 		for (ItemStack stack : CuriosManager.findCurios(entity, s -> s.getItem() instanceof AbstractBackpackItem)) {
 			if (hasUpgrade(stack)) return true;
 		}
 		return false;
 	}
 
+	public static boolean hasDragonfly(BackpackStorage storage) {
+		return BackpackUpgrades.count(storage, GLItems.IRON_DRAGONFLY.get()) > 0;
+	}
+
+	/**
+	 * Client-visible marker kept on the handle by {@link #tickWorn}; shared upgrades live server-side.
+	 */
 	public static boolean hasUpgrade(ItemStack backpack) {
-		return index(GLBackpacks.getUpgrades(backpack)) >= 0;
+		return GLBackpacks.hasFlightMarker(backpack);
 	}
 
 	private static boolean hasPower(ItemStack backpack) {
@@ -58,55 +61,6 @@ public final class BackpackFlight {
 			if (hasPower(stack)) return true;
 		}
 		return false;
-	}
-
-	private static int index(BackpackUpgradeData data) {
-		for (int i = 0; i < BackpackUpgradeData.SIZE; i++) {
-			ItemStack stack = i < data.active().size() ? data.active().get(i) : ItemStack.EMPTY;
-			if (stack.is(GLItems.IRON_DRAGONFLY.get())) return i;
-		}
-		return -1;
-	}
-
-	/**
-	 * Worn item-tick entry. Drains one tick per tick while flying; with no power it refuels from the
-	 * matching reserved slot, drawing from the shared consumable section first when it holds the same item.
-	 * Refuelling is not gated on flying, so adding fuel while grounded restores the flight modifier.
-	 */
-	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
-		BackpackUpgradeData data = GLBackpacks.getUpgrades(backpack);
-		boolean present = index(data) >= 0;
-		if (!present) return;
-		long power = GLBackpacks.getPower(backpack);
-		boolean flying = player.getAbilities().flying;
-		if (power > 1 && flying) {
-			GLBackpacks.setPower(backpack, power - 1);
-			return;
-		}
-		if (power > 0 && !flying) return;
-		UUID id = GLBackpacks.getUuid(backpack);
-		if (id == null || player.server == null) return;
-		BackpackStorage storage = BackpackStorage.resolve(player.server, id);
-		List<ItemStack> reserved = new ArrayList<>(data.reserved());
-		while (reserved.size() < BackpackUpgradeData.SIZE) reserved.add(ItemStack.EMPTY);
-		for (int i = 0; i < BackpackUpgradeData.SIZE; i++) {
-			ItemStack up = i < data.active().size() ? data.active().get(i) : ItemStack.EMPTY;
-			if (!up.is(GLItems.IRON_DRAGONFLY.get())) continue;
-			ItemStack fuel = reserved.get(i);
-			if (fuel.isEmpty()) continue;
-			int burn = fuel.getBurnTime(null);
-			if (burn <= 0) continue;
-			if (!takeFromConsumable(storage, fuel.getItem())) {
-				ItemStack left = fuel.copy();
-				left.shrink(1);
-				reserved.set(i, left.isEmpty() ? ItemStack.EMPTY : left);
-			}
-			long gain = Math.max(1, Math.round(burn * GLModConfig.SERVER.dragonflyPowerFactor.get()));
-			GLBackpacks.setUpgrades(backpack, new BackpackUpgradeData(data.active(), reserved));
-			GLBackpacks.setPower(backpack, gain);
-			return;
-		}
-		if (power > 0) GLBackpacks.setPower(backpack, 0);
 	}
 
 	/**
@@ -142,18 +96,78 @@ public final class BackpackFlight {
 	}
 
 	/**
-	 * One unit of the same item from the first matching consumable slot, before the reserved fuel stack.
+	 * Worn item-tick entry. Drains one tick per tick while flying; with no power it refuels from the
+	 * dragonfly's reserved open slot, then a burnable lock target of that slot, then tank lava.
+	 * Refuelling is not gated on flying, so adding fuel while grounded restores the flight modifier.
+	 * Power travels with each handle; two worn aliases tick and refuel independently, consuming one
+	 * unit from the shared storage per handle.
 	 */
-	private static boolean takeFromConsumable(BackpackStorage storage, Item fuel) {
-		for (int i = 0; i < BackpackSection.CONSUMABLE.size; i++) {
-			ItemStack cur = storage.get(BackpackSection.CONSUMABLE, i);
-			if (cur.isEmpty() || !cur.is(fuel)) continue;
-			ItemStack left = cur.copy();
-			left.shrink(1);
-			storage.set(BackpackSection.CONSUMABLE, i, left.isEmpty() ? ItemStack.EMPTY : left);
-			return true;
+	public static void tickWorn(ServerPlayer player, ItemStack backpack) {
+		UUID id = GLBackpacks.getUuid(backpack);
+		if (id == null || player.server == null) {
+			GLBackpacks.clearFlightMarker(backpack);
+			return;
 		}
-		return false;
+		BackpackStorage storage = BackpackStorage.resolve(player.server, id);
+		if (!hasDragonfly(storage)) {
+			GLBackpacks.clearFlightMarker(backpack);
+			return;
+		}
+		GLBackpacks.ensureFlightMarker(backpack);
+		long power = GLBackpacks.getPower(backpack);
+		boolean flying = player.getAbilities().flying;
+		if (power > 1 && flying) {
+			GLBackpacks.setPower(backpack, power - 1);
+			return;
+		}
+		if (power > 0 && !flying) return;
+		long gain = takeFuel(storage);
+		if (gain > 0) {
+			GLBackpacks.setPower(backpack, gain);
+			return;
+		}
+		if (BackpackFluids.takeLava(storage)) {
+			GLBackpacks.setPower(backpack, 20);
+			return;
+		}
+		if (power > 0) GLBackpacks.setPower(backpack, 0);
+	}
+
+	/**
+	 * Priority: each dragonfly's own reserved slot, then burnable items matching one of those slots'
+	 * lock targets. Lava is handled by the caller after both item stages.
+	 */
+	private static long takeFuel(BackpackStorage storage) {
+		BackpackOpenStorage open = new BackpackOpenStorage(storage);
+		for (int i = 0; i < BackpackUpgrades.SIZE; i++) {
+			int slot = reservedSlot(storage, open, i);
+			if (slot < 0) continue;
+			long gain = burn(open.get(slot));
+			if (gain <= 0) continue;
+			open.takeOne(slot);
+			return gain;
+		}
+		for (int i = 0; i < BackpackUpgrades.SIZE; i++) {
+			int slot = reservedSlot(storage, open, i);
+			if (slot < 0) continue;
+			ItemStack target = open.lockTarget(slot);
+			if (burn(target) <= 0) continue;
+			ItemStack taken = open.takeMatching(s -> ItemStack.isSameItemSameTags(s, target));
+			if (!taken.isEmpty()) return burn(taken);
+		}
+		return 0;
+	}
+
+	private static int reservedSlot(BackpackStorage storage, BackpackOpenStorage open, int upgradeIndex) {
+		int slot = BackpackUpgrades.appointedSlot(upgradeIndex, storage.rawUpgrade(upgradeIndex));
+		return slot >= 0 && open.enabled(slot) ? slot : -1;
+	}
+
+	private static long burn(ItemStack stack) {
+		if (stack.isEmpty()) return 0;
+		int burn = stack.getBurnTime(null);
+		if (burn <= 0) return 0;
+		return Math.max(1, Math.round(burn * GLModConfig.SERVER.dragonflyPowerFactor.get()));
 	}
 
 }

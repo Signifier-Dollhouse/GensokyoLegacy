@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.entity.youkai;
 
 import com.mojang.serialization.Dynamic;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
+import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.SmartBrain;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.TaskBoard;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.PartyModule;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.GateBehavior;
-import net.minecraft.world.entity.ai.behavior.RandomStroll;
 import net.minecraft.world.entity.ai.behavior.SetEntityLookTarget;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
@@ -79,6 +79,15 @@ public class SmartYoukaiEntity extends YoukaiEntity {
 	protected void customServerAiStep() {
 		super.customServerAiStep();
 		getBrain().tick((ServerLevel) level(), Wrappers.cast(this));
+		// A chair is a pose owned by its activity: any other activity or a walk order stands her up.
+		// PartyModule keeps the claim, so PARTY can walk her back to it.
+		if (isPassenger() && getVehicle() instanceof ChairEntity) {
+			var activity = getActivity();
+			if ((activity != GLBrains.AT_HOME.get() && activity != GLBrains.PARTY.get())
+					|| getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				stopRiding();
+			}
+		}
 		boolean playing = getActivity() == Activity.PLAY;
 		if (getFlag(YoukaiFlags.PLAYING) != playing)
 			setFlag(YoukaiFlags.PLAYING, playing);
@@ -141,7 +150,7 @@ public class SmartYoukaiEntity extends YoukaiEntity {
 				Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get(), GLBrains.VISITING.get());
 		board.addExclusive(1200, SetEntityLookTarget.create(24), Activity.IDLE, Activity.PLAY);
 
-		board.addRandom(RandomStroll.stroll(0.8f), Activity.IDLE, Activity.PLAY);
+		board.addRandom(YoukaiStroll.stroll(0.8f), Activity.IDLE, Activity.PLAY);
 		board.addRandom(new YoukaiStayInRoomTask<>().speedModifier(0.8f), GLBrains.AT_HOME.get());
 		board.addRandom(new YoukaiStayNearHouseTask<>().speedModifier(0.8f)
 				.cooldownFor(e -> e.getRandom().nextInt(200, 400)), Activity.IDLE);
@@ -149,7 +158,7 @@ public class SmartYoukaiEntity extends YoukaiEntity {
 				.cooldownFor(e -> e.getRandom().nextInt(200, 400)), GLBrains.AT_HOME.get());
 		board.addRandom(new YoukaiDoNothing<>(30, 60),
 				Activity.IDLE, Activity.PLAY, GLBrains.AT_HOME.get(), GLBrains.VISITING.get());
-		board.addRandom(RandomStroll.stroll(0.8f), GLBrains.VISITING.get());
+		board.addRandom(YoukaiStroll.stroll(0.8f), GLBrains.VISITING.get());
 
 		board.addSensor(new NearbyPlayerSensor<>().setRadius(64, 32).setScanRate(e -> 5));
 		board.addSensor(new NearbyLivingEntitySensor<SmartYoukaiEntity>().setRadius(32, 16)

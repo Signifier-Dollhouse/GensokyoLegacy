@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.entity.characters.merchant;
 import dev.xkmc.gensokyolegacy.content.attachment.home.core.HomeBlockKind;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.brain.TaskBoard;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.sensor.YoukaiHomeBlocksSensor;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.task.core.YoukaiStroll;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.task.home.YoukaiRestockShelfTask;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.GeneralYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.GeoYoukaiAnim;
@@ -14,7 +15,6 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLSounds;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.behavior.RandomStroll;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
@@ -63,7 +63,7 @@ public class MorichikaEntity extends GeneralYoukaiEntity implements GeoYoukaiAni
 	protected void constructTaskBoard(TaskBoard board) {
 		super.constructTaskBoard(board);
 		board.addRandom(new YoukaiRestockShelfTask<>(GLTagGen.MORICHIKA_OFFERS), Activity.WORK);
-		board.addRandom(RandomStroll.stroll(0.8f), Activity.WORK);
+		board.addRandom(YoukaiStroll.stroll(0.8f), Activity.WORK);
 		board.addSensor(new YoukaiHomeBlocksSensor<>(HomeBlockKind.SHELF));
 		board.addScheduledActivity(Activity.WORK, MemoryModuleType.HOME);
 		board.setSchedule(new ScheduleBuilder(new Schedule())

@@ -1,11 +1,15 @@
 package dev.xkmc.gensokyolegacy.content.entity.behavior.move;
 
+import dev.xkmc.gensokyolegacy.content.attachment.home.core.IHomeHolder;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.module.HomeModule;
+import dev.xkmc.gensokyolegacy.content.entity.behavior.module.VisitModule;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.SmartYoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiFlags;
 import dev.xkmc.gensokyolegacy.init.registrate.GLBrains;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -95,6 +99,21 @@ public class YoukaiNavigationControl {
 			if (!level.getBlockState(feet.below(i)).isAir()) return true;
 		}
 		return false;
+	}
+
+	/**
+	 * The roof bound of her home or visit host, resolved per random walk target selection so a
+	 * changed binding or edited custom room is seen without stale state.
+	 */
+	@Nullable
+	public IHomeHolder.RoofBound getRoofBound() {
+		if (!(self.level() instanceof ServerLevel sl)) return null;
+		var key = self.getModule(HomeModule.class).map(HomeModule::home).orElse(null);
+		if (key == null) key = self.getModule(VisitModule.class).map(VisitModule::host).orElse(null);
+		if (key == null || !key.dim().equals(sl.dimension().location())) return null;
+		var home = IHomeHolder.of(sl, key);
+		if (home == null || !home.isValid()) return null;
+		return home.getRoofBound();
 	}
 
 	private boolean isCombatActivity() {

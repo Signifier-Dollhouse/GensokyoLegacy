@@ -18,6 +18,7 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
+import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackHose;
 import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
@@ -186,6 +187,12 @@ public class GLItems {
 	public static final ItemEntry<InvitationLetterItem> INVITATION_LETTER;
 	public static final ItemEntry<Item> KAPPA_MAGNET;
 	public static final ItemEntry<Item> IRON_DRAGONFLY;
+	public static final ItemEntry<Item> AIR_TANK;
+	public static final ItemEntry<Item> FLUID_TANK;
+	public static final ItemEntry<Item> STACKING_UPGRADE;
+	public static final ItemEntry<Item> FLUID_STACKING_UPGRADE;
+	public static final ItemEntry<Item> DOLL_UPGRADE;
+	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 	public static final DCVal<HakkeroPrototype.Data> DC_HAKKERO_PROTOTYPE = DC.reg("mini_furnace_1_data", HakkeroPrototype.Data.class, false);
@@ -615,13 +622,44 @@ public class GLItems {
 					.register();
 
 			KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Kappa Magnet").tab(TAB.key())
 					.register();
 
 			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/" + ctx.getName())))
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 					.lang("Iron Dragonfly").tab(TAB.key())
+					.register();
+
+			// air tank and hose still borrow textures
+			AIR_TANK = reg.item("air_tank", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
+					.lang("Air Tank").tab(TAB.key())
+					.register();
+
+			FLUID_TANK = reg.item("fluid_tank", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/fluid_tank_upgrade")))
+					.lang("Fluid Tank").tab(TAB.key())
+					.register();
+
+			STACKING_UPGRADE = reg.item("stacking_upgrade", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+					.lang("Stacking Upgrade").tab(TAB.key())
+					.register();
+
+			FLUID_STACKING_UPGRADE = reg.item("fluid_stacking_upgrade", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+					.lang("Fluid Stacking Upgrade").tab(TAB.key())
+					.register();
+
+			DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+					.lang("Doll Upgrade").tab(TAB.key())
+					.register();
+
+			BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)
+					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/debug/debug_wand")))
+					.lang("Backpack Hose").tab(TAB.key())
 					.register();
 
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",

@@ -12,8 +12,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 /**
- * Fills a projectile weapon from the worn backpack's consumable section when the inventory has
- * no ammo. Only the server acts: the client learns the use from the synced using-item flag.
+ * Enforces dragonfly flight on the server and fills a projectile weapon from the worn backpack's
+ * open storage when the inventory has no ammo. Only the server acts: the client learns the use from
+ * the synced using-item flag.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
@@ -32,7 +33,7 @@ public class BackpackEventHandlers {
 		if (!(event.getEntity() instanceof ServerPlayer sp)) return;
 		ItemStack weapon = event.getProjectileWeaponItemStack();
 		if (!(weapon.getItem() instanceof ProjectileWeaponItem item)) return;
-		ItemStack ammo = BackpackAccess.findConsumable(sp, item.getAllSupportedProjectiles());
+		ItemStack ammo = BackpackAccess.findSupply(sp, item.getAllSupportedProjectiles());
 		if (!ammo.isEmpty()) event.setProjectileItemStack(ammo);
 	}
 

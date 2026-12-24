@@ -15,9 +15,7 @@ import org.jetbrains.annotations.Nullable;
 public enum BackpackPage {
 
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
-	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
-	UPGRADE(BackpackSection.UPGRADE, null, "upgrade", "upgrade", null),
-	CONSUMABLE(BackpackSection.DOLL, BackpackSection.CONSUMABLE, "consumable", "doll", "consumable");
+	SECURED(BackpackSection.SECURED, null, "secured", "secured", null);
 
 	private final BackpackSection first;
 	private final @Nullable BackpackSection second;
@@ -61,9 +59,14 @@ public enum BackpackPage {
 		return switch (this) {
 			case OPEN -> GLLang.Backpack.PAGE_OPEN.get();
 			case SECURED -> GLLang.Backpack.PAGE_SECURED.get();
-			case UPGRADE -> GLLang.Backpack.PAGE_UPGRADE.get();
-			case CONSUMABLE -> GLLang.Backpack.PAGE_CONSUMABLE.get();
 		};
+	}
+
+	/**
+	 * Kappa has no secured page: only open storage.
+	 */
+	public boolean allowed(BackpackKind kind) {
+		return kind == BackpackKind.NITORI || this == OPEN;
 	}
 
 	public static BackpackPage byNetwork(int ordinal) {

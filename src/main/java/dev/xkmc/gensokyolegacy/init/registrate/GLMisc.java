@@ -2,8 +2,6 @@ package dev.xkmc.gensokyolegacy.init.registrate;
 
 import com.tterrag.registrate.util.entry.MenuEntry;
 import dev.xkmc.gensokyolegacy.compat.l2lib.*;
-import dev.xkmc.gensokyolegacy.init.data.GLLang;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.AppealConsumedCondition;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineMenu;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingMachineScreen;
@@ -13,8 +11,6 @@ import dev.xkmc.gensokyolegacy.content.entity.dolls.menu.DollLoadoutMenu;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.menu.DollLoadoutScreen;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTab;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTabData;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroScreen;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketMenu;
@@ -24,12 +20,7 @@ import dev.xkmc.gensokyolegacy.content.loot.ReplaceItemModifier;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeMenu;
 import dev.xkmc.gensokyolegacy.content.ui.trade.TradeScreen;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
-import dev.xkmc.gensokyolegacy.compat.tabs.TabGroup;
-import dev.xkmc.gensokyolegacy.compat.tabs.TabToken;
-import dev.xkmc.gensokyolegacy.compat.tabs.TabType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -79,20 +70,6 @@ public class GLMisc {
 	public static final MenuEntry<BackpackMenu> NITORI_BACKPACK = GensokyoLegacy.REGISTRATE.menu("nitori_backpack",
 			BackpackMenu::fromNetwork, () -> BackpackScreen::new).register();
 
-	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 5, false);
-
-	public static final TabToken<BackpackTabData, BackpackTab> BACKPACK_TAB_OPEN = BACKPACK_TABS.registerTab(
-			() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.OPEN),
-			GLLang.Backpack.PAGE_OPEN.get(), () -> Items.BARREL.getDefaultInstance());
-	public static final TabToken<BackpackTabData, BackpackTab> BACKPACK_TAB_SECURED = BACKPACK_TABS.registerTab(
-			() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.SECURED),
-			GLLang.Backpack.PAGE_SECURED.get(), () -> Items.SHULKER_BOX.getDefaultInstance());
-	public static final TabToken<BackpackTabData, BackpackTab> BACKPACK_TAB_UPGRADE = BACKPACK_TABS.registerTab(
-			() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.UPGRADE),
-			GLLang.Backpack.PAGE_UPGRADE.get(), () -> Items.ANVIL.getDefaultInstance());
-	public static final TabToken<BackpackTabData, BackpackTab> BACKPACK_TAB_CONSUMABLE = BACKPACK_TABS.registerTab(
-			() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.CONSUMABLE),
-			GLLang.Backpack.PAGE_CONSUMABLE.get(), GLItems.DOLL::asStack);
 
 	public static void register() {
 

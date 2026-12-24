@@ -66,6 +66,7 @@ public class GLModConfig {
 		public final ForgeConfigSpec.DoubleValue cooldownMaxRate;
 
 		public final ForgeConfigSpec.DoubleValue dragonflyPowerFactor;
+		public final ForgeConfigSpec.IntValue airTankCapacity;
 
 		public final ForgeConfigSpec.IntValue fairyScanRate;
 		public final ForgeConfigSpec.IntValue fairyBoostedScanRate;
@@ -129,6 +130,8 @@ public class GLModConfig {
 				dragonflyPowerFactor = builder.text("Flight ticks gained per fuel burn time by an iron dragonfly; "
 						+ "0.5 turns a 1600-tick fuel into 800 flight ticks")
 						.defineInRange("dragonflyPowerFactor", 0.5, 0, 16);
+				airTankCapacity = builder.text("Maximum units an air tank holds; one unit is one tick of air supply")
+						.defineInRange("airTankCapacity", 300, 1, 1000000);
 			}
 			builder.pop();
 

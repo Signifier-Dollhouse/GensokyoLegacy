@@ -1,6 +1,5 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
-import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2serial.serialization.codec.TagCodec;
 import dev.xkmc.l2serial.serialization.SerialClass.OnInject;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -24,33 +24,42 @@ import java.util.UUID;
 
 /**
  * One saved data file per backpack UUID at {@code world/data/nitori_backpack/<uuid>.dat}. The item
- * and the placed block both resolve the same object through the UUID on the handle.
+ * and the placed block both resolve the same object through the UUID on the handle. This class is
+ * persistence only; content rules live in the section and upgrade facades.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
 @SerialClass
 public class BackpackStorage extends SavedData {
 
+	public static final int TANK_SLOTS = 4;
+
 	private static final long ACCESS_INTERVAL = 24000L;
 
 	private static MinecraftServer folderServer;
 
 	@SerialField
-	ArrayList<ItemStack> open = filled(BackpackSection.OPEN);
+	private ArrayList<ItemStack> open = filled(BackpackSection.OPEN);
 	@SerialField
-	ArrayList<ItemStack> secured = filled(BackpackSection.SECURED);
+	private ArrayList<ItemStack> secured = filled(BackpackSection.SECURED);
 	@SerialField
-	ArrayList<ItemStack> doll = filled(BackpackSection.DOLL);
+	private ArrayList<ItemStack> doll = filled(BackpackSection.DOLL);
 	@SerialField
-	ArrayList<ItemStack> consumable = filled(BackpackSection.CONSUMABLE);
+	private ArrayList<ItemStack> locks = filled(BackpackSection.OPEN);
+	// Shared upgrades and their tanks: unlike gadgets these live with the contents, so every handle sees them.
 	@SerialField
-	ArrayList<ItemStack> locks = filled(BackpackSection.CONSUMABLE);
+	private ArrayList<ItemStack> upgrades = filled(BackpackSection.UPGRADE);
 	@SerialField
-	UUID owner = Util.NIL_UUID;
+	private ArrayList<FluidStack> tanks = filledFluids();
+	// A lock target survives emptying, so the tank keeps accepting only that fluid.
 	@SerialField
-	String ownerName = "";
+	private ArrayList<FluidStack> tankLocks = filledFluids();
 	@SerialField
-	long lastAccess;
+	private UUID owner = Util.NIL_UUID;
+	@SerialField
+	private String ownerName = "";
+	@SerialField
+	private long lastAccess;
 
 	public BackpackStorage() {
 	}
@@ -64,14 +73,30 @@ public class BackpackStorage extends SavedData {
 		open = normalize(open, BackpackSection.OPEN.size);
 		secured = normalize(secured, BackpackSection.SECURED.size);
 		doll = normalize(doll, BackpackSection.DOLL.size);
-		consumable = normalize(consumable, BackpackSection.CONSUMABLE.size);
-		locks = normalize(locks, BackpackSection.CONSUMABLE.size);
+		locks = normalize(locks, BackpackSection.OPEN.size);
+		upgrades = normalize(upgrades, BackpackSection.UPGRADE.size);
+		for (int i = 0; i < upgrades.size(); i++) {
+			ItemStack stack = upgrades.get(i);
+			if (!stack.isEmpty() && stack.getCount() != 1) upgrades.set(i, stack.copyWithCount(1));
+		}
+		tanks = normalizeTanks(tanks);
+		tankLocks = normalizeTanks(tankLocks);
+		for (int i = 0; i < tankLocks.size(); i++) {
+			FluidStack lock = tankLocks.get(i);
+			if (!lock.isEmpty()) tankLocks.set(i, new FluidStack(lock, 1));
+		}
 		for (int i = 0; i < locks.size(); i++) {
 			ItemStack stack = locks.get(i);
-			if (!stack.isEmpty()) locks.set(i, stack.copyWithCount(1));
+			if (stack == null || stack.isEmpty()) locks.set(i, ItemStack.EMPTY);
+			else if (stack.getCount() != 1) locks.set(i, stack.copyWithCount(1));
 		}
 		if (owner == null) owner = Util.NIL_UUID;
 		if (ownerName == null) ownerName = "";
+		int count = BackpackUpgrades.tankCount(this);
+		for (int i = count; i < TANK_SLOTS; i++) {
+			tanks.set(i, FluidStack.EMPTY);
+			tankLocks.set(i, FluidStack.EMPTY);
+		}
 	}
 
 	private static ArrayList<ItemStack> filled(BackpackSection section) {
@@ -94,82 +119,84 @@ public class BackpackStorage extends SavedData {
 		return ans;
 	}
 
+	private static ArrayList<FluidStack> filledFluids() {
+		ArrayList<FluidStack> ans = new ArrayList<>(TANK_SLOTS);
+		for (int i = 0; i < TANK_SLOTS; i++) ans.add(FluidStack.EMPTY);
+		return ans;
+	}
+
+	private static ArrayList<FluidStack> normalizeTanks(@Nullable ArrayList<FluidStack> data) {
+		ArrayList<FluidStack> ans = filledFluids();
+		if (data == null) return ans;
+		for (int i = 0; i < Math.min(ans.size(), data.size()); i++) {
+			FluidStack stack = data.get(i);
+			if (stack != null && !stack.isEmpty()) ans.set(i, stack);
+		}
+		return ans;
+	}
+
 	private ArrayList<ItemStack> list(BackpackSection section) {
 		return switch (section) {
 			case OPEN -> open;
 			case SECURED -> secured;
 			case DOLL -> doll;
-			case CONSUMABLE -> consumable;
-			// Upgrade slots belong to one item or placed block, never to the shared storage.
-			case UPGRADE -> throw new IllegalArgumentException("upgrade slots are item-backed");
+			// Shared upgrades use rawUpgrade/rawUpgradeSet so BackpackUpgrades can validate transitions.
+			case UPGRADE -> throw new IllegalArgumentException("shared upgrades use BackpackUpgrades");
 		};
 	}
 
-	public ItemStack get(BackpackSection section, int index) {
+	// Raw access is package-private and only the section/upgrade facades may call it.
+	ItemStack rawGet(BackpackSection section, int index) {
 		ArrayList<ItemStack> list = list(section);
 		return index >= 0 && index < list.size() ? list.get(index) : ItemStack.EMPTY;
 	}
 
-	public void set(BackpackSection section, int index, ItemStack stack) {
+	void rawSet(BackpackSection section, int index, @Nullable ItemStack stack) {
 		ArrayList<ItemStack> list = list(section);
 		if (index < 0 || index >= list.size()) return;
-		list.set(index, stack == null ? ItemStack.EMPTY : stack);
+		list.set(index, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
 		setDirty();
 	}
 
-	/**
-	 * Inserts stackable-content into open storage, merging first then filling empty slots.
-	 * Returns the remainder without mutating the input stack.
-	 */
-	public ItemStack insertOpen(ItemStack stack) {
-		if (!GLBackpacks.isValidContent(stack)) return stack;
-		ItemStack remain = stack.copy();
-		int limit = Math.min(64, remain.getMaxStackSize());
-		for (int i = 0; i < open.size() && !remain.isEmpty(); i++) {
-			ItemStack cur = open.get(i);
-			if (cur.isEmpty()) {
-				int n = Math.min(limit, remain.getCount());
-				open.set(i, remain.copyWithCount(n));
-				remain.shrink(n);
-				setDirty();
-			} else if (ItemStack.isSameItemSameTags(cur, remain)) {
-				int room = limit - cur.getCount();
-				if (room <= 0) continue;
-				int n = Math.min(room, remain.getCount());
-				open.set(i, cur.copyWithCount(cur.getCount() + n));
-				remain.shrink(n);
-				setDirty();
-			}
-		}
-		return remain;
+	ItemStack rawUpgrade(int index) {
+		return index >= 0 && index < upgrades.size() ? upgrades.get(index) : ItemStack.EMPTY;
 	}
 
-	public ItemStack getLock(int index) {
+	void rawUpgradeSet(int index, @Nullable ItemStack stack) {
+		if (index < 0 || index >= upgrades.size()) return;
+		upgrades.set(index, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+		setDirty();
+	}
+
+	FluidStack rawTank(int index) {
+		return index >= 0 && index < tanks.size() ? tanks.get(index) : FluidStack.EMPTY;
+	}
+
+	void rawTankSet(int index, @Nullable FluidStack stack) {
+		if (index < 0 || index >= tanks.size()) return;
+		tanks.set(index, stack == null || stack.isEmpty() ? FluidStack.EMPTY : stack.copy());
+		setDirty();
+	}
+
+	FluidStack rawTankLock(int index) {
+		return index >= 0 && index < tankLocks.size() ? tankLocks.get(index) : FluidStack.EMPTY;
+	}
+
+	void rawTankLockSet(int index, @Nullable FluidStack stack) {
+		if (index < 0 || index >= tankLocks.size()) return;
+		tankLocks.set(index, stack == null || stack.isEmpty()
+				? FluidStack.EMPTY : new FluidStack(stack, 1));
+		setDirty();
+	}
+
+	ItemStack rawLock(int index) {
 		return index >= 0 && index < locks.size() ? locks.get(index) : ItemStack.EMPTY;
 	}
 
-	public void setLock(int index, ItemStack stack) {
+	void rawLockSet(int index, @Nullable ItemStack stack) {
 		if (index < 0 || index >= locks.size()) return;
-		locks.set(index, stack == null ? ItemStack.EMPTY : stack);
+		locks.set(index, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
 		setDirty();
-	}
-
-	public boolean isLocked(int index) {
-		return !getLock(index).isEmpty();
-	}
-
-	/**
-	 * Reserve the slot for the item currently in it. Locking an empty slot is refused.
-	 */
-	public void lock(int index) {
-		ItemStack stack = get(BackpackSection.CONSUMABLE, index);
-		if (stack.isEmpty()) return;
-		setLock(index, stack.copyWithCount(1));
-	}
-
-	public void unlock(int index) {
-		if (!isLocked(index)) return;
-		setLock(index, ItemStack.EMPTY);
 	}
 
 	public UUID getOwner() {

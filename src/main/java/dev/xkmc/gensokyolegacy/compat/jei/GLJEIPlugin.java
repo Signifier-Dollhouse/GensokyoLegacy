@@ -1,10 +1,8 @@
 package dev.xkmc.gensokyolegacy.compat.jei;
 
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.AlchemyRecipe;
-import dev.xkmc.gensokyolegacy.compat.tabs.SideTabProperties;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
 import dev.xkmc.gensokyolegacy.content.item.treasure.OreRecipe;
 import dev.xkmc.gensokyolegacy.content.item.treasure.TreasureTowerClient;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
@@ -14,7 +12,6 @@ import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
-import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
@@ -23,7 +20,6 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -106,8 +102,7 @@ public class GLJEIPlugin implements IModPlugin {
 		// derived on the server and sent over its own packet; the client copy is all JEI needs to draw
 		registration.addRecipes(TREASURE_TOWER, TreasureTowerClient.get().recipes());
 		registration.addRecipes(SEWING, Wrappers.cast(
-				manager.getAllRecipesFor(GLRecipes.SEWING_RT.get()).stream()
-						.toList()));
+				manager.getAllRecipesFor(GLRecipes.SEWING_RT.get())));
 	}
 
 	@Override
@@ -126,11 +121,6 @@ public class GLJEIPlugin implements IModPlugin {
 	@Override
 	public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
 		registration.addRecipeTransferHandler(new SewingRecipeTransferInfo());
-	}
-
-	@Override
-	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-		new SideTabProperties(GLMisc.BACKPACK_TABS).register(registration, BackpackScreen.class);
 	}
 
 }
