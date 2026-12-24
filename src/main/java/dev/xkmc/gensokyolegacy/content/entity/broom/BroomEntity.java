@@ -221,9 +221,17 @@ public class BroomEntity extends SimplifiedEntity implements GeoEntity {
 		return getRider();
 	}
 
+	/**
+	 * Vanilla subtracts the player's 0.6 vehicle attachment point, so this puts the rider's feet
+	 * at the entity position: mounting at the rider's own position moves them not at all.
+	 */
 	@Override
 	public Vec3 getPassengerRidingPosition(Entity passenger) {
-		return position().add(0, 0.7, 0);
+		return position().add(0, 0.6, 0);
+	}
+
+	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+		return new Vec3(this.getX(), this.getY(), this.getZ());
 	}
 
 	/**
