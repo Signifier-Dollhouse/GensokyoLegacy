@@ -88,7 +88,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		getRenderer().start(g);
 		if (menu.getPage() == BackpackPage.OPEN) {
 			drawDollSlots(g);
-			drawTanks(g, mx, my);
+			drawTanks(g);
 		}
 		drawSidebar(g, mx, my);
 	}
@@ -97,7 +97,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		ResourceLocation texture = texture();
 		boolean open = menu.getPage() == BackpackPage.OPEN;
 		boolean canSecure = BackpackPage.SECURED.allowed(menu.getKind());
-		drawSideButton(g, texture, ROW_FUNCTION, "bp_function", true, false, mx, my);
+		drawSideButton(g, texture, ROW_FUNCTION, "bp_function", true, open, mx, my);
 		drawSideButton(g, texture, ROW_STORAGE, "bp_storage", canSecure, !open, mx, my);
 		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + ROW_LOCKED * SIDEBAR_PITCH);
 		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + (ROW_LOCKED + 1) * SIDEBAR_PITCH);
@@ -144,7 +144,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	 * The rightmost columns of the open grid are one tank each: five rows of fluid rendering and a
 	 * two-button swap panel.
 	 */
-	private void drawTanks(GuiGraphics g, int mx, int my) {
+	private void drawTanks(GuiGraphics g) {
 		MenuLayoutConfig.Rect open = menu.getLayout().getComp("open");
 		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
@@ -159,7 +159,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			g.blit(texture, x, y, slot.x, slot.y, slot.w, slot.h);
 			drawFluid(g, i, x, y, height);
 			if (menu.isTankLocked(i)) drawTankLock(g, texture, slot, x, y);
-			drawConfig(g, i, x, topPos + conf.y - 1, mx, my);
+			drawConfig(g, i, x, topPos + conf.y - 1);
 		}
 	}
 
@@ -219,13 +219,12 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
 	}
 
-	private void drawConfig(GuiGraphics g, int index, int x, int y, int mx, int my) {
+	private void drawConfig(GuiGraphics g, int index, int x, int y) {
 		ResourceLocation texture = texture();
 		for (int b = 0; b < BackpackMenu.TANK_ACTIONS; b++) {
 			int bx = x + CONFIG_X + b * CONFIG_STEP;
 			int by = y + CONFIG_Y;
-			boolean hovered = isHovering(bx - leftPos, by - topPos, CONFIG_W, CONFIG_H, mx, my);
-			String sprite = (b == 0 ? "bp_fluid_left_" : "bp_fluid_right_") + (hovered ? 2 : 1);
+			String sprite = b == 0 ? "bp_fluid_left_1" : "bp_fluid_right_1";
 			MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
 			drawIcon(g, texture, rect, bx, by);
 		}

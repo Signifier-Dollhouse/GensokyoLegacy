@@ -511,7 +511,7 @@ Player inventory slots sit at `getPlInvX() + 22 = 30` (the `BackpackMenu` overri
   once per tank; fluid tiles bottom-up 16px wide inside its inner window (x+1, width 16; full sprite
   U range; rows y+2..y+88) without scaling. The two 7×8 arrow buttons (`bp_fluid_left_*`,
   `bp_fluid_right_*`) sit over the config panel's button boxes at cell frame x+1 and x+10,
-  y=frameTop+2; hovering selects state 2, otherwise state 1.
+  y=frameTop+2; only the normal state 1 is drawn (state 2 is the pressed art, not a hover state).
 - The doll overlay template uses y=99, generating y=91 and aligning with open rows 4–5; the screen
   draws the supplied 18×18 `bp_doll` slot art only while `doll_upgrade` is installed.
 - Coordinates are tuned in game; the generator derives the layout JSON from the template, so they are
@@ -527,8 +527,9 @@ tab through `TAB_REG`.
   row 0 function (`bp_function_*`), row 1 storage (`bp_storage_*`), rows 2–3 permanently locked
   cells drawn with the supplied `bp_locked` (`未解锁区`) sprite, row 4 lock mode (`bp_lock_*`) and
   row 5 delete mode (`bp_delete_*`).
-- Button states are `_1` normal, `_2` hovered and `_3` active/selected. The storage button is
-  selected while the secured page is open; lock/delete are selected while their mode is active.
+- Button states are `_1` normal, `_2` hovered and `_3` active/selected. The function button is
+  selected while the open page is open, the storage button is selected while the secured page is
+  open; lock/delete are selected while their mode is active.
 - On the open page, row 0 is an available placeholder with the `FUNCTION_AREA` tooltip and no
   action, and row 1 switches to `SECURED` when the kind allows it (the storage row is locked on Kappa
   because `SECURED` is not allowed). On the secured page, row 0 switches back to `OPEN` with the
