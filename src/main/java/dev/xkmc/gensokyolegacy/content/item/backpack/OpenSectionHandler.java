@@ -10,7 +10,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import java.util.UUID;
 
 /**
- * Automation adapter over the 48 open slots. The rightmost columns belong to fluid tanks, and the
+ * Automation adapter over the 54 open slots. The rightmost columns belong to fluid tanks, and the
  * bottom left cells belong to the doll overlay when the doll upgrade is installed; all insertion,
  * extraction and stacking rules live in {@link BackpackOpenStorage}.
  */

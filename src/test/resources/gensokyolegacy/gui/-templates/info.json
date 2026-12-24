@@ -64,5 +64,109 @@
 	"delete_icon": {
 		"w": 9,
 		"h": 9
+	},
+	"nitori_backpack_panel": {
+		"w": 218,
+		"h": 222
+	},
+	"bp_slot": {
+		"w": 18,
+		"h": 18,
+		"dx": 1,
+		"dy": 1
+	},
+	"bp_tank": {
+		"w": 18,
+		"h": 108
+	},
+	"bp_doll": {
+		"w": 18,
+		"h": 18,
+		"dx": 1,
+		"dy": 1
+	},
+	"bp_fuel": {
+		"w": 18,
+		"h": 18
+	},
+	"bp_lock_frame": {
+		"w": 18,
+		"h": 18
+	},
+	"bp_lock_icon": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_delete_icon": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_locked": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_lock_1": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_lock_2": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_lock_3": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_delete_1": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_delete_2": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_delete_3": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_storage_1": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_storage_2": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_storage_3": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_function_1": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_function_2": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_function_3": {
+		"w": 16,
+		"h": 16
+	},
+	"bp_fluid_left_1": {
+		"w": 7,
+		"h": 8
+	},
+	"bp_fluid_left_2": {
+		"w": 7,
+		"h": 8
+	},
+	"bp_fluid_right_1": {
+		"w": 7,
+		"h": 8
+	},
+	"bp_fluid_right_2": {
+		"w": 7,
+		"h": 8
 	}
 }

@@ -1,15 +1,37 @@
 {
 	"height": 222,
 	"isContainer": true,
+	"base": "nitori_backpack_panel",
 	"side": [
-		"slot",
-		"lock"
+		"bp_tank",
+		"bp_doll",
+		"bp_fuel",
+		"bp_lock_frame",
+		"bp_lock_icon",
+		"bp_delete_icon",
+		"bp_locked",
+		"bp_lock_1",
+		"bp_lock_2",
+		"bp_lock_3",
+		"bp_delete_1",
+		"bp_delete_2",
+		"bp_delete_3",
+		"bp_storage_1",
+		"bp_storage_2",
+		"bp_storage_3",
+		"bp_function_1",
+		"bp_function_2",
+		"bp_function_3",
+		"bp_fluid_left_1",
+		"bp_fluid_left_2",
+		"bp_fluid_right_1",
+		"bp_fluid_right_2"
 	],
 	"comp": {
 		"secured": {
-			"sprite": "slot",
-			"x": 16,
-			"y": 10,
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 27,
 			"rx": 9,
 			"ry": 6
 		}

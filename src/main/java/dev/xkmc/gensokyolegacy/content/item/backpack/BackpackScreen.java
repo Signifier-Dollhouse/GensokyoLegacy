@@ -7,12 +7,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
 import dev.xkmc.gensokyolegacy.init.data.GLLang;
-import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.l2core.base.menu.base.BaseContainerScreen;
 import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
-import dev.xkmc.l2tabs.tabs.core.DelegateTabScreen;
-import dev.xkmc.l2tabs.tabs.core.TabManager;
-import dev.xkmc.l2tabs.tabs.core.TabToken;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -31,22 +27,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Page screen: tabs, open-storage lock/delete modes and the fluid columns.
+ * Page screen: sidebar modes, open-storage tanks and the fluid columns.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */
 public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 
-	private static final int TOGGLE_Y = 4;
-	private static final int TOGGLE_RIGHT = 170;
-	private static final int TOGGLE_GAP = 2;
-	private static final int TOGGLE_SIZE = 9;
-	private static final int DELETE_X = TOGGLE_RIGHT - TOGGLE_SIZE;
-	private static final int LOCK_X = DELETE_X - TOGGLE_SIZE - TOGGLE_GAP;
-	private static final int CONFIG_ROW_Y = 9;
-	private static final int VEIL = 0x80808080;
-	private static final int HIGHLIGHT = 0x60FFFFFF;
-	private static final int APPOINTED = 0x66FFE066;
+	private static final int WIDTH = 218;
+	private static final int SIDEBAR_X = 198;
+	private static final int SIDEBAR_Y = 19;
+	private static final int SIDEBAR_PITCH = 18;
+	private static final int SIDEBAR_SIZE = 16;
+	private static final int ROW_FUNCTION = 0;
+	private static final int ROW_STORAGE = 1;
+	private static final int ROW_LOCKED = 2;
+	private static final int ROW_LOCK = 4;
+	private static final int ROW_DELETE = 5;
+	private static final int CONFIG_X = 1;
+	private static final int CONFIG_Y = 2;
+	private static final int CONFIG_W = 7;
+	private static final int CONFIG_H = 8;
+	private static final int CONFIG_STEP = 9;
+	private static final int TANK_INNER_TOP = 2;
+	private static final int INVENTORY_LABEL_X = 30;
+	private static final int INVENTORY_LABEL_Y = 132;
+	private static final int TITLE_Y = 4;
+	private static final int VEIL = 0x804B5C8E;
 
 	private enum ToggleMode { NONE, LOCK, DELETE }
 
@@ -54,24 +60,10 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 
 	public BackpackScreen(BackpackMenu cont, Inventory plInv, Component title) {
 		super(cont, plInv, title);
+		this.imageWidth = WIDTH;
 	}
 
-	@Override
-	public void init() {
-		super.init();
-		if (menu.getKind() == BackpackKind.KAPPA) return;
-		TabManager<BackpackTabData> manager = new TabManager<>(new DelegateTabScreen(this), new BackpackTabData());
-		manager.init(this::addRenderableWidget, token(menu.getPage()));
-	}
-
-	private static TabToken<BackpackTabData, BackpackTab> token(BackpackPage page) {
-		return switch (page) {
-			case OPEN -> GLMisc.BACKPACK_TAB_OPEN.get();
-			case SECURED -> GLMisc.BACKPACK_TAB_SECURED.get();
-		};
-	}
-
-	public void switchPage(BackpackPage page) {
+	private void switchPage(BackpackPage page) {
 		if (menu.getPage() == page) return;
 		click(BackpackMenu.PAGE_BUTTON + page.ordinal());
 	}
@@ -81,7 +73,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		super.render(g, mx, my, partial);
 		if (menu.getPage() == BackpackPage.OPEN && mode != ToggleMode.NONE) {
 			ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
-			String sprite = mode == ToggleMode.LOCK ? "lock_icon" : "delete_icon";
+			String sprite = mode == ToggleMode.LOCK ? "bp_lock_icon" : "bp_delete_icon";
 			MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
 			drawIcon(g, texture, rect, mx - rect.w / 2, my - rect.h / 2);
 		}
@@ -92,24 +84,40 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		getRenderer().start(g);
 		if (menu.getPage() == BackpackPage.OPEN) {
 			drawDollSlots(g);
-			drawTanks(g);
-			drawToggles(g);
+			drawTanks(g, mx, my);
 		}
+		drawSidebar(g, mx, my);
 	}
 
-	private void drawToggles(GuiGraphics g) {
-		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
-		drawToggle(g, texture, "lock_icon", LOCK_X, mode == ToggleMode.LOCK);
-		drawToggle(g, texture, "delete_icon", DELETE_X, mode == ToggleMode.DELETE);
+	private void drawSidebar(GuiGraphics g, int mx, int my) {
+		ResourceLocation texture = MenuLayoutConfig.getTexture(menu.getPage().sprite().id());
+		boolean open = menu.getPage() == BackpackPage.OPEN;
+		boolean canSecure = BackpackPage.SECURED.allowed(menu.getKind());
+		drawSideButton(g, texture, ROW_FUNCTION, "bp_function", true, false, mx, my);
+		drawSideButton(g, texture, ROW_STORAGE, "bp_storage", canSecure, !open, mx, my);
+		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + ROW_LOCKED * SIDEBAR_PITCH);
+		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + (ROW_LOCKED + 1) * SIDEBAR_PITCH);
+		drawSideButton(g, texture, ROW_LOCK, "bp_lock", open, open && mode == ToggleMode.LOCK, mx, my);
+		drawSideButton(g, texture, ROW_DELETE, "bp_delete", open, open && mode == ToggleMode.DELETE, mx, my);
 	}
 
-	private void drawToggle(GuiGraphics g, ResourceLocation texture, String sprite, int x, boolean active) {
+	private void drawSideButton(GuiGraphics g, ResourceLocation texture, int row, String key,
+								boolean available, boolean selected, int mx, int my) {
+		int x = SIDEBAR_X;
+		int y = SIDEBAR_Y + row * SIDEBAR_PITCH;
+		if (!available) {
+			drawSideSprite(g, texture, "bp_locked", x, y);
+			return;
+		}
+		boolean hovered = isHovering(x, y, SIDEBAR_SIZE, SIDEBAR_SIZE, mx, my);
+		String sprite = key + (selected ? "_3" : hovered ? "_2" : "_1");
+		drawSideSprite(g, texture, sprite, x, y);
+	}
+
+	private void drawSideSprite(GuiGraphics g, ResourceLocation texture, String sprite, int x, int y) {
 		MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
 		if (rect.w <= 0) return;
-		int sx = leftPos + x;
-		int sy = topPos + TOGGLE_Y;
-		drawIcon(g, texture, rect, sx, sy);
-		if (active) g.fill(sx, sy, sx + rect.w, sy + rect.h, HIGHLIGHT);
+		g.blit(texture, leftPos + x, topPos + y, rect.x, rect.y, rect.w, rect.h);
 	}
 
 	private static void drawIcon(GuiGraphics g, ResourceLocation texture, MenuLayoutConfig.Rect rect, int x, int y) {
@@ -125,18 +133,18 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		var renderer = getRenderer();
 		for (int row = 0; row < rect.ry; row++)
 			for (int col = 0; col < rect.rx; col++)
-				renderer.draw(g, "doll", "doll_slot", col * rect.w - 1, row * rect.h - 1);
+				renderer.draw(g, "doll", "bp_doll", col * rect.w - 1, row * rect.h - 1);
 	}
 
 	/**
 	 * The rightmost columns of the open grid are one tank each: five rows of fluid rendering and a
 	 * two-button swap panel.
 	 */
-	private void drawTanks(GuiGraphics g) {
+	private void drawTanks(GuiGraphics g, int mx, int my) {
 		MenuLayoutConfig.Rect open = menu.getLayout().getComp("open");
 		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
-		MenuLayoutConfig.Rect slot = menu.getLayout().getSide("slot");
+		MenuLayoutConfig.Rect slot = menu.getLayout().getSide("bp_tank");
 		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
 		int count = menu.tankCount();
 		int height = fluid.h * fluid.ry;
@@ -144,29 +152,16 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			int col = BackpackOpenStorage.COLUMNS - count + i;
 			int x = leftPos + open.x + col * open.w - 1;
 			int y = topPos + fluid.y - 1;
-			drawElongatedSlot(g, texture, slot, x, y, height);
+			g.blit(texture, x, y, slot.x, slot.y, slot.w, slot.h);
 			drawFluid(g, i, x, y, height);
 			if (menu.isTankLocked(i)) drawTankLock(g, texture, slot, x, y);
-			drawConfig(g, i, x, topPos + conf.y - 1);
+			drawConfig(g, i, x, topPos + conf.y - 1, mx, my);
 		}
 	}
 
 	private void drawTankLock(GuiGraphics g, ResourceLocation texture, MenuLayoutConfig.Rect slot, int x, int y) {
-		MenuLayoutConfig.Rect icon = menu.getLayout().getSide("lock_icon");
+		MenuLayoutConfig.Rect icon = menu.getLayout().getSide("bp_lock_icon");
 		drawIcon(g, texture, icon, x + (slot.w - icon.w) / 2, y + (slot.w - icon.h) / 2);
-	}
-
-	// Repeat the flat middle rows of the side slot sprite so the tank frame spans the fluid rows.
-	private void drawElongatedSlot(GuiGraphics g, ResourceLocation texture, MenuLayoutConfig.Rect slot,
-								   int x, int y, int height) {
-		g.blit(texture, x, y, slot.x, slot.y, slot.w, 1);
-		int mid = height - 2;
-		for (int done = 0; done < mid; ) {
-			int h = Math.min(slot.h - 2, mid - done);
-			g.blit(texture, x, y + 1 + done, slot.x, slot.y + 1, slot.w, h);
-			done += h;
-		}
-		g.blit(texture, x, y + height - 1, slot.x, slot.y + slot.h - 1, slot.w, 1);
 	}
 
 	private int hoveredTank(double mx, double my) {
@@ -186,7 +181,8 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		if (fluid.isEmpty()) return;
 		int cap = menu.getTankCapacity(index);
 		if (cap <= 0) return;
-		int fill = Math.max(1, Math.round((height - 2) * Math.min(cap, fluid.getAmount()) / cap));
+		int fillMax = height - TANK_INNER_TOP - 1;
+		int fill = Math.max(1, Math.round(fillMax * Math.min(cap, fluid.getAmount()) / cap));
 		IClientFluidTypeExtensions fluidType = IClientFluidTypeExtensions.of(fluid.getFluid());
 		TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
 				.apply(fluidType.getStillTexture(fluid));
@@ -203,41 +199,40 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int left = x + 1;
 		int right = left + 16;
 		int bottom = y + height - 1;
+		float u0 = sprite.getU0();
+		float u1 = sprite.getU1();
 		for (int drawn = 0; drawn < fill; ) {
 			int tile = Math.min(16, fill - drawn);
 			int top = bottom - drawn - tile;
 			float v0 = sprite.getV((16 - tile) / 16f);
 			float v1 = sprite.getV(1f);
-			buffer.addVertex(matrix, left, top, 0).setUv(sprite.getU0(), v0).setColor(red, green, blue, 1f);
-			buffer.addVertex(matrix, left, top + tile, 0).setUv(sprite.getU0(), v1).setColor(red, green, blue, 1f);
-			buffer.addVertex(matrix, right, top + tile, 0).setUv(sprite.getU1(), v1).setColor(red, green, blue, 1f);
-			buffer.addVertex(matrix, right, top, 0).setUv(sprite.getU1(), v0).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, left, top, 0).setUv(u0, v0).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, left, top + tile, 0).setUv(u0, v1).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, right, top + tile, 0).setUv(u1, v1).setColor(red, green, blue, 1f);
+			buffer.addVertex(matrix, right, top, 0).setUv(u1, v0).setColor(red, green, blue, 1f);
 			drawn += tile;
 		}
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
 	}
 
-	private void drawConfig(GuiGraphics g, int index, int x, int y) {
-		String[] labels = {"<", ">"};
-		for (int i = 0; i < labels.length; i++) {
-			int bx = x + i * 9;
-			int by = y + CONFIG_ROW_Y;
-			g.fill(bx, by, bx + 9, by + 9, 0x303030);
-			g.drawString(font, labels[i], bx + 3, by, 0xAAAAAA, false);
+	private void drawConfig(GuiGraphics g, int index, int x, int y, int mx, int my) {
+		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+		for (int b = 0; b < BackpackMenu.TANK_ACTIONS; b++) {
+			int bx = x + CONFIG_X + b * CONFIG_STEP;
+			int by = y + CONFIG_Y;
+			boolean hovered = isHovering(bx - leftPos, by - topPos, CONFIG_W, CONFIG_H, mx, my);
+			String sprite = (b == 0 ? "bp_fluid_left_" : "bp_fluid_right_") + (hovered ? 2 : 1);
+			MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
+			drawIcon(g, texture, rect, bx, by);
 		}
 	}
 
 	@Override
 	protected void renderLabels(GuiGraphics g, int mx, int my) {
-		g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
-		switch (menu.getPage()) {
-			case OPEN -> drawSectionLabel(g, menu.getKind().openLabel());
-			case SECURED -> drawSectionLabel(g, GLLang.Backpack.PAGE_SECURED.get());
-		}
-	}
-
-	private void drawSectionLabel(GuiGraphics g, Component text) {
-		g.drawString(font, text, titleLabelX, titleLabelY, 4210752, false);
+		Component title = menu.getPage() == BackpackPage.OPEN
+				? menu.getKind().openLabel() : menu.getPage().title();
+		g.drawString(font, title, (imageWidth - font.width(title)) / 2, TITLE_Y, 0xEAF2FF, true);
+		g.drawString(font, playerInventoryTitle, INVENTORY_LABEL_X, INVENTORY_LABEL_Y, 0x4A3B2E, false);
 	}
 
 	@Override
@@ -245,7 +240,9 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int index = openIndex(slot);
 		if (index >= 0 && slot.isActive()) {
 			if (menu.isAppointedOpenSlot(index)) {
-				g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, APPOINTED);
+				ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+				MenuLayoutConfig.Rect fuel = menu.getLayout().getSide("bp_fuel");
+				g.blit(texture, slot.x - 1, slot.y - 1, fuel.x, fuel.y, fuel.w, fuel.h);
 			}
 			ItemStack lock = menu.getSlot(BackpackMenu.OPEN_MIRROR_START + index).getItem();
 			if (!lock.isEmpty()) {
@@ -256,7 +253,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 					g.fillGradient(RenderType.guiOverlay(), slot.x, slot.y, slot.x + 16, slot.y + 16,
 							VEIL, VEIL, 0);
 				}
-				MenuLayoutConfig.Rect frame = menu.getLayout().getSide("lock_frame");
+				MenuLayoutConfig.Rect frame = menu.getLayout().getSide("bp_lock_frame");
 				g.blit(MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id()),
 						x, y, frame.x, frame.y, frame.w, frame.h);
 			}
@@ -299,7 +296,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	}
 
 	/**
-	 * Returns the menu button id for the hovered 9x9 swap button, or -1.
+	 * Returns the menu button id for the hovered 7x8 swap button, or -1.
 	 */
 	private int hoveredConfig(double mx, double my) {
 		if (menu.getPage() != BackpackPage.OPEN) return -1;
@@ -307,11 +304,12 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int count = menu.tankCount();
 		for (int i = 0; i < count; i++) {
 			int col = BackpackOpenStorage.COLUMNS - count + i;
-			int bx = conf.x + col * conf.w - 1;
-			int by = conf.y - 1 + CONFIG_ROW_Y;
+			int bx = conf.x + col * conf.w - 1 + CONFIG_X;
+			int by = conf.y - 1 + CONFIG_Y;
 			for (int b = 0; b < BackpackMenu.TANK_ACTIONS; b++) {
-				int x = bx + b * 9;
-				if (isHovering(x, by, 9, 9, mx, my)) return BackpackMenu.TANK_CONFIG + i * BackpackMenu.TANK_ACTIONS + b;
+				int x = bx + b * CONFIG_STEP;
+				if (isHovering(x, by, CONFIG_W, CONFIG_H, mx, my))
+					return BackpackMenu.TANK_CONFIG + i * BackpackMenu.TANK_ACTIONS + b;
 			}
 		}
 		return -1;
@@ -321,25 +319,40 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		return !menu.getSlot(BackpackMenu.OPEN_MIRROR_START + index).getItem().isEmpty();
 	}
 
-	private boolean hoveringLockToggle(double mx, double my) {
-		return menu.getPage() == BackpackPage.OPEN && isHovering(LOCK_X, TOGGLE_Y, TOGGLE_SIZE, TOGGLE_SIZE, mx, my);
+	private boolean hoveringSidebarRow(int row, double mx, double my) {
+		return isHovering(SIDEBAR_X, SIDEBAR_Y + row * SIDEBAR_PITCH, SIDEBAR_SIZE, SIDEBAR_SIZE, mx, my);
 	}
 
-	private boolean hoveringDeleteToggle(double mx, double my) {
-		return menu.getPage() == BackpackPage.OPEN && isHovering(DELETE_X, TOGGLE_Y, TOGGLE_SIZE, TOGGLE_SIZE, mx, my);
+	private void toggleMode(ToggleMode target) {
+		mode = mode == target ? ToggleMode.NONE : target;
+	}
+
+	private boolean clickSidebar(double mx, double my) {
+		boolean open = menu.getPage() == BackpackPage.OPEN;
+		if (hoveringSidebarRow(ROW_FUNCTION, mx, my)) {
+			if (!open) switchPage(BackpackPage.OPEN);
+			return true;
+		}
+		if (hoveringSidebarRow(ROW_STORAGE, mx, my)) {
+			if (open && BackpackPage.SECURED.allowed(menu.getKind())) switchPage(BackpackPage.SECURED);
+			return true;
+		}
+		if (hoveringSidebarRow(ROW_LOCKED, mx, my) || hoveringSidebarRow(ROW_LOCKED + 1, mx, my)) return true;
+		if (hoveringSidebarRow(ROW_LOCK, mx, my)) {
+			if (open) toggleMode(ToggleMode.LOCK);
+			return true;
+		}
+		if (hoveringSidebarRow(ROW_DELETE, mx, my)) {
+			if (open) toggleMode(ToggleMode.DELETE);
+			return true;
+		}
+		return false;
 	}
 
 	@Override
 	public boolean mouseClicked(double mx, double my, int button) {
 		if (button == 0 || button == 1) {
-			if (hoveringLockToggle(mx, my)) {
-				mode = mode == ToggleMode.LOCK ? ToggleMode.NONE : ToggleMode.LOCK;
-				return true;
-			}
-			if (hoveringDeleteToggle(mx, my)) {
-				mode = mode == ToggleMode.DELETE ? ToggleMode.NONE : ToggleMode.DELETE;
-				return true;
-			}
+			if (clickSidebar(mx, my)) return true;
 			if (menu.getPage() == BackpackPage.OPEN) {
 				int config = hoveredConfig(mx, my);
 				if (config >= 0) {
@@ -375,25 +388,37 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 
 	@Override
 	protected void renderTooltip(GuiGraphics g, int mx, int my) {
-		if (hoveringLockToggle(mx, my)) {
-			g.renderTooltip(font, GLLang.Backpack.LOCK_MODE.get(), mx, my);
+		boolean open = menu.getPage() == BackpackPage.OPEN;
+		if (hoveringSidebarRow(ROW_FUNCTION, mx, my)) {
+			if (open) g.renderTooltip(font, GLLang.Backpack.FUNCTION_AREA.get(), mx, my);
+			else g.renderTooltip(font, GLLang.Backpack.PAGE_OPEN.get(), mx, my);
 			return;
 		}
-		if (hoveringDeleteToggle(mx, my)) {
-			g.renderTooltip(font, GLLang.Backpack.DELETE_MODE.get(), mx, my);
+		if (hoveringSidebarRow(ROW_STORAGE, mx, my)) {
+			if (open && BackpackPage.SECURED.allowed(menu.getKind()))
+				g.renderTooltip(font, GLLang.Backpack.PAGE_SECURED.get(), mx, my);
 			return;
 		}
-		if (menu.getPage() == BackpackPage.OPEN) {
-			int open = hoveredOpenSlot(mx, my);
-			if (open >= 0) {
+		if (hoveringSidebarRow(ROW_LOCKED, mx, my) || hoveringSidebarRow(ROW_LOCKED + 1, mx, my)) return;
+		if (hoveringSidebarRow(ROW_LOCK, mx, my)) {
+			if (open) g.renderTooltip(font, GLLang.Backpack.LOCK_MODE.get(), mx, my);
+			return;
+		}
+		if (hoveringSidebarRow(ROW_DELETE, mx, my)) {
+			if (open) g.renderTooltip(font, GLLang.Backpack.DELETE_MODE.get(), mx, my);
+			return;
+		}
+		if (open) {
+			int openIdx = hoveredOpenSlot(mx, my);
+			if (openIdx >= 0) {
 				if (mode == ToggleMode.LOCK) {
-					Component key = isLocked(open) ? GLLang.Backpack.UNLOCK.get() : GLLang.Backpack.LOCK.get();
+					Component key = isLocked(openIdx) ? GLLang.Backpack.UNLOCK.get() : GLLang.Backpack.LOCK.get();
 					g.renderTooltip(font, key, mx, my);
 					return;
 				}
-				ItemStack lock = menu.getSlot(BackpackMenu.OPEN_MIRROR_START + open).getItem();
+				ItemStack lock = menu.getSlot(BackpackMenu.OPEN_MIRROR_START + openIdx).getItem();
 				if (!lock.isEmpty()) {
-					ItemStack hovered = menu.getSlot(BackpackMenu.OPEN_STORAGE_START + open).getItem();
+					ItemStack hovered = menu.getSlot(BackpackMenu.OPEN_STORAGE_START + openIdx).getItem();
 					List<Component> list = new ArrayList<>();
 					if (!hovered.isEmpty()) list.addAll(getTooltipFromContainerItem(hovered));
 					list.add(GLLang.Backpack.LOCKED.get(lock.getHoverName()));

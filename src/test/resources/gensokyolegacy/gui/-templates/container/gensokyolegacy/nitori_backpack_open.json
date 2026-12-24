@@ -1,50 +1,69 @@
 {
 	"height": 222,
 	"isContainer": true,
+	"base": "nitori_backpack_panel",
 	"side": [
-		"slot",
-		"lock",
-		"doll_slot",
-		"lock_frame",
-		"lock_icon",
-		"delete_icon"
+		"bp_tank",
+		"bp_doll",
+		"bp_fuel",
+		"bp_lock_frame",
+		"bp_lock_icon",
+		"bp_delete_icon",
+		"bp_locked",
+		"bp_lock_1",
+		"bp_lock_2",
+		"bp_lock_3",
+		"bp_delete_1",
+		"bp_delete_2",
+		"bp_delete_3",
+		"bp_storage_1",
+		"bp_storage_2",
+		"bp_storage_3",
+		"bp_function_1",
+		"bp_function_2",
+		"bp_function_3",
+		"bp_fluid_left_1",
+		"bp_fluid_left_2",
+		"bp_fluid_right_1",
+		"bp_fluid_right_2"
 	],
 	"comp": {
 		"upgrade": {
 			"sprite": "upgrade_slot",
-			"x": 16,
-			"y": 10,
+			"x": 12,
+			"y": 27,
 			"rx": 1,
-			"ry": 6
+			"ry": 6,
+			"hidden": true
 		},
 		"open": {
-			"sprite": "slot",
-			"x": 34,
-			"y": 10,
-			"rx": 8,
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 27,
+			"rx": 9,
 			"ry": 6
 		},
 		"doll": {
-			"sprite": "doll_slot",
-			"x": 34,
-			"y": 82,
+			"sprite": "bp_doll",
+			"x": 37,
+			"y": 99,
 			"rx": 4,
 			"ry": 2,
 			"hidden": true
 		},
 		"fluid": {
-			"sprite": "slot",
-			"x": 34,
-			"y": 10,
-			"rx": 8,
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 27,
+			"rx": 9,
 			"ry": 5,
 			"hidden": true
 		},
 		"fluid_config": {
-			"sprite": "slot",
-			"x": 34,
-			"y": 100,
-			"rx": 8,
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 117,
+			"rx": 9,
 			"ry": 1,
 			"hidden": true
 		}

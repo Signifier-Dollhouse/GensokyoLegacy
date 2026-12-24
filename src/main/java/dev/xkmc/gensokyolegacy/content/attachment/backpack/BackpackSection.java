@@ -5,7 +5,7 @@ package dev.xkmc.gensokyolegacy.content.attachment.backpack;
  */
 public enum BackpackSection {
 
-	OPEN(48),
+	OPEN(54),
 	SECURED(54),
 	UPGRADE(6),
 	DOLL(8);

@@ -10,10 +10,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.treasure.TreasureBasketS
 import dev.xkmc.gensokyolegacy.content.entity.dolls.menu.DollLoadoutMenu;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.menu.DollLoadoutScreen;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenu;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTab;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackTabData;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroScreen;
 import dev.xkmc.gensokyolegacy.content.item.talisman.pocket.TalismanPocketMenu;
@@ -27,9 +24,7 @@ import dev.xkmc.gensokyolegacy.init.data.GLLang;
 import dev.xkmc.l2core.init.reg.simple.SR;
 import dev.xkmc.l2core.init.reg.simple.Val;
 import dev.xkmc.l2tabs.init.L2Tabs;
-import dev.xkmc.l2tabs.tabs.core.TabGroup;
 import dev.xkmc.l2tabs.tabs.core.TabToken;
-import dev.xkmc.l2tabs.tabs.core.TabType;
 import dev.xkmc.l2tabs.tabs.inventory.InvTabData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -81,18 +76,6 @@ public class GLMisc {
 	public static final Val<TabToken<InvTabData, QuestTab>> QUEST_TAB =
 			TAB_REG.reg("golem", () -> L2Tabs.GROUP.registerTab(
 					() -> QuestTab::new, GLLang.Quest.TAB.get()));
-
-	public static final TabGroup<BackpackTabData> BACKPACK_TABS = new TabGroup<>(TabType.RIGHT, 3, false);
-
-	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_OPEN =
-			TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
-					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.OPEN),
-					GLLang.Backpack.PAGE_OPEN.get()));
-
-	public static final Val<TabToken<BackpackTabData, BackpackTab>> BACKPACK_TAB_SECURED =
-			TAB_REG.reg("backpack_secured", () -> BACKPACK_TABS.registerTab(
-					() -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, BackpackPage.SECURED),
-					GLLang.Backpack.PAGE_SECURED.get()));
 
 
 	public static void register() {

@@ -10,18 +10,8 @@ import net.minecraft.network.chat.Component;
  */
 public enum BackpackKind {
 
-	NITORI(true),
-	KAPPA(false);
-
-	private final boolean tabbed;
-
-	BackpackKind(boolean tabbed) {
-		this.tabbed = tabbed;
-	}
-
-	public boolean tabbed() {
-		return tabbed;
-	}
+	NITORI,
+	KAPPA;
 
 	public Component openLabel() {
 		return this == KAPPA ? GLLang.Backpack.KAPPA_TITLE.get() : GLLang.Backpack.PAGE_OPEN.get();

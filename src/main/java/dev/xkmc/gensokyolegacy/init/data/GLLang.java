@@ -1808,7 +1808,8 @@ public final class GLLang {
 		TANK_AMOUNT("Amount: %s / %s mB", 2, ChatFormatting.GRAY),
 		TANK_HINT("Click with a fluid container to fill or drain this tank", 0, ChatFormatting.GRAY),
 		UPGRADE_SLOT("Upgrade Slot", 0, ChatFormatting.GRAY),
-		DOLL_SLOT("Doll slot", 0, ChatFormatting.GRAY);
+		DOLL_SLOT("Doll slot", 0, ChatFormatting.GRAY),
+		FUNCTION_AREA("Reserved for future features", 0, ChatFormatting.GRAY);
 
 		private final String def;
 		private final int argn;

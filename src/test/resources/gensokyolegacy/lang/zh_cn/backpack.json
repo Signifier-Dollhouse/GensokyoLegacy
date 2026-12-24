@@ -15,7 +15,8 @@
 			"tank_amount": "储量：%s / %s mB",
 			"tank_hint": "手持流体容器点击以填充或倒出此储罐",
 			"upgrade_slot": "升级槽",
-			"doll_slot": "人偶槽"
+			"doll_slot": "人偶槽",
+			"function_area": "预留给后续功能"
 		}
 	}
 }

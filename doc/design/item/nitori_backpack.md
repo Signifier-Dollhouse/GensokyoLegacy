@@ -15,10 +15,11 @@ Worn in the chest slot or a Curios slot, the item is also a supply source for do
 projectile weapons (§3.5). A backpack merely carried in the inventory is storage only.
 
 The screen has two pages — open storage (default) and secured storage — one menu each, switched
-through the l2tabs tab strip.
+from the right sidebar's storage button rather than an l2tabs tab strip.
 
 The Kappa backpack (`kappa_backpack`, §13) is the same saved-data storage with only the open section
-and shared upgrades: no tab strip, no secured page, and sold by Nitori rather than crafted.
+and shared upgrades: no secured page, its sidebar storage button stays locked, and it is sold by
+Nitori rather than crafted.
 
 The placed block uses the Blockbench model and 64×64 texture already in `temp/`; the item icon is the
 provided 16×16 `temp/` art.
@@ -48,7 +49,7 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 
 | section | size | page | item handler | accepts |
 |---|---|---|---|---|
-| `OPEN` | 48 | open | indices 0–47 | any valid content (§3.1); tank columns and doll-overlay cells disabled; locked slots target-only |
+| `OPEN` | 54 | open | indices 0–53 | any valid content (§3.1); tank columns and doll-overlay cells disabled; locked slots target-only |
 | `SECURED` | 54 | secured | no | any valid content |
 | `UPGRADE` | 6 | open | no | `#gensokyolegacy:backpack_upgrade` (shared storage, §2.2) |
 | `DOLL` | 8 | open (overlay) | no | `DollItem`, only while `doll_upgrade` is installed |
@@ -63,7 +64,7 @@ upgrade that needs a reserved slot uses the adjacent open slot in the same row, 
 Doll slots are the worn doll source and destination for the glove, and open storage is the doll's
 ammo and the player's projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in
 `DollData`. Doll storage is unavailable unless a `doll_upgrade` is installed. The open grid
-is 8 columns by 6 rows: installed fluid tanks disable the rightmost columns (at most four), and the
+is 9 columns by 6 rows: installed fluid tanks disable the rightmost columns (at most four), and the
 `doll_upgrade` overlay disables the bottom-left 4×2 cells. Section sizes are fixed by
 `BackpackSection`; an upgrade item never resizes storage.
 
@@ -78,7 +79,7 @@ edits them through the `BackpackUpgrades` facade. Tank fluid and lock state live
   upgrade; each slot holds one item and `BackpackUpgrades.canSet` rejects stacks of more than one.
 - Upgrade items that provide a reserved slot, currently the iron dragonfly, designate the adjacent
   open slot directly instead of keeping reserved-slot storage: upgrade index `i` maps to open row
-  `i`, column 0 (`i * 8`). When the doll overlay disables that open cell (rows 4–5 for upgrade slots
+  `i`, column 0 (`i * 9`). When the doll overlay disables that open cell (rows 4–5 for upgrade slots
   4–5), the upgrade loses access as if the slot were empty. There is no reserved row in the GUI.
 - The placed block keeps only its UUID, display name, flight power and air charge as `@SerialField`s;
   shared upgrades stay in saved data, so placing or breaking never copies gadget rows (§7).
@@ -94,13 +95,13 @@ edits them through the `BackpackUpgrades` facade. Tank fluid and lock state live
 
 `content/attachment/backpack/BackpackStorage.java` is itself the saved data — one file per backpack
 (§2.4) — `@SerialClass`, three content `ArrayList<ItemStack>` fields, six shared upgrade slots, four
-tanks with lock targets, 48 open-slot lock targets and the owner (`TANK_SLOTS = 4`):
+tanks with lock targets, 54 open-slot lock targets and the owner (`TANK_SLOTS = 4`):
 
 ```java
-@SerialField ArrayList<ItemStack> open = filled(48);
+@SerialField ArrayList<ItemStack> open = filled(54);
 @SerialField ArrayList<ItemStack> secured = filled(54);
 @SerialField ArrayList<ItemStack> doll = filled(8);
-@SerialField ArrayList<ItemStack> locks = filled(48);   // lock target, EMPTY = unlocked
+@SerialField ArrayList<ItemStack> locks = filled(54);   // lock target, EMPTY = unlocked
 @SerialField ArrayList<ItemStack> upgrades = filled(6); // shared upgrades
 @SerialField ArrayList<FluidStack> tanks = filledFluids(4);
 @SerialField ArrayList<FluidStack> tankLocks = filledFluids(4);
@@ -237,7 +238,7 @@ query, resolving the storage by UUID on every call.
 
 | index | slot |
 |---|---|
-| 0–47 | `OPEN` 0–47 |
+| 0–53 | `OPEN` 0–53 |
 
 The handler is a thin composite over `OpenSectionHandler`, whose rules live in
 `BackpackOpenStorage`; Kappa composes only the same open handler.
@@ -264,7 +265,7 @@ lock target through the hidden mirror slots (§4.3), and shift-click respects th
 
 ### 3.3 Extraction
 
-Automation extraction serves open storage (indices 0–47). A **locked** slot returns `EMPTY` and
+Automation extraction serves open storage (indices 0–53). A **locked** slot returns `EMPTY` and
 never mutates, so locks are insertion-only to hoppers and pipes. Disabled slots also return `EMPTY`.
 Manual takes from a locked slot are unaffected: they go through `BackpackSectionHandler.remove`, not
 `extract` (§4).
@@ -335,33 +336,37 @@ items or fluid without leaving the page.
 Lock and delete are exclusive client-side modes on `BackpackScreen` (`ToggleMode.NONE/LOCK/DELETE`),
 so a normal click never changes a lock or deletes an item by accident:
 
-- Two 9×9 toggles sit at the top-right of the open page, lock at (150, 4) and delete at (161, 4).
-  A click toggles its mode; enabling one disables the other, and clicking the active toggle returns
-  to normal play. Left and right click both toggle.
-- While a mode is active its 9×9 icon (`lock_icon` or `delete_icon`) is drawn centered on the
-  cursor, above tooltips, so the active click action is always visible.
+- Lock and delete modes live on the 16×16 right-sidebar buttons at column 198: row 4 lock
+  (`bp_lock_*`) and row 5 delete (`bp_delete_*`), starting at y=19 with an 18px pitch. States are
+  normal (`_1`), hovered (`_2`) and active (`_3`); unavailable rows draw `bp_locked`. A click
+  toggles its mode; enabling one disables the other, and clicking the active button returns to
+  normal play. Left and right click both toggle.
+- While a mode is active its 16×16 cursor icon (`bp_lock_icon` or `bp_delete_icon` from the supplied
+  transparent art) is drawn centered on the cursor, above tooltips, so the active click action is
+  always visible.
 - In **lock** mode, clicking an open slot sends a lock toggle (locked → unlocked, unlocked and
   holding an item → locked, unlocked and empty → nothing); clicking a tank toggles that tank's lock.
   A locked empty slot therefore reads as "click to remove the lock".
 - In **delete** mode, clicking an open slot clears it and clicking a tank empties its fluid.
-- Clicks on the tank swap buttons (`<` / `>`) are handled before the tank mode interception, so
-  swapping still works in every mode. The rest of the page also remains usable; only the open slots
-  and tanks are intercepted.
+- Clicks on the tank swap arrows are handled before the tank mode interception, so swapping still
+  works in every mode. The rest of the page also remains usable; only the open slots and tanks are
+  intercepted.
 - With no mode active, clicking a tank uses the container fill/drain interaction (§5.3) and clicking
   an open slot moves items normally.
 - Hovering an open slot in lock mode reads "click to lock" / "click to unlock"; hovering any locked
   slot shows the target in a `LOCKED` tooltip line. Delete mode adds no extra tooltip.
 - `mode` is a screen field, not a menu field, and is off whenever a menu opens, including after a
   page switch. The server does not track it: button ids carry the action and are validated on the
-  server.
+  server. The lock/delete rows are available only on the open page; the secured page draws them as
+  locked.
 
 ### 4.3 Menu buttons and lock mirrors
 
 `BackpackMenu.clickMenuButton(player, id)` uses the vanilla button packet:
 
-- Open slot actions: `OPEN_CONFIG + index * 2 + action` for index 0–47 (`200`–`295`), action `0` lock
+- Open slot actions: `OPEN_CONFIG + index * 2 + action` for index 0–53 (`200`–`307`), action `0` lock
   toggle, `1` delete. The server checks that the slot is enabled.
-- Tank actions: `TANK_CONFIG + index * 2 + action` for index 0–3 (`300`–`307`), action `0` swap left,
+- Tank actions: `TANK_CONFIG + index * 2 + action` for index 0–3 (`310`–`317`), action `0` swap left,
   `1` swap right. Tank mode actions: `TANK_MODE + index * 2 + action` (`320`–`327`), action `0` lock
   toggle, `1` clear. Tank clicks with no mode use `TANK_CLICK + index` (`400`–`403`).
 - Page switches use ids `100 + page.ordinal()` (§5.5), so the id spaces never collide.
@@ -369,8 +374,8 @@ so a normal click never changes a lock or deletes an item by accident:
   `BaseContainerScreen.click(int)` sends the packet. No custom packet and no menu data slot.
 
 The client needs the target to draw the veiled ghost, the red lock frame and client-side lock checks.
-The open page appends 48 **inactive mirror slots** after the real open/doll slots
-(`OPEN_MIRROR_START = OPEN_END`, indices 98–145):
+The open page appends 54 **inactive mirror slots** after the real open/doll slots
+(`OPEN_MIRROR_START = OPEN_END`, indices 104–157):
 
 - server side the mirror reads `BackpackOpenStorage.lockTarget(i)` through `BackpackLockHandler`;
   client side it is an `ItemStackHandler` slot filled by menu sync.
@@ -383,47 +388,48 @@ The open page appends 48 **inactive mirror slots** after the real open/doll slot
 
 ### 4.4 Rendering
 
-`BackpackScreen` overrides `renderSlot` for the 48 open slots and draws before `super.renderSlot`,
+`BackpackScreen` overrides `renderSlot` for the 54 open slots and draws before `super.renderSlot`,
 so the real contents stay on top. The frame uses the slot's 18×18 rect at `(x - 1, y - 1)`, the veil
 the 16×16 item area:
 
 0. active open slot appointed by an installed upgrade (`BackpackUpgrades.appointedSlot`, currently
-   the iron dragonfly's row/column-0 cell): fill the 16×16 item area with translucent yellow
-   (`0x66FFE066`), underneath the lock ghost/frame and the item. Disabled tank columns and
-   doll-overlay cells are inactive and get no fill;
+   the iron dragonfly's row/column-0 fuel cell): blit the supplied 18×18 `bp_fuel` slot art at
+   `(x - 1, y - 1)`, underneath the lock ghost/frame and the item. Disabled tank columns and
+   doll-overlay cells are inactive and get no fuel slot;
 1. locked and empty: draw the mirror stack (`renderFakeItem`, no count) as the target ghost;
-2. locked and empty: fill the item area with grey at alpha 0.5 (`0x80808080`) through
-   `RenderType.guiOverlay`, so the ghost reads as transparent and reserved rather than as a real
-   stack. A plain `fill` uses `RenderType.gui`, which depth-tests; a GUI item renders at a nearer z
-   index, so the veil is rejected behind the ghost. The overlay type has no depth test (it is what
-   vanilla uses for the slot highlight, and what `HandswapScreen` in L2Backpack uses for this same
-   veil);
-3. locked: blit the `lock_frame` side sprite over the 18×18 rect, whether the slot holds an item or
-   not. The frame is generated art (`sprites/lock_frame.png`, a red bevel matching the slot sprite),
-   not four `fill` lines, so its corners and colours stay in the texture;
+2. locked and empty: fill the item area with the slot background colour at alpha 0x80
+   (`0x804B5C8E`, RGB (75,92,142)) through `RenderType.guiOverlay`, so the ghost reads as
+   transparent and reserved rather than as a real stack. A plain `fill` uses `RenderType.gui`, which
+   depth-tests; a GUI item renders at a nearer z index, so the veil is rejected behind the ghost. The
+   overlay type has no depth test (it is what vanilla uses for the slot highlight, and what
+   `HandswapScreen` in L2Backpack uses for this same veil);
+3. locked: blit the `bp_lock_frame` side sprite over the 18×18 rect, whether the slot holds an item or
+   not. The frame is supplied art (`sprites/bp_lock_frame.png`, a dotted red 18×18 frame of 2px
+   dashes and 2px gaps), not four `fill` lines, so its corners and colours stay in the texture;
 4. `super.renderSlot` draws the actual item, or nothing.
 
-Unlocked slots get no extra pass. A locked filled slot shows its real item framed in red, and a
-locked empty slot shows the veiled target. A locked fluid tank draws a 9×9 lock icon at the top of its
-column frame and adds a `LOCKED` line to its tooltip.
+Unlocked slots get no extra pass. A locked filled slot shows its real item in a dotted red frame,
+and a locked empty slot shows the veiled target. A locked fluid tank draws the 16×16 `bp_lock_icon` side
+sprite over the top of its column frame and adds a `LOCKED` line to its tooltip.
 
 ### 4.5 Tank locking and delete
 
-Tanks use the same top-right modes, with clicks only on the tank area:
+Tanks use the same lock/delete modes from the right sidebar, with clicks only on the tank area:
 
 - Locking a non-empty tank stores its fluid as the target; the lock survives emptying, and swapping
   moves fluid and lock together. `BackpackFluids.canFill` refuses another fluid while locked, so the
   tank only accepts its target fluid again.
 - Delete mode empties the tank through `BackpackFluids.clearTank` and leaves the lock in place.
-- The tank config panel no longer has lock/delete buttons: it keeps only the two 9×9 `<` / `>` swap
-  buttons, whose tooltips are `FLUID_MOVE_LEFT` / `FLUID_MOVE_RIGHT`.
+- The tank config panel no longer has lock/delete buttons: it keeps only the two 7×8 swap arrow
+  buttons (`bp_fluid_left_*` / `bp_fluid_right_*`), whose tooltips are `FLUID_MOVE_LEFT` /
+  `FLUID_MOVE_RIGHT`.
 
 ## 5. One menu per page
 
 `BackpackMenu extends BaseContainerMenu` and `BackpackScreen extends BaseContainerScreen`
 are registered once as `GLMisc.NITORI_BACKPACK`, and both take a `BackpackKind` and a
-`BackpackPage`. The Kappa variant reuses the same menu and open page with `BackpackKind.KAPPA`
-and no tab strip (§13).
+`BackpackPage`. The Kappa variant reuses the same menu and open page with `BackpackKind.KAPPA`,
+and its sidebar storage button is locked (§13).
 
 ### 5.1 Why a menu per page
 
@@ -436,10 +442,10 @@ but each piece stays small and uniform:
 - no client-only page field and no slot parked off-panel: hidden comps (open tank/doll overlays) are
   placed by the layout and gated by `isActive()`.
 
-The cost is that switching a tab reopens the menu: the carried stack and the cursor position are saved
-and restored around the reopen (§5.5), the screen is rebuilt with the new page selected, and nothing
-else observes the switch.
-Storage lives outside the menu, so a hopper mid-insert is unaffected.
+The cost is that switching a page from the sidebar reopens the menu: the carried stack and the
+cursor position are saved and restored around the reopen (§5.5), the screen is rebuilt with the new
+page, and nothing else observes the switch. Storage lives outside the menu, so a hopper mid-insert
+is unaffected.
 
 ### 5.2 Slot order
 
@@ -447,10 +453,12 @@ Player inventory is bound first by `BaseContainerMenu` (indices 0–35) in every
 
 | page | indices | content |
 |---|---|---|
-| open | 36–41 / 42–89 / 90–97 / 98–145 | `UPGRADE` 0–5 / `OPEN` 0–47 / `DOLL` 0–7 overlay / open lock mirrors 0–47 |
+| open | 36–41 / 42–95 / 96–103 / 104–157 | `UPGRADE` 0–5 / `OPEN` 0–53 / `DOLL` 0–7 overlay / open lock mirrors 0–53 |
 | secured | 36–89 | `SECURED` 0–53 |
 
-The item handler's 0–47 is independent of these indices; only its mapping array relates them.
+The item handler's 0–53 is independent of these indices; only its mapping array relates them.
+`BackpackMenu` overrides `bindPlayerInventory` to shift the 176-wide player inventory 22px right
+(`x=30`), centering it in the 218-wide panel.
 
 Server slots are `ItemHandlerCopySlot`s over thin `IItemHandlerModifiable` adapters:
 `BackpackSectionHandler` over a section facade, `BackpackSharedUpgradeHandler` over
@@ -472,84 +480,77 @@ overlay slots are active only while `doll_upgrade` is present. The open page's l
 
 ### 5.3 Layouts
 
-Two generated layouts, both 176 wide and 222 tall, player inventory at `getPlInvX() = 8` and
-`getPlInvY() = height - 82`:
+Two generated layouts, both 218 wide and 222 tall, in base-panel mode: the 218×222
+`nitori_backpack_panel` mockup crop is drawn directly and side sprites are packed starting at
+x=218. Player inventory slots sit at `getPlInvX() + 22 = 30` (the `BackpackMenu` override) and
+`getPlInvY() = height - 82 = 140`:
 
 | layout | content |
 |---|---|
-| `nitori_backpack_open` | `upgrade` 1×6 at (8, 18); `open` 8×6 at (26, 18); hidden `doll` 4×2 at (26, 90); hidden `fluid` 8×5 at (26, 18) and `fluid_config` 8×1 at (26, 108) for tanks |
-| `nitori_backpack_secured` | `secured` 9×6 at (8, 18) |
+| `nitori_backpack_open` | `upgrade` 1×6 at (4, 19); `open` 9×6 at (29, 19); hidden `doll` 4×2 at (29, 91); hidden `fluid` 9×5 at (29, 19) and `fluid_config` 9×1 at (29, 109) for tanks |
+| `nitori_backpack_secured` | `secured` 9×6 at (29, 19) |
 
-- Every page is the same 222 tall even where its grid is short, so the panel, the player inventory
-  and the tab strip keep their screen position when the page changes.
-- Player inventory sits at 140 everywhere, hotbar 58 below it; the inventory label is
-  `getPlInvY() - 11`.
-- Section labels are drawn by `renderLabels` 10 above the grid (first grid at 8 everywhere).
-- The open page's 48 lock mirrors are placed outside the panel (the generator accepts any
-  coordinate) because they are never drawn; the lock/delete toggles at (150, 4) and (161, 4) are
-  drawn and hit-tested by the screen over the `lock_icon`/`delete_icon` side sprites.
+- Every page is the same 222 tall, so the panel and the player inventory keep their screen position
+  when the page changes.
+- Player inventory slots end at x=191, hotbar 58 below at y=198; the 30px left margin balances the
+  27px right margin before the 176-wide inventory. `renderLabels` draws the inventory label at
+  (30, 132) and centers the page title at y=4, replacing the base labels.
+- The open page's 54 lock mirrors are placed outside the panel (the generator accepts any
+  coordinate) because they are never drawn. The left sidebar's six real upgrade slots use the
+  upgrade column art baked into the panel background; the open and secured grids are drawn from the
+  supplied regular `bp_slot` 18×18 slot art. The right sidebar's function/storage/lock/delete
+  buttons and the two locked empty cells are drawn and hit-tested by the screen over side sprites at
+  x=198, y=19+18·row.
 - The open page's tank fluid rendering uses the `fluid` comp over rows 0–4 of the open grid and the
-  `fluid_config` comp at row 5; both are overlays, not real slots. The tank frame repeats the middle
-  rows of the `slot` side sprite over all five rows; fluid tiles bottom-up at 16×16 without scaling.
-  The doll overlay template uses y=82, generated y=90, aligning with open rows 4–5, and the screen
-  draws its `doll_slot` red frames only while `doll_upgrade` is installed. Upgrade slots use the
-  green `upgrade_slot` sprite baked into the open panel.
+  `fluid_config` comp at row 5; both are overlays, not real slots. The supplied `bp_tank` side sprite
+  is the full 18×108 fluid column (five fluid rows plus the one-row config panel) and is blitted
+  once per tank; fluid tiles bottom-up 16px wide inside its inner window (x+1, width 16; full sprite
+  U range; rows y+2..y+88) without scaling. The two 7×8 arrow buttons (`bp_fluid_left_*`,
+  `bp_fluid_right_*`) sit over the config panel's button boxes at cell frame x+1 and x+10,
+  y=frameTop+2; hovering selects state 2, otherwise state 1.
+- The doll overlay template uses y=99, generating y=91 and aligning with open rows 4–5; the screen
+  draws the supplied 18×18 `bp_doll` slot art only while `doll_upgrade` is installed.
 - Coordinates are tuned in game; the generator derives the layout JSON from the template, so they are
   never hand-written.
 
-### 5.4 Tab strip
+### 5.4 Sidebar controls and no tab strip
 
-The two Nitori pages are real `TabBase` widgets driven by a `TabManager`, on their own tab group.
-Sprite, icon and order all come from l2tabs; nothing is drawn by hand.
+The backpack screen no longer uses l2tabs; there is no tab strip, no backpack tab tokens, no l2tabs
+data-map entries for it, and no JEI `SideTabProperties` hook. `GLMisc` still registers only the quest
+tab through `TAB_REG`.
 
-- `GLMisc.BACKPACK_TABS = new TabGroup<BackpackTabData>(TabType.RIGHT, 3, false)` — our own group, so
-  the tabs never appear on the inventory tab strip, which uses `L2Tabs.GROUP`. l2tabs breaks a page
-  once the running index reaches `max - 1`, so `max` is one more than the tabs on a page: `max = 3`
-  puts both on one page and leaves the manager's flip buttons hidden. `enableLast` is false because
-  no token carries the last-tab index, so the strip ends on a middle sprite.
-- Kappa has no tabs; `BackpackPage.allowed(KAPPA)` permits only `OPEN`.
-- Tokens go through the `TAB_REG` that already registers the quest tab:
-  `TAB_REG.reg("backpack_open", () -> BACKPACK_TABS.registerTab(
-  () -> (index, token, manager, title) -> new BackpackTab(index, token, manager, title, page),
-  GLLang.Backpack.PAGE_OPEN.get()))` — ids
-  `gensokyolegacy:backpack_{open,secured}`.
-- Order and icon are l2tabs data maps, datagen'd from `GLDataMapGen` exactly like `QUEST_TAB`:
-  `pvd.builder(L2Tabs.ORDER.reg()).add(BACKPACK_OPEN.id(), 0, false)` … and
-  `pvd.builder(L2Tabs.ICON.reg()).add(BACKPACK_OPEN.id(), Items.BARREL, false)` (barrel, shulker box).
-  `TabToken.getOrder` and `TabBase.renderIcon` read them through the registry
-  entry, so neither needs an override.
-- `BackpackTab extends TabBase<BackpackTabData, BackpackTab>` binds one `BackpackPage`;
-  `BackpackTabData` carries only its group. `onTabClicked` asks the screen to switch page (§5.5).
-- The screen's `init()` builds a fresh `TabManager` with `BackpackTabData` for Nitori and calls
-  `init(this::addRenderableWidget, token)` with the token for `menu.page`, so a resize rebuilds the
-  strip with the current page still selected. Kappa returns before creating a manager.
-- l2tabs' `AbstractContainerScreenMixin` draws the whole strip (selected and unselected) just before
-  `renderBg`, so `renderBg` only draws the panel (`getRenderer().start(g)`), the lock/delete toggles
-  and the tank/doll overlays.
-- `TabType.RIGHT` positions them at `guiLeft + 172, guiTop + 25 * i` (28×24), 4px overlapping the
-  panel and 24px past its right edge.
-- `GLJEIPlugin.registerGuiHandlers` hands JEI a `SideTabProperties` screen handler for
-  `BackpackScreen`, which reports the panel rect widened to the strip's right edge. JEI draws its
-  ingredient list beside that rect, so the list never covers the tabs. l2tabs ships the helper
-  because only the mod knows which group a screen uses; the other screens here leave the default.
-
-Why the side and not above: a 9×6 grid plus the player inventory needs a 222-tall panel, which
-leaves 9px of headroom on a 240-GUI-pixel screen (720p at scale 3), so tabs hanging 24px above the
-panel would be clipped. If the pages are ever short enough, `TabType.ABOVE` is a one-value change.
+- The right sidebar is a column of 16×16 buttons at x=198, starting at y=19 with an 18px pitch:
+  row 0 function (`bp_function_*`), row 1 storage (`bp_storage_*`), rows 2–3 permanently locked
+  cells drawn with the supplied `bp_locked` (`未解锁区`) sprite, row 4 lock mode (`bp_lock_*`) and
+  row 5 delete mode (`bp_delete_*`).
+- Button states are `_1` normal, `_2` hovered and `_3` active/selected. The storage button is
+  selected while the secured page is open; lock/delete are selected while their mode is active.
+- On the open page, row 0 is an available placeholder with the `FUNCTION_AREA` tooltip and no
+  action, and row 1 switches to `SECURED` when the kind allows it (the storage row is locked on Kappa
+  because `SECURED` is not allowed). On the secured page, row 0 switches back to `OPEN` with the
+  `PAGE_OPEN` tooltip, row 1 is selected and a no-op, and rows 4–5 are locked. Rows 2–3 ignore
+  clicks on every page and show no tooltip.
+- Lock/delete buttons toggle the modes (§4.2) only on the open page. The function row switches to
+  `OPEN` from the secured page, the storage row switches to `SECURED` from the open page, and both
+  use `switchPage` (§5.5).
+- The title is drawn centered on every page (`openLabel()` on open, `page.title()` on secured),
+  and the Kappa title replaces the open title for `KAPPA`.
+- `BackpackScreen` does not override `init()`; JEI uses the default panel rect, which needs no
+  tab-strip widening.
 
 ### 5.5 Switching pages
 
-A tab click becomes a menu button id, not a client-side field write:
+The sidebar storage button turns a click into a menu button id, not a client-side field write:
 
-- `BackpackTab.onTabClicked` → `BackpackScreen.switchPage(page)` → `click(100 + page.ordinal())`.
+- Function/storage row click → `BackpackScreen.switchPage(page)` → `click(100 + page.ordinal())`.
 - `clickMenuButton` on the server rejects the current page, pages not `allowed(kind)` and ids outside
   the page range; otherwise it reopens the menu:
   `ItemStack carried = getCarried(); setCarried(ItemStack.EMPTY); PACKET_HANDLER.toClientPlayer(new CacheMouseToClient(), player); player.openMenu(provider.withPage(page), buf -> buf.writeByte(page.ordinal())); player.containerMenu.setCarried(carried);`
   That is exactly `CuriosEventHandler.openMenuWrapped`'s idiom, needed because a plain reopen hands the
   carried stack to the inventory menu and the new menu starts with an empty one.
 - `CacheMouseToClient` is sent just before `openMenu`, the order `SimpleMenuAction` uses, so
-  `MouseCache.onReleaseMouse` re-grabs the cursor where the tab was clicked when the new screen is
-  installed instead of leaving the reopened menu with a stale pointer.
+  `MouseCache.onReleaseMouse` re-grabs the cursor where the sidebar button was clicked when the new
+  screen is installed instead of leaving the reopened menu with a stale pointer.
 - `player.openMenu(provider, writer)` makes NeoForge send the extra byte in `AdvancedOpenScreenPayload`,
   so `fromNetwork` can read the page; a `null` buffer (a path that opens without extra data) means
   `OPEN`.
@@ -596,7 +597,7 @@ non-matching item in a locked slot either. Shared upgrade stack removal is cappe
 
 Openers follow `TalismanPocket`: `BackpackMenuProvider` implements `MenuProvider`, `createMenu` builds
 the page's menu from the `PlayerSlot` or the block entity. The provider carries the page and is
-reconstructed with `withPage` for a tab switch. The click handler already covers any `InvClickItem`, so
+reconstructed with `withPage` for a page switch. The click handler already covers any `InvClickItem`, so
 no new handler or tag is needed (the backpack is `stacksTo(1)`, so the quick-access tag check never
 applies). A backpack inside a chest cannot be right-click-opened: l2menustacker only registers a
 source for the player inventory and the ender chest; move it to the player inventory first.
@@ -680,16 +681,15 @@ The provided assets are the block's own:
 | `content/item/backpack/NitoriBackpackItem` / `KappaBackpackItem` | the two item handles; both inherit `Equipable` chest wear from `AbstractBackpackItem` and join `curios:back`, while only Nitori is a doll/ammo supply source |
 | `content/item/backpack/BackpackItem` | marker that keeps backpacks out of backpack storage |
 | `content/item/backpack/BackpackKind` | Nitori (two pages) or Kappa (open only) |
-| `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over open storage (48 slots), with the Kappa handler composing the same open slice |
+| `content/item/backpack/BackpackItemHandler` / `KappaBackpackItemHandler` | automation over open storage (54 slots), with the Kappa handler composing the same open slice |
 | `content/item/backpack/BackpackPage` | page enum: sections, layout id, lang key |
 | `content/item/backpack/BackpackMenu` / `BackpackScreen` / `BackpackSlot` | GUI, page- and kind-parameterised |
-| `content/item/backpack/BackpackTab` / `BackpackTabData` | one l2tabs tab widget and its group data |
 | `content/item/backpack/BackpackMenuProvider` | item/block menu provider, `withPage` |
 | `content/block/functional/backpack/BackpackBlock` / `BackpackBlockEntity` | placed form, charge and block capability |
 | `content/block/functional/backpack/KappaBackpackBlockEntity` | Kappa menu and open-only capability |
 | `init/registrate/block/GLBlocks` | block + block entity (the block builder owns the item, so the item entry exists before `GLItems` finishes) |
-| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu, `BACKPACK_TABS` group and its tokens (next to `QUEST_TAB`) |
-| `init/data/GLDataMapGen` | tab order + icon data maps |
+| `init/registrate/GLMisc` | `NITORI_BACKPACK` menu and the quest tab registration (`QUEST_TAB`, `TAB_REG`) |
+| `init/data/GLDataMapGen` | tab order + icon data maps (quest tab only) |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
 | `init/data/GLTagGen` | `backpack_upgrade` (shared upgrades and gadgets) |
 | `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, generic `DC_FLIGHT_POWER`, `DC_FLIGHT_ENABLED` Unit marker, `DC_AIR_UNITS`, `DC_HOSE_TANK`, item entry, shared helpers |
@@ -701,23 +701,28 @@ The provided assets are the block's own:
 
 - Block model/texture: the `temp/` pair above (moved, not regenerated).
 - Item icon: the provided 16×16 `temp/` art (`nitori_backpack_icon.png`, `kappa_backpack_icon.png`).
-- GUI: `organize.GUIGenerator` is used **unchanged** — 176-wide panels are exactly its supported
-  shape. Add `lock_icon` and `delete_icon` (the 9×9 top-right toggle/cursor icons), `lock_frame`
-  (the 18×18 locked-slot frame, drawn per locked slot), `lock` (the old editor padlock, still kept
-  as a side sprite), `upgrade_slot` (green upgrade slot art) and `doll_slot` (red doll slot art)
-  side sprites to `src/test/.../gui/-templates/info.json` and the open template `side` list, and
-  two templates `container/gensokyolegacy/nitori_backpack_{open,secured}.json` with the §5.3 comps
-  (`height` plus `open`/`secured`/`upgrade`/`doll`/`fluid`/`fluid_config`). The two textures and the
-  two `menu_layout` JSONs come from the generator; the slot veil, tank fluid and lock overlays are
-  drawn by the screen, not baked into the textures.
-- Tab order and icon: two `pvd.builder(...)` calls in `GLDataMapGen` (the DATA_MAP provider is already
-  registered), one line per tab, like `QUEST_TAB`. Output lands under `data/l2tabs/data_maps/tab/`,
-  which is generated and committed with the rest.
+- GUI: `organize.GUIGenerator` supports both the legacy top/middle/bottom templates and a `base`
+  mode. With a top-level `"base"` (`nitori_backpack_panel`, the 218×222 crop of the supplied
+  `荷取背包GUI.png` mockup) it draws the base image directly, places each `comp` rect at its center
+  offset without the legacy y0/top shift, and packs side sprites into two columns from x=base.w.
+  The supplied art on the mockup's right side is cropped verbatim: regular slot (`bp_slot`, 18×18),
+  doll slot (`bp_doll`, 18×18), fuel slot (`bp_fuel`, 18×18) and the 18×108 fluid tank column
+  (`bp_tank`). The supplied 16×16 button states (`bp_lock_*`, `bp_delete_*`, `bp_storage_*`,
+  `bp_function_*`), 16×16 icons (`bp_lock_icon`, `bp_delete_icon`, `bp_locked`), 18×18 dotted red
+  lock frame (`bp_lock_frame`) and 7×8 arrows (`bp_fluid_left_*`, `bp_fluid_right_*`) live in
+  `src/test/resources/gensokyolegacy/gui/-templates/sprites/`; `info.json` declares their sizes.
+  Two templates `container/gensokyolegacy/nitori_backpack_{open,secured}.json` carry `base`,
+  `height: 222`, the §5.3 comps and the `side` list. The two textures and two `menu_layout` JSONs
+  come from the generator; the slot veil, tank fluid, lock overlays and sidebar buttons are drawn
+  by the screen, not baked into the textures.
+- Tab order and icon: `GLDataMapGen` only registers the quest tab (`golem`) in `L2Tabs.ICON` /
+  `L2Tabs.ORDER`. There are no backpack tab tokens, groups or data-map entries; `GLJEIPlugin` has
+  no `SideTabProperties` hook.
 - Blockstate/model/lang from `runData`; zh_cn stays hand-authored in the split files and is merged
   with `organize.ResourceOrganizer`.
-- New lang group `GLLang.Backpack`: item name, page names (`page.open`, `page.secured`, also the
-  tab titles), lock/delete mode tooltips, click-to-lock/unlock and locked-target tooltips, fluid
-  controls.
+- New lang group `GLLang.Backpack`: item name, page names (`page.open`, `page.secured`, also the menu
+  titles), lock/delete mode and function-area tooltips, click-to-lock/unlock and locked-target
+  tooltips, fluid controls.
 - Bump `mod_version` when the feature lands.
 
 ## 11. Verification
@@ -726,9 +731,12 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 
 1. Fresh backpack in a chest: first open assigns a UUID, records the owner and shows the open page;
    reopen reads the same storage.
-2. Tabs: the two Nitori tabs show their data-map icons and page order, the inventory tab strip does
-   **not** show them, each page shows only its own menu, and switching pages keeps the carried stack.
-   Kappa shows no tabs. A window resize keeps the current page selected.
+2. Pages: the open page shows Open Storage and the secured page Secured Storage; the storage
+   button in the right sidebar (row 1) switches to Secured Storage and is selected while it is open,
+   while the function button above it (row 0) switches back to Open Storage. There is no l2tabs tab
+   strip and the inventory tabs never list the backpack pages. Each page shows only its own menu,
+   and switching pages keeps the carried stack and cursor position. Kappa's storage button is locked
+   and cannot reach a secured page. A window resize keeps the current page selected.
 3. Hopper: open storage only; locked slots accept only their target (including when empty) and never
    give items to extraction, while unlocked open slots extract normally; secured/upgrade/doll never
    receive automation; tank columns and doll-overlay cells are invisible to insertion and extraction.
@@ -743,20 +751,26 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 8. Files: the first resolve creates `world/data/nitori_backpack/` and a `<uuid>.dat` inside it (the
    `lastAccess` stamp alone marks it dirty); `/save-all` without a further change leaves its mtime
    unchanged, and one slot change rewrites it once. No file appears for a backpack never resolved.
-9. Screen at GUI scale 4 and 3: 176-wide panels plus the right tab strip fit 240 GUI pixels; every
-   page is the same 222 tall, so the panel and the strip keep their position when the page changes; the
-   cursor stays where the tab was clicked across a switch; with JEI installed the ingredient list stays
-   clear of the strip; on the open page, a locked empty slot shows the veiled ghost, a locked filled
-   slot shows the item with a red frame, a locked tank shows the lock icon and tooltip line, and the
-   lock/delete toggles do not overlap a slot; the upgrade column, open grid, tank fluid/config overlays
-   and doll overlay line up with their cells; the open cell appointed by an installed iron dragonfly
-   shows a translucent yellow background behind its contents or lock ghost, and does not when the
-   cell is disabled by tanks or the doll overlay.
-10. Open/tank modes: the two top-right buttons toggle lock and delete exclusively and draw their icon
-    on the cursor while active. Clicking a filled open slot locks it, clicking a locked empty slot
-    unlocks it, clicking a tank toggles its lock, delete mode empties the clicked slot or tank, and
-    clicks elsewhere still move items; swap buttons still work in every mode. Taking items out of a
-    locked slot by hand works; inserting a non-matching item is refused, and automation cannot extract
+9. Screen at GUI scale 4 and 3: 218×222 panels fit 240 GUI pixels; every page is the same 222
+    tall, so the panel keeps its position when the page changes; the player inventory and labels
+    are centered at x=30, the right sidebar rows sit inside the panel at x=198 (y=19+18·row), and
+    the cursor stays where the storage button was clicked across a switch; with JEI installed the
+    ingredient list stays clear of the panel; on the open page, a locked empty slot shows the veiled
+    ghost with the slot-coloured veil, a locked filled slot shows the item in the dotted red
+    `bp_lock_frame`, a locked tank shows the `bp_lock_icon` and tooltip line, and the sidebar rows
+    never overlap a slot; the upgrade column,
+    open grid, tank fluid/config overlays and doll overlay line up with their cells; the open cell
+    appointed by an installed iron dragonfly shows the supplied `bp_fuel` slot art behind its
+    contents or lock ghost, and does not when the cell is disabled by tanks or the doll overlay.
+10. Sidebar modes: the lock and delete buttons (x=198 rows 4/5) toggle their modes exclusively and
+    draw `bp_lock_icon` / `bp_delete_icon` on the cursor while active. Clicking a filled open slot
+    locks it, clicking a locked empty slot unlocks it, clicking a tank toggles its lock, delete mode
+    empties the clicked slot or tank, and clicks elsewhere still move items; the 7×8 swap arrows
+    still work in every mode. Row 0 is a no-op placeholder with the `FUNCTION_AREA` tooltip, row 1
+    switches to the secured page, and rows 2–3 show `bp_locked` and ignore clicks with no tooltip.
+    On the secured page row 0 returns to the open page with the `PAGE_OPEN` tooltip, row 1 shows the
+    selected state, and rows 2–5 show `bp_locked` and ignore clicks. Taking items out of a locked
+    slot by hand works; inserting a non-matching item is refused, and automation cannot extract
     from it. A lock survives emptying and deleting; a tank lock survives clearing and moves with a
     swap, and a locked tank refuses another fluid.
 11. `./gradlew runData` and `./gradlew build`; commit generated resources and the merged zh_cn.
@@ -773,10 +787,12 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     and a character-owned doll never reads a backpack. Locked open slots are still drained.
 14. Projectile: with no ammo in hand or inventory, a bow/crossbow fires from open storage while the
     client still shows the draw; releasing too early consumes nothing, and inventory ammo still wins.
-15. Kappa: `/give` one (no recipe, no creative tab); opening shows the open grid with the kappa title
-    and no tabs; the open section, lock/delete modes, shared upgrades, tanks and doll overlay work,
-    while the secured page is rejected. Its item and placed block expose 48 open slots (with disabled
-    cells skipped, locked slots insertion-only) to a hopper and nothing else; breaking keeps the UUID.
+15. Kappa: `/give` one (no recipe, no creative tab); opening shows the open grid with the kappa title;
+    its sidebar lock/delete rows and function placeholder work, the storage row is locked and the
+    secured page is rejected, and the open section, shared upgrades, tanks and doll overlay work. Its
+    item and placed
+    block expose 54 open slots (with disabled cells skipped, locked slots insertion-only) to a hopper
+    and nothing else; breaking keeps the UUID.
 16. Worn render: both a Nitori and a Kappa backpack can be equipped in the chest slot (right-click
     to equip) or the Curios back slot, show on the wearer's back in third person and for other
     players, follow the body when sneaking or swimming, and stay hidden when the wearer is invisible
@@ -799,14 +815,14 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     their own per-handle power and consume their own fuel unit per refuelling event. Removing and
     re-installing the dragonfly keeps leftover flight power and does not consume fuel again; the
     `flight_enabled` Unit marker drops with the upgrade while `flight_power` stays on the handle.
-19. Tanks: up to four fluid tank upgrades enable the rightmost columns of the 8×6 open grid, numbered
+19. Tanks: up to four fluid tank upgrades enable the rightmost columns of the 9×6 open grid, numbered
     left to right; with no mode active, clicking a tank fluid column with a bucket or bottle fills or
     drains that tank and returns the container result; clicking with a stack keeps the remaining
-    containers; clicking with an empty hand does nothing. The two swap buttons still swap tanks in
-    every mode, while the top-right lock/delete modes toggle a tank lock or empty it. Adding a tank
-    relocates items out of newly disabled rightmost columns; removing a tank is refused while its
-    dropped rightmost tank holds fluid; hoppers cannot reach tank columns. The fifth fluid tank is
-    refused.
+    containers; clicking with an empty hand does nothing. The 7×8 swap arrows below each tank still
+    swap tanks in every mode, while the sidebar lock/delete modes toggle a tank lock or empty it.
+    Adding a tank relocates items out of newly disabled rightmost columns; removing a tank is refused
+    while its dropped rightmost tank holds fluid; hoppers cannot reach tank columns. The fifth fluid
+    tank is refused.
 20. Doll upgrade: installing one in the shared upgrades adds eight doll slots over the bottom-left
     4×2 open cells; those cells no longer accept ordinary items and items there relocate. Removing the
     last doll upgrade moves stored dolls into the open cells they covered, falling back to any open
@@ -825,7 +841,7 @@ Settled:
 - There is no gadget page, gadget item component or reserved-slot storage. An upgrade that needs a
   reserved slot uses the adjacent open slot (upgrade index `i` → open row `i`, column 0); a doll
   overlay disabling that cell removes the upgrade's access as if the slot were empty.
-- The open grid is 8×6 = 48 slots. Installed fluid tanks disable the rightmost columns (max four);
+- The open grid is 9×6 = 54 slots. Installed fluid tanks disable the rightmost columns (max four);
   `doll_upgrade` overlays and disables the bottom-left 4×2 cells (8 `DOLL` slots). Removing the last
   `doll_upgrade` moves stored dolls into the open cells they covered, then any enabled open slot,
   then the player inventory or the ground; adding a tank or installing the doll upgrade relocates
@@ -836,23 +852,25 @@ Settled:
 - Automation reaches open storage only; locked open slots accept only their target and are
   insertion-only to automation, while the player's dolls and projectile weapons read open storage
   directly (§3.5).
-- One menu and one layout per page, switched by reopening the menu; storage is unaffected.
-- Pages are l2tabs `TabBase` widgets on a backpack-owned `TabGroup`, registered through `TAB_REG` with
-  order/icon datagen'd — the same mechanism as the quest tab.
+- One menu and one layout per page, switched by reopening the menu from the right sidebar's
+  storage button; storage is unaffected.
+- There is no l2tabs tab strip for the backpack: no `BackpackTab`/`BackpackTabData`, no
+  `BACKPACK_TABS` group or tokens, no `GLDataMapGen` entries and no JEI `SideTabProperties` hook.
+  The `GLMisc` quest tab remains the only l2tabs registration.
 - Storage is one `SavedData` per backpack at `world/data/nitori_backpack/<uuid>.dat`, using vanilla's
   dirty flag and never `BaseSavedData` (§2.4); the owner is recorded on first player access.
 - The backpack always opens on the open-storage page; the last page is not remembered.
 - Locked open slots allow manual extraction but refuse insertion or replacement with a non-matching
   item, and automation cannot extract from them (§4).
 - Any player may open, fill, take from and re-lock any backpack; the owner is display-only.
-- Locks and deletes are edited through explicit exclusive lock/delete mode toggles on the open page
-  (§4.2); a normal click never changes a lock or deletes an item.
+- Locks and deletes are edited through explicit exclusive lock/delete mode buttons in the right
+  sidebar (§4.2); a normal click never changes a lock or deletes an item.
 - Supply reads only a worn backpack (chest slot or any Curios slot). A backpack in the inventory is
   storage only, and a placed backpack stays a separate handle and is not a remote inventory.
 - The Kappa variant is a separate item/block over the same storage, with only the open storage page
-  and no tabs. It is wearable in the chest and Curios back slots like Nitori's, but remains without
-  doll/ammo supply; it has no recipe or creative-tab entry. Nitori sells it for 8 coins, one a day
-  (§13).
+  and its sidebar storage button locked. It is wearable in the chest and Curios back slots like
+  Nitori's, but remains without doll/ammo supply; it has no recipe or creative-tab entry. Nitori
+  sells it for 8 coins, one a day (§13).
 
 Still open:
 
@@ -870,19 +888,21 @@ backpack in exactly three places:
   `BackpackPage.allowed(KAPPA)` permits only `OPEN`; the menu has no secured page. The open page still
   includes the lock/delete modes and the six shared upgrade slots with gadgets, tanks and the
   `doll_upgrade` overlay.
-- **No tab strip.** `BackpackScreen.init` returns before building a `TabManager`, so Kappa reuses
-  the `nitori_backpack_open` layout with no tabs; `openLabel()` shows the Kappa title, and
-  `allowed(kind)` rejects page switches.
+- **No secured page.** `BackpackKind.KAPPA` opens `BackpackPage.OPEN` and
+  `BackpackPage.allowed(KAPPA)` permits only `OPEN`; the menu has no secured page. On its open page
+  the sidebar storage row draws `bp_locked` and ignores clicks, while lock/delete modes, the six
+  shared upgrade slots with gadgets, tanks and the `doll_upgrade` overlay all work. `openLabel()`
+  shows the Kappa title.
 - **Not a supply source.** Like Nitori's, the Kappa item inherits `Equipable` chest wear from
   `AbstractBackpackItem` and is tagged in `curios:back`, so it wears/renders/ticks shared upgrades in
   both slots. `BackpackAccess` still matches only `NitoriBackpackItem`, so a worn Kappa backpack is
   storage only for dolls and ammo (dolls stored via the overlay are not supplied).
 
-Automation uses `KappaBackpackItemHandler`, which composes the same open handler (48 open slots,
+Automation uses `KappaBackpackItemHandler`, which composes the same open handler (54 open slots,
 disabled tank/doll cells rejected, locked slots insertion-only).
 
 `BackpackKind` travels with the menu provider and the network payload (one byte before the page
-byte), so a Kappa menu is never rebuilt into a tabbed one. `KappaBackpackBlockEntity` is a
+byte), so a Kappa menu is never rebuilt into a two-page one. `KappaBackpackBlockEntity` is a
 `@SerialClass` subclass only to override the menu kind and the capability; the stored UUID and name
 are the base fields.
 
@@ -894,10 +914,10 @@ The advancement chain runs `obtain_nitori_wrench` → `obtain_kappa_backpack` �
 one page each in the tools guide under `special_tools`. The Patchouli text covers storage, pages and
 upgrades in gameplay terms with no mention of saved data: neither page tells the reader how to get
 the item. The Kappa page explains opening (hand, inventory, placed), the shared upgrades on the open
-page, tanks/doll overlay and the sewing-machine copy that shares its space; the Nitori page
-introduces it as the upgraded pack and names the extra pages, the open lock/delete modes, the worn
-supply, the shared upgrades, tanks, doll overlay and the automation limits. Both entries have a
-zh_cn copy under the same book folder.
+page, tanks/doll overlay, the sidebar controls and the sewing-machine copy that shares its space; the
+Nitori page introduces it as the upgraded pack and names the extra pages, the sidebar lock/delete
+and page buttons, the worn supply, the shared upgrades, tanks, doll overlay and the automation
+limits. Both entries have a zh_cn copy under the same book folder.
 
 ## 14. Worn rendering
 
@@ -955,7 +975,7 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/kappa_magn
 
 - One in a shared upgrade slot of a worn backpack grants creative flight while it has power. Its
   reserved slot is the adjacent open slot: upgrade index `i` maps to open row `i`, column 0
-  (`i * 8`). There is no separate reserved-slot storage and no reserved row in the GUI. If the doll
+  (`i * 9`). There is no separate reserved-slot storage and no reserved row in the GUI. If the doll
   overlay covers that open cell (upgrade indexes 4 and 5, rows 4–5), the dragonfly loses access to
   its reserved slot as if the cell were empty. Other gadgets have no fuel consumer.
 - Fuel priority when the per-handle power is at zero: (1) one unit from the dragonfly's own reserved

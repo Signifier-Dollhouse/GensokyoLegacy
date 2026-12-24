@@ -551,6 +551,7 @@
   "gensokyolegacy.backpack.doll_slot": "Doll slot",
   "gensokyolegacy.backpack.fluid_move_left": "Swap with the left",
   "gensokyolegacy.backpack.fluid_move_right": "Swap with the right",
+  "gensokyolegacy.backpack.function_area": "Reserved for future features",
   "gensokyolegacy.backpack.kappa_title": "Kappa's Backpack",
   "gensokyolegacy.backpack.lock": "Click to lock",
   "gensokyolegacy.backpack.lock_mode": "Lock slots and tanks",

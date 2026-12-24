@@ -15,7 +15,7 @@ import java.util.function.Predicate;
  */
 public class BackpackOpenStorage extends BackpackSectionStorage {
 
-	public static final int COLUMNS = 8;
+	public static final int COLUMNS = 9;
 	public static final int ROWS = BackpackSection.OPEN.size / COLUMNS;
 	public static final int DOLL_COLUMNS = 4;
 	public static final int DOLL_ROWS = BackpackSection.DOLL.size / DOLL_COLUMNS;

@@ -8,7 +8,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import java.util.UUID;
 
 /**
- * Automation view over open storage (0-47). Locked slots are insertion-only and tank/doll cells are
+ * Automation view over open storage (0-53). Locked slots are insertion-only and tank/doll cells are
  * disabled; these rules live in {@link BackpackOpenStorage}.
  *
  * @see "doc/design/item/nitori_backpack.md"

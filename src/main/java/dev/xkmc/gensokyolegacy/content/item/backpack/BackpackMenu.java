@@ -72,7 +72,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public static final int PAGE_BUTTON = 100;
 	public static final int OPEN_CONFIG = 200;
 	public static final int OPEN_ACTIONS = 2;
-	public static final int TANK_CONFIG = 300;
+	public static final int TANK_CONFIG = 310;
 	public static final int TANK_ACTIONS = 2;
 	public static final int TANK_MODE = 320;
 	public static final int TANK_MODE_ACTIONS = 2;
@@ -80,6 +80,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public static final int LOCK_ACTION = 0;
 	public static final int DELETE_ACTION = 1;
 	private static final int MIRROR_X = -1000;
+	private static final int PLAYER_INV_SHIFT = 22;
 
 	private final BackpackKind kind;
 	private final BackpackPage page;
@@ -132,6 +133,12 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			case SECURED -> addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
 					stack -> GLBackpacks.isValidContent(stack));
 		}
+	}
+
+	@Override
+	protected void bindPlayerInventory(Inventory plInv, int x, int y) {
+		// Center the 176-wide player inventory in the 218-wide panel.
+		super.bindPlayerInventory(plInv, x + PLAYER_INV_SHIFT, y);
 	}
 
 	/**

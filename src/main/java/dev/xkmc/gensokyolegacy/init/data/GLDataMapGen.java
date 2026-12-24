@@ -30,12 +30,8 @@ public class GLDataMapGen {
 		skins(pvd);
 		var icon = pvd.builder(L2Tabs.ICON.reg());
 		icon.add(GLMisc.QUEST_TAB.id(), Items.BOOK, false);
-		icon.add(GLMisc.BACKPACK_TAB_OPEN.id(), Items.BARREL, false);
-		icon.add(GLMisc.BACKPACK_TAB_SECURED.id(), Items.SHULKER_BOX, false);
 		var order = pvd.builder(L2Tabs.ORDER.reg());
 		order.add(GLMisc.QUEST_TAB.id(), 3750, false);
-		order.add(GLMisc.BACKPACK_TAB_OPEN.id(), 0, false);
-		order.add(GLMisc.BACKPACK_TAB_SECURED.id(), 1, false);
 	}
 
 	private static void donation(RegistrateDataMapProvider pvd) {

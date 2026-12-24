@@ -13,9 +13,11 @@ between the world and the tanks of a worn backpack. Backpack and upgrade texture
 The six shared upgrade slots sit along the left edge of the open page, bound to
 `BackpackStorage.upgrades`. Gadgets are ordinary one-per-slot upgrades in that same list, so every
 handle of the UUID — the worn item, a copied item, the placed block — sees the same upgrades. Nitori
-has two tabs (open, secured); Kappa has no tabs, opens the same open page with its shared upgrade
-column, and never shows the secured page. `BackpackPage.allowed(BackpackKind)` enforces the same
-rule on the server when a tab click asks to switch pages.
+has two pages (open, secured), switched by the right sidebar's storage button (row 1) and returned
+from the secured page by the function button (row 0); there is no l2tabs tab strip. Kappa has no
+secured page, opens the same open page with its shared upgrade column, and its sidebar storage
+button stays locked. `BackpackPage.allowed(BackpackKind)` enforces the same
+rule on the server when the page button asks to switch pages.
 
 The shared row is edited through `BackpackSharedUpgradeHandler` over `BackpackUpgrades`. It sits
 behind `ItemHandlerCopySlot`, so vanilla reads cached copies and writes them back through the
@@ -63,8 +65,8 @@ An upgrade at upgrade index `i` that uses a reserved slot designates the adjacen
 as that slot directly: open row `i`, column 0, i.e. `BackpackUpgrades.reservedSlot(i) =
 i * BackpackOpenStorage.COLUMNS`. There is no separate reserved-slot storage and no reserved row in
 the GUI. `BackpackUpgrades.appointedSlot(i, stack)` maps the upgrading item to that slot and is shared
-by the fuel logic and screen. `BackpackScreen` fills every active appointed open cell with a
-translucent yellow background behind the lock ghost/frame and item, skipping disabled or
+by the fuel logic and screen. `BackpackScreen` blits the supplied 18×18 `bp_fuel` slot art over
+every active appointed open cell, behind the lock ghost/frame and item, skipping disabled or
 doll-covered cells. The open slot follows the normal open-storage rules; the upgrade reads and
 consumes it only while `BackpackOpenStorage.enabled(slot)` is true. Installing `doll_upgrade`
 disables rows 4–5 of columns 0–3, so upgrades in slots 4 and 5 lose access to their reserved slot as
@@ -83,41 +85,44 @@ fluid tank drops the rightmost tanks, so those must be empty first; removing a s
 would leave any tank above the smaller cap is refused too. Both gates live on the menu slot and in
 `BackpackSharedUpgradeHandler`/`BackpackUpgrades`, so swaps and shift-clicks cannot bypass them.
 
-Tanks are drawn in the open-storage region, one 1×6 column each. The open grid is 8 columns by 6
-rows; the rightmost N columns belong to the N installed tanks, and the left `8 - N` columns stay
-item slots. The shared check is `BackpackOpenStorage.enabled(slot, tankCount, dollUpgrade)`: columns
-`0 .. 8 - N - 1` are enabled, minus columns 0–3 of rows 4–5 while `doll_upgrade` is installed.
-Automation and the magnet use the same check, so hoppers cannot insert into or extract from a tank
-column or a doll-overlay cell. Items in newly disabled columns are merged into the remaining slots
-and the overflow is returned to the player or dropped.
+Tanks are drawn in the open-storage region, one 1×6 column each. The open grid is 9 columns by 6
+rows; the rightmost N columns belong to the N installed tanks, and the left `9 - N` columns stay
+item slots. The shared check is `BackpackOpenStorage.enabled(slot, tankCount, dollUpgrade)`:
+columns `0 .. 8 - N` are enabled, minus columns 0–3 of rows 4–5 while `doll_upgrade` is installed. Automation and the magnet use the same check, so hoppers cannot insert
+into or extract from a tank column or a doll-overlay cell. Items in newly disabled columns are
+merged into the remaining slots and the overflow is returned to the player or dropped.
 
 Open slots can also be locked to the item they hold. A locked slot accepts only its target on manual
 placement, shift-click, automation and magnet insertion, but the player can still take items out;
 automation extraction returns nothing from a locked slot, so locks are insertion-only to hoppers and
-pipes. A lock survives emptying the slot. Locks are toggled through the open page's top-right lock
-mode rather than a per-slot button, and delete mode clears a clicked slot without removing its lock.
+pipes. A lock survives emptying the slot. Locks are toggled through the open page's right-sidebar
+lock mode button rather than a per-slot button, and delete mode clears a clicked slot without
+removing its lock.
 
-Each fluid column draws a frame elongated from the open panel's `slot` side sprite (middle rows
-repeated), tiled bottom-up 16×16 unscaled fluid over the five rows, and an 18×18 config panel at the
-bottom (open row 5) with two 9×9 `<` / `>` swap buttons: each swaps the tank with its left or right
-neighbour, moving the stored fluid and lock, not the upgrade items. Clicking the fluid area with a
-carried container fills that tank from it or drains it into it when no lock/delete mode is active:
-`BackpackFluids.processContainer` runs `FluidUtil.tryEmptyContainer` / `tryFillContainer` over
-`BackpackTankHandler` on one item of the carried stack, replacing the carried item or shrinking the
-stack and returning the result to the inventory. The screen sends `TANK_CLICK + index` as a menu
-button; an empty hand does nothing.
+Each fluid column blits the supplied 18×108 `bp_tank` side sprite once over its six rows: the top
+five rows are the fluid window, where fluid tiles bottom-up 16px wide without scaling (x+1, full
+sprite U range, rows y+2..y+88), and the bottom row is the config panel with two 7×8 swap arrow buttons
+(`bp_fluid_left_*` / `bp_fluid_right_*`) over the button boxes at x+1 and x+10, y+2: each
+swaps the tank with its left or right neighbour, moving the stored fluid and lock, not the upgrade
+items. Clicking the fluid area with a carried container fills that tank from it or drains it into it
+when no lock/delete mode is active: `BackpackFluids.processContainer` runs
+`FluidUtil.tryEmptyContainer` / `tryFillContainer` over `BackpackTankHandler` on one item of the
+carried stack, replacing the carried item or shrinking the stack and returning the result to the
+inventory. The screen sends `TANK_CLICK + index` as a menu button; an empty hand does nothing.
 
-Two 9×9 toggles at the top-right of the open page select the exclusive lock or delete mode; while one
-is active its icon is drawn on the cursor. In lock mode clicking a tank toggles its lock (the lock
-survives emptying and refuses another fluid while set), and in delete mode clicking a tank empties it
-through `clearTank` while leaving the lock. The swap buttons stay active in every mode. A locked tank
-draws a 9×9 lock icon over its frame and adds a `LOCKED` line to its tooltip. Fluid id, amount and
-lock id reach the client as data slots per tank, alongside the tank count and shared capacity.
-Hovering a tank shows the fluid name and `amount / capacity` in mB; an empty tank shows its capacity
-plus the click-to-fill/drain hint. Hovering an empty shared upgrade slot or an empty doll slot
-(while the doll upgrade is installed) shows a short description and interaction hint. Config-button
-tooltips still take precedence over the tank tooltip. `BackpackItemHandler` is only a composite over
-`OpenSectionHandler`, whose rules live in `BackpackOpenStorage`; Kappa composes the same open handler.
+Two 16×16 buttons at the bottom of the right sidebar (x=198, rows 4 and 5) select the exclusive lock
+or delete mode; they show `_1` normal, `_2` hovered, `_3` selected, and while one is active its 16×16 cursor
+icon (`bp_lock_icon` / `bp_delete_icon`) is drawn on the cursor. In lock mode clicking a tank toggles
+its lock (the lock survives emptying and refuses another fluid while set), and in delete mode
+clicking a tank empties it through `clearTank` while leaving the lock. The swap arrows stay active in
+every mode. A locked tank draws the 16×16 `bp_lock_icon` over the top of its frame and adds a
+`LOCKED` line to its tooltip. Fluid id, amount and lock id reach the client as data slots per tank,
+alongside the tank count and shared capacity. Hovering a tank shows the fluid name and
+`amount / capacity` in mB; an empty tank shows its capacity plus the click-to-fill/drain hint.
+Hovering an empty shared upgrade slot or an empty doll slot (while the doll upgrade is installed)
+shows a short description and interaction hint. Config-button tooltips still take precedence over
+the tank tooltip. `BackpackItemHandler` is only a composite over `OpenSectionHandler`, whose rules
+live in `BackpackOpenStorage`; Kappa composes the same open handler.
 
 `BackpackFluidHandler` exposes the active tanks through `Capabilities.FluidHandler` on both backpack
 items and placed block entities. It reuses the same fill/drain rules as the hose and the container
@@ -144,7 +149,7 @@ gadgets.
   the supply is short. The charge remains a `long` component on each handle, copied into the block on
   placement and back on break, so two worn aliases do not share one reserve.
 - `iron_dragonfly` grants creative flight while its per-handle charge is positive. Its reserved open
-  slot is the adjacent cell `i * 8`; fuel priority is that slot's burnable item, then open-storage
+  slot is the adjacent cell `i * 9`; fuel priority is that slot's burnable item, then open-storage
   items matching a burnable lock target of that slot, then lava in a tank. The generic charge is the
   `gensokyolegacy:flight_power` long component; a separate `gensokyolegacy:flight_enabled` Unit
   component is the client-visible marker for the flight attribute and render layer. The item tick
@@ -156,8 +161,8 @@ gadgets.
 ## Doll upgrade
 
 `doll_upgrade` is a shared upgrade item accepted by `#gensokyolegacy:backpack_upgrade`. While one is
-installed, the open page overlays eight red-framed `DOLL` slots on the bottom-left 4×2 cells of the
-8×6 open grid (columns 0–3 of rows 4–5), on top of the open slots there. Those cells are disabled for
+installed, the open page overlays eight supplied `bp_doll` `DOLL` slots on the bottom-left 4×2 cells of the
+9×6 open grid (columns 0–3 of rows 4–5), on top of the open slots there. Those cells are disabled for
 open storage, and `BackpackDollStorage` only exposes its eight slots while the upgrade is installed.
 Installing the upgrade relocates any open items out of those cells; removing the last `doll_upgrade`
 moves each stored doll into the open cell it covered (falling back to any enabled open slot, then the
