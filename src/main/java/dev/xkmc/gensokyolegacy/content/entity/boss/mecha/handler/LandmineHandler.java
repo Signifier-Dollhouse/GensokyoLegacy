@@ -12,8 +12,7 @@ public class LandmineHandler implements MechaMoveHandler {
 
 	@Override
 	public int charge(MechaBotEntity bot) {
-		int base = MechaAnimTiming.ticksOr("attack_throwing_start", 15);
-		return bot.phase() == 1 ? base / 2 : base;
+		return MechaAnimTiming.mineCharge(bot.phase() == 1);
 	}
 
 	@Override
@@ -28,7 +27,7 @@ public class LandmineHandler implements MechaMoveHandler {
 
 	@Override
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		bot.broadcastAnim(MechaBotAnim.LANDMINE_START);
+		bot.broadcastAnim(bot.phase() == 1 ? MechaBotAnim.LANDMINE_START_FAST : MechaBotAnim.LANDMINE_START);
 	}
 
 	@Override
@@ -38,13 +37,15 @@ public class LandmineHandler implements MechaMoveHandler {
 
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.fired() || fsm.elapsed() < fsm.charge()) return;
+		int clipTick = fsm.elapsed() - fsm.charge();
+		if (clipTick == 0) bot.broadcastAnim(MechaBotAnim.LANDMINE);
+		if (fsm.fired() || clipTick != MechaAnimTiming.releaseTick(MechaBotAnim.LANDMINE)) return;
 		fsm.setFired(true);
 		bot.throwLandmine();
 	}
 
 	@Override
-	public void onEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
+	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.broadcastAnim(MechaBotAnim.LANDMINE_END);
 	}
 

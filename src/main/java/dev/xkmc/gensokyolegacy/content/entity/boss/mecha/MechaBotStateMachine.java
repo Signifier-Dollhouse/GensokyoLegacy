@@ -111,7 +111,9 @@ public class MechaBotStateMachine {
 	}
 
 	public int charge() {
-		return chargeOf(move());
+		Move current = move();
+		if (current == Move.STUN) return 0;
+		return Math.max(0, duration - actOf(current) - current.handler.recover());
 	}
 
 	public int act() {
@@ -131,7 +133,7 @@ public class MechaBotStateMachine {
 	}
 
 	public void tick() {
-		if (bot.level().isClientSide()) return;
+		if (bot.level().isClientSide() || !bot.isAlive()) return;
 		Move current = move();
 		if (bot.isStunned()) {
 			if (current != Move.STUN) {
@@ -139,7 +141,7 @@ public class MechaBotStateMachine {
 				start(Move.STUN, bot.stunTicks());
 			}
 			if (timer > 0) timer--;
-			current.handler.onTick(this, bot);
+			Move.STUN.handler.onTick(this, bot);
 			return;
 		}
 		if (current == Move.STUN) {

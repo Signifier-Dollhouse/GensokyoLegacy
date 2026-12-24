@@ -1,11 +1,8 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 /**
- * One-shots of the mecha rig, sent as entity events. The offset clears the youkai (71-120) and
- * doll (66-70) ranges, so the same event id can never be claimed by two rigs on one entity.
- * A clip pair plays the first clip once, then loops the second until another event replaces it.
- * Held single clips need {@link #STOP_EVENT} to hand their bones back, released after the clip's
- * own duration from {@link MechaAnimTiming}.
+ * Mecha one-shots sent as entity events, with a fixed number of cycles for sustained fire.
+ * Held clips need {@link #STOP_EVENT} after their duration from {@link MechaAnimTiming}.
  *
  * @see "doc/design/boss/mecha_bot.md"
  */
@@ -27,7 +24,8 @@ public enum MechaBotAnim {
 	TAKEOFF("fly_start", true),
 	STUN_START("wrong_start", "wrong"),
 	STUN_END("wrong_end", true),
-	DEATH("fall_end", true);
+	DEATH("fall_end", true),
+	LANDMINE_START_FAST("attack_throwing_start");
 
 	public static final byte EVENT_BASE = 100;
 	public static final byte STOP_EVENT = 121;
@@ -44,7 +42,7 @@ public enum MechaBotAnim {
 		this.held = held;
 	}
 
-	/** Play the start clip once, then loop the second clip until another event replaces it. */
+	/** Play the start clip once, then repeat the second clip. */
 	MechaBotAnim(String start, String loop) {
 		this.clips = new String[]{start, loop};
 		this.held = false;
@@ -56,6 +54,19 @@ public enum MechaBotAnim {
 
 	public String clip() {
 		return clips[0];
+	}
+
+	public int transitionTicks() {
+		return switch (this) {
+			case MISSILE_P1_RIGHT, MISSILE_P1_LEFT, MISSILE_P2_ROCKET, MISSILE_P2_SUSTAIN_START,
+					MISSILE_P2_SUSTAIN_END, MISSILE_P3, LANDMINE_START, LANDMINE_START_FAST, LANDMINE, LANDMINE_END -> 0;
+			default -> 5;
+		};
+	}
+
+	public double speed() {
+		if (this != LANDMINE_START_FAST) return 1;
+		return (double) MechaAnimTiming.mineCharge(false) / MechaAnimTiming.mineCharge(true);
 	}
 
 	/** Ticks after which a held pose must be released, or 0 for finite clips and pairs. */

@@ -44,16 +44,24 @@ public class MissileHandler implements MechaMoveHandler {
 	}
 
 	@Override
+	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		onTick(fsm, bot);
+	}
+
+	@Override
 	public void motion(MechaBotStateMachine fsm, MechaBotEntity bot, @Nullable LivingEntity target) {
 		bot.moveIdle(target);
 	}
 
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.fired() || fsm.elapsed() < fsm.charge()) return;
+		if (fsm.fired()) return;
+		int release = MechaAnimTiming.releaseTick(anim);
+		int clipTick = fsm.elapsed() - Math.max(0, fsm.charge() - release);
+		if (clipTick == 0) bot.broadcastAnim(anim);
+		if (clipTick != release) return;
 		fsm.setFired(true);
 		bot.fireFan(count, spread, speed, cloud, side);
-		bot.broadcastAnim(anim);
 	}
 
 }

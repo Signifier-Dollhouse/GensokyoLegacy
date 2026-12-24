@@ -16,7 +16,7 @@ public class SustainHandler implements MechaMoveHandler {
 
 	@Override
 	public int act() {
-		return MechaAnimTiming.ticksOr("attack_sustainedfire", 14) * 2;
+		return MechaAnimTiming.ticks("attack_sustainedfire") * MechaAnimTiming.SUSTAIN_CYCLES;
 	}
 
 	@Override
@@ -27,7 +27,6 @@ public class SustainHandler implements MechaMoveHandler {
 	@Override
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.startSustain();
-		fsm.setBurst(1);
 	}
 
 	@Override
@@ -37,21 +36,9 @@ public class SustainHandler implements MechaMoveHandler {
 
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		int start = fsm.charge(), end = start + fsm.act();
-		int e = fsm.elapsed();
-		if (e >= start && e < end) {
-			int cadence = Math.max(4, MechaAnimTiming.ticksOr("attack_sustainedfire", 14) / 2);
-			if (fsm.burst() % cadence == 0) bot.fireSustainBurst(fsm.burst() / cadence);
-			fsm.setBurst(fsm.burst() + 1);
-		} else if (e >= end && fsm.burst() >= 0) {
-			bot.endSustain();
-			fsm.setBurst(-1);
-		}
-	}
-
-	@Override
-	public void onEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.burst() >= 0) bot.endSustain();
+		if (fsm.elapsed() == MechaAnimTiming.SUSTAIN_OUTRO_TICK) bot.endSustain();
+		int shot = MechaAnimTiming.sustainShotAt(fsm.elapsed());
+		if (shot >= 0) bot.fireSustainShot(shot);
 	}
 
 }

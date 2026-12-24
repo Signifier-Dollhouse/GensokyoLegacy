@@ -136,11 +136,10 @@ the current target; without it the rig keeps its default rotation.
 `Move move`, `int timer`, `int cooldown`, `boolean fired`, `boolean actEnded`,
 `boolean pendingLandmine`, `int burst`.
 Every missile form is its **own** move with its own count, fan, speed and animation. Each move has
-`CHARGE → ACT → RECOVER` stages encoded in `timer`. Charge and recovery come from `MechaAnimTiming`,
-a hardcoded table mirroring the sheet's `animation_length` values (seconds → ticks, rounded up); a
-handler asks for the clips it actually plays. Phase differences come from the same clips:
-`attack_knockback_start` is the minimum charge and phase 1 adds one loop of
-`attack_knockback_starting`. Server-only, ticked from `aiStep`.
+`CHARGE → ACT → RECOVER` stages. The server ticks the FSM from `aiStep`. At selection, the handler
+uses the current phase and `MechaAnimTiming` to set the total duration. During the move the charge is
+`duration - act - recover`, so crossing an HP threshold cannot move a scheduled animation or shot.
+The missile charge uses the knockback timings as a budget. Its firing clip can start during that charge.
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by count/fan/speed/cloud/arm),
@@ -154,9 +153,9 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 missiles from one arm, 14° fan, speed 0.6, alternating side |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1, 3 missiles from one arm, 14° fan, speed 0.6 |
 | MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 tight rockets (8°), speed 0.95 |
-| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2, 8 shots alternating arms over two cycles, widening spread after each pair |
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
@@ -343,25 +342,47 @@ Provided assets are installed as `geo/mecha.geo.json`, `animations/mecha.animati
 from the synced phase). The rig has no `Head` bone, so `DefaultedEntityGeoModel` is built without
 head turning.
 
-**Keeping the timing table in sync:** clip lengths are hardcoded in `MechaAnimTiming` rather than
-read from the JSON at runtime. When a clip's `animation_length` in `mecha.animation.json` changes,
-update its entry there too (ceil of seconds × 20); the FSM's charge/act/recover and the held-pose
-release timer both come from that table.
+The boss implements `GeoEntity` directly and uses `GeoEntityRenderer`. The `main` controller loops
+`idle`, `walk`, `fly_front`, `fly_left`, `fly_right` or `fly_back` according to `DATA_LOOP` and the move.
+The server sends `100 + ordinal` for each `MechaBotAnim`. The client sets the speed and transition on
+`one_shot` before triggering the clip. GeckoLib blends toward frame zero before advancing the clip,
+so missiles and mines use a zero-tick transition. Other triggers keep the five-tick blend.
 
-Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
-`fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
-need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
-clips in `MechaBotAnim` and are registered as *start once, then loop* — a non-loop followed by a loop
-is itself a loop, ended by the matching finite end clip (`MISSILE_P2_SUSTAIN_END`, `MELEE_ATTACK`,
-`STUN_END`). The other one-shots are finite, except the held transitions `fly_start` (takeoff and
-dash tell), `wrong_end` and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the
-client calls `stopTriggeredAnim` and the loop takes its bones back.
+`MELEE_START` and `STUN_START` play an intro and loop until replaced. Held transitions `fly_start`,
+`wrong_end` and `fall_end` release via `STOP_EVENT` (121). A new trigger cancels the previous release
+timer. Takeoff cannot replace a missile or mine animation.
 
-Boss implements `GeoEntity` directly (not `GeoYoukaiAnim`, whose vocabulary is dialog/skill slots and
-which casts to `YoukaiEntity`). Two controllers: `main` (loop chosen from phase/move) and
-`one_shot` (one triggerable per enum entry, keyed by the enum name). Server broadcasts `100 + ordinal`
-as an entity event; client `handleEntityEvent` calls `triggerAnim`. Renderer is a plain
-`GeoEntityRenderer`.
+### 8.1 Projectile timing
+
+The server schedules all shots. Tick zero is `onStart`. For a single volley the firing clip starts
+at `max(0, charge - releaseTick)`. The rocket needs four ticks beyond its ten-tick charge to reach
+the flash. The full move still takes 41 ticks.
+
+| Move | Clip start | Projectile spawn | Move duration |
+|------|-----------:|------------------|--------------:|
+| Single arm | 11 | 25 | 52 |
+| Rocket | 0 | 14 | 41 |
+| Chest | 23 | 25 | 39 |
+| Sustained fire, including intro | 0 | 21, 24, 28, 32, 34, 38, 42, 45 | 66 |
+| Throw, phase 1 | 15 | 19 | 37 |
+| Throw, phase 2 | 7 | 11 | 29 |
+
+The mine wind-up starts at tick zero. Phase 2 plays it at 15/7 speed. The throw and return both
+run at normal speed. The return starts at the end of ACT.
+
+GeckoLib 4.9.6 resets its clock when a transition starts and again on the first running frame.
+Even with zero blend time this costs a render frame per stage. For timed one-shots the controller
+keeps the initial offset on entering RUNNING. When advancing the queue it adds the previous clip's
+exact duration to the offset, preserving partial ticks across stages.
+
+When changing `mecha.animation.json`, update `MechaAnimTiming`. Round clip lengths up for stage
+durations and held poses. Round the first visible `Effect.scale` frame to the nearest tick for
+single shots and throws. The chest uses the fully extended gun at 0.0833 s. For sustained fire,
+add the intro, complete cycles and the current `Light_01` or `Light_02` flash in seconds before
+rounding once. `Light_01` is on the negative X side of the rig, matching `MISSILE_P1_RIGHT`.
+Both cycles explicitly use `PLAY_ONCE` because the sheet loops. Its last key switches back to
+`Light_01` for the next cycle. Start the outro at tick 47, just before that key at 47.502, to
+avoid a ninth flash on high frame rates. The move still reserves its full 66 ticks.
 
 ## 9. Registration and lang
 
