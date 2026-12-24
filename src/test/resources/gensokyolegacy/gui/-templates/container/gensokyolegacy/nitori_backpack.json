@@ -1,5 +1,5 @@
 {
-	"height": 222,
+	"height": 223,
 	"isContainer": true,
 	"base": "nitori_backpack_panel",
 	"side": [
@@ -28,12 +28,44 @@
 		"bp_fluid_right_2"
 	],
 	"comp": {
-		"secured": {
+		"upgrade": {
+			"sprite": "upgrade_slot",
+			"x": 12,
+			"y": 27,
+			"rx": 1,
+			"ry": 6,
+			"hidden": true
+		},
+		"open": {
 			"sprite": "bp_slot",
 			"x": 37,
 			"y": 27,
 			"rx": 9,
 			"ry": 6
+		},
+		"doll": {
+			"sprite": "bp_doll",
+			"x": 37,
+			"y": 99,
+			"rx": 4,
+			"ry": 2,
+			"hidden": true
+		},
+		"fluid": {
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 27,
+			"rx": 9,
+			"ry": 5,
+			"hidden": true
+		},
+		"fluid_config": {
+			"sprite": "bp_slot",
+			"x": 37,
+			"y": 117,
+			"rx": 9,
+			"ry": 1,
+			"hidden": true
 		}
 	}
 }

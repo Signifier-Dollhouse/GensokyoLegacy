@@ -111,7 +111,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public BackpackMenu(@Nullable MenuType<?> type, int wid, Inventory plInv,
 						@Nullable PlayerSlot<?> slot, @Nullable BlockPos pos,
 						@Nullable UUID id, BackpackKind kind, BackpackPage page) {
-		super(type, wid, plInv, page.sprite(), menu -> new SimpleContainer(0), false);
+		super(type, wid, plInv, page.sprite(kind), menu -> new SimpleContainer(0), false);
 		this.kind = kind;
 		this.page = page;
 		this.slot = slot;
@@ -130,15 +130,14 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		}
 		switch (page) {
 			case OPEN -> addOpen();
-			case SECURED -> addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
-					stack -> GLBackpacks.isValidContent(stack));
+			case SECURED -> addSecured();
 		}
 	}
 
 	@Override
 	protected void bindPlayerInventory(Inventory plInv, int x, int y) {
-		// Center the 176-wide player inventory in the 218-wide panel.
-		super.bindPlayerInventory(plInv, x + PLAYER_INV_SHIFT, y);
+		// Center the 176-wide player inventory in the 219-wide panel; the bottom border adds one row.
+		super.bindPlayerInventory(plInv, x + PLAYER_INV_SHIFT, y - 1);
 	}
 
 	/**
@@ -245,7 +244,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	}
 
 	private void addOpen() {
-		addSharedUpgradeSlots("upgrade");
+		addSharedUpgradeSlots("upgrade", false);
 		lockMirror = storage != null
 				? new BackpackLockHandler(new BackpackOpenStorage(storage))
 				: new ItemStackHandler(OPEN_SIZE);
@@ -255,6 +254,12 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		for (int i = 0; i < OPEN_SIZE; i++) {
 			addSlot(new LockSlot(lockMirror, i, MIRROR_X, MIRROR_X));
 		}
+	}
+
+	private void addSecured() {
+		addSharedUpgradeSlots("upgrade", true);
+		addSection(BackpackSection.SECURED, page.comp(BackpackSection.SECURED),
+				stack -> GLBackpacks.isValidContent(stack));
 	}
 
 	private void addSection(BackpackSection section, String comp, Predicate<ItemStack> pred) {
@@ -348,7 +353,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		}
 	}
 
-	private void addSharedUpgradeSlots(String comp) {
+	private void addSharedUpgradeSlots(String comp, boolean readOnly) {
 		SharedUpgradeHandler handler;
 		if (storage != null) {
 			handler = new BackpackSharedUpgradeHandler(new BackpackUpgrades(storage), player);
@@ -363,7 +368,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 				int i = col + row * r.rx;
 				int x = r.x + col * r.w;
 				int y = r.y + row * r.h;
-				addSlot(new SharedUpgradeSlot(handler, i, x, y));
+				addSlot(new SharedUpgradeSlot(handler, i, x, y, readOnly));
 			}
 		}
 	}
@@ -376,8 +381,8 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private boolean clientOversized() {
 		if (clientOversizeFlag) return true;
 		boolean open = page == BackpackPage.OPEN;
-		int start = open ? OPEN_STORAGE_START : CONTENT_START;
-		int end = open ? OPEN_DOLL_START : CONTENT_START + BackpackSection.SECURED.size;
+		int start = CONTENT_START + UPGRADE_SIZE;
+		int end = open ? OPEN_DOLL_START : CONTENT_START + UPGRADE_SIZE + BackpackSection.SECURED.size;
 		for (int i = start; i < end; i++) {
 			ItemStack stack = slots.get(i).getItem();
 			if (!stack.isEmpty() && stack.getCount() > BackpackStacking.slotLimit(stack, false)) return true;
@@ -420,7 +425,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private int contentEnd() {
 		return switch (page) {
 			case OPEN -> OPEN_END;
-			case SECURED -> CONTENT_START + BackpackSection.SECURED.size;
+			case SECURED -> CONTENT_START + UPGRADE_SIZE + BackpackSection.SECURED.size;
 		};
 	}
 
@@ -447,7 +452,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 					moved = moveItemStackTo(stack, CONTENT_START, OPEN_DOLL_START, false);
 				}
 			} else {
-				moved = moveItemStackTo(stack, CONTENT_START, contentEnd(), false);
+				moved = moveItemStackTo(stack, CONTENT_START + UPGRADE_SIZE, contentEnd(), false);
 			}
 		} else if (index < contentEnd()) {
 			if (!slot.mayPickup(player)) return ItemStack.EMPTY;
@@ -664,11 +669,13 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 
 		private final SharedUpgradeHandler handler;
 		private final int upgradeIndex;
+		private final boolean readOnly;
 
-		private SharedUpgradeSlot(SharedUpgradeHandler handler, int index, int x, int y) {
+		private SharedUpgradeSlot(SharedUpgradeHandler handler, int index, int x, int y, boolean readOnly) {
 			super(handler, index, x, y, stack -> stack.is(GLTagGen.BACKPACK_UPGRADE));
 			this.handler = handler;
 			this.upgradeIndex = index;
+			this.readOnly = readOnly;
 		}
 
 		@Override
@@ -682,12 +689,18 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		}
 
 		@Override
+		public boolean mayPlace(ItemStack stack) {
+			return !readOnly && super.mayPlace(stack);
+		}
+
+		@Override
 		public boolean mayPickup(Player player) {
-			return handler.maxRemovable(upgradeIndex) > 0 && super.mayPickup(player);
+			return !readOnly && handler.maxRemovable(upgradeIndex) > 0 && super.mayPickup(player);
 		}
 
 		@Override
 		public Optional<ItemStack> tryRemove(int count, int decrement, Player player) {
+			if (readOnly) return Optional.empty();
 			int allowed = Math.min(count, handler.maxRemovable(upgradeIndex));
 			if (allowed <= 0) return Optional.empty();
 			return super.tryRemove(allowed, decrement, player);

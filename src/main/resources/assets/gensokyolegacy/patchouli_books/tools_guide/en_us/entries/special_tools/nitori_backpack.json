@@ -17,7 +17,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Locked slots only accept the item they were locked to, while you can still take items out; locked tanks only accept their locked fluid. Automation can refill locked slots but cannot take from them. An Iron Dragonfly uses the open slot directly to its right as its fuel slot, or the locked item for that slot from elsewhere in Open Storage; a doll slot covering that cell blocks it.$(br2)Use the storage button to open Secured Storage, and the function button at the top to return to Open Storage. Worn in the chest slot or a Curios back slot, the backpack also supplies items from Open Storage to dolls and the player."
+      "text": "Locked slots only accept the item they were locked to, while you can still take items out; locked tanks only accept their locked fluid. Automation can refill locked slots but cannot take from them. An Iron Dragonfly uses the open slot directly to its right as its fuel slot, or the locked item for that slot from elsewhere in Open Storage; a doll slot covering that cell blocks it.$(br2)Use the storage button to open Secured Storage, and the function button at the top to return to Open Storage. Secured Storage shows the same shared upgrade column, but upgrades cannot be changed there. Worn in the chest slot or a Curios back slot, the backpack also supplies items from Open Storage to dolls and the player."
     },
     {
       "type": "patchouli:text",

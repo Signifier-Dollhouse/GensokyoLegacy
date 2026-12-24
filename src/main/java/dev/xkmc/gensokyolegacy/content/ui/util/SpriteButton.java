@@ -8,12 +8,14 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.function.BooleanSupplier;
 
 /**
- * Three-state sprite button: normal, hover (also used while selected) and disabled.
+ * Sprite button: normal, hover (also while selected), pressed and disabled; pressed and
+ * disabled share the disabled sprite.
  */
 public class SpriteButton extends Button {
 
 	private final ResourceLocation normal, hover, disabled;
 	private final BooleanSupplier selected;
+	private boolean isDown;
 
 	public SpriteButton(ResourceLocation normal, ResourceLocation hover, ResourceLocation disabled,
 						int x, int y, int w, int h, OnPress onPress) {
@@ -31,8 +33,21 @@ public class SpriteButton extends Button {
 
 	@Override
 	protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+		if (!isHovered()) isDown = false;
 		boolean highlighted = selected.getAsBoolean() || isHovered();
-		g.blitSprite(!active ? disabled : highlighted ? hover : normal, getX(), getY(), getWidth(), getHeight());
+		g.blitSprite(!active || isDown ? disabled : highlighted ? hover : normal, getX(), getY(), getWidth(), getHeight());
+	}
+
+	@Override
+	public void onClick(double mx, double my) {
+		isDown = true;
+		super.onClick(mx, my);
+	}
+
+	@Override
+	public void onRelease(double mx, double my) {
+		isDown = false;
+		super.onRelease(mx, my);
 	}
 
 }

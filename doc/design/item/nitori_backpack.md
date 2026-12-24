@@ -51,7 +51,7 @@ can lose writes; that pattern is not reused. Its pickup/remote/upgrade/tool feat
 |---|---|---|---|---|
 | `OPEN` | 54 | open | indices 0–53 | any valid content (§3.1); tank columns and doll-overlay cells disabled; locked slots target-only |
 | `SECURED` | 54 | secured | no | any valid content |
-| `UPGRADE` | 6 | open | no | `#gensokyolegacy:backpack_upgrade` (shared storage, §2.2) |
+| `UPGRADE` | 6 | open, secured (read-only) | no | `#gensokyolegacy:backpack_upgrade` (shared storage, §2.2) |
 | `DOLL` | 8 | open (overlay) | no | `DollItem`, only while `doll_upgrade` is installed |
 
 Only `OPEN` is exposed to automation. Locked open slots accept only their target and are
@@ -73,7 +73,8 @@ is 9 columns by 6 rows: installed fluid tanks disable the rightmost columns (at 
 There is no gadget item component and no separate gadget page. All six upgrade slots live in
 `BackpackStorage.upgrades`, accepted by `#gensokyolegacy:backpack_upgrade`, and every handle of the
 UUID — item, copy, placed block — sees the same upgrades and gadgets. The open page's left column
-edits them through the `BackpackUpgrades` facade. Tank fluid and lock state live in the same storage.
+edits them through the `BackpackUpgrades` facade; the secured page shows the same column read-only.
+Tank fluid and lock state live in the same storage.
 
 - Gadgets (`kappa_magnet`, `iron_dragonfly`, `air_tank`) occupy upgrade slots like any other
   upgrade; each slot holds one item and `BackpackUpgrades.canSet` rejects stacks of more than one.
@@ -454,11 +455,11 @@ Player inventory is bound first by `BaseContainerMenu` (indices 0–35) in every
 | page | indices | content |
 |---|---|---|
 | open | 36–41 / 42–95 / 96–103 / 104–157 | `UPGRADE` 0–5 / `OPEN` 0–53 / `DOLL` 0–7 overlay / open lock mirrors 0–53 |
-| secured | 36–89 | `SECURED` 0–53 |
+| secured | 36–41 / 42–95 | `UPGRADE` 0–5 read-only / `SECURED` 0–53 |
 
 The item handler's 0–53 is independent of these indices; only its mapping array relates them.
 `BackpackMenu` overrides `bindPlayerInventory` to shift the 176-wide player inventory 22px right
-(`x=30`), centering it in the 218-wide panel.
+(`x=30`), centering it in the 219-wide panel.
 
 Server slots are `ItemHandlerCopySlot`s over thin `IItemHandlerModifiable` adapters:
 `BackpackSectionHandler` over a section facade, `BackpackSharedUpgradeHandler` over
@@ -474,24 +475,27 @@ viewer changing storage without a custom update path.
 `BackpackSlot extends ItemHandlerCopySlot` and adds the per-section `mayPlace` (§3/§4) and stacking
 limits. Open slots additionally check the synced lock target and disable tank columns (rightmost
 columns) and doll-overlay cells (bottom-left 4×2 while `doll_upgrade` is installed).
-`SharedUpgradeSlot` adds the partial-removal cap, `LockSlot` keeps the mirror inactive, and the doll
-overlay slots are active only while `doll_upgrade` is present. The open page's left column is the
-`UPGRADE` section over one shared storage list.
+`SharedUpgradeSlot` adds the partial-removal cap; on the secured page it is read-only (refuses
+placement, pickup and removal) while still rendering the shared items. `LockSlot` keeps the mirror
+inactive, and the doll overlay slots are active only while `doll_upgrade` is present. Both pages'
+left columns bind the `UPGRADE` section over one shared storage list.
 
 ### 5.3 Layouts
 
-Two generated layouts, both 218 wide and 222 tall, in base-panel mode: the 218×222
-`nitori_backpack_panel` mockup crop is drawn directly and side sprites are packed starting at
-x=218. Player inventory slots sit at `getPlInvX() + 22 = 30` (the `BackpackMenu` override) and
-`getPlInvY() = height - 82 = 140`:
+One generated layout per kind, both pages sharing it, 219 wide and 223 tall, in base-panel mode: the
+219×223 `nitori_backpack_panel` art is drawn directly and side sprites are packed starting at x=219.
+The Nitori `nitori_backpack` texture keeps the blue palette; the Kappa `kappa_backpack` texture
+recolors the same panel and side sprites with the Kappa block texture's green palette.
+Player inventory slots sit at `getPlInvX() + 22 = 30` (the `BackpackMenu` override) and
+`getPlInvY() - 1 = 140` (the panel's bottom border adds one row below the grid):
 
 | layout | content |
 |---|---|
-| `nitori_backpack_open` | `upgrade` 1×6 at (4, 19); `open` 9×6 at (29, 19); hidden `doll` 4×2 at (29, 91); hidden `fluid` 9×5 at (29, 19) and `fluid_config` 9×1 at (29, 109) for tanks |
-| `nitori_backpack_secured` | `secured` 9×6 at (29, 19) |
+| `nitori_backpack` | `upgrade` 1×6 at (4, 19); `open` 9×6 at (29, 19); hidden `doll` 4×2 at (29, 91); hidden `fluid` 9×5 at (29, 19) and `fluid_config` 9×1 at (29, 109) for tanks |
 
-- Every page is the same 222 tall, so the panel and the player inventory keep their screen position
-  when the page changes.
+- Both pages use the same layout, texture and `open` grid comp; the secured page reuses the same
+  nine-by-six slot rect. The texture/layout id is selected by `BackpackKind`; every page is 223 tall,
+  so the panel and the player inventory keep their screen position when the page changes.
 - Player inventory slots end at x=191, hotbar 58 below at y=198; the 30px left margin balances the
   27px right margin before the 176-wide inventory. `renderLabels` draws the inventory label at
   (30, 132) and centers the page title at y=4, replacing the base labels.
@@ -500,7 +504,7 @@ x=218. Player inventory slots sit at `getPlInvX() + 22 = 30` (the `BackpackMenu`
   upgrade column art baked into the panel background; the open and secured grids are drawn from the
   supplied regular `bp_slot` 18×18 slot art. The right sidebar's function/storage/lock/delete
   buttons and the two locked empty cells are drawn and hit-tested by the screen over side sprites at
-  x=198, y=19+18·row.
+  x=199, y=19+18·row.
 - The open page's tank fluid rendering uses the `fluid` comp over rows 0–4 of the open grid and the
   `fluid_config` comp at row 5; both are overlays, not real slots. The supplied `bp_tank` side sprite
   is the full 18×108 fluid column (five fluid rows plus the one-row config panel) and is blitted
@@ -519,7 +523,7 @@ The backpack screen no longer uses l2tabs; there is no tab strip, no backpack ta
 data-map entries for it, and no JEI `SideTabProperties` hook. `GLMisc` still registers only the quest
 tab through `TAB_REG`.
 
-- The right sidebar is a column of 16×16 buttons at x=198, starting at y=19 with an 18px pitch:
+- The right sidebar is a column of 16×16 buttons at x=199, starting at y=19 with an 18px pitch:
   row 0 function (`bp_function_*`), row 1 storage (`bp_storage_*`), rows 2–3 permanently locked
   cells drawn with the supplied `bp_locked` (`未解锁区`) sprite, row 4 lock mode (`bp_lock_*`) and
   row 5 delete mode (`bp_delete_*`).
@@ -566,7 +570,7 @@ Routing is by validity inside the current page, so it differs per page:
 | page | player → | content → |
 |---|---|---|
 | open | doll (if doll overlay enabled) → doll overlay; upgrade → upgrade column; valid content → open slots | player inventory |
-| secured | the page's 54 slots | player inventory |
+| secured | the page's 54 slots (read-only upgrade column skipped) | player inventory |
 
 Within a page, stack-merge first, then the first empty slot. Mirror slots are never quick-moved and
 `contentEnd()` stops before them. `BaseContainerMenu.quickMoveStack`'s two-range assumption is
@@ -702,7 +706,7 @@ The provided assets are the block's own:
 - Block model/texture: the `temp/` pair above (moved, not regenerated).
 - Item icon: the provided 16×16 `temp/` art (`nitori_backpack_icon.png`, `kappa_backpack_icon.png`).
 - GUI: `organize.GUIGenerator` supports both the legacy top/middle/bottom templates and a `base`
-  mode. With a top-level `"base"` (`nitori_backpack_panel`, the 218×222 crop of the supplied
+  mode. With a top-level `"base"` (`nitori_backpack_panel`, the 219×223 crop of the supplied
   `荷取背包GUI.png` mockup) it draws the base image directly, places each `comp` rect at its center
   offset without the legacy y0/top shift, and packs side sprites into two columns from x=base.w.
   The supplied art on the mockup's right side is cropped verbatim: regular slot (`bp_slot`, 18×18),
@@ -711,10 +715,11 @@ The provided assets are the block's own:
   `bp_function_*`), 16×16 icons (`bp_lock_icon`, `bp_delete_icon`, `bp_locked`), 18×18 dotted red
   lock frame (`bp_lock_frame`) and 7×8 arrows (`bp_fluid_left_*`, `bp_fluid_right_*`) live in
   `src/test/resources/gensokyolegacy/gui/-templates/sprites/`; `info.json` declares their sizes.
-  Two templates `container/gensokyolegacy/nitori_backpack_{open,secured}.json` carry `base`,
-  `height: 222`, the §5.3 comps and the `side` list. The two textures and two `menu_layout` JSONs
-  come from the generator; the slot veil, tank fluid, lock overlays and sidebar buttons are drawn
-  by the screen, not baked into the textures.
+  Two templates `container/gensokyolegacy/nitori_backpack.json` and `kappa_backpack.json` carry
+  `base`, `height: 223`, the §5.3 comps and the `side` list; the Kappa template adds a `recolor` map
+  for the five blue palette colors of the Kappa block texture. Both pages of a kind share its
+  generated `nitori_backpack.png` / `kappa_backpack.png` texture and menu_layout JSON; the slot veil,
+  tank fluid, lock overlays and sidebar buttons are drawn by the screen, not baked into the textures.
 - Tab order and icon: `GLDataMapGen` only registers the quest tab (`golem`) in `L2Tabs.ICON` /
   `L2Tabs.ORDER`. There are no backpack tab tokens, groups or data-map entries; `GLJEIPlugin` has
   no `SideTabProperties` hook.
@@ -751,18 +756,19 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 8. Files: the first resolve creates `world/data/nitori_backpack/` and a `<uuid>.dat` inside it (the
    `lastAccess` stamp alone marks it dirty); `/save-all` without a further change leaves its mtime
    unchanged, and one slot change rewrites it once. No file appears for a backpack never resolved.
-9. Screen at GUI scale 4 and 3: 218×222 panels fit 240 GUI pixels; every page is the same 222
+9. Screen at GUI scale 4 and 3: 219×223 panels fit 240 GUI pixels; every page is the same 223
     tall, so the panel keeps its position when the page changes; the player inventory and labels
-    are centered at x=30, the right sidebar rows sit inside the panel at x=198 (y=19+18·row), and
+    are centered at x=30, the right sidebar rows sit inside the panel at x=199 (y=19+18·row), and
     the cursor stays where the storage button was clicked across a switch; with JEI installed the
     ingredient list stays clear of the panel; on the open page, a locked empty slot shows the veiled
     ghost with the slot-coloured veil, a locked filled slot shows the item in the dotted red
     `bp_lock_frame`, a locked tank shows the `bp_lock_icon` and tooltip line, and the sidebar rows
-    never overlap a slot; the upgrade column,
-    open grid, tank fluid/config overlays and doll overlay line up with their cells; the open cell
-    appointed by an installed iron dragonfly shows the supplied `bp_fuel` slot art behind its
-    contents or lock ghost, and does not when the cell is disabled by tanks or the doll overlay.
-10. Sidebar modes: the lock and delete buttons (x=198 rows 4/5) toggle their modes exclusively and
+    never overlap a slot; the upgrade column, open grid, tank fluid/config overlays and doll overlay
+    line up with their cells; the Kappa pages use the green recolored texture; the secured page shows
+    the shared upgrade column read-only, refusing click, shift-click and swap on those slots; the
+    open cell appointed by an installed iron dragonfly shows the supplied `bp_fuel` slot art behind
+    its contents or lock ghost, and does not when the cell is disabled by tanks or the doll overlay.
+10. Sidebar modes: the lock and delete buttons (x=199 rows 4/5) toggle their modes exclusively and
     draw `bp_lock_icon` / `bp_delete_icon` on the cursor while active. Clicking a filled open slot
     locks it, clicking a locked empty slot unlocks it, clicking a tank toggles its lock, delete mode
     empties the clicked slot or tank, and clicks elsewhere still move items; the 7×8 swap arrows
@@ -909,6 +915,8 @@ are the base fields.
 There is intentionally no recipe and no creative-tab entry. Nitori sells it for 8 coins under
 `nitori/buy_kappa_backpack`, with `maxStock` 1 and a 24000-tick restock, so one per day. The block is
 the same shape and uses `temp/kappa_backpack.png` (64×64) plus `temp/kappa_backpack_icon.png` (16×16).
+Its GUI uses the `kappa_backpack` layout/texture, recolored from the Nitori panel and side sprites
+with the Kappa block palette.
 
 The advancement chain runs `obtain_nitori_wrench` → `obtain_kappa_backpack` → `obtain_nitori_backpack`,
 one page each in the tools guide under `special_tools`. The Patchouli text covers storage, pages and

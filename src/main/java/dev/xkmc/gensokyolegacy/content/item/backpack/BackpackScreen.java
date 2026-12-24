@@ -33,8 +33,8 @@ import java.util.List;
  */
 public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 
-	private static final int WIDTH = 218;
-	private static final int SIDEBAR_X = 198;
+	private static final int WIDTH = 219;
+	private static final int SIDEBAR_X = 199;
 	private static final int SIDEBAR_Y = 19;
 	private static final int SIDEBAR_PITCH = 18;
 	private static final int SIDEBAR_SIZE = 16;
@@ -63,6 +63,10 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		this.imageWidth = WIDTH;
 	}
 
+	private ResourceLocation texture() {
+		return MenuLayoutConfig.getTexture(menu.getPage().sprite(menu.getKind()).id());
+	}
+
 	private void switchPage(BackpackPage page) {
 		if (menu.getPage() == page) return;
 		click(BackpackMenu.PAGE_BUTTON + page.ordinal());
@@ -72,7 +76,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	public void render(GuiGraphics g, int mx, int my, float partial) {
 		super.render(g, mx, my, partial);
 		if (menu.getPage() == BackpackPage.OPEN && mode != ToggleMode.NONE) {
-			ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+			ResourceLocation texture = texture();
 			String sprite = mode == ToggleMode.LOCK ? "bp_lock_icon" : "bp_delete_icon";
 			MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
 			drawIcon(g, texture, rect, mx - rect.w / 2, my - rect.h / 2);
@@ -90,7 +94,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	}
 
 	private void drawSidebar(GuiGraphics g, int mx, int my) {
-		ResourceLocation texture = MenuLayoutConfig.getTexture(menu.getPage().sprite().id());
+		ResourceLocation texture = texture();
 		boolean open = menu.getPage() == BackpackPage.OPEN;
 		boolean canSecure = BackpackPage.SECURED.allowed(menu.getKind());
 		drawSideButton(g, texture, ROW_FUNCTION, "bp_function", true, false, mx, my);
@@ -145,7 +149,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		MenuLayoutConfig.Rect fluid = menu.getLayout().getComp("fluid");
 		MenuLayoutConfig.Rect conf = menu.getLayout().getComp("fluid_config");
 		MenuLayoutConfig.Rect slot = menu.getLayout().getSide("bp_tank");
-		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+		ResourceLocation texture = texture();
 		int count = menu.tankCount();
 		int height = fluid.h * fluid.ry;
 		for (int i = 0; i < count; i++) {
@@ -216,7 +220,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	}
 
 	private void drawConfig(GuiGraphics g, int index, int x, int y, int mx, int my) {
-		ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+		ResourceLocation texture = texture();
 		for (int b = 0; b < BackpackMenu.TANK_ACTIONS; b++) {
 			int bx = x + CONFIG_X + b * CONFIG_STEP;
 			int by = y + CONFIG_Y;
@@ -240,7 +244,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		int index = openIndex(slot);
 		if (index >= 0 && slot.isActive()) {
 			if (menu.isAppointedOpenSlot(index)) {
-				ResourceLocation texture = MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id());
+				ResourceLocation texture = texture();
 				MenuLayoutConfig.Rect fuel = menu.getLayout().getSide("bp_fuel");
 				g.blit(texture, slot.x - 1, slot.y - 1, fuel.x, fuel.y, fuel.w, fuel.h);
 			}
@@ -254,8 +258,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 							VEIL, VEIL, 0);
 				}
 				MenuLayoutConfig.Rect frame = menu.getLayout().getSide("bp_lock_frame");
-				g.blit(MenuLayoutConfig.getTexture(BackpackPage.OPEN.sprite().id()),
-						x, y, frame.x, frame.y, frame.w, frame.h);
+				g.blit(texture(), x, y, frame.x, frame.y, frame.w, frame.h);
 			}
 		}
 		super.renderSlot(g, slot);

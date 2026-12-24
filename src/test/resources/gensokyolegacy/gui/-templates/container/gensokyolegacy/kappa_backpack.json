@@ -1,7 +1,14 @@
 {
-	"height": 222,
+	"height": 223,
 	"isContainer": true,
 	"base": "nitori_backpack_panel",
+	"recolor": {
+		"2D2F48": "233A35",
+		"3B4165": "325949",
+		"4B5C8E": "428059",
+		"537DAD": "51A154",
+		"629ECA": "5BAF57"
+	},
 	"side": [
 		"bp_tank",
 		"bp_doll",

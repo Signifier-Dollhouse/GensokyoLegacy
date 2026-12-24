@@ -75,8 +75,10 @@ Filtering and paging are server-authoritative, synced to the client through
 (one bit per kind), `page` and `maxPage`. Button clicks reuse `clickMenuButton` with
 `PAGE_PREV = -1`, `PAGE_NEXT = -2` and `-3 - kind.ordinal()` for the filters.
 
-Each button sprite is a three-state set: `tab_<kind>_normal`, `tab_<kind>_hover` (also used
-while selected) and `tab_<kind>_disabled`; pagination uses `next_*` and `prev_*` the same way.
+Each button sprite is a three-texture set: `tab_<kind>_normal`, `tab_<kind>_hover` and
+`tab_<kind>_disabled`; pagination uses `next_*` and `prev_*` the same way. The hover texture
+also marks the selected filter, the disabled texture is shown both while the button is
+pressed (mouse held down) and when the button is unavailable.
 
 ## Stock
 
