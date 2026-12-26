@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -230,7 +231,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-		if (level().isClientSide() || isRemoved()) return;
+		if (level().isClientSide() || !isAlive()) return;
 		LivingEntity target = getTarget();
 		if (target == null || !target.isAlive() || distanceToSqr(target) > 4096) {
 			Player nearest = level().getNearestPlayer(this, 64);
@@ -603,7 +604,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		spawnMissile(dir.yRot(angle), origin, speed, homing ? target : null);
 	}
 
-	/** Phase 2 sustained fire: the start one-shot now plays the start clip then loops on its own. */
+	/** Phase 2 sustained fire plays the start clip and two cycles of alternating flashes. */
 	public void startSustain() {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_START);
 	}
@@ -639,7 +640,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		// a shallow arc from in front of the hull: a steep one trips the 32-block auto-blast at once
 		mine.launch(this, getEyePosition().add(dir.scale(1.5)), dir, 1.1f, 0.25f);
 		level().addFreshEntity(mine);
-		broadcastAnim(MechaBotAnim.LANDMINE);
 	}
 
 	private int countLandmines() {
@@ -703,11 +703,14 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	// rig
 
 	public void broadcastAnim(@Nullable MechaBotAnim anim) {
-		if (anim != null && !level().isClientSide()) level().broadcastEntityEvent(this, anim.event());
+		if (anim == null || level().isClientSide()) return;
+		holdUntil = 0;
+		level().broadcastEntityEvent(this, anim.event());
 	}
 
 	/** Plays a held clip and releases it after its pose, so the loop can take its bones back. */
 	public void broadcastHeld(MechaBotAnim anim) {
+		if (anim == MechaBotAnim.TAKEOFF && (state.move().isMissile() || state.move() == Move.LANDMINE)) return;
 		broadcastAnim(anim);
 		if (anim.heldTicks() > 0) holdUntil = level().getGameTime() + anim.heldTicks();
 	}
@@ -721,7 +724,11 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			}
 			MechaBotAnim anim = MechaBotAnim.byEvent(id);
 			if (anim != null) {
-				triggerAnim(ONE_SHOT_CONTROLLER, anim.name());
+				var controller = geoCache.getManagerForId(getId()).getAnimationControllers().get(ONE_SHOT_CONTROLLER);
+				if (controller != null) {
+					controller.transitionLength(anim.transitionTicks()).setAnimationSpeed(anim.speed());
+					controller.tryTriggerAnimation(anim.name());
+				}
 				return;
 			}
 		}
@@ -732,13 +739,29 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<>(this, MAIN_CONTROLLER, 5, this::mainController));
 		var oneShot = new AnimationController<>(this, ONE_SHOT_CONTROLLER, 5,
-				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP);
+				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP) {
+			@Override
+			protected double adjustTick(double time) {
+				if (transitionLength != 0 || !shouldResetTick) return super.adjustTick(time);
+				if (animationState == State.RUNNING) {
+					shouldResetTick = false;
+				} else if (animationState == State.TRANSITIONING && !justStartedTransition && currentAnimation != null) {
+					tickOffset += currentAnimation.animation().length() / getAnimationSpeed();
+					shouldResetTick = false;
+				}
+				return super.adjustTick(time);
+			}
+		};
 		for (var anim : MechaBotAnim.values()) {
 			String[] clips = anim.clips();
-			// a non-loop followed by a loop is itself a loop: play the start once, then loop
-			RawAnimation raw = clips.length == 2
-					? RawAnimation.begin().thenPlayXTimes(clips[0], 1).thenLoop(clips[1])
-					: RawAnimation.begin().thenPlay(clips[0]);
+			// GeckoLib would loop the last stage forever if it kept the sheet's loop flag.
+			RawAnimation raw = RawAnimation.begin().thenPlay(clips[0]);
+			if (anim == MechaBotAnim.MISSILE_P2_SUSTAIN_START) {
+				for (int i = 0; i < MechaAnimTiming.SUSTAIN_CYCLES; i++)
+					raw.then(clips[1], Animation.LoopType.PLAY_ONCE);
+			} else if (clips.length == 2) {
+				raw.thenLoop(clips[1]);
+			}
 			oneShot.triggerableAnim(anim.name(), raw);
 		}
 		controllers.add(oneShot.receiveTriggeredAnimations());

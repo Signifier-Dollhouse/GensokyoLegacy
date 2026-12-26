@@ -5,14 +5,18 @@ import java.util.Map;
 import static java.util.Map.entry;
 
 /**
- * Hardcoded mirror of the {@code animation_length} values in
- * {@code assets/gensokyolegacy/animations/mecha.animation.json}, converted from seconds to ticks and
- * rounded up. Move handlers use these so their charge/act/recover match the clips they play.
- * The sheet is not read at runtime; update this table when a clip's length changes.
+ * Server mirror of {@code assets/gensokyolegacy/animations/mecha.animation.json} durations and release frames.
+ * Round {@code animation_length} up for move budgets and release times to the nearest tick.
  *
  * @see "doc/design/boss/mecha_bot.md"
  */
 public final class MechaAnimTiming {
+
+	public static final int SUSTAIN_CYCLES = 2;
+	private static final double SUSTAIN_START = 1.0417, SUSTAIN_LOOP = 0.6667;
+	private static final double[] SUSTAIN_FLASHES = {0, 0.1667, 0.375, 0.5417};
+	public static final int SUSTAIN_OUTRO_TICK =
+			(int) Math.floor((SUSTAIN_START + SUSTAIN_CYCLES * SUSTAIN_LOOP) * 20);
 
 	private static final Map<String, Integer> TICKS = Map.ofEntries(
 			entry("idle", 50),
@@ -33,8 +37,8 @@ public final class MechaAnimTiming {
 			entry("attack_rocket", 24),
 			entry("attack_onlyrightarm", 20),
 			entry("attack_onlyleftarm", 20),
-			entry("attack_sustainedfire_start", 21),
-			entry("attack_sustainedfire", 14),
+			entry("attack_sustainedfire_start", (int) Math.ceil(SUSTAIN_START * 20)),
+			entry("attack_sustainedfire", (int) Math.ceil(SUSTAIN_LOOP * 20)),
 			entry("attack_sustainedfire_end", 17),
 			entry("attack_throwing_start", 15),
 			entry("attack_throwing", 11),
@@ -43,6 +47,31 @@ public final class MechaAnimTiming {
 	);
 
 	private MechaAnimTiming() {
+	}
+
+	public static int releaseTick(MechaBotAnim anim) {
+		return switch (anim) {
+			case MISSILE_P1_RIGHT, MISSILE_P1_LEFT, MISSILE_P2_ROCKET -> 14;
+			case MISSILE_P3 -> 2;
+			case LANDMINE -> 4;
+			default -> throw new IllegalArgumentException("No release frame for " + anim);
+		};
+	}
+
+	public static int sustainShotAt(int elapsed) {
+		for (int cycle = 0; cycle < SUSTAIN_CYCLES; cycle++) {
+			double start = SUSTAIN_START + cycle * SUSTAIN_LOOP;
+			for (int i = 0; i < SUSTAIN_FLASHES.length; i++) {
+				if (elapsed == Math.round((start + SUSTAIN_FLASHES[i]) * 20))
+					return cycle * SUSTAIN_FLASHES.length + i;
+			}
+		}
+		return -1;
+	}
+
+	public static int mineCharge(boolean fast) {
+		int ticks = ticksOr("attack_throwing_start", 15);
+		return fast ? ticks / 2 : ticks;
 	}
 
 	/** Clip length in ticks; 0 when the clip has no declared length. */

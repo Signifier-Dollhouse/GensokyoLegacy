@@ -26,8 +26,8 @@ public class MechaBotStateMachine {
 				false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
 		MISSILE_ROCKET(new MissileHandler(new int[]{14, 15, 16, 17}, 15, MechaMissile.HOMING_SPEED,
 				true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
-		MISSILE_SUSTAIN(new SustainHandler(new int[]{0, 3, 8, 11, 13, 17, 21, 24})),
-		MISSILE_CHEST(new MissileHandler(new int[]{0, 1, 2, 3, 4, 5, 6}, 15, MechaMissile.HOMING_SPEED,
+		MISSILE_SUSTAIN(new SustainHandler()),
+		MISSILE_CHEST(new MissileHandler(new int[]{2, 3, 4, 5, 6, 7, 8}, 15, MechaMissile.HOMING_SPEED,
 				true, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		SWING(new MeleeHandler()),
@@ -118,7 +118,9 @@ public class MechaBotStateMachine {
 	}
 
 	public int charge() {
-		return chargeOf(move());
+		Move current = move();
+		if (current == Move.STUN) return 0;
+		return Math.max(0, duration - actOf(current) - current.handler.recover());
 	}
 
 	public int act() {
@@ -138,7 +140,7 @@ public class MechaBotStateMachine {
 	}
 
 	public void tick() {
-		if (bot.level().isClientSide()) return;
+		if (bot.level().isClientSide() || !bot.isAlive()) return;
 		Move current = move();
 		if (bot.isStunned()) {
 			if (current != Move.STUN) {
@@ -146,7 +148,7 @@ public class MechaBotStateMachine {
 				start(Move.STUN, bot.stunTicks());
 			}
 			if (timer > 0) timer--;
-			current.handler.onTick(this, bot);
+			Move.STUN.handler.onTick(this, bot);
 			return;
 		}
 		if (current == Move.STUN) {
