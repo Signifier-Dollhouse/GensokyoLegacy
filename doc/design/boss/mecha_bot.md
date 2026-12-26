@@ -36,7 +36,9 @@ damage reduction of 10% per 2-second window. No summon method or loot.
 Refinements agreed during implementation:
 
 - Explosion damage does not charge the stun while the forcefield is up.
-- Missiles explode on impact with r=2 and spare the boss and its allies.
+- Missiles explode on impact with r=2 and spare the boss and its allies, unless the missile has
+  flown for 2 seconds (40 ticks), after which its blast can hurt the boss as well. A missile shot
+  down by a player spares that player and destroys other missiles in its blast radius.
 - Landmines are owner-less explosions that hurt everyone, including the boss. They detonate on
   living-entity contact **or on damage** (arrows, explosions). The landmine item has `stacksTo(1)`
   so players cannot stockpile them.
@@ -148,7 +150,7 @@ handler asks for the clips it actually plays. Phase differences come from the sa
 `attack_knockback_starting`. Server-only, ticked from `aiStep`.
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
-`MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by count/fan/speed/cloud/arm),
+`MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by fire ticks/fan/speed/cloud/homing/arm),
 `SustainHandler`, `LandmineHandler`, `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
 The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
 the entity directly through public methods (`fireFan`, `swing`, `throwLandmine`, `slamStep`, ...).
@@ -159,10 +161,10 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 straight missiles from one arm fired one by one, 14° fan, speed 1.2, alternating side |
-| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets fired one by one, 8° fan, speed 0.6 |
-| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, streams 8 straight rockets one by one with widening spread, speed 1.2 |
-| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles fired one by one, 12° fan, speed 0.6, each leaves an instant-damage cloud |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 straight missiles from one arm, 10° fan, speed 1.2, alternating side; fire at act ticks 14/15/16 (Effect flare 0.7083–0.8333 s) |
+| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets, 15° fan, speed 0.6; fire at act ticks 14–17 (Effect flare 0.7083–0.875 s) |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, streams 8 straight rockets always aimed at the player, speed 1.2; fire at act ticks 0/3/8/11/13/17/21/24 (the 4 Light_01/02 flashes per 0.6667 s loop, twice) |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6, each leaves an instant-damage cloud; fires one per tick over act ticks 0–6 (clip has no flare; guns deploy 0.0417–0.0833 s, retract from 0.2083 s) |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
@@ -175,11 +177,12 @@ and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's b
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
 within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
 the swing, dash and slam all knock back at strength 3 with
-a 0.4 upward pop. The swing hits within 4 blocks. Both the swing and the slam's landing start the 20-tick
-retreat that overrides the move's motion, so the boss backs off instead of standing over the player.
+a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all start the 20-tick
+retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
+the boss backs off instead of standing over the player.
 Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
-the target is within 3.5 blocks. Every missile fan fires its projectiles one by one across the ACT
-window rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
+the target is within 3.5 blocks. Every missile fan fires its projectiles one by one at animation-derived
+tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
 9% air friction per tick so their set velocities are the ones actually travelled.
 
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
@@ -318,18 +321,22 @@ speed, dies on block/entity impact. Only the rocket and chest moves pass a targe
 toward it for the projectile's lifetime at speed 0.6; all other missiles are straight-flying with no
 target at speed 1.2. On hit: radius-2 explosion via `MechaExplosion`; in p3 also spawn an
 `AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. A `hurt` override
-lets the missile be shot or swatted out of the air — any attack detonates it like an impact. It is
-made pickable so player attacks and arrows can target it, while its own collision filter ignores
-projectiles so fan missiles pass through each other. Rendered by `MechaMissileRenderer` with its own
-rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
+lets the missile be shot or swatted out of the air — any attack detonates it like an impact. The
+attacker from the damage source is spared by that blast, which also destroys other `MechaMissile`s
+in range when a player did the shooting (chain detonations do the same). Once `tickCount` reaches
+40 (2 seconds in flight), the missile's blast may hurt the boss owner as well, while still sparing
+its other allies. It is made pickable so player attacks and arrows can target it, while its own
+collision filter ignores projectiles so fan missiles pass through each other. Rendered by
+`MechaMissileRenderer` with its own rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
 it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
 item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.
 A mine thrown by a player hands the renderer a stack with `custom_model_data = 1`, which overrides it
-to `mecha_landmine_player`; the synced owner flag selects that variant. Right-clicking a landed mine
-gives one `MechaLandmineItem` (stacksTo(1)), and
-right-clicking that item throws a new mine. Only an upward-facing block impact counts as landing,
+to `mecha_landmine_player`; the synced owner flag selects that variant. The mine overrides
+`isPickable()` to true so client right-click rays reach `interact`: right-clicking a landed mine
+gives one `MechaLandmineItem` (stacksTo(1)), and right-clicking that item throws a new mine. Only an
+upward-facing block impact counts as landing,
 which zeroes motion and gravity and syncs the settled flag; a settled mine is still polled for
 walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
@@ -340,10 +347,14 @@ it has landed**; enemies can trigger it in flight. Auto-explode when farther tha
 owner. The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID,
 arming, landed state and lifetime are saved to NBT.
 
-**MechaExplosion**: one helper around `ExplosionHandler.explode(new BaseExplosion(...))` with a
-`ModExplosionContext` that spares the owner and allied entities (copy of `ExplosiveHandler` in
-`content/item/hexbrew`, parameterised by radius and damage source). Missile and slam blasts also spare
-mines; only a landmine's own blast chains into other mines.
+**MechaExplosion**: a filtered blast helper (no block damage) that applies the vanilla exposure
+damage formula and knockback only to entities its predicate allows, then sends the vanilla
+`ClientboundExplodePacket` for particles and sound. Missile blasts spare the owner, its allies and
+mines, spare the player who destroyed the missile, chain into other missiles for player kills, and
+allow hurting the owner once the missile is 40 ticks old; slam blasts spare the boss, its allies and
+mines; only a landmine's own blast hurts everyone and chains into other mines. `MechaExplosion`
+implements this itself because l2library's `ModExplosionContext.hurtEntity` hook is not called by
+the vanilla `Explosion.explode()` path.
 
 ## 8. Animation rig
 

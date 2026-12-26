@@ -608,13 +608,11 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_START);
 	}
 
-	/** One shot of the sustained stream; pairs widen their spread every two shots. */
-	public void fireSustainShot(int shot) {
+	/** One shot of the sustained stream, always aimed straight at the player. */
+	public void fireSustainShot() {
 		LivingEntity target = getTarget();
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
-		float spread = 16 + shot / 2 * 4;
-		float angle = ((shot & 1) == 0 ? -0.5f : 0.5f) * spread;
-		spawnMissile(dir.yRot(angle), getEyePosition(), MechaMissile.STRAIGHT_SPEED, false, null);
+		spawnMissile(dir, getEyePosition(), MechaMissile.STRAIGHT_SPEED, false, null);
 	}
 
 	public void endSustain() {
@@ -680,7 +678,6 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			Vec3 push = new Vec3(-to.x, 0, -to.z).normalize();
 			knockback(e, push.x, push.z);
 		}
-		retreatAfterMelee(20);
 	}
 
 	public void dashHit() {

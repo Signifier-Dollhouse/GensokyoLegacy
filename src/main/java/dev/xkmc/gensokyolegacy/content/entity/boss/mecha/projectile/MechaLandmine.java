@@ -98,6 +98,12 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		return entityData.get(DATA_PLAYER);
 	}
 
+	/** Pickable so right-click rays reach {@code interact}; the settled mine has no motion. */
+	@Override
+	public boolean isPickable() {
+		return true;
+	}
+
 	/** The renderer draws this stack; the model override selects the player-owned variant. */
 	@Override
 	public ItemStack getItem() {

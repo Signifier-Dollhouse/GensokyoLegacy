@@ -9,7 +9,11 @@ import org.jetbrains.annotations.Nullable;
 /** Phase 2 sustained fire: start clip, two cycles of the loop clip, then the end clip. */
 public class SustainHandler implements MechaMoveHandler {
 
-	private static final int SHOTS = 8;
+	private final int[] fireTicks;
+
+	public SustainHandler(int[] fireTicks) {
+		this.fireTicks = fireTicks;
+	}
 
 	@Override
 	public int charge(MechaBotEntity bot) {
@@ -42,11 +46,11 @@ public class SustainHandler implements MechaMoveHandler {
 		int start = fsm.charge(), end = start + fsm.act();
 		int e = fsm.elapsed();
 		if (e >= start && e < end) {
-			int due = Math.min(SHOTS, (e - start) * SHOTS / fsm.act() + 1);
-			while (fsm.burst() >= 0 && fsm.burst() < due) {
-				int shot = fsm.burst();
-				fsm.setBurst(shot + 1);
-				bot.fireSustainShot(shot);
+			int local = e - start;
+			while (fsm.burst() >= 0 && fsm.burst() < fireTicks.length
+					&& fireTicks[fsm.burst()] <= local) {
+				fsm.setBurst(fsm.burst() + 1);
+				bot.fireSustainShot();
 			}
 		} else if (e >= end && fsm.burst() >= 0) {
 			bot.endSustain();

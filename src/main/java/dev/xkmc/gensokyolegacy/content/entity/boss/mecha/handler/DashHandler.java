@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /** A forcefield charge on the flight loop, hitting again on each new contact. */
 public class DashHandler implements MechaMoveHandler {
 
-	private static final int TIMEOUT = 40;
+	private static final int TIMEOUT = 40, RETREAT_TICKS = 20;
 
 	@Override
 	public int charge(MechaBotEntity bot) {
@@ -34,8 +34,9 @@ public class DashHandler implements MechaMoveHandler {
 
 	@Override
 	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		// a very short dash still has to land its one hit
+		// a very short dash still has to land its one hit, then back off
 		bot.dashHit();
+		bot.retreatAfterMelee(RETREAT_TICKS);
 	}
 
 	@Override
