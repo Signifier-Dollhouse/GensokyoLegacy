@@ -49,16 +49,18 @@ public final class MechaExplosion {
 
 	/**
 	 * Missile blast. {@code attacker} is whoever shot it down, spared along with the owner and
-	 * allies unless the missile has flown for two seconds and may hurt the owner too.
+	 * allies unless the missile has flown for two seconds and may hurt the owner too. A
+	 * player-caused blast chains into other missiles, and those chain blasts inherit the same flag.
 	 */
 	public static void explodeMissile(Level level, Vec3 pos, @Nullable Entity owner, @Nullable Entity attacker,
-									  float radius, boolean mature) {
+									  float radius, boolean mature, boolean playerKill) {
 		Entity source = attacker != null ? attacker : owner;
-		DamageSource damage = level.damageSources().explosion(owner, source);
+		// both direct and causing entity are the shooter, so player kills count as player-caused
+		DamageSource damage = level.damageSources().explosion(source, source);
 		explode(level, pos, source, radius, damage,
 				entity -> {
 					if (entity == attacker && entity != owner) return false;
-					if (entity instanceof MechaMissile) return attacker instanceof Player;
+					if (entity instanceof MechaMissile) return playerKill;
 					if (entity instanceof MechaLandmine) return false;
 					if (!(entity instanceof LivingEntity)) return false;
 					if (owner != null && entity == owner) return mature;

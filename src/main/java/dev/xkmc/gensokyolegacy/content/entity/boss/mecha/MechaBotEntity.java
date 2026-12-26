@@ -594,13 +594,13 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	}
 
 	/** One missile of a fan. {@code side} offsets the origin to an arm: +1 right, -1 left, 0 chest. */
-	public void fireMissile(int index, int count, float spread, float speed, boolean cloud, boolean homing, int side) {
+	public void fireMissile(int index, int count, float spread, float speed, boolean homing, int side) {
 		LivingEntity target = getTarget();
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
 		Vec3 origin = getEyePosition();
 		if (side != 0) origin = origin.add(new Vec3(-dir.z, 0, dir.x).scale(side * 0.5f));
 		float angle = (index - (count - 1) * 0.5f) * spread;
-		spawnMissile(dir.yRot(angle), origin, speed, cloud, homing ? target : null);
+		spawnMissile(dir.yRot(angle), origin, speed, homing ? target : null);
 	}
 
 	/** Phase 2 sustained fire: the start one-shot now plays the start clip then loops on its own. */
@@ -612,16 +612,16 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	public void fireSustainShot() {
 		LivingEntity target = getTarget();
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
-		spawnMissile(dir, getEyePosition(), MechaMissile.STRAIGHT_SPEED, false, null);
+		spawnMissile(dir, getEyePosition(), MechaMissile.STRAIGHT_SPEED, null);
 	}
 
 	public void endSustain() {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_END);
 	}
 
-	private void spawnMissile(Vec3 dir, Vec3 origin, float speed, boolean cloud, @Nullable LivingEntity target) {
+	private void spawnMissile(Vec3 dir, Vec3 origin, float speed, @Nullable LivingEntity target) {
 		MechaMissile missile = new MechaMissile(level(), this);
-		missile.launch(this, target, origin, dir, speed, cloud);
+		missile.launch(this, target, origin, dir, speed);
 		level().addFreshEntity(missile);
 	}
 

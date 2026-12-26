@@ -7,23 +7,21 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
-/** A single missile form: fire ticks, fan, speed, cloud, homing, arm offset and its own animation. */
+/** A single missile form: fire ticks, fan, speed, homing, arm offset and its own animation. */
 public class MissileHandler implements MechaMoveHandler {
 
 	private final int[] fireTicks;
 	private final float spread;
 	private final float speed;
-	private final boolean cloud;
 	private final boolean homing;
 	private final int side;
 	private final MechaBotAnim anim;
 
-	public MissileHandler(int[] fireTicks, float spread, float speed, boolean cloud, boolean homing,
+	public MissileHandler(int[] fireTicks, float spread, float speed, boolean homing,
 						  int side, MechaBotAnim anim) {
 		this.fireTicks = fireTicks;
 		this.spread = spread;
 		this.speed = speed;
-		this.cloud = cloud;
 		this.homing = homing;
 		this.side = side;
 		this.anim = anim;
@@ -59,7 +57,7 @@ public class MissileHandler implements MechaMoveHandler {
 		while (fsm.burst() < fireTicks.length && fireTicks[fsm.burst()] <= local) {
 			int index = fsm.burst();
 			fsm.setBurst(index + 1);
-			bot.fireMissile(index, fireTicks.length, spread, speed, cloud, homing, side);
+			bot.fireMissile(index, fireTicks.length, spread, speed, homing, side);
 		}
 		if (fsm.burst() >= fireTicks.length) fsm.setFired(true);
 	}
