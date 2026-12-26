@@ -39,6 +39,8 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
 	public static final EntityDataAccessor<Boolean> DATA_PLAYER =
 			SynchedEntityData.defineId(MechaLandmine.class, EntityDataSerializers.BOOLEAN);
+	public static final EntityDataAccessor<Boolean> DATA_LANDED =
+			SynchedEntityData.defineId(MechaLandmine.class, EntityDataSerializers.BOOLEAN);
 
 	private static final int ARM_TICKS = 20, LIFE = 600;
 	private static final double MAX_OWNER_DIST = 32;
@@ -46,7 +48,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
 	private @Nullable UUID ownerId;
 	private int armTicks, life = LIFE;
-	private boolean armed, landed, exploding;
+	private boolean armed, exploding;
 
 	public MechaLandmine(EntityType<? extends MechaLandmine> type, Level level) {
 		super(type, level);
@@ -70,7 +72,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		setDeltaMovement(dir.normalize().scale(speed).add(0, upward, 0));
 		armTicks = ARM_TICKS;
 		armed = false;
-		landed = false;
+		entityData.set(DATA_LANDED, false);
 		exploding = false;
 		life = LIFE;
 		setNoGravity(false);
@@ -83,7 +85,12 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(DATA_PLAYER, false);
-		// arming and landing stay server-side
+		builder.define(DATA_LANDED, false);
+		// arming stays server-side
+	}
+
+	public boolean landed() {
+		return entityData.get(DATA_LANDED);
 	}
 
 	/** The thrown-by-player flag drives the alternate item model on the client. */
@@ -102,7 +109,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand) {
 		if (level().isClientSide()) return InteractionResult.SUCCESS;
-		if (!landed || exploding || isRemoved()) return InteractionResult.PASS;
+		if (!landed() || exploding || isRemoved()) return InteractionResult.PASS;
 		ItemStack stack = GLItems.MECHA_LANDMINE_ITEM.get().getDefaultInstance();
 		if (!player.getInventory().add(stack)) player.drop(stack, false);
 		discard();
@@ -112,10 +119,11 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	/** Only an upward-facing impact settles the mine; a wall or ceiling hit leaves it in flight. */
 	@Override
 	protected void onHitBlock(BlockHitResult result) {
-		if (level().isClientSide() || landed || result.getDirection() != Direction.UP) return;
+		if (level().isClientSide() || landed() || result.getDirection() != Direction.UP) return;
 		setPos(result.getLocation().add(0, getBbHeight() / 2, 0));
 		setDeltaMovement(Vec3.ZERO);
-		landed = true;
+		setNoGravity(true);
+		entityData.set(DATA_LANDED, true);
 	}
 
 	/** Direct contact sets off an armed mine, unless the caller is an ally that has yet to settle. */
@@ -135,7 +143,9 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 
 	@Override
 	public void tick() {
+		if (landed()) setDeltaMovement(Vec3.ZERO);
 		super.tick();
+		if (landed()) setDeltaMovement(Vec3.ZERO);
 		if (level().isClientSide() || isRemoved() || exploding) return;
 		if (armTicks > 0 && --armTicks == 0) armed = true;
 		if (--life <= 0) {
@@ -148,7 +158,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 			return;
 		}
 		// a settled mine has no motion for onHitEntity to see, so watch for walk-ins here
-		if (landed && armed && !level().getEntities(EntityTypeTest.forClass(LivingEntity.class),
+		if (landed() && armed && !level().getEntities(EntityTypeTest.forClass(LivingEntity.class),
 				getBoundingBox().inflate(1), e -> e.isAlive() && !e.isRemoved() && canTrigger(e)).isEmpty()) {
 			explode();
 		}
@@ -159,7 +169,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		var owner = getOwner();
 		if (owner == null) return true;
 		boolean ally = entity == owner || entity.isAlliedTo(owner) || owner.isAlliedTo(entity);
-		return !ally || landed;
+		return !ally || landed();
 	}
 
 	private void explode() {
@@ -176,7 +186,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		tag.putInt("ArmTicks", armTicks);
 		tag.putInt("Life", life);
 		tag.putBoolean("Armed", armed);
-		tag.putBoolean("Landed", landed);
+		tag.putBoolean("Landed", landed());
 		tag.putBoolean("PlayerThrown", playerThrown());
 	}
 
@@ -187,7 +197,9 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		armTicks = tag.getInt("ArmTicks");
 		life = tag.getInt("Life");
 		armed = tag.getBoolean("Armed");
-		landed = tag.getBoolean("Landed");
+		boolean settled = tag.getBoolean("Landed");
+		entityData.set(DATA_LANDED, settled);
+		if (settled) setNoGravity(true);
 		entityData.set(DATA_PLAYER, tag.getBoolean("PlayerThrown"));
 	}
 

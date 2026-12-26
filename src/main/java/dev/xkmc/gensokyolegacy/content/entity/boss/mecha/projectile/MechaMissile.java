@@ -13,6 +13,7 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,6 +30,7 @@ import java.util.UUID;
 /** A homing missile from the mecha's fan. It leaves an instant-damage cloud only in phase 3. */
 public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 
+	public static final float HOMING_SPEED = 0.6f, STRAIGHT_SPEED = 1.2f;
 	private static final int LIFE = 100;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -113,6 +115,17 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		if (level().isClientSide() || isRemoved()) return false;
 		explode();
 		return true;
+	}
+
+	/** Pickable so player attacks and arrows can target it; projectiles still fly through each other. */
+	@Override
+	public boolean isPickable() {
+		return true;
+	}
+
+	@Override
+	protected boolean canHitEntity(Entity target) {
+		return super.canHitEntity(target) && !(target instanceof Projectile);
 	}
 
 	private void explode() {

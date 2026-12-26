@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,11 +18,15 @@ public class MechaBotStateMachine {
 
 	public enum Move {
 		IDLE(new IdleHandler()),
-		MISSILE_RIGHT(new MissileHandler(3, 14, 0.6f, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(3, 14, 0.6f, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
-		MISSILE_ROCKET(new MissileHandler(4, 8, 0.95f, false, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
+		MISSILE_RIGHT(new MissileHandler(3, 14, MechaMissile.STRAIGHT_SPEED, false, false, 1,
+				MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new MissileHandler(3, 14, MechaMissile.STRAIGHT_SPEED, false, false, -1,
+				MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_ROCKET(new MissileHandler(4, 8, MechaMissile.HOMING_SPEED, false, true, 0,
+				MechaBotAnim.MISSILE_P2_ROCKET)),
 		MISSILE_SUSTAIN(new SustainHandler()),
-		MISSILE_CHEST(new MissileHandler(7, 12, 0.6f, true, 0, MechaBotAnim.MISSILE_P3)),
+		MISSILE_CHEST(new MissileHandler(7, 12, MechaMissile.HOMING_SPEED, true, true, 0,
+				MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		SWING(new MeleeHandler()),
 		SLAM(new SlamHandler()),

@@ -26,7 +26,7 @@ A 3-phase boss with a GeckoLib model and animation, code and projectiles under
     all damage and makes knockback ineffective.
   - Moves 1–3 charge in half the time.
 - **Phase 3** — no armor, forcefield always on (HP 100–0).
-  - Walks on the ground unless the player is higher; no stun.
+  - Lands when the player is within 5 blocks and takes off beyond 7; no stun.
   - Inherits moves 1, 3 and 4, throws no landmines, and missiles leave lingering clouds of instant
     damage.
 
@@ -88,7 +88,7 @@ with a single id-keyed permanent modifier (idempotent; no stale modifiers from e
 |-------|---------|-------|-----------|------------|--------------|-------------|
 | 1     | 300–200 | 20    | 12        | y+3…y+5    | 5            | 1x          |
 | 2     | 200–100 | 16    | 8         | y+2…y+3    | 20           | 0.5x (moves 1–3) |
-| 3     | 100–0   | 0     | 0         | ground, or fly if player is higher | 0 | 1x (moves 1/3/4) |
+| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 0 | 1x (moves 1/3/4) |
 
 `forcefield = (phase == 2) || (move == DASH && phase == 1)`: 50% damage reduction and no knockback
 (`knockback()` early return). Damage halving writes `damageContainers.peek().setNewDamage(...)`
@@ -107,13 +107,18 @@ phase modifier. On entering phase 3, clear stun and sum. All fields are `@Serial
 Hover (phases 1–2): no gravity, downward `ClipContext` for the floor (same style as
 `StrayFlyingMob.hoverStep`). Height is measured from `max(groundBelow(), target.getY())` and follows a
 min/mid/max band with hysteresis: below min rise until mid, above max fall until mid, otherwise hold
-near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Phase 3 walks while the player is
-level or below, and flies when the player is higher; the walk→flight transition plays `fly_start`.
-Overrides `validateData()` speed cap via `grantOverspeed()` for dash/slam frames.
+near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Overrides `validateData()` speed cap
+via `grantOverspeed()` for dash/slam frames.
 
-While `IDLE` the boss keeps station rather than homing. Mode is melee when the player is within 6
-blocks and no retreat is active, otherwise ranged; each mode has its own min/mid/max band, with the
-same retreat-to-mid / advance-to-mid hysteresis:
+Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode, and only
+takes off again once the player is beyond 7. This applies to every phase; while landed it walks on
+the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
+otherwise the bot descends toward the player without committing to the ground. The takeoff transition
+plays `fly_start`.
+
+While `IDLE` the boss keeps station rather than homing. Mode is melee while landed and no retreat is
+active, otherwise ranged; each mode has its own min/mid/max band, with the same retreat-to-mid /
+advance-to-mid hysteresis:
 
 | Mode | Band (min-mid-max) | Behaviour |
 |------|--------------------|-----------|
@@ -126,7 +131,7 @@ feet.
 Melee and dash approach the same way during their charge, and the swing waits until the boss is low
 enough to connect. `fall_*` clips belong to SLAM; the dash tells with `fly_start`.
 
-Phase 3 on the ground uses `walk` for these modes instead of the flight loops. The boss has no look
+While landed, the boss uses `walk` in all phases instead of the flight loops. The boss has no look
 goal, so `aiStep` explicitly calls `lookAt(Anchor.EYES, target.getEyePosition())` each tick to face
 the current target; without it the rig keeps its default rotation.
 
@@ -154,10 +159,10 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 missiles from one arm, 14° fan, speed 0.6, alternating side |
-| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 tight rockets (8°), speed 0.95 |
-| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
-| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 straight missiles from one arm fired one by one, 14° fan, speed 1.2, alternating side |
+| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets fired one by one, 8° fan, speed 0.6 |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, streams 8 straight rockets one by one with widening spread, speed 1.2 |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles fired one by one, 12° fan, speed 0.6, each leaves an instant-damage cloud |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
@@ -173,7 +178,8 @@ the swing, dash and slam all knock back at strength 3 with
 a 0.4 upward pop. The swing hits within 4 blocks. Both the swing and the slam's landing start the 20-tick
 retreat that overrides the move's motion, so the boss backs off instead of standing over the player.
 Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
-the target is within 3.5 blocks. SLAM and DASH bypass vanilla's
+the target is within 3.5 blocks. Every missile fan fires its projectiles one by one across the ACT
+window rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
 9% air friction per tick so their set velocities are the ones actually travelled.
 
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
@@ -300,20 +306,22 @@ stateDiagram-v2
     MISSILE_CHEST --> IDLE: cooldown
     SLAM --> IDLE: cooldown
     note right of IDLE
-        No stun and no landmine. On the ground
-        these modes use walk; if the player is
-        higher, fly_start then the flight loops.
+        No stun and no landmine. Lands within 5
+        blocks, takes off beyond 7 (fly_start).
     end note
 ```
 
 ## 7. Projectiles
 
-**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, target UUID and speed;
-gentle homing toward the target for its lifetime, dies on block/entity impact. On hit: radius-2
-explosion via `MechaExplosion`; in p3 also spawn an `AreaEffectCloud` with `MobEffects.HARM` (instant
-damage), duration 200, radius 2. A `hurt` override lets the missile be shot or swatted out of the air
-— any attack detonates it like an impact. Rendered by `MechaMissileRenderer` with its own rig and
-texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
+**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, optional target UUID and
+speed, dies on block/entity impact. Only the rocket and chest moves pass a target and home gently
+toward it for the projectile's lifetime at speed 0.6; all other missiles are straight-flying with no
+target at speed 1.2. On hit: radius-2 explosion via `MechaExplosion`; in p3 also spawn an
+`AreaEffectCloud` with `MobEffects.HARM` (instant damage), duration 200, radius 2. A `hurt` override
+lets the missile be shot or swatted out of the air — any attack detonates it like an impact. It is
+made pickable so player attacks and arrows can target it, while its own collision filter ignores
+projectiles so fan missiles pass through each other. Rendered by `MechaMissileRenderer` with its own
+rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
 it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
@@ -322,7 +330,8 @@ A mine thrown by a player hands the renderer a stack with `custom_model_data = 1
 to `mecha_landmine_player`; the synced owner flag selects that variant. Right-clicking a landed mine
 gives one `MechaLandmineItem` (stacksTo(1)), and
 right-clicking that item throws a new mine. Only an upward-facing block impact counts as landing,
-and a settled mine is still polled for walk-ins because it has no motion left for the hit callback.
+which zeroes motion and gravity and syncs the settled flag; a settled mine is still polled for
+walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
 throw trips the 32-block auto-blast almost instantly. Armed after 20 ticks; an armed mine detonates
 on contact with any living entity or any damage (arrows, explosions) in an owner-less radius-3 blast

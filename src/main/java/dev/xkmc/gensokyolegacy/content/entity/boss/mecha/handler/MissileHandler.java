@@ -7,21 +7,24 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
-/** A single missile form: count, fan, speed, cloud, arm offset and its own animation. */
+/** A single missile form: count, fan, speed, cloud, homing, arm offset and its own animation. */
 public class MissileHandler implements MechaMoveHandler {
 
 	private final int count;
 	private final float spread;
 	private final float speed;
 	private final boolean cloud;
+	private final boolean homing;
 	private final int side;
 	private final MechaBotAnim anim;
 
-	public MissileHandler(int count, float spread, float speed, boolean cloud, int side, MechaBotAnim anim) {
+	public MissileHandler(int count, float spread, float speed, boolean cloud, boolean homing,
+						  int side, MechaBotAnim anim) {
 		this.count = count;
 		this.spread = spread;
 		this.speed = speed;
 		this.cloud = cloud;
+		this.homing = homing;
 		this.side = side;
 		this.anim = anim;
 	}
@@ -50,10 +53,17 @@ public class MissileHandler implements MechaMoveHandler {
 
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.fired() || fsm.elapsed() < fsm.charge()) return;
-		fsm.setFired(true);
-		bot.fireFan(count, spread, speed, cloud, side);
-		bot.broadcastAnim(anim);
+		int act = fsm.act();
+		int local = fsm.elapsed() - fsm.charge();
+		if (local < 0 || local >= act) return;
+		if (local == 0) bot.broadcastAnim(anim);
+		int due = Math.min(count, local * count / act + 1);
+		while (fsm.burst() < due) {
+			int index = fsm.burst();
+			fsm.setBurst(index + 1);
+			bot.fireMissile(index, count, spread, speed, cloud, homing, side);
+		}
+		if (fsm.burst() >= count) fsm.setFired(true);
 	}
 
 }
