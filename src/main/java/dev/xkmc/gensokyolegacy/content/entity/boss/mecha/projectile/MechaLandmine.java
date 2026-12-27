@@ -38,7 +38,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	public static final EntityDataAccessor<Boolean> DATA_LANDED =
 			SynchedEntityData.defineId(MechaLandmine.class, EntityDataSerializers.BOOLEAN);
 
-	private static final int ARM_TICKS = 20, LIFE = 600;
+	private static final int PLAYER_ARM_TICKS = 3, BOSS_ARM_TICKS = 10, LIFE = 600;
 	private static final double MAX_OWNER_DIST = 32;
 
 	private @Nullable UUID ownerId;
@@ -63,7 +63,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		ownerId = owner.getUUID();
 		setPos(origin);
 		setDeltaMovement(dir.normalize().scale(speed).add(0, upward, 0));
-		armTicks = ARM_TICKS;
+		armTicks = owner instanceof Player ? PLAYER_ARM_TICKS : BOSS_ARM_TICKS;
 		armed = false;
 		entityData.set(DATA_LANDED, false);
 		exploding = false;

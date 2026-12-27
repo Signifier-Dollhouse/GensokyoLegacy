@@ -606,7 +606,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
 		Vec3 origin = getEyePosition();
 		if (side != 0) origin = origin.add(new Vec3(-dir.z, 0, dir.x).scale(side * 0.5f));
-		float angle = (index - (count - 1) * 0.5f) * spread;
+		float angle = (index - (count - 1) * 0.5f) * spread * Mth.DEG_TO_RAD;
 		Vec3 aim = dir.yRot(angle);
 		if (homing && target != null) spawnMissile(aim, origin, target, speed);
 		else spawnBullet(aim, origin, homing ? BULLET_SPEED : speed);

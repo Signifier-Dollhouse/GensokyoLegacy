@@ -99,8 +99,9 @@ before `super.actuallyHurt` — the amount argument alone is not what `DamageRef
 
 `explosionSum` accumulates `amount` in `actuallyHurt` for `DamageTypeTags.IS_EXPLOSION`, **before**
 armor and before forcefield halving. At 100: reset sum, `stunTicks = 100` (5 s), play stun anim.
-While stunned no attack is chosen, incoming damage never adds to `explosionSum`, and the
-armor/toughness modifier is replaced with half the current phase's values. On expiry, restore the
+While stunned no attack is chosen, incoming damage never adds to `explosionSum`, the bot free-falls
+to the ground under gravity instead of hovering, and the armor/toughness modifier is replaced with
+half the current phase's values. On expiry, restore the
 phase modifier. On entering phase 3, clear stun and sum. All fields are `@SerialField`.
 
 ## 5. Movement and distance keeping
@@ -357,7 +358,7 @@ upward-facing block impact counts as landing,
 which zeroes motion and gravity and syncs the settled flag; a settled mine is still polled for
 walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
-throw trips the 32-block auto-blast almost instantly. Armed after 20 ticks; an armed mine detonates
+throw trips the 32-block auto-blast almost instantly. Armed after 3 ticks when thrown by a player, 10 ticks when thrown by the boss; an armed mine detonates
 on contact with any living entity or any damage (arrows, explosions) in an owner-less radius-3 blast
 that hurts everyone including the boss, but **allies (including the owner) can only trigger it after
 it has landed**; enemies can trigger it in flight. Auto-explode when farther than 32 blocks from the
