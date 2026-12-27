@@ -172,7 +172,8 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
-the target, and `actTimeout` caps the chase at 40 ticks for both. Either way the FSM fires `onActEnd`
+the target, and `actTimeout` caps the chase at 40 ticks for both. DASH locks its direction at the
+start of ACT, so a moving player can dodge it instead of pulling the dash along. Either way the FSM fires `onActEnd`
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
 within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;

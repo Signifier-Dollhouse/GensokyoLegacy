@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.item.boss;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -23,8 +24,10 @@ public class MechaLandmineItem extends Item {
 		if (!level.isClientSide()) {
 			Vec3 look = player.getLookAngle();
 			MechaLandmine mine = new MechaLandmine(level, player);
-			mine.launch(player, player.getEyePosition().add(look.scale(0.7)).add(0, -0.3, 0),
-					look, 1, 0.25f);
+			mine.launch(player, player.getEyePosition()
+							.add(look.scale(MechaConst.LANDMINE_PLAYER_OFFSET))
+							.add(0, -MechaConst.LANDMINE_PLAYER_DROP, 0),
+					look, MechaConst.LANDMINE_PLAYER_SPEED, MechaConst.LANDMINE_PLAYER_UP);
 			level.addFreshEntity(mine);
 		}
 		player.awardStat(Stats.ITEM_USED.get(this));

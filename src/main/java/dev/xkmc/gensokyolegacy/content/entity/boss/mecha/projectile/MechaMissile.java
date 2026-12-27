@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,12 +27,9 @@ import java.util.UUID;
 /** A homing missile from the mecha's rocket and chest moves, exploding on impact. */
 public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 
-	public static final float HOMING_SPEED = 0.6f;
-	private static final int LIFE = 100, SELF_HURT_DELAY = 40;
-
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private @Nullable UUID targetId;
-	private int life = LIFE;
+	private int life = MechaConst.MISSILE_LIFE;
 	private boolean exploding;
 
 	public MechaMissile(EntityType<? extends MechaMissile> type, Level level) {
@@ -84,8 +82,9 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		LivingEntity target = target();
 		if (target != null && !isRemoved()) {
 			Vec3 v = getDeltaMovement();
-			Vec3 want = target.getEyePosition().subtract(position()).normalize().scale(Math.max(v.length(), 0.5));
-			setDeltaMovement(v.lerp(want, 0.08));
+			Vec3 want = target.getEyePosition().subtract(position()).normalize()
+					.scale(Math.max(v.length(), MechaConst.MISSILE_HOMING_MIN_SPEED));
+			setDeltaMovement(v.lerp(want, MechaConst.MISSILE_HOMING_TURN));
 		}
 		super.tick();
 		if (level().isClientSide() || isRemoved()) return;
@@ -128,10 +127,11 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		if (exploding || isRemoved()) return;
 		exploding = true;
 		Entity owner = getOwner();
-		boolean mature = tickCount >= SELF_HURT_DELAY;
+		boolean mature = tickCount >= MechaConst.MISSILE_SELF_HURT_DELAY;
 		Vec3 pos = position();
 		discard();
-		MechaExplosion.explodeMissile(level(), pos, owner, attacker, 2, mature, playerKill);
+		MechaExplosion.explodeMissile(level(), pos, owner, attacker, MechaConst.MISSILE_RADIUS,
+				mature, playerKill);
 	}
 
 }

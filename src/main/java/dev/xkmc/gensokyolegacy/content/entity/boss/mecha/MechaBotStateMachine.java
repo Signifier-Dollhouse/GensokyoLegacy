@@ -1,7 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,15 +19,15 @@ public class MechaBotStateMachine {
 		IDLE(new IdleHandler()),
 		// fire ticks come from the attack clips: Effect muzzle flares for arms/rockets,
 		// Light_01/02 flashes for sustained fire; chest's 7-tick clip streams over 0..6
-		MISSILE_RIGHT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaBotEntity.BULLET_SPEED,
-				false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaBotEntity.BULLET_SPEED,
-				false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
-		MISSILE_ROCKET(new MissileHandler(new int[]{14, 15, 16, 17}, 15, MechaMissile.HOMING_SPEED,
-				true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
+		MISSILE_RIGHT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
+				MechaConst.BULLET_SPEED, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
+				MechaConst.BULLET_SPEED, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_ROCKET(new MissileHandler(MechaConst.ROCKET_FIRE_TICKS, MechaConst.ROCKET_SPREAD,
+				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
 		MISSILE_SUSTAIN(new SustainHandler()),
-		MISSILE_CHEST(new MissileHandler(new int[]{2, 3, 4, 5, 6, 7, 8}, 15, MechaMissile.HOMING_SPEED,
-				true, 0, MechaBotAnim.MISSILE_P3)),
+		MISSILE_CHEST(new MissileHandler(MechaConst.CHEST_FIRE_TICKS, MechaConst.CHEST_SPREAD,
+				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		SWING(new MeleeHandler()),
 		SLAM(new SlamHandler()),
@@ -153,7 +152,7 @@ public class MechaBotStateMachine {
 		}
 		if (current == Move.STUN) {
 			finish();
-			cooldown = 20;
+			cooldown = MechaConst.STUN_COOLDOWN;
 			return;
 		}
 		if (current != Move.IDLE) {
@@ -189,23 +188,27 @@ public class MechaBotStateMachine {
 		if (target == null || !target.isAlive() || bot.isRemoved()) return;
 		double dist = bot.distanceTo(target);
 		Move choice;
-		if (dist <= 4) {
+		if (dist <= MechaConst.MELEE_RANGE) {
 			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
-			choice = bot.phase() > 0 && (bot.phase() == 2 || bot.getRandom().nextFloat() < 0.3f)
+			choice = bot.phase() > 0
+					&& (bot.phase() == 2 || bot.getRandom().nextFloat() < MechaConst.DASH_IN_SWING_CHANCE)
 					? Move.DASH : Move.SWING;
-		} else if (dist <= 6 && bot.phase() > 0) {
+		} else if (dist <= MechaConst.DASH_SELECT_RANGE && bot.phase() > 0) {
 			choice = Move.DASH;
 		} else if (!allowAll) {
 			// rolled every tick during cooldown, so the chance has to stay tiny
-			if (dist > 16 || bot.phase() == 0 || bot.getRandom().nextFloat() >= 0.01f) return;
+			if (dist > MechaConst.RANGED_SELECT_RANGE || bot.phase() == 0
+					|| bot.getRandom().nextFloat() >= MechaConst.DASH_COOLDOWN_CHANCE) return;
 			choice = Move.DASH;
-		} else if (dist <= 16) {
-			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < 0.25f ? Move.DASH : randomMissile();
+		} else if (dist <= MechaConst.RANGED_SELECT_RANGE) {
+			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < MechaConst.DASH_MID_CHANCE
+					? Move.DASH : randomMissile();
 		} else {
-			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < 0.25f ? Move.SLAM : randomMissile();
+			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < MechaConst.SLAM_CHANCE
+					? Move.SLAM : randomMissile();
 		}
 		if (choice.isMissile() && bot.canThrowLandmine()) {
-			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < 0.5f;
+			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < MechaConst.LANDMINE_P1_CHANCE;
 		}
 		start(choice, total(choice));
 	}

@@ -74,7 +74,7 @@ public final class MechaExplosion {
 		if (level.isClientSide()) return;
 		if (damage == null) damage = level.damageSources().explosion(source, source);
 		level.gameEvent(source, GameEvent.EXPLODE, pos);
-		double reach = radius * 2.0;
+		double reach = radius * MechaConst.EXPLOSION_REACH_MULT;
 		AABB box = new AABB(pos.x - reach - 1, pos.y - reach - 1, pos.z - reach - 1,
 				pos.x + reach + 1, pos.y + reach + 1, pos.z + reach + 1);
 		Map<Player, Vec3> hits = new HashMap<>();
@@ -89,7 +89,8 @@ public final class MechaExplosion {
 			if (len == 0) continue;
 			dir = dir.scale(1.0 / len);
 			double exposure = (1.0 - dist) * Explosion.getSeenPercent(pos, entity);
-			float amount = (float) ((exposure * exposure + exposure) / 2.0 * 7.0 * reach + 1.0);
+			float amount = (float) ((exposure * exposure + exposure) / 2.0
+					* MechaConst.EXPLOSION_DAMAGE_SCALE * reach + MechaConst.EXPLOSION_DAMAGE_BASE);
 			entity.hurt(damage, amount);
 			Vec3 knock = dir.scale(exposure);
 			if (entity instanceof LivingEntity living) {

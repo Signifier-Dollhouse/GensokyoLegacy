@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
 
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -38,11 +39,8 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	public static final EntityDataAccessor<Boolean> DATA_LANDED =
 			SynchedEntityData.defineId(MechaLandmine.class, EntityDataSerializers.BOOLEAN);
 
-	private static final int PLAYER_ARM_TICKS = 3, BOSS_ARM_TICKS = 10, LIFE = 600;
-	private static final double MAX_OWNER_DIST = 32;
-
 	private @Nullable UUID ownerId;
-	private int armTicks, life = LIFE;
+	private int armTicks, life = MechaConst.LANDMINE_LIFE;
 	private boolean armed, exploding;
 
 	public MechaLandmine(EntityType<? extends MechaLandmine> type, Level level) {
@@ -63,11 +61,12 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 		ownerId = owner.getUUID();
 		setPos(origin);
 		setDeltaMovement(dir.normalize().scale(speed).add(0, upward, 0));
-		armTicks = owner instanceof Player ? PLAYER_ARM_TICKS : BOSS_ARM_TICKS;
+		armTicks = owner instanceof Player ? MechaConst.LANDMINE_PLAYER_ARM_TICKS
+				: MechaConst.LANDMINE_BOSS_ARM_TICKS;
 		armed = false;
 		entityData.set(DATA_LANDED, false);
 		exploding = false;
-		life = LIFE;
+		life = MechaConst.LANDMINE_LIFE;
 		setNoGravity(false);
 	}
 
@@ -144,13 +143,15 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 			return;
 		}
 		var owner = getOwner();
-		if (owner == null || !owner.isAlive() || distanceToSqr(owner) > MAX_OWNER_DIST * MAX_OWNER_DIST) {
+		if (owner == null || !owner.isAlive() ||
+				distanceToSqr(owner) > MechaConst.LANDMINE_MAX_OWNER_DIST * MechaConst.LANDMINE_MAX_OWNER_DIST) {
 			explode();
 			return;
 		}
 		// a settled mine has no motion for onHitEntity to see, so watch for walk-ins here
 		if (landed() && armed && !level().getEntities(EntityTypeTest.forClass(LivingEntity.class),
-				getBoundingBox().inflate(1), e -> e.isAlive() && !e.isRemoved() && canTrigger(e)).isEmpty()) {
+				getBoundingBox().inflate(MechaConst.LANDMINE_TRIGGER_INFLATE),
+				e -> e.isAlive() && !e.isRemoved() && canTrigger(e)).isEmpty()) {
 			explode();
 		}
 	}
@@ -166,7 +167,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	private void explode() {
 		if (exploding || isRemoved()) return;
 		exploding = true;
-		MechaExplosion.explodeUnowned(level(), position(), 3);
+		MechaExplosion.explodeUnowned(level(), position(), MechaConst.LANDMINE_RADIUS);
 		discard();
 	}
 
