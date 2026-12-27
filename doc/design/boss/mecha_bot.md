@@ -331,8 +331,10 @@ collision filter ignores projectiles so fan missiles pass through each other. Re
 `MechaMissileRenderer` with its own rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
 it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
 
-**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
+**MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `MechaLandmineRenderer` from the
 item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.
+The renderer draws it world-aligned and flat instead of using vanilla's camera-facing thrown-item
+billboard, and landing places the entity base on the block top.
 A mine thrown by a player hands the renderer a stack with `custom_model_data = 1`, which overrides it
 to `mecha_landmine_player`; the synced owner flag selects that variant. The mine overrides
 `isPickable()` to true so client right-click rays reach `interact`: right-clicking a landed mine
@@ -420,7 +422,7 @@ end of ACT.
 
 Three entries in `GLEntities`: `MECHA_BOT` (MobCategory.CREATURE, `.attributes(MechaBotEntity::createAttributes)`,
 `.renderer(...)`, `.loot(noLoot)`), `MECHA_MISSILE` and `MECHA_LANDMINE` (MobCategory.MISC, small
-hitboxes, `.renderer(MechaMissileRenderer::new)` / `.renderer(ThrownItemRenderer::new)`).
+hitboxes, `.renderer(MechaMissileRenderer::new)` / `.renderer(MechaLandmineRenderer::new)`).
 One item in `GLItems`: `MECHA_LANDMINE_ITEM` with
 `stacksTo(1)`; right-clicking a grounded mine gives that item, and
 right-clicking the item throws a new mine. English names are generated from the registry names by

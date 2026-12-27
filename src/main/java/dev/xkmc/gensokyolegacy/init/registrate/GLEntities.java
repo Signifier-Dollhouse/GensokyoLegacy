@@ -9,6 +9,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissileRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.broom.BroomEntity;
@@ -395,7 +396,7 @@ public class GLEntities {
 			MECHA_LANDMINE = GensokyoLegacy.REGISTRATE
 					.<MechaLandmine>entity("mecha_landmine", MechaLandmine::new, MobCategory.MISC)
 					.properties(p -> p.sized(0.4F, 0.2F).clientTrackingRange(6).updateInterval(2))
-					.renderer(() -> ThrownItemRenderer::new)
+					.renderer(() -> MechaLandmineRenderer::new)
 					.register();
 		}
 

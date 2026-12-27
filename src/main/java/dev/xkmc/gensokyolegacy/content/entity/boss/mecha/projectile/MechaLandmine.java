@@ -126,7 +126,7 @@ public class MechaLandmine extends ThrowableProjectile implements ItemSupplier {
 	@Override
 	protected void onHitBlock(BlockHitResult result) {
 		if (level().isClientSide() || landed() || result.getDirection() != Direction.UP) return;
-		setPos(result.getLocation().add(0, getBbHeight() / 2, 0));
+		setPos(result.getLocation());
 		setDeltaMovement(Vec3.ZERO);
 		setNoGravity(true);
 		entityData.set(DATA_LANDED, true);
