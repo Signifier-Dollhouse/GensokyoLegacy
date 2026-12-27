@@ -111,6 +111,16 @@ public class NitoriWaterPistolItem extends DanmakuItem {
 	}
 
 	/**
+	 * Model-override value for {@code gensokyolegacy:nitori_water_pistol_hand}: 1 in the main hand,
+	 * 2 in the off hand, 0 otherwise.
+	 */
+	public static float handPredicate(ItemStack stack, Level level, LivingEntity entity, int seed) {
+		if (entity == null) return 0;
+		if (entity.getMainHandItem() == stack) return 1;
+		return entity.getOffhandItem() == stack ? 2 : 0;
+	}
+
+	/**
 	 * Spends water for one trigger.
 	 */
 	protected static void consumeShot(ItemStack stack, int cost) {

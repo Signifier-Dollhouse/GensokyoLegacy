@@ -1,7 +1,7 @@
 # Nitori's Water Pistols — Design Doc
 
 > **Status:** implemented — compiles. Dedicated sheets for the icon and for each hand.
-> **Package:** `content/item/tool/NitoriWaterPistolItem.java` (the item), `GLItems` (the three models).
+> **Package:** `content/item/tool/NitoriWaterPistolItem.java` (the item), `NitoriWaterPistolModel` (the three models).
 > **Related:** `item/minamitsu_anchor.md` (the dowser, the one split-hand item left)
 
 ## What it is
@@ -27,15 +27,15 @@ Nitori's water pistol, and what it does when you hold two: one stack fires a sin
 
 | Sheet | Where it is drawn |
 |---|---|
-| `nitori_water_pistol.png` | the gui icon |
-| `nitori_water_pistol_right.png` | the right arm, first and third person |
-| `nitori_water_pistol_left.png` | the left arm, first and third person |
+| `nitori_water_pistol.png` | the default icon of a stack that is not held |
+| `nitori_water_pistol_right.png` | the main-hand stack icon and held model |
+| `nitori_water_pistol_left.png` | the off-hand stack icon and held model |
 
-A vanilla item model cannot pick a texture *by hand*, but `neoforge:separate_transforms` picks a **model** by display context, and the four hand contexts are exactly "which arm". `GLItems` builds three nested `item/generated` models — icon, right, left — and maps `gui` and the four `firstperson_*` / `thirdperson_*` contexts onto them.
+Display context cannot tell main from off hand (left-handed players swap the two), so a vanilla **model override** picks the hand instead. `NitoriWaterPistolItem.handPredicate` answers `gensokyolegacy:nitori_water_pistol_hand` with 1 for the main-hand stack, 2 for the off-hand stack and 0 otherwise; `GLClient` registers it. The root model falls back to the generic icon when the stack is not in a hand, and two overrides select `item/nitori_water_pistol_right` (threshold 1) and `item/nitori_water_pistol_left` (threshold 2). The overrides are emitted in ascending order because vanilla resolves the reversed list, so the higher threshold is tested first.
 
-Both hand layers already pass the arm's context, so a real second stack takes the left sheet with no special case. The renderer mixins no longer know this item at all: the pair is two stacks now, and duplicating one stack into an empty hand would draw a gun that cannot be fired.
+All three models are `neoforge:separate_transforms` wrappers built by `NitoriWaterPistolModel.skin`: the held sheet is the base for every non-GUI perspective, and the GUI perspective uses the chosen icon sheet. Vanilla replaces the whole model when an override matches and passes the player entity to the predicate while drawing inventory slots, so the hotbar and off-hand slot icons follow the hand too. The renderer mixins no longer know this item at all: the pair is two stacks now, and duplicating one stack into an empty hand would draw a gun that cannot be fired.
 
-The base model is the right-hand one; ground, fixed and the other non-hand contexts fall back to it, so a dropped pistol is drawn once, as a right hand would hold it.
+The root model's held fallback is the right-hand one; ground, fixed and the other non-hand contexts fall back to it, so a dropped pistol is drawn once, as a right hand would hold it.
 
 The off-hand sheet is a **horizontal mirror of the right one, baked into the texture** rather than done by a model transform. Both hands draw the same `item/generated` model and the left-hand contexts simply pick the mirrored sheet, so the model carries no `display` block and the pair is exact at any resolution. A model-level half turn was tried first and removed: it flips the sprite through its back face, which mirrors it but also leaves an extra transform to reason about, where a flipped PNG costs nothing at runtime and keeps both hands identical.
 
@@ -76,4 +76,4 @@ A shot also **starts the use action with `UseAnim.BOW`** (`getUseAnimation`, 720
 
 **Sound and muzzle flash.** Each trigger plays `GLSounds.GUN_SHOT` (`sounds/gun_shot.ogg`) from the server, replacing the shared snowball throw sound so the shot is heard once rather than predicted plus broadcast. On the client, `shoot` calls `LevelRenderer#addParticle(GLParticles.GUN_SHOT, false, …)` at 0.9 blocks along the view — one flash per trigger, not one per droplet, drawn locally so the shooter sees it at once without a server round trip; only the shooter sees it. Its sprite is `particles/gun_shot.json` → `textures/particle/gun_shot.png` (the 12×12 `shot.png`). `GunShotParticle` is a full-bright, shrinking, fading 4-tick sprite with no motion of its own.
 
-In third person the **item itself** sits where a drawn bow sits: the per-hand models copy vanilla `item/bow`'s `thirdperson_righthand` (`rotation [-80, 260, -40]`, `translation [-1, -2, 2.5]`, `scale 0.9`) and `thirdperson_lefthand` (`rotation [-80, -280, 40]`) display transforms, so with the bow arm pose the pistol reads as the bow in hand. First-person display stays the generated default (the use-anim transform does the aiming there). Because the same right/left sub-models are reused for several contexts, the `display` block travels with each copy — harmless outside `thirdperson_*`, which only read their own entry.
+In third person the **item itself** sits where a drawn bow sits: both skins copy vanilla `item/bow`'s `thirdperson_righthand` display transform (`rotation [-80, 270, -40]`, `translation [0, 2, -1]`, `scale 0.5`); the missing left-hand entry falls back to it and vanilla mirrors it per hand. First-person display stays the generated default (the use-anim transform does the aiming there).

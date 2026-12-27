@@ -24,112 +24,27 @@
       "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
     }
   },
+  "gui_light": "front",
   "loader": "neoforge:separate_transforms",
+  "overrides": [
+    {
+      "model": "gensokyolegacy:item/nitori_water_pistol_right",
+      "predicate": {
+        "gensokyolegacy:nitori_water_pistol_hand": 1.0
+      }
+    },
+    {
+      "model": "gensokyolegacy:item/nitori_water_pistol_left",
+      "predicate": {
+        "gensokyolegacy:nitori_water_pistol_hand": 2.0
+      }
+    }
+  ],
   "perspectives": {
-    "firstperson_lefthand": {
-      "parent": "minecraft:item/generated",
-      "display": {
-        "thirdperson_lefthand": {
-          "rotation": [
-            -80,
-            270,
-            -40
-          ],
-          "scale": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "translation": [
-            0,
-            2,
-            -1
-          ]
-        }
-      },
-      "textures": {
-        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_left"
-      }
-    },
-    "firstperson_righthand": {
-      "parent": "minecraft:item/generated",
-      "display": {
-        "thirdperson_righthand": {
-          "rotation": [
-            -80,
-            270,
-            -40
-          ],
-          "scale": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "translation": [
-            0,
-            2,
-            -1
-          ]
-        }
-      },
-      "textures": {
-        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
-      }
-    },
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
         "layer0": "gensokyolegacy:item/tool/nitori_water_pistol"
-      }
-    },
-    "thirdperson_lefthand": {
-      "parent": "minecraft:item/generated",
-      "display": {
-        "thirdperson_lefthand": {
-          "rotation": [
-            -80,
-            270,
-            -40
-          ],
-          "scale": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "translation": [
-            0,
-            2,
-            -1
-          ]
-        }
-      },
-      "textures": {
-        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_left"
-      }
-    },
-    "thirdperson_righthand": {
-      "parent": "minecraft:item/generated",
-      "display": {
-        "thirdperson_righthand": {
-          "rotation": [
-            -80,
-            270,
-            -40
-          ],
-          "scale": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "translation": [
-            0,
-            2,
-            -1
-          ]
-        }
-      },
-      "textures": {
-        "layer0": "gensokyolegacy:item/tool/nitori_water_pistol_right"
       }
     }
   }
