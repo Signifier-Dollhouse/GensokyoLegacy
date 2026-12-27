@@ -30,6 +30,7 @@ import dev.xkmc.gensokyolegacy.content.item.hakkero.ClientHakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroTooltip;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.content.item.tool.Dowser;
+import dev.xkmc.gensokyolegacy.content.item.tool.NitoriWaterPistolItem;
 import dev.xkmc.gensokyolegacy.content.item.umbrella.BorderUmbrellaItem;
 import dev.xkmc.gensokyolegacy.content.ui.quest.QuestOverlay;
 import dev.xkmc.gensokyolegacy.content.ui.quest.QuestTab;
@@ -84,6 +85,8 @@ public class GLClient {
 			ItemProperties.register(GLItems.MINAMITSU_ANCHOR.get(), GensokyoLegacy.loc("anchor_display"), AnchorItem::displayPredicate);
 			ItemProperties.register(GLItems.DEVILS_SCROLL.get(), GensokyoLegacy.loc("devils_scroll_enabled"), DevilScrollItem::displayPredicate);
 			ItemProperties.register(GLItems.DOWSER.get(), GensokyoLegacy.loc("dowser_half"), Dowser::halfPredicate);
+			ItemProperties.register(GLItems.NITORI_WATER_PISTOL.get(), GensokyoLegacy.loc("nitori_water_pistol_hand"),
+					NitoriWaterPistolItem::handPredicate);
 			ItemProperties.register(GLItems.MYSTIA_FISHING_ROD.get(), GensokyoLegacy.loc("cast"),
 					(stack, level, entity, seed) -> {
 						if (entity == null) return 0;
@@ -112,6 +115,7 @@ public class GLClient {
 			GLItems.ANCHOR_WET.get().getTypeForRender();
 			GLItems.DROPLET.get().getTypeForRender();
 			GLItems.COIN.get().getTypeForRender();
+			GLItems.MECHA_BULLET.get().getTypeForRender();
 			ProjectileRenderHelper.setup();
 		});
 	}

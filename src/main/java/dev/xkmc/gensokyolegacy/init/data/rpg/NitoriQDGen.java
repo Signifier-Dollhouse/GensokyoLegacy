@@ -1,12 +1,12 @@
 package dev.xkmc.gensokyolegacy.init.data.rpg;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.impl.YoukaiAnim;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeOffer;
 import dev.xkmc.gensokyolegacy.content.rpg.trade.TradeRecurrence;
 import dev.xkmc.gensokyolegacy.init.data.structure.GLStructureGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
-import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -121,14 +121,14 @@ public class NitoriQDGen extends QuestDialogData {
 		trade("sell_kappa_bento", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.KAPPA_BENTO.get()),
 				new TradeRecurrence(16, 24000), item(GLItems.COIN.get(), 4));
 
-		trade("sell_water_pistol", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.WATER_PISTOL.get()),
+		trade("sell_water_pistol", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.NITORI_WATER_PISTOL.get()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 32));
 		trade("sell_nitori_wrench", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.NITORI_WRENCH.get()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
 
 		// One a day: the simpler kappa pack, open storage only.
 		trade("buy_kappa_backpack", GLEntities.KAWASHIRO_NITORI.get(),
-				new ItemStack(GLBlocks.KAPPA_BACKPACK.asItem()),
+				new ItemStack(GLBackpacks.KAPPA_BACKPACK.asItem()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 8));
 	}
 

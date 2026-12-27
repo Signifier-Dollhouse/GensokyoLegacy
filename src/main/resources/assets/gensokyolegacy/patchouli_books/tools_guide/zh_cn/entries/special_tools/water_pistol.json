@@ -1,15 +1,15 @@
 {
-  "name": "水枪",
-  "icon": "gensokyolegacy:water_pistol",
+  "name": "荷取的双水枪",
+  "icon": "gensokyolegacy:nitori_water_pistol",
   "category": "gensokyolegacy:special_tools",
   "advancement": "gensokyolegacy:main/obtain_water_pistol",
   "sortnum": 25,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "gensokyolegacy:water_pistol",
+      "item": "gensokyolegacy:nitori_water_pistol",
       "title": "水之弹幕",
-      "text": "一把可以重复使用的水弹幕武器。水箱容量为 1000 mB，每发消耗 10 mB，装满可射击 100 次；对准水源右键即可重新装满。"
+      "text": "一把可以重复使用的水弹幕武器。水箱容量为 1000 mB，单枪每发消耗 10 mB，装满可射击 100 次；双手各持一把会从双枪齐射十发水弹。对准水源右键即可重新装满。"
     }
   ]
 }

@@ -3,7 +3,6 @@ package dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.SewingInv;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
-import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -25,7 +24,7 @@ public class BackpackCopyRecipe extends AbstractShapedSewingRecipe<BackpackCopyR
 	@Override
 	public ItemStack assemble(SewingInv inv, RegistryAccess provider) {
 		ItemStack proto = inv.prototype();
-		ItemStack ans = new ItemStack(GLBlocks.KAPPA_BACKPACK.get().asItem());
+		ItemStack ans = new ItemStack(GLBackpacks.KAPPA_BACKPACK.get().asItem());
 		Component name = proto.getHoverName();
 		return GLBackpacks.copyIdentity(ans, GLBackpacks.getUuid(proto), name == null ? "" : name.getString());
 	}

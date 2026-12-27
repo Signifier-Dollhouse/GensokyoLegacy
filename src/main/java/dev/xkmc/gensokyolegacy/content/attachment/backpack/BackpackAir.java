@@ -2,7 +2,6 @@ package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,7 +19,7 @@ public final class BackpackAir {
 	}
 
 	public static boolean hasUpgrade(BackpackStorage storage) {
-		return BackpackUpgrades.count(storage, GLItems.AIR_TANK.get()) > 0;
+		return BackpackUpgrades.count(storage, GLBackpacks.AIR_TANK.get()) > 0;
 	}
 
 	public static void tickWorn(ServerPlayer player, ItemStack backpack) {

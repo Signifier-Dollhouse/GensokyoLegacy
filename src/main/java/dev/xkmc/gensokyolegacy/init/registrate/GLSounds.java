@@ -48,6 +48,11 @@ public class GLSounds {
 	 */
 	public static final SimpleEntry<SoundEvent> TRUMPET = reg("trumpet");
 
+	/**
+	 * The water pistol's shot.
+	 */
+	public static final SimpleEntry<SoundEvent> GUN_SHOT = reg("gun_shot");
+
 	private static SimpleEntry<SoundEvent> reg(String id) {
 		ResourceLocation rl = GensokyoLegacy.loc(id);
 		return new SimpleEntry<>(GensokyoLegacy.REGISTRATE.simple(id, Registries.SOUND_EVENT, () -> SoundEvent.createVariableRangeEvent(rl)));

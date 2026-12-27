@@ -4,14 +4,13 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** A forcefield charge on the flight loop, hitting again on each new contact. */
 public class DashHandler implements MechaMoveHandler {
-
-	private static final int TIMEOUT = 40;
 
 	@Override
 	public int charge(MechaBotEntity bot) {
@@ -20,7 +19,7 @@ public class DashHandler implements MechaMoveHandler {
 
 	@Override
 	public int actTimeout() {
-		return TIMEOUT;
+		return MechaConst.DASH_TIMEOUT;
 	}
 
 	@Override
@@ -29,13 +28,14 @@ public class DashHandler implements MechaMoveHandler {
 		LivingEntity target = bot.getTarget();
 		if (target == null) return true;
 		Vec3 to = target.getEyePosition().subtract(bot.getEyePosition());
-		return to.length() <= 1.5;
+		return to.length() <= MechaConst.DASH_DONE_DIST;
 	}
 
 	@Override
 	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		// a very short dash still has to land its one hit
+		// a very short dash still has to land its one hit, then back off
 		bot.dashHit();
+		bot.retreatAfterMelee(MechaConst.DASH_RETREAT_TICKS);
 	}
 
 	@Override
@@ -45,7 +45,13 @@ public class DashHandler implements MechaMoveHandler {
 
 	@Override
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		bot.clearDashDirection();
 		bot.broadcastHeld(MechaBotAnim.DASH_START);
+	}
+
+	@Override
+	public void onEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		bot.clearDashDirection();
 	}
 
 	@Override

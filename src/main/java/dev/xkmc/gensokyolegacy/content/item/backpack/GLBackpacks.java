@@ -1,14 +1,33 @@
 package dev.xkmc.gensokyolegacy.content.item.backpack;
 
+import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import com.tterrag.registrate.util.entry.BlockEntry;
+import com.tterrag.registrate.util.entry.ItemEntry;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlock;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
+import dev.xkmc.gensokyolegacy.content.block.functional.backpack.KappaBackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.compat.l2lib.DCReg;
 import dev.xkmc.gensokyolegacy.compat.l2lib.DCVal;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.l2modularblock.BlockTemplates;
+import dev.xkmc.l2modularblock.DelegateBlock;
 import dev.xkmc.l2screentracker.screen.source.PlayerSlot;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.client.model.generators.ModelFile;
+import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -18,6 +37,15 @@ import java.util.UUID;
  */
 public class GLBackpacks {
 
+	public static final ItemEntry<Item> KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
+			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE;
+	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
+
+	public static final BlockEntry<DelegateBlock> NITORI_BACKPACK;
+	public static final BlockEntityEntry<BackpackBlockEntity> NITORI_BACKPACK_BE;
+	public static final BlockEntry<DelegateBlock> KAPPA_BACKPACK;
+	public static final BlockEntityEntry<KappaBackpackBlockEntity> KAPPA_BACKPACK_BE;
+
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 
 	public static final DCVal<UUID> DC_BACKPACK_ID = DC.uuid("backpack_id");
@@ -25,6 +53,112 @@ public class GLBackpacks {
 	public static final DCVal<Unit> DC_FLIGHT_ENABLED = DC.unit("flight_enabled");
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
+
+	static {
+		var reg = GensokyoLegacy.REGISTRATE;
+
+		KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Kappa Magnet").tab(GLItems.TAB.key())
+				.register();
+
+		IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Iron Dragonfly").tab(GLItems.TAB.key())
+				.register();
+
+		// air tank and hose still borrow textures
+		AIR_TANK = reg.item("air_tank", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
+				.lang("Air Tank").tab(GLItems.TAB.key())
+				.register();
+
+		FLUID_TANK = reg.item("fluid_tank", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/fluid_tank_upgrade")))
+				.lang("Fluid Tank").tab(GLItems.TAB.key())
+				.register();
+
+		STACKING_UPGRADE = reg.item("stacking_upgrade", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Stacking Upgrade").tab(GLItems.TAB.key())
+				.register();
+
+		FLUID_STACKING_UPGRADE = reg.item("fluid_stacking_upgrade", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Fluid Stacking Upgrade").tab(GLItems.TAB.key())
+				.register();
+
+		DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Doll Upgrade").tab(GLItems.TAB.key())
+				.register();
+
+		BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/debug/debug_wand")))
+				.lang("Backpack Hose").tab(GLItems.TAB.key())
+				.register();
+
+		// 荷取背包：物品与放置的方块共享同一份存档
+		NITORI_BACKPACK = reg.block("nitori_backpack",
+						p -> DelegateBlock.newBaseBlock(p, BlockTemplates.HORIZONTAL,
+								new BackpackBlock(BackpackKind.NITORI), BackpackBlock.BE))
+				.properties(p -> p.mapColor(MapColor.COLOR_BROWN).strength(1.0F)
+						.sound(SoundType.WOOL).noOcclusion())
+				.tag(BlockTags.MINEABLE_WITH_AXE)
+				.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+						new ModelFile.UncheckedModelFile(pvd.modLoc("block/nitori_backpack"))))
+				.lang("Nitori's Backpack")
+				.item(NitoriBackpackItem::new)
+				.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
+				.model((ctx, pvd) -> {
+					var icon = pvd.nested()
+							.parent(new ModelFile.UncheckedModelFile("item/generated"))
+							.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
+					var worn = pvd.nested()
+							.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
+					pvd.getBuilder(ctx.getName())
+							.customLoader(SeparateTransformsModelBuilder::begin)
+							.base(icon)
+							.perspective(ItemDisplayContext.NONE, worn)
+							.end().guiLight(BlockModel.GuiLight.FRONT);
+				})
+				.tab(GLItems.TAB.key())
+				.build()
+				.register();
+		NITORI_BACKPACK_BE = reg.blockEntity("nitori_backpack", BackpackBlockEntity::new)
+				.validBlock(NITORI_BACKPACK)
+				.register();
+
+		// 河童背包：只有开放存储，无分页
+		KAPPA_BACKPACK = reg.block("kappa_backpack",
+						p -> DelegateBlock.newBaseBlock(p, BlockTemplates.HORIZONTAL,
+								new BackpackBlock(BackpackKind.KAPPA), BackpackBlock.KAPPA_BE))
+				.properties(p -> p.mapColor(MapColor.COLOR_GREEN).strength(1.0F)
+						.sound(SoundType.WOOL).noOcclusion())
+				.tag(BlockTags.MINEABLE_WITH_AXE)
+				.blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(),
+						new ModelFile.UncheckedModelFile(pvd.modLoc("block/kappa_backpack"))))
+				.lang("Kappa's Backpack")
+				.item(KappaBackpackItem::new)
+				.tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
+				.model((ctx, pvd) -> {
+					var icon = pvd.nested()
+							.parent(new ModelFile.UncheckedModelFile("item/generated"))
+							.texture("layer0", pvd.modLoc("item/backpack/" + ctx.getName()));
+					var worn = pvd.nested()
+							.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("block/" + ctx.getName())));
+					pvd.getBuilder(ctx.getName())
+							.customLoader(SeparateTransformsModelBuilder::begin)
+							.base(icon)
+							.perspective(ItemDisplayContext.NONE, worn)
+							.end().guiLight(BlockModel.GuiLight.FRONT);
+				})
+				.build()
+				.register();
+		KAPPA_BACKPACK_BE = reg.blockEntity("kappa_backpack", KappaBackpackBlockEntity::new)
+				.validBlock(KAPPA_BACKPACK)
+				.register();
+	}
 
 	public static void register() {
 	}

@@ -17,11 +17,17 @@ public class MechaBotStateMachine {
 
 	public enum Move {
 		IDLE(new IdleHandler()),
-		MISSILE_RIGHT(new MissileHandler(3, 14, 0.6f, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(3, 14, 0.6f, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
-		MISSILE_ROCKET(new MissileHandler(4, 8, 0.95f, false, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
+		// fire ticks come from the attack clips: Effect muzzle flares for arms/rockets,
+		// Light_01/02 flashes for sustained fire; chest's 7-tick clip streams over 0..6
+		MISSILE_RIGHT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
+				MechaConst.BULLET_SPEED, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
+				MechaConst.BULLET_SPEED, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_ROCKET(new MissileHandler(MechaConst.ROCKET_FIRE_TICKS, MechaConst.ROCKET_SPREAD,
+				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
 		MISSILE_SUSTAIN(new SustainHandler()),
-		MISSILE_CHEST(new MissileHandler(7, 12, 0.6f, true, 0, MechaBotAnim.MISSILE_P3)),
+		MISSILE_CHEST(new MissileHandler(MechaConst.CHEST_FIRE_TICKS, MechaConst.CHEST_SPREAD,
+				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		SWING(new MeleeHandler()),
 		SLAM(new SlamHandler()),
@@ -111,7 +117,9 @@ public class MechaBotStateMachine {
 	}
 
 	public int charge() {
-		return chargeOf(move());
+		Move current = move();
+		if (current == Move.STUN) return 0;
+		return Math.max(0, duration - actOf(current) - current.handler.recover());
 	}
 
 	public int act() {
@@ -131,7 +139,7 @@ public class MechaBotStateMachine {
 	}
 
 	public void tick() {
-		if (bot.level().isClientSide()) return;
+		if (bot.level().isClientSide() || !bot.isAlive()) return;
 		Move current = move();
 		if (bot.isStunned()) {
 			if (current != Move.STUN) {
@@ -139,12 +147,12 @@ public class MechaBotStateMachine {
 				start(Move.STUN, bot.stunTicks());
 			}
 			if (timer > 0) timer--;
-			current.handler.onTick(this, bot);
+			Move.STUN.handler.onTick(this, bot);
 			return;
 		}
 		if (current == Move.STUN) {
 			finish();
-			cooldown = 20;
+			cooldown = MechaConst.STUN_COOLDOWN;
 			return;
 		}
 		if (current != Move.IDLE) {
@@ -180,32 +188,39 @@ public class MechaBotStateMachine {
 		if (target == null || !target.isAlive() || bot.isRemoved()) return;
 		double dist = bot.distanceTo(target);
 		Move choice;
-		if (dist <= 4) {
+		if (dist <= MechaConst.MELEE_RANGE) {
 			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
-			choice = bot.phase() > 0 && (bot.phase() == 2 || bot.getRandom().nextFloat() < 0.3f)
-					? Move.DASH : Move.SWING;
-		} else if (dist <= 6 && bot.phase() > 0) {
+			var r = bot.getRandom().nextDouble();
+			if (bot.phase() == 0)
+				choice = Move.SWING;
+			else if (bot.phase() == 1)
+				choice = r < MechaConst.MELEE_DASH_CHANCE ? Move.DASH : Move.SWING;
+			else choice = Move.DASH;
+		} else if (dist <= MechaConst.DASH_SELECT_RANGE && bot.phase() > 0) {
 			choice = Move.DASH;
 		} else if (!allowAll) {
 			// rolled every tick during cooldown, so the chance has to stay tiny
-			if (dist > 16 || bot.phase() == 0 || bot.getRandom().nextFloat() >= 0.01f) return;
+			if (dist > MechaConst.RANGED_SELECT_RANGE || bot.phase() == 0
+					|| bot.getRandom().nextFloat() >= MechaConst.DASH_COOLDOWN_CHANCE) return;
 			choice = Move.DASH;
-		} else if (dist <= 16) {
-			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < 0.25f ? Move.DASH : randomMissile();
+		} else if (dist <= MechaConst.RANGED_SELECT_RANGE) {
+			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < MechaConst.DASH_MID_CHANCE
+					? Move.DASH : randomRangedAttack();
 		} else {
-			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < 0.25f ? Move.SLAM : randomMissile();
+			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < MechaConst.SLAM_CHANCE
+					? Move.SLAM : randomRangedAttack();
 		}
 		if (choice.isMissile() && bot.canThrowLandmine()) {
-			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < 0.5f;
+			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < MechaConst.LANDMINE_P1_CHANCE;
 		}
 		start(choice, total(choice));
 	}
 
-	/** One missile form per phase; p1 alternates arms, p2 alternates rockets and sustained fire. */
-	private Move randomMissile() {
+	private Move randomRangedAttack() {
+		var r = bot.getRandom().nextDouble();
 		return switch (bot.phase()) {
-			case 0 -> bot.getRandom().nextBoolean() ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
-			case 1 -> bot.getRandom().nextBoolean() ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
+			case 0 -> r < 0.5 ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
+			case 1 -> r < 0.5 ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
 			default -> Move.MISSILE_CHEST;
 		};
 	}

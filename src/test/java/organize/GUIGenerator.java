@@ -209,6 +209,8 @@ public class GUIGenerator {
                 }
             }
             out.add("side", jside);
+            if (e.has("recolor"))
+                recolor(bimg, e.getAsJsonObject("recolor"));
             g.dispose();
             File fx = new File(DST + "container/" + fi.getName().split("\\.")[0] + ".png");
             check(fx);
@@ -217,6 +219,19 @@ public class GUIGenerator {
 
         }
 
+    }
+
+    private void recolor(BufferedImage img, JsonObject map) {
+        Map<Integer, Integer> colors = new HashMap<>();
+        for (Map.Entry<String, JsonElement> ent : map.entrySet())
+            colors.put(Integer.parseInt(ent.getKey(), 16), Integer.parseInt(ent.getValue().getAsString(), 16));
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int argb = img.getRGB(x, y);
+                Integer rep = colors.get(argb & 0xFFFFFF);
+                if (rep != null) img.setRGB(x, y, (argb & 0xFF000000) | rep);
+            }
+        }
     }
 
     private int getInt(JsonObject e, String key, int def) {

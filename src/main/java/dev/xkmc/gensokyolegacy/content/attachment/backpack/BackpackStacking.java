@@ -1,6 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public final class BackpackStacking {
 
 	public static boolean hasUpgrade(List<ItemStack> upgrades) {
 		for (ItemStack stack : upgrades) {
-			if (stack.is(GLItems.STACKING_UPGRADE.get())) return true;
+			if (stack.is(GLBackpacks.STACKING_UPGRADE.get())) return true;
 		}
 		return false;
 	}

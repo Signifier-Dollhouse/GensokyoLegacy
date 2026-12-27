@@ -8,8 +8,9 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
+import dev.xkmc.gensokyolegacy.content.item.tool.NitoriWaterPistolItem;
+import dev.xkmc.gensokyolegacy.content.item.tool.WaterPistolFluidHandler;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrewWrapper;
-import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
@@ -59,11 +60,13 @@ public class GLCommonEvents {
 	public static void attachItemCapabilities(AttachCapabilitiesEvent<ItemStack> event) {
 		ItemStack stack = event.getObject();
 		Item item = stack.getItem();
-		if (item == GLBlocks.NITORI_BACKPACK.asItem() || item == GLBlocks.KAPPA_BACKPACK.asItem()) {
+		if (item == GLBackpacks.NITORI_BACKPACK.asItem() || item == GLBackpacks.KAPPA_BACKPACK.asItem()) {
 			event.addCapability(GensokyoLegacy.loc("backpack_capabilities"),
-					new BackpackStackCaps(stack, item == GLBlocks.KAPPA_BACKPACK.asItem()));
+					new BackpackStackCaps(stack, item == GLBackpacks.KAPPA_BACKPACK.asItem()));
 		} else if (item == Items.GLASS_BOTTLE || isHexBottle(item)) {
 			event.addCapability(GensokyoLegacy.loc("hexbottle_fluid"), new HexBottleCaps(stack));
+		} else if (item instanceof NitoriWaterPistolItem) {
+			event.addCapability(GensokyoLegacy.loc("water_pistol"), new WaterPistolCaps(stack));
 		}
 	}
 
@@ -151,6 +154,21 @@ public class GLCommonEvents {
 			}
 			if (fluid == null) fluid = LazyOptional.of(() -> new BackpackFluidHandlerItem(stack, server, id));
 			return fluid.cast();
+		}
+
+	}
+
+	private static final class WaterPistolCaps implements ICapabilityProvider {
+
+		private final LazyOptional<IFluidHandlerItem> fluid;
+
+		private WaterPistolCaps(ItemStack stack) {
+			this.fluid = LazyOptional.of(() -> new WaterPistolFluidHandler(stack));
+		}
+
+		@Override
+		public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+			return ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(cap, fluid);
 		}
 
 	}

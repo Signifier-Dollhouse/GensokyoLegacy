@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
 import com.tterrag.registrate.util.entry.EntityEntry;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletRenderer;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyTaste;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
@@ -9,6 +10,7 @@ import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmineRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissileRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.broom.BroomEntity;
@@ -105,6 +107,7 @@ public class GLEntities {
 	public static final EntityEntry<HexBrewBottleEntity> HEXBREW_BOTTLE;
 	public static final EntityEntry<IronDaggerBulletEntity> IRON_DAGGER;
 	public static final EntityEntry<ButterflyDanmakuBulletEntity> BUTTERFLY_DANMAKU;
+	public static final EntityEntry<WaterDropletBulletEntity> WATER_DROPLET;
 	public static final EntityEntry<CoinDanmakuBulletEntity> COIN;
 	public static final EntityEntry<AnchorHookEntity> ANCHOR_HOOK;
 	public static final EntityEntry<AnchorBulletEntity> ANCHOR_BULLET;
@@ -112,6 +115,7 @@ public class GLEntities {
 	public static final EntityEntry<TreasureTowerEntity> TREASURE_TOWER;
 	public static final EntityEntry<MissingTowerEntity> MISSING_TOWER;
 	public static final EntityEntry<MechaBotEntity> MECHA_BOT;
+	public static final EntityEntry<ItemBulletEntity> MECHA_BULLET;
 	public static final EntityEntry<MechaMissile> MECHA_MISSILE;
 	public static final EntityEntry<MechaLandmine> MECHA_LANDMINE;
 
@@ -354,6 +358,14 @@ public class GLEntities {
 					.renderer(() -> ItemBulletRenderer<ButterflyDanmakuBulletEntity>::new)
 					.register();
 
+			// the water droplet: same bullet, but it leaves a wake of falling drops, so it needs its own
+			// entity type
+			WATER_DROPLET = GensokyoLegacy.REGISTRATE
+					.<WaterDropletBulletEntity>entity("droplet_danmaku", WaterDropletBulletEntity::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(1 << 16))
+					.renderer(() -> ItemBulletRenderer<WaterDropletBulletEntity>::new)
+					.register();
+
 			// the directly thrown coin: same bullet, but it leaves the paid coin where it lands
 			COIN = GensokyoLegacy.REGISTRATE
 					.<CoinDanmakuBulletEntity>entity("coin_danmaku", CoinDanmakuBulletEntity::new, MobCategory.MISC)
@@ -396,6 +408,13 @@ public class GLEntities {
 					.renderer(() -> MissingTowerRenderer::new)
 					.register();
 
+			// the straight-fired danmaku bullet; homing rockets stay a separate GeoEntity missile
+			MECHA_BULLET = GensokyoLegacy.REGISTRATE
+					.<ItemBulletEntity>entity("mecha_bullet", ItemBulletEntity::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(1 << 16))
+					.renderer(() -> NoFadeBulletRenderer<ItemBulletEntity>::new)
+					.register();
+
 			MECHA_MISSILE = GensokyoLegacy.REGISTRATE
 					.<MechaMissile>entity("mecha_missile", MechaMissile::new, MobCategory.MISC)
 					.properties(p -> p.sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(2))
@@ -405,7 +424,7 @@ public class GLEntities {
 			MECHA_LANDMINE = GensokyoLegacy.REGISTRATE
 					.<MechaLandmine>entity("mecha_landmine", MechaLandmine::new, MobCategory.MISC)
 					.properties(p -> p.sized(0.4F, 0.2F).clientTrackingRange(6).updateInterval(2))
-					.renderer(() -> ThrownItemRenderer::new)
+					.renderer(() -> MechaLandmineRenderer::new)
 					.register();
 		}
 

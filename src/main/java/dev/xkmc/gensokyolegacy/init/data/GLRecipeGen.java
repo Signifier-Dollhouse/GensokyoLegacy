@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.UnorderedAlchemyRecipeBuilder;
@@ -548,7 +549,7 @@ public class GLRecipeGen {
 				.save(pvd, GensokyoLegacy.loc("sturdy_teddy_bear"));
 
 		// kappa backpack: a chest sewn into four wool, from a backpack sample
-		unlock(pvd, new ShapedSewingRecipeBuilder(GLBlocks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
+		unlock(pvd, new ShapedSewingRecipeBuilder(GLBackpacks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
 				Items.CHEST)
 				.pattern(" W ", "WCW", " W ")
 				.define('W', ItemTags.WOOL)
@@ -558,7 +559,7 @@ public class GLRecipeGen {
 				.save(pvd, GensokyoLegacy.loc("kappa_backpack"));
 
 		// backpack copy: the same backpack duplicated through the gap portal, keeping its id and name
-		unlock(pvd, new BackpackCopyRecipeBuilder(GLBlocks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
+		unlock(pvd, new BackpackCopyRecipeBuilder(GLBackpacks.KAPPA_BACKPACK.get(), 1)::unlockedBy,
 				GLBlocks.GAP_PORTAL.get().asItem())
 				.pattern(" W ", "WGW", " W ")
 				.define('W', ItemTags.WOOL)

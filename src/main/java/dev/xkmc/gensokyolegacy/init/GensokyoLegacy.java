@@ -79,7 +79,6 @@ public class GensokyoLegacy {
 	public GensokyoLegacy() {
 
 		GLItems.register();
-		GLBackpacks.register();
 		GLEntities.register();
 		CodecRegistry.register();
 

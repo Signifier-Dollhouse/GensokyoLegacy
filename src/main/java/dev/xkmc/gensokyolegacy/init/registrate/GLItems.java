@@ -1,7 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
 import com.mojang.serialization.Codec;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.danmakuapi.content.item.SpellItem;
@@ -18,8 +17,11 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorItem;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackHose;
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaBulletItem;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaBulletModel;
 import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineModel;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
 import dev.xkmc.gensokyolegacy.content.item.common.DefaultedItem;
 import dev.xkmc.gensokyolegacy.content.item.currency.CoinItem;
@@ -35,6 +37,7 @@ import dev.xkmc.gensokyolegacy.content.item.doll.*;
 import dev.xkmc.gensokyolegacy.content.item.ghost.BoneFluteItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.ButterflyDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
+import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanModel;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanMode;
 import dev.xkmc.gensokyolegacy.content.item.gift.*;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveItem;
@@ -49,6 +52,7 @@ import dev.xkmc.gensokyolegacy.content.item.ingredient.FairyIceItem;
 import dev.xkmc.gensokyolegacy.content.item.ingredient.FrozenFrogItem;
 import dev.xkmc.gensokyolegacy.content.item.ingredient.MysticalThreadItem;
 import dev.xkmc.gensokyolegacy.content.item.nue.NueTridentItem;
+import dev.xkmc.gensokyolegacy.content.item.nue.NueTridentModel;
 import dev.xkmc.gensokyolegacy.content.item.nue.UfoItem;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.item.tool.*;
@@ -84,7 +88,6 @@ import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.minecraftforge.fluids.FluidStack;
 
-import java.util.Locale;
 import java.util.UUID;
 
 public class GLItems {
@@ -131,6 +134,7 @@ public class GLItems {
 	public static final ItemEntry<NueTridentItem> NUE_TRIDENT;
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
+	public static final ItemEntry<MechaBulletItem> MECHA_BULLET;
 	public static final ItemEntry<MechaLandmineItem> MECHA_LANDMINE_ITEM;
 
 	public static final ResourceLocation GIFT_BOX_LOOT = GensokyoLegacy.loc("gift_box");
@@ -152,47 +156,26 @@ public class GLItems {
 	public static final ItemEntry<InteriorWandItem> INTERIOR_WAND;
 	public static final ItemEntry<DoorDebugItem> DOOR_DEBUG_WAND;
 	public static final ItemEntry<PartyWand> PARTY_WAND;
-
 	public static final ItemEntry<BorderUmbrellaItem> BORDER_UMBRELLA;
-
 	public static final ItemEntry<BroomItem> BROOM;
-
 	public static final ItemEntry<DollItem> DOLL;
-
-	/**
-	 * The Sekibanki head gadget: a doll item that summons its own kind and carries nothing.
-	 */
 	public static final ItemEntry<SekibankiHeadItem> SEKIBANKI_HEAD;
-
 	public static final ItemEntry<BoneFluteItem> BONE_FLUTE;
-
 	public static final ItemEntry<YuyukoFanItem> YUYUKO_FAN;
-
 	public static final ItemEntry<DollGloveItem> DOLL_GLOVE;
-
 	public static final ItemEntry<DollLanceItem> DOLL_LANCE;
-
 	public static final ItemEntry<ZunTrumpetItem> ZUN_TRUMPET;
-
 	public static final ItemEntry<MiniShieldItem> MINI_SHIELD;
 
 	public static final ItemEntry<StarDanmakuItem> STAR;
 	public static final ItemEntry<ButterflyDanmakuItem> PINK_BUTTERFLY, BLUE_BUTTERFLY;
 	public static final ItemEntry<StarWandItem> STAR_WAND;
-	public static final ItemEntry<WaterPistolItem> WATER_PISTOL;
+	public static final ItemEntry<NitoriWaterPistolItem> NITORI_WATER_PISTOL;
 	public static final ItemEntry<StrangeGlassesItem> STRANGE_GLASSES;
 	public static final ItemEntry<IceWingsItem> ICE_WINGS;
 	public static final ItemEntry<FairyWingsItem> FAIRY_WINGS;
 
 	public static final ItemEntry<InvitationLetterItem> INVITATION_LETTER;
-	public static final ItemEntry<Item> KAPPA_MAGNET;
-	public static final ItemEntry<Item> IRON_DRAGONFLY;
-	public static final ItemEntry<Item> AIR_TANK;
-	public static final ItemEntry<Item> FLUID_TANK;
-	public static final ItemEntry<Item> STACKING_UPGRADE;
-	public static final ItemEntry<Item> FLUID_STACKING_UPGRADE;
-	public static final ItemEntry<Item> DOLL_UPGRADE;
-	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
 	private static final DCReg DC = DCReg.of(GensokyoLegacy.REG);
 	public static final DCVal<HakkeroPrototype.Data> DC_HAKKERO_PROTOTYPE = DC.reg("mini_furnace_1_data", HakkeroPrototype.Data.class, false);
@@ -466,20 +449,7 @@ public class GLItems {
 			IBUKI_GOURD = reg.item("ibuki_gourd", p -> new GourdItem(p.stacksTo(1).food(gourd(
 							new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, 1),
 							new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 600, 0)))))
-					// Hand-authored Blockbench model in models/custom: the base for every display but the gui, which
-					// takes the flat 16x16 icon — the same split as the doll lance (doc/design/doll/item.md §9).
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(GourdModel::model)
 					.lang("Ibuki Gourd").register();
 
 			FAIRY_CAKE = reg.item("fairy_cake", p -> new Item(p
@@ -588,18 +558,7 @@ public class GLItems {
 					.lang("Centipeck").register();
 
 			DOWSER = reg.item("dowser", Dowser::new)
-					.model((ctx, pvd) -> {
-						var base = pvd.handheld(ctx, pvd.modLoc("item/tool/" + ctx.getName()));
-						// both halves are the same item: the component picks the model, emitted ascending for the bake
-						for (var half : DowserHalf.values()) {
-							String name = half.name().toLowerCase(Locale.ROOT);
-							base.override()
-									.predicate(GensokyoLegacy.loc("dowser_half"), half.ordinal() + 1)
-									.model(pvd.withExistingParent("item/" + ctx.getName() + "_" + name, "item/handheld")
-											.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_" + name)))
-									.end();
-						}
-					})
+					.model(DowserModel::model)
 					.tag(GLTagGen.MORICHIKA_OFFERS)
 
 					.lang("Nazrin's Dowser").register();
@@ -621,58 +580,9 @@ public class GLItems {
 					.lang("Nitori's Wrench").tab(TAB.key())
 					.register();
 
-			KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
-					.lang("Kappa Magnet").tab(TAB.key())
-					.register();
-
-			IRON_DRAGONFLY = reg.item("iron_dragonfly", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
-					.lang("Iron Dragonfly").tab(TAB.key())
-					.register();
-
-			// air tank and hose still borrow textures
-			AIR_TANK = reg.item("air_tank", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
-					.lang("Air Tank").tab(TAB.key())
-					.register();
-
-			FLUID_TANK = reg.item("fluid_tank", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/fluid_tank_upgrade")))
-					.lang("Fluid Tank").tab(TAB.key())
-					.register();
-
-			STACKING_UPGRADE = reg.item("stacking_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
-					.lang("Stacking Upgrade").tab(TAB.key())
-					.register();
-
-			FLUID_STACKING_UPGRADE = reg.item("fluid_stacking_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
-					.lang("Fluid Stacking Upgrade").tab(TAB.key())
-					.register();
-
-			DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
-					.lang("Doll Upgrade").tab(TAB.key())
-					.register();
-
-			BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/debug/debug_wand")))
-					.lang("Backpack Hose").tab(TAB.key())
-					.register();
-
 			MYSTIA_FISHING_ROD = reg.item("mystia_fishing_rod",
 							p -> new MystiaFishingRodItem(p.durability(256)))
-					.model((ctx, pvd) -> {
-						var base = pvd.withExistingParent("item/" + ctx.getName(), "item/handheld_rod")
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName()));
-						base.override()
-								.predicate(GensokyoLegacy.loc("cast"), 1)
-								.model(pvd.withExistingParent("item/" + ctx.getName() + "_cast", "item/handheld_rod")
-										.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_cast")))
-								.end();
-					})
+					.model(MystiaFishingRodModel::model)
 					.tag(GLTagGen.WRENCH_REPAIRABLE)
 					.lang("Night Sparrow's Fishing Rod").tab(TAB.key())
 					.register();
@@ -714,7 +624,7 @@ public class GLItems {
 					.register();
 
 			DOLL = reg.item("doll", p -> new DollItem(p.stacksTo(1)))
-					.model((ctx, pvd) -> genLayeredItemModel(ctx.getName(), pvd))
+					.model(DollModel::model)
 					.color(() -> () -> DollItem::getColor)
 					.lang("Doll")
 					.tab(TAB.key(), (a, b) -> b.accept(DollItem.blank()))
@@ -738,26 +648,7 @@ public class GLItems {
 			GLItemDataMaps.add(BONE_FLUTE, null, new MorichikaOfferData(12, 18, 1, 1));
 
 			YUYUKO_FAN = reg.item("yuyuko_fan", p -> new YuyukoFanItem(p.stacksTo(1)))
-					.model((ctx, pvd) -> {
-						var base = pvd.handheld(ctx, pvd.modLoc("item/yuyuko_fan/" + ctx.getName()));
-						var modes = YuyukoFanMode.values();
-						for (int i = 0; i < modes.length; i++) {
-							String name = modes[i].name().toLowerCase(Locale.ROOT);
-							base.override()
-									.predicate(GensokyoLegacy.loc("yuyuko_fan_mode"), i)
-									.model(pvd.withExistingParent("item/yuyuko_fan_" + name, "item/handheld")
-											.texture("layer0", pvd.modLoc("item/yuyuko_fan/" + modes[i].textureName())))
-									.end();
-						}
-						// last in the file: vanilla bakes overrides in reverse, so icon stacks match these first
-						for (int i = 0; i < modes.length; i++) {
-							base.override()
-									.predicate(GensokyoLegacy.loc("yuyuko_fan_display"), i + 1)
-									.model(pvd.withExistingParent("item/yuyuko_fan_icon_" + modes[i].iconName(), "item/generated")
-											.texture("layer0", pvd.modLoc("item/yuyuko_fan/" + modes[i].iconName() + "_icon")))
-									.end();
-						}
-					})
+					.model(YuyukoFanModel::model)
 					.lang("Yuyuko's Fan")
 					.tab(TAB.key())
 					.tag(L2ISTagGen.SELECTABLE, GLTagGen.SPIRITUAL_TOOLS)
@@ -769,57 +660,18 @@ public class GLItems {
 					.tag(L2ISTagGen.SELECTABLE)
 					.register();
 
-			// The lance is a hand-authored Blockbench model with real elements — a 28-unit polearm along +Z, which
-			// neither `handheld` nor `generated` can express — so it is the base, GUI taking the 16x16 icon.
 			DOLL_LANCE = reg.item("doll_lance", DollLanceItem::new)
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/doll_lance")));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(DollLanceModel::model)
 					.lang("Doll Lance").tab(TAB.key())
 					.register();
 
-			// The trumpet is another hand-authored Blockbench model with real elements, so the same split: the
-			// model in the hand, the 16x16 icon in the gui.
 			ZUN_TRUMPET = reg.item("zun_trumpet", p -> new ZunTrumpetItem(p.stacksTo(1)))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(ZunTrumpetModel::model)
 					.lang("Zun Trumpet").tab(TAB.key())
 					.register();
 
-			// The mini shield is a Blockbench model too, and the same split: the modelled shield in the hand, the
-			// flat icon in the gui. A player cannot raise it — only a doll can (item.md §10).
 			MINI_SHIELD = reg.item("mini_shield", MiniShieldItem::new)
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(MiniShieldModel::model)
 					.lang("Mini Shield").tab(TAB.key())
 					.register();
 
@@ -840,37 +692,13 @@ public class GLItems {
 
 			KOISHI_HAT = reg
 					.item("koishi_hat", p -> new KoishiHatItem(p.rarity(Rarity.EPIC)))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/curio/" + ctx.getName()));
-						var headModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/koishi_hat_head")));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.HEAD, headModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(KoishiHatModel::model)
 					.tag(head, GLTagGen.TOUHOU_HAT)
 					.register();
 
 			FAIRY_GARLAND_HAT = reg
 					.item("fairy_garland_hat", p -> new FairyGarlandItem(p.rarity(Rarity.UNCOMMON)))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/curio/fairy_garland"));
-						// the hat itself comes from the ModelPart layer: an empty head model keeps
-						// CustomHeadLayer from drawing the flat icon through the hollow ring
-						var garland = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("block/block"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.HEAD, garland)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(FairyGarlandModel::model)
 					.tag(head, GLTagGen.TOUHOU_HAT)
 					.register();
 
@@ -879,27 +707,14 @@ public class GLItems {
 					.lang("Star Wand").tab(TAB.key())
 					.register();
 
-			WATER_PISTOL = reg.item("water_pistol", p -> new WaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
-					.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/tool/" + ctx.getName())))
-					.lang("Water Pistol").tab(TAB.key())
+			NITORI_WATER_PISTOL = reg.item("nitori_water_pistol", p -> new NitoriWaterPistolItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)))
+					.model(NitoriWaterPistolModel::model)
+					.lang("Nitori's Dual Water Pistols").tab(TAB.key())
 					.register();
 
-			// 3D model hand-written in models/custom, so only wire up the parent here. SeparateTransformsModelBuilder
-			// with gui_light: front is the modelled dagger (every display but the gui), the gui the flat 16x16 icon.
 			// The melee bonus is one below the danmaku damage so that base 1 + bonus equals the thrown hit.
 			IRON_DAGGER = reg.item("iron_dagger", p -> new IronDaggerItem(p))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(IronDaggerModel::model)
 					.lang("Iron Dagger").tab(TAB.key())
 					.register();
 
@@ -930,18 +745,7 @@ public class GLItems {
 			// the water twin: never held, only drawn by an unbound storm anchor, which must switch models
 			// per item because ItemModelProjectileType bakes one model per item (minamitsu_anchor.md §5.1)
 			ANCHOR_WET = reg.item("anchor_wet", p -> new DanmakuItem(p, DanmakuItems.Bullet.DAGGER, DyeColor.WHITE, 1.0F))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/minamitsu_anchor_wet")));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/anchor/anchor_voyage"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(AnchorModel::wetModel)
 					.removeTab(TAB.key())
 					.tag(GLTagGen.WEBSITE_HIDDEN)
 					.lang("Minamitsu's Anchor (Wet)").register();
@@ -955,18 +759,7 @@ public class GLItems {
 					.lang("Droplet Danmaku").register();
 
 			NUE_TRIDENT = reg.item("nue_trident", p -> new NueTridentItem(p.stacksTo(1).rarity(Rarity.RARE)))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/" + ctx.getName())));
-						var guiModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/tool/" + ctx.getName() + "_icon"));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.GUI, guiModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(NueTridentModel::model)
 					.tag(ItemTags.SWORDS)
 					.lang("Nue's Trident").tab(TAB.key())
 					.register();
@@ -989,18 +782,7 @@ public class GLItems {
 					.register();
 
 			STRANGE_GLASSES = reg.item("strange_glasses", p -> new StrangeGlassesItem(p.rarity(Rarity.UNCOMMON)))
-					.model((ctx, pvd) -> {
-						var base = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile("item/generated"))
-								.texture("layer0", pvd.modLoc("item/curio/" + ctx.getName()));
-						var headModel = pvd.nested()
-								.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/strange_glasses_head")));
-						pvd.getBuilder(ctx.getName())
-								.customLoader(SeparateTransformsModelBuilder::begin)
-								.base(base)
-								.perspective(ItemDisplayContext.HEAD, headModel)
-								.end().guiLight(BlockModel.GuiLight.FRONT);
-					})
+					.model(StrangeGlassesModel::model)
 					.tag(head, GLTagGen.MORICHIKA_OFFERS)
 
 					.lang("Strange Glasses").tab(TAB.key())
@@ -1024,21 +806,24 @@ public class GLItems {
 		}
 
 		GLTalismans.register();
-
 		GLFluids.register();
-
 		GLBlocks.register();
 
 		reg.defaultCreativeTab(TAB.key());
+		GLBackpacks.register();
 
 		// mecha boss pickup: one item is one mine
 		{
 			MECHA_LANDMINE_ITEM = reg.item("mecha_landmine", p -> new MechaLandmineItem(p.stacksTo(1)))
-					.model((ctx, pvd) -> pvd.withExistingParent(ctx.getName(), pvd.modLoc("block/mecha_landmine"))
-							.override().predicate(ResourceLocation.withDefaultNamespace("custom_model_data"), 1)
-							.model(new ModelFile.UncheckedModelFile(pvd.modLoc("block/mecha_landmine_player")))
-							.end())
+					.model(MechaLandmineModel::model)
 					.defaultLang().register();
+
+			// hidden projectile stack: the mecha's straight danmaku supplies this model to its renderer
+			MECHA_BULLET = reg.item("mecha_bullet", p -> new MechaBulletItem(p))
+					.model(MechaBulletModel::model)
+					.removeTab(TAB.key())
+					.tag(GLTagGen.WEBSITE_HIDDEN)
+					.lang("Mecha Bullet").register();
 		}
 
 		// debug
@@ -1084,17 +869,6 @@ public class GLItems {
 
 		}
 
-	}
-
-	/**
-	 * Two-layer doll item: layer0 is the base doll, layer1 is the tint overlay colored by the
-	 * item's {@code DyeColor} (via {@link DollItem#getColor}).
-	 */
-	private static void genLayeredItemModel(String name, RegistrateItemModelProvider pvd) {
-		pvd.getBuilder(name)
-				.parent(new ModelFile.UncheckedModelFile("item/generated"))
-				.texture("layer0", pvd.modLoc("item/doll/doll0"))
-				.texture("layer1", pvd.modLoc("item/doll/doll1"));
 	}
 
 	/**

@@ -5,7 +5,6 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackMenuProvider;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackPage;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.block.deco.misc.MagicTableBlock;
-import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.l2modularblock.BlockTemplates;
 import dev.xkmc.l2modularblock.VoxelBuilder;
 import dev.xkmc.l2modularblock.impl.BlockEntityBlockMethodImpl;
@@ -46,9 +45,9 @@ public class BackpackBlock implements ShapeBlockMethod, UseWithoutItemBlockMetho
 		SpecialDropBlockMethod, GetBlockItemBlockMethod, PlacementBlockMethod {
 
 	public static final BlockMethod BE = new BlockEntityBlockMethodImpl<>(
-			GLBlocks.NITORI_BACKPACK_BE, BackpackBlockEntity.class);
+			() -> GLBackpacks.NITORI_BACKPACK_BE.get(), BackpackBlockEntity.class);
 	public static final BlockMethod KAPPA_BE = new BlockEntityBlockMethodImpl<>(
-			GLBlocks.KAPPA_BACKPACK_BE, KappaBackpackBlockEntity.class);
+			() -> GLBackpacks.KAPPA_BACKPACK_BE.get(), KappaBackpackBlockEntity.class);
 
 	// body plus the lid; the protruding straps are not part of the box
 	private static final VoxelShape[] SHAPES =
