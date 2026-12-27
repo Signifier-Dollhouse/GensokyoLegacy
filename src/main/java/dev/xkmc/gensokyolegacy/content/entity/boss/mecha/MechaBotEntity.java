@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Move;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Stage;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
@@ -7,6 +8,8 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile
 import dev.xkmc.gensokyolegacy.content.entity.foundation.DamageClampEntity;
 import dev.xkmc.gensokyolegacy.content.entity.youkai.YoukaiFeatureSet;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
+import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
+import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -69,6 +72,9 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private static final double RANGED_MIN = 11, RANGED_MID = 12, RANGED_MAX = 13;
 	private static final double HOVER_MIN_P1 = 3, HOVER_MID_P1 = 4, HOVER_MAX_P1 = 5;
 	private static final double HOVER_MIN_P2 = 2, HOVER_MID_P2 = 2.5, HOVER_MAX_P2 = 3;
+
+	public static final float BULLET_SPEED = 1.2f, BULLET_DAMAGE = 6;
+	public static final int BULLET_LIFE = 100;
 
 	private static final YoukaiFeatureSet FEATURES = YoukaiFeatureSet.builder()
 			.markBoss().limit(10).dynamicReduction(40).maxSpeed(2)
@@ -594,14 +600,16 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		target.setDeltaMovement(motion.x, Math.max(motion.y, 0.4), motion.z);
 	}
 
-	/** One missile of a fan. {@code side} offsets the origin to an arm: +1 right, -1 left, 0 chest. */
+	/** One shot of a fan. Straight forms throw a danmaku bullet; homing forms launch a missile. */
 	public void fireMissile(int index, int count, float spread, float speed, boolean homing, int side) {
 		LivingEntity target = getTarget();
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
 		Vec3 origin = getEyePosition();
 		if (side != 0) origin = origin.add(new Vec3(-dir.z, 0, dir.x).scale(side * 0.5f));
 		float angle = (index - (count - 1) * 0.5f) * spread;
-		spawnMissile(dir.yRot(angle), origin, speed, homing ? target : null);
+		Vec3 aim = dir.yRot(angle);
+		if (homing && target != null) spawnMissile(aim, origin, target, speed);
+		else spawnBullet(aim, origin, homing ? BULLET_SPEED : speed);
 	}
 
 	/** Phase 2 sustained fire plays the start clip and two cycles of alternating flashes. */
@@ -613,17 +621,26 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	public void fireSustainShot() {
 		LivingEntity target = getTarget();
 		Vec3 dir = target == null ? getLookAngle() : target.getEyePosition().subtract(getEyePosition()).normalize();
-		spawnMissile(dir, getEyePosition(), MechaMissile.STRAIGHT_SPEED, null);
+		spawnBullet(dir, getEyePosition(), BULLET_SPEED);
 	}
 
 	public void endSustain() {
 		broadcastAnim(MechaBotAnim.MISSILE_P2_SUSTAIN_END);
 	}
 
-	private void spawnMissile(Vec3 dir, Vec3 origin, float speed, @Nullable LivingEntity target) {
+	private void spawnMissile(Vec3 dir, Vec3 origin, LivingEntity target, float speed) {
 		MechaMissile missile = new MechaMissile(level(), this);
 		missile.launch(this, target, origin, dir, speed);
 		level().addFreshEntity(missile);
+	}
+
+	private void spawnBullet(Vec3 dir, Vec3 origin, float speed) {
+		ItemBulletEntity bullet = new ItemBulletEntity(GLEntities.MECHA_BULLET.get(), this, level());
+		bullet.setItem(GLItems.MECHA_BULLET.asStack());
+		bullet.setup(BULLET_DAMAGE, BULLET_LIFE,
+				false, false, dir.normalize().scale(speed));
+		bullet.moveTo(origin);
+		level().addFreshEntity(bullet);
 	}
 
 	public boolean canThrowLandmine() {

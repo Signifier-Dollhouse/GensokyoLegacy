@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.init.registrate;
 
 import com.tterrag.registrate.util.entry.EntityEntry;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletRenderer;
 import dev.xkmc.gensokyolegacy.content.attachment.party.core.PartyTaste;
 import dev.xkmc.gensokyolegacy.content.block.deco.seat.ChairEntity;
@@ -111,6 +112,7 @@ public class GLEntities {
 	public static final EntityEntry<TreasureTowerEntity> TREASURE_TOWER;
 	public static final EntityEntry<MissingTowerEntity> MISSING_TOWER;
 	public static final EntityEntry<MechaBotEntity> MECHA_BOT;
+	public static final EntityEntry<ItemBulletEntity> MECHA_BULLET;
 	public static final EntityEntry<MechaMissile> MECHA_MISSILE;
 	public static final EntityEntry<MechaLandmine> MECHA_LANDMINE;
 
@@ -385,6 +387,13 @@ public class GLEntities {
 					.<MissingTowerEntity>entity("missing_treasure_tower", MissingTowerEntity::new, MobCategory.MISC)
 					.properties(p -> p.sized(0.45F, 0.45F).clientTrackingRange(12).updateInterval(2))
 					.renderer(() -> MissingTowerRenderer::new)
+					.register();
+
+			// the straight-fired danmaku bullet; homing rockets stay a separate GeoEntity missile
+			MECHA_BULLET = GensokyoLegacy.REGISTRATE
+					.<ItemBulletEntity>entity("mecha_bullet", ItemBulletEntity::new, MobCategory.MISC)
+					.properties(p -> p.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(1 << 16))
+					.renderer(() -> NoFadeBulletRenderer<ItemBulletEntity>::new)
 					.register();
 
 			MECHA_MISSILE = GensokyoLegacy.REGISTRATE

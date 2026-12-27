@@ -20,9 +20,9 @@ public class MechaBotStateMachine {
 		IDLE(new IdleHandler()),
 		// fire ticks come from the attack clips: Effect muzzle flares for arms/rockets,
 		// Light_01/02 flashes for sustained fire; chest's 7-tick clip streams over 0..6
-		MISSILE_RIGHT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaMissile.STRAIGHT_SPEED,
+		MISSILE_RIGHT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaBotEntity.BULLET_SPEED,
 				false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaMissile.STRAIGHT_SPEED,
+		MISSILE_LEFT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaBotEntity.BULLET_SPEED,
 				false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
 		MISSILE_ROCKET(new MissileHandler(new int[]{14, 15, 16, 17}, 15, MechaMissile.HOMING_SPEED,
 				true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),

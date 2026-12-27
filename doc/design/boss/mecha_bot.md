@@ -160,9 +160,9 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight missiles from one arm, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip ticks 14/15/16 (elapsed 25/26/27; Effect flare 0.7083–0.8333 s) |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight bullets from one arm, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip ticks 14/15/16 (elapsed 25/26/27; Effect flare 0.7083–0.8333 s) |
 | MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets, 15° fan, speed 0.6; clip starts at tick 0, fire at clip ticks 14–17 (elapsed 14–17; Effect flare 0.7083–0.875 s) |
-| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight rockets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight bullets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine; throw at clip tick 4 (elapsed 19 in p1, 11 in p2); phase 2 plays the start clip at 15/7 speed |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
@@ -315,28 +315,42 @@ stateDiagram-v2
 
 ## 7. Projectiles
 
-**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, optional target UUID and
-speed, dies on block/entity impact. Only the rocket and chest moves pass a target and home gently
-toward it for the projectile's lifetime at speed 0.6; all other missiles are straight-flying with no
-target at speed 1.2. On hit: radius-2 explosion via `MechaExplosion`. A `hurt` override
-lets the missile be shot or swatted out of the air — any attack detonates it like an impact. The
-attacker from the damage source is spared by that blast, which also destroys other `MechaMissile`s
-in range when a player did the shooting, and its damage source names that player as both direct
-and causing entity so the damage counts as player-caused; a chain blast inherits the original
-player, so missiles killed by it count as player-killed too and keep chaining while sparing the
-player. Once `tickCount` reaches
+**MechaBulletEntity** (plain `ItemBulletEntity`, danmaku): the straight shots of `MISSILE_RIGHT`,
+`MISSILE_LEFT` and `MISSILE_SUSTAIN`, fired at speed 1.2 with lifetime 100 and 6 damage. It carries
+the hidden `MECHA_BULLET` `DanmakuItem` stack, whose `MechaBulletItem` uses the existing
+`ItemModelProjectileType` (spin 0) to draw `models/custom/mecha_bullet.json` from
+`textures/item/boss/mecha_bullet.png`. The model is authored in the item renderer's layout: bounds
+`[8,5,7]..[8,11,9]`, pivoted at `[8,8,8]`, with the two elements rotated around Y by ±45° and face
+UVs/rotations adjusted so it lies along the flight line. The entity is rendered by the existing
+`NoFadeBulletRenderer`, so the bullet never fades with distance. It is neither explosive nor
+attackable: the plain base entity is unpickable and its `hurt` returns false, so players and arrows
+cannot destroy it. `MiscEventHandlers.onMechaBulletDamage` recognizes the `MECHA_BULLET` bullet in
+`DanmakuDamageEvent` and replaces its source with the shooter's `mobAttack`, making the 6 damage
+physical (armor applies, no danmaku magic/armor bypass). The entity has no custom class and no
+animations.
+
+**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): fired only by the homing moves
+(`MISSILE_ROCKET`, `MISSILE_CHEST`), always with a living target and speed 0.6, and homes gently
+toward it for the projectile's lifetime. On hit: radius-2 explosion via `MechaExplosion`. A `hurt`
+override lets the missile be shot or swatted out of the air — any attack detonates it like an
+impact. The attacker from the damage source is spared by that blast, which also destroys other
+`MechaMissile`s in range when a player did the shooting, and its damage source names that player as
+both direct and causing entity so the damage counts as player-caused; a chain blast inherits the
+original player, so missiles killed by it count as player-killed too and keep chaining while
+sparing the player. Once `tickCount` reaches
 40 (2 seconds in flight), the missile's blast may hurt the boss owner as well, while still sparing
 its other allies. It is made pickable so player attacks and arrows can target it, while its own
-collision filter ignores projectiles so fan missiles pass through each other. Rendered by
-`MechaMissileRenderer` with its own rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
-it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
+collision filter ignores projectiles so homing missiles pass through each other. Rendered by
+`MechaMissileRenderer` with its own rig and texture; the projectile has no animations. The rig's nose
+is modelled along -Z, so the renderer aims it from the projectile's synced yaw/pitch (vanilla only
+rotates living entities for GeckoLib).
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `MechaLandmineRenderer` from the
 item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.
 The renderer draws it world-aligned and flat instead of using vanilla's camera-facing thrown-item
 billboard, and landing places the entity base on the block top.
-A mine thrown by a player hands the renderer a stack with `custom_model_data = 1`, which overrides it
-to `mecha_landmine_player`; the synced owner flag selects that variant. The mine overrides
+The model's texture `item/mecha_landmine` is a 2-frame strip whose `.mcmeta` alternates the two
+frames every 10 ticks, so the mine animates on its own. The mine overrides
 `isPickable()` to true so client right-click rays reach `interact`: right-clicking a landed mine
 gives one `MechaLandmineItem` (stacksTo(1)), and right-clicking that item throws a new mine. Only an
 upward-facing block impact counts as landing,
@@ -420,14 +434,17 @@ end of ACT.
 
 ## 9. Registration and lang
 
-Three entries in `GLEntities`: `MECHA_BOT` (MobCategory.CREATURE, `.attributes(MechaBotEntity::createAttributes)`,
-`.renderer(...)`, `.loot(noLoot)`), `MECHA_MISSILE` and `MECHA_LANDMINE` (MobCategory.MISC, small
-hitboxes, `.renderer(MechaMissileRenderer::new)` / `.renderer(MechaLandmineRenderer::new)`).
-One item in `GLItems`: `MECHA_LANDMINE_ITEM` with
-`stacksTo(1)`; right-clicking a grounded mine gives that item, and
-right-clicking the item throws a new mine. English names are generated from the registry names by
-Registrate; zh_cn strings go in the split `src/test/resources/.../zh_cn/items.json` and are merged
-into `src/main/resources/.../zh_cn.json` with `organize.ResourceOrganizer`.
+Four entries in `GLEntities`: `MECHA_BOT` (MobCategory.CREATURE,
+`.attributes(MechaBotEntity::createAttributes)`, `.renderer(...)`, `.loot(noLoot)`), `MECHA_BULLET`
+(plain `ItemBulletEntity` rendered with `NoFadeBulletRenderer`), `MECHA_MISSILE` and
+`MECHA_LANDMINE` (MobCategory.MISC, small hitboxes, `.renderer(MechaMissileRenderer::new)` /
+`.renderer(MechaLandmineRenderer::new)`). The two boss items in `GLItems`: `MECHA_LANDMINE_ITEM`
+with `stacksTo(1)`; right-clicking a grounded mine gives that item, and right-clicking the item
+throws a new mine; and hidden `MECHA_BULLET` (website-hidden, not in the creative tab) carrying the
+`MechaBulletItem` danmaku type (rendered by `ItemModelProjectileType`) and `MechaBulletModel` item
+model. English names are generated from the registry names by Registrate; zh_cn strings go in the
+split `src/test/resources/.../zh_cn/items.json` and are merged into
+`src/main/resources/.../zh_cn.json` with `organize.ResourceOrganizer`.
 
 ## 10. Build order
 

@@ -23,6 +23,8 @@ import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorMode;
 import dev.xkmc.gensokyolegacy.content.item.anchor.AnchorModel;
 import dev.xkmc.gensokyolegacy.content.item.anchor.DropletDanmakuItem;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaBulletItem;
+import dev.xkmc.gensokyolegacy.content.item.boss.MechaBulletModel;
 import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineItem;
 import dev.xkmc.gensokyolegacy.content.item.boss.MechaLandmineModel;
 import dev.xkmc.gensokyolegacy.content.item.character.*;
@@ -143,6 +145,7 @@ public class GLItems {
 	public static final ItemEntry<NueTridentItem> NUE_TRIDENT;
 	public static final ItemEntry<UfoItem> BLUE_UFO, RED_UFO, GREEN_UFO;
 	public static final ItemEntry<GiftBoxItem> GIFT_BOX;
+	public static final ItemEntry<MechaBulletItem> MECHA_BULLET;
 	public static final ItemEntry<MechaLandmineItem> MECHA_LANDMINE_ITEM;
 
 	public static final ItemEntry<DrinkGiftItem> TENGU_SAKE, GHOST_SAKE, LUCKY_TEA, ZUN_BEER, GOLDEN_LOTUS_TEA;
@@ -844,6 +847,13 @@ public class GLItems {
 			MECHA_LANDMINE_ITEM = reg.item("mecha_landmine", p -> new MechaLandmineItem(p.stacksTo(1)))
 					.model(MechaLandmineModel::model)
 					.defaultLang().register();
+
+			// hidden projectile stack: the mecha's straight danmaku supplies this model to its renderer
+			MECHA_BULLET = reg.item("mecha_bullet", p -> new MechaBulletItem(p))
+					.model(MechaBulletModel::model)
+					.removeTab(TAB.key())
+					.tag(GLTagGen.WEBSITE_HIDDEN)
+					.lang("Mecha Bullet").register();
 		}
 
 		// debug

@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.event;
 
 import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.gensokyolegacy.content.attachment.misc.FrogGodCapability;
 import dev.xkmc.gensokyolegacy.content.attachment.storage.PendingItemStorage;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.RumiaEntity;
@@ -74,6 +75,15 @@ public class MiscEventHandlers {
 			if (stack.getItem() instanceof TouhouHatItem hat) {
 				event.setSource(hat.modifyDamageType(stack, le, event.getBullet(), event.getSource()));
 			}
+		}
+	}
+
+	/** Mecha bullets deal physical damage, so armor applies. */
+	@SubscribeEvent
+	public static void onMechaBulletDamage(DanmakuDamageEvent event) {
+		if (event.getBullet() instanceof ItemBulletEntity bullet &&
+				bullet.getItem().is(GLItems.MECHA_BULLET)) {
+			event.setSource(event.getUser().damageSources().mobAttack(event.getUser()));
 		}
 	}
 

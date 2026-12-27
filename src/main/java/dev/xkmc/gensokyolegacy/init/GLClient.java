@@ -114,6 +114,7 @@ public class GLClient {
 			GLItems.ANCHOR_WET.get().getTypeForRender();
 			GLItems.DROPLET.get().getTypeForRender();
 			GLItems.COIN.get().getTypeForRender();
+			GLItems.MECHA_BULLET.get().getTypeForRender();
 			ProjectileRenderHelper.setup();
 		});
 	}

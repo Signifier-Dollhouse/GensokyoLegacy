@@ -23,10 +23,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-/** A missile from the mecha's fan, optionally homing at the target. */
+/** A homing missile from the mecha's rocket and chest moves, exploding on impact. */
 public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 
-	public static final float HOMING_SPEED = 0.6f, STRAIGHT_SPEED = 1.2f;
+	public static final float HOMING_SPEED = 0.6f;
 	private static final int LIFE = 100, SELF_HURT_DELAY = 40;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -46,9 +46,9 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		super(type, shooter, level);
 	}
 
-	public void launch(LivingEntity shooter, @Nullable LivingEntity target, Vec3 origin, Vec3 dir, float speed) {
+	public void launch(LivingEntity shooter, LivingEntity target, Vec3 origin, Vec3 dir, float speed) {
 		setOwner(shooter);
-		targetId = target == null ? null : target.getUUID();
+		targetId = target.getUUID();
 		setPos(origin);
 		setDeltaMovement(dir.normalize().scale(speed));
 	}
