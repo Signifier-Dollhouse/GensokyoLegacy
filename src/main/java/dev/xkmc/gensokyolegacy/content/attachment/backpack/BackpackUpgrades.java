@@ -1,7 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -94,14 +94,14 @@ public class BackpackUpgrades {
 	 * Open slot appointed by the upgrade in index {@code upgradeIndex}, or -1 if it appoints none.
 	 */
 	public static int appointedSlot(int upgradeIndex, @Nullable ItemStack upgrade) {
-		if (upgrade == null || !upgrade.is(GLItems.IRON_DRAGONFLY.get())) return -1;
+		if (upgrade == null || !upgrade.is(GLBackpacks.IRON_DRAGONFLY.get())) return -1;
 		return reservedSlot(upgradeIndex);
 	}
 
 	public static boolean hasStacking(BackpackStorage storage) {
 		if (storage == null) return false;
 		for (int i = 0; i < SIZE; i++) {
-			if (storage.rawUpgrade(i).is(GLItems.STACKING_UPGRADE.get())) return true;
+			if (storage.rawUpgrade(i).is(GLBackpacks.STACKING_UPGRADE.get())) return true;
 		}
 		return false;
 	}
@@ -109,7 +109,7 @@ public class BackpackUpgrades {
 	public static boolean hasTanks(BackpackStorage storage) {
 		if (storage == null) return false;
 		for (int i = 0; i < SIZE; i++) {
-			if (storage.rawUpgrade(i).is(GLItems.FLUID_TANK.get())) return true;
+			if (storage.rawUpgrade(i).is(GLBackpacks.FLUID_TANK.get())) return true;
 		}
 		return false;
 	}
@@ -117,7 +117,7 @@ public class BackpackUpgrades {
 	public static boolean hasDollUpgrade(BackpackStorage storage) {
 		if (storage == null) return false;
 		for (int i = 0; i < SIZE; i++) {
-			if (storage.rawUpgrade(i).is(GLItems.DOLL_UPGRADE.get())) return true;
+			if (storage.rawUpgrade(i).is(GLBackpacks.DOLL_UPGRADE.get())) return true;
 		}
 		return false;
 	}
@@ -130,7 +130,7 @@ public class BackpackUpgrades {
 		int count = 0;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = storage.rawUpgrade(i);
-			if (stack.is(GLItems.FLUID_TANK.get())) count += stack.getCount();
+			if (stack.is(GLBackpacks.FLUID_TANK.get())) count += stack.getCount();
 		}
 		return Math.min(count, MAX_TANKS);
 	}
@@ -140,7 +140,7 @@ public class BackpackUpgrades {
 		int count = 0;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = storage.rawUpgrade(i);
-			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) count += stack.getCount();
+			if (stack.is(GLBackpacks.FLUID_STACKING_UPGRADE.get())) count += stack.getCount();
 		}
 		return count;
 	}
@@ -170,10 +170,10 @@ public class BackpackUpgrades {
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = view.get(i);
 			if (stack == null || stack.isEmpty()) continue;
-			if (stack.is(GLItems.FLUID_TANK.get())) oldTanks += stack.getCount();
-			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) oldFluidStacking += stack.getCount();
-			if (stack.is(GLItems.STACKING_UPGRADE.get())) oldItemStacking += stack.getCount();
-			if (stack.is(GLItems.DOLL_UPGRADE.get())) oldDoll = true;
+			if (stack.is(GLBackpacks.FLUID_TANK.get())) oldTanks += stack.getCount();
+			if (stack.is(GLBackpacks.FLUID_STACKING_UPGRADE.get())) oldFluidStacking += stack.getCount();
+			if (stack.is(GLBackpacks.STACKING_UPGRADE.get())) oldItemStacking += stack.getCount();
+			if (stack.is(GLBackpacks.DOLL_UPGRADE.get())) oldDoll = true;
 		}
 		int tanks = 0;
 		int fluidStacking = 0;
@@ -182,10 +182,10 @@ public class BackpackUpgrades {
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = i == index ? normalized : view.get(i);
 			if (stack == null || stack.isEmpty()) continue;
-			if (stack.is(GLItems.FLUID_TANK.get())) tanks += stack.getCount();
-			if (stack.is(GLItems.FLUID_STACKING_UPGRADE.get())) fluidStacking += stack.getCount();
-			if (stack.is(GLItems.STACKING_UPGRADE.get())) itemStacking += stack.getCount();
-			if (stack.is(GLItems.DOLL_UPGRADE.get())) newDoll = true;
+			if (stack.is(GLBackpacks.FLUID_TANK.get())) tanks += stack.getCount();
+			if (stack.is(GLBackpacks.FLUID_STACKING_UPGRADE.get())) fluidStacking += stack.getCount();
+			if (stack.is(GLBackpacks.STACKING_UPGRADE.get())) itemStacking += stack.getCount();
+			if (stack.is(GLBackpacks.DOLL_UPGRADE.get())) newDoll = true;
 		}
 		if (tanks > MAX_TANKS) return false;
 		int newCount = Math.min(tanks, MAX_TANKS);

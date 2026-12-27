@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import com.tterrag.registrate.providers.RegistrateItemTagsProvider;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -234,11 +235,11 @@ public class GLTagGen {
 		pvd.addTag(HUGE_MUSHROOM)
 				.add(Items.MUSHROOM_STEM, Items.BROWN_MUSHROOM_BLOCK, Items.RED_MUSHROOM_BLOCK);
 		pvd.addTag(WRENCH_REPAIRABLE).add(Items.TRIDENT, Items.MACE, Items.SHIELD, Items.FISHING_ROD);
-		pvd.addTag(BACKPACK_UPGRADE).add(GLItems.STACKING_UPGRADE.get(), GLItems.FLUID_TANK.get(),
-				GLItems.FLUID_STACKING_UPGRADE.get(), GLItems.DOLL_UPGRADE.get(),
-				GLItems.KAPPA_MAGNET.get(), GLItems.IRON_DRAGONFLY.get(), GLItems.AIR_TANK.get());
+		pvd.addTag(BACKPACK_UPGRADE).add(GLBackpacks.STACKING_UPGRADE.get(), GLBackpacks.FLUID_TANK.get(),
+				GLBackpacks.FLUID_STACKING_UPGRADE.get(), GLBackpacks.DOLL_UPGRADE.get(),
+				GLBackpacks.KAPPA_MAGNET.get(), GLBackpacks.IRON_DRAGONFLY.get(), GLBackpacks.AIR_TANK.get());
 		pvd.addTag(DOLL).add(GLItems.DOLL.get());
-		pvd.addTag(BACKPACK).add(GLBlocks.NITORI_BACKPACK.get().asItem(), GLBlocks.KAPPA_BACKPACK.get().asItem());
+		pvd.addTag(BACKPACK).add(GLBackpacks.NITORI_BACKPACK.get().asItem(), GLBackpacks.KAPPA_BACKPACK.get().asItem());
 		pvd.addTag(SEWING_THREAD).add(GLItems.MYSTICAL_THREAD.get(), Items.STRING);
 		pvd.addTag(MYSTIA_FISHING_ROD_VALID).addTag(ItemTags.FISHES)
 				.addOptional(ResourceLocation.fromNamespaceAndPath("youkaisfeasts", "crab"))

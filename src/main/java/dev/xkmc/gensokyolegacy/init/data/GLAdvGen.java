@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
 import dev.xkmc.gensokyolegacy.content.item.talisman.core.GLTalismans;
 import dev.xkmc.gensokyolegacy.content.trigger.FeedCharacterTrigger;
@@ -174,12 +175,12 @@ public class GLAdvGen {
 						"Nitori's Wrench", "Obtain Nitori's Wrench")
 				.type(AdvancementType.TASK, false, false, false);
 		// Her own storage line, hanging off the wrench: the simple kappa pack before the full one.
-		wrench.create("obtain_kappa_backpack", GLBlocks.KAPPA_BACKPACK.asItem(),
-						CriterionBuilder.item(GLBlocks.KAPPA_BACKPACK.asItem()),
+		wrench.create("obtain_kappa_backpack", GLBackpacks.KAPPA_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBackpacks.KAPPA_BACKPACK.asItem()),
 						"Kappa Backpack", "Obtain a Kappa Backpack")
 				.type(AdvancementType.TASK, true, true, false)
-				.create("obtain_nitori_backpack", GLBlocks.NITORI_BACKPACK.asItem(),
-						CriterionBuilder.item(GLBlocks.NITORI_BACKPACK.asItem()),
+				.create("obtain_nitori_backpack", GLBackpacks.NITORI_BACKPACK.asItem(),
+						CriterionBuilder.item(GLBackpacks.NITORI_BACKPACK.asItem()),
 						"Nitori's Backpack", "Obtain Nitori's Backpack")
 				.type(AdvancementType.TASK, true, true, false);
 		wrench.create("obtain_water_pistol", GLItems.NITORI_WATER_PISTOL.get(),

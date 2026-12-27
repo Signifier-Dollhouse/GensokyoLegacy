@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.item.anchor;
 
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
+import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.world.item.Item;
@@ -57,12 +58,12 @@ public class AnchorModel {
 		wrapper(pvd, HELD_MODEL, "item/anchor/iron_anchor");
 		wrapper(pvd, WET_MODEL, "item/anchor/water_anchor");
 		var anchor = pvd.getBuilder(ctx.getName());
-		gui(anchor, pvd, ICONS[0]);
+		gui(anchor, pvd, HELD_MODEL, ICONS[0]);
 		var modes = AnchorMode.values();
 		for (int i = 0; i < modes.length; i++) {
 			String name = "item/" + ctx.getName() + "_" + modes[i].name().toLowerCase(Locale.ROOT);
 			var model = pvd.getBuilder(name);
-			gui(model, pvd, ICONS[i]);
+			gui(model, pvd, HELD_MODEL, ICONS[i]);
 			// vanilla picks the first override whose predicate is >= its value, so emit ascending
 			anchor.override()
 					.predicate(GensokyoLegacy.loc("anchor_display"), i + 1)
@@ -81,6 +82,15 @@ public class AnchorModel {
 	}
 
 	/**
+	 * Model for the water twin, never held and only drawn by an unbound storm anchor, which must
+	 * switch models per item because ItemModelProjectileType bakes one model per item
+	 * (minamitsu_anchor.md §5.1).
+	 */
+	public static void wetModel(DataGenContext<Item, DanmakuItem> ctx, RegistrateItemModelProvider pvd) {
+		gui(pvd.getBuilder(ctx.getName()), pvd, WET_MODEL, "item/anchor/anchor_voyage");
+	}
+
+	/**
 	 * Generates one per-texture wrapper over {@link #GEOMETRY}: the parent owns the elements, the
 	 * wrapper only resolves the {@code #all} skin.
 	 */
@@ -90,9 +100,9 @@ public class AnchorModel {
 				.texture("all", pvd.modLoc(texture));
 	}
 
-	private static void gui(ItemModelBuilder builder, RegistrateItemModelProvider pvd, String icon) {
+	private static void gui(ItemModelBuilder builder, RegistrateItemModelProvider pvd, String model, String icon) {
 		var base = pvd.nested()
-				.parent(new ModelFile.UncheckedModelFile(pvd.modLoc(HELD_MODEL)));
+				.parent(new ModelFile.UncheckedModelFile(pvd.modLoc(model)));
 		var guiModel = pvd.nested()
 				.parent(new ModelFile.UncheckedModelFile("item/generated"))
 				.texture("layer0", pvd.modLoc(icon));

@@ -1,7 +1,6 @@
 package dev.xkmc.gensokyolegacy.content.attachment.backpack;
 
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +28,7 @@ public final class BackpackMagnet {
 	}
 
 	public static int count(BackpackStorage storage) {
-		return Math.min(BackpackUpgrades.count(storage, GLItems.KAPPA_MAGNET.get()), MAX_MAGNETS);
+		return Math.min(BackpackUpgrades.count(storage, GLBackpacks.KAPPA_MAGNET.get()), MAX_MAGNETS);
 	}
 
 	public static double range(BackpackStorage storage) {

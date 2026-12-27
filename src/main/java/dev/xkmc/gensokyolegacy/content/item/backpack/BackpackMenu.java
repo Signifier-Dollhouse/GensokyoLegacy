@@ -10,7 +10,6 @@ import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackUpgrades;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.doll.DollItem;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2core.base.menu.base.BaseContainerMenu;
 import dev.xkmc.l2core.base.menu.base.MenuLayoutConfig;
 import dev.xkmc.l2menustacker.init.L2MenuStacker;
@@ -230,7 +229,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		if (!player.level().isClientSide()) return BackpackStacking.hasUpgrade(storage);
 		if (clientUpgrades != null) {
 			for (int i = 0; i < UPGRADE_SIZE; i++) {
-				if (clientUpgrades.getStackInSlot(i).is(GLItems.STACKING_UPGRADE.get())) return true;
+				if (clientUpgrades.getStackInSlot(i).is(GLBackpacks.STACKING_UPGRADE.get())) return true;
 			}
 			return false;
 		}
@@ -310,7 +309,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		if (!player.level().isClientSide()) return BackpackUpgrades.hasDollUpgrade(storage);
 		if (clientUpgrades == null) return false;
 		for (int i = 0; i < UPGRADE_SIZE; i++) {
-			if (clientUpgrades.getStackInSlot(i).is(GLItems.DOLL_UPGRADE.get())) return true;
+			if (clientUpgrades.getStackInSlot(i).is(GLBackpacks.DOLL_UPGRADE.get())) return true;
 		}
 		return false;
 	}

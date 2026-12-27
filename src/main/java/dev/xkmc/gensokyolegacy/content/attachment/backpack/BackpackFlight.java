@@ -4,7 +4,6 @@ import dev.xkmc.gensokyolegacy.compat.curios.CuriosManager;
 import dev.xkmc.gensokyolegacy.content.item.backpack.AbstractBackpackItem;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.data.GLModConfig;
-import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +36,7 @@ public final class BackpackFlight {
 	}
 
 	public static boolean hasDragonfly(BackpackStorage storage) {
-		return BackpackUpgrades.count(storage, GLItems.IRON_DRAGONFLY.get()) > 0;
+		return BackpackUpgrades.count(storage, GLBackpacks.IRON_DRAGONFLY.get()) > 0;
 	}
 
 	/**

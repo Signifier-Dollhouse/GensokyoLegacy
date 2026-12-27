@@ -85,7 +85,6 @@ public class GensokyoLegacy {
 	public GensokyoLegacy() {
 
 		GLItems.register();
-		GLBackpacks.register();
 		GLEntities.register();
 		CodecRegistry.register();
 
@@ -128,33 +127,33 @@ public class GensokyoLegacy {
 				(be, dir) -> be.getItemCap(dir));
 		event.registerBlockEntity(
 				Capabilities.ItemHandler.BLOCK,
-				GLBlocks.NITORI_BACKPACK_BE.get(),
+				GLBackpacks.NITORI_BACKPACK_BE.get(),
 				(be, dir) -> be.getItemCap(dir));
 		event.registerBlockEntity(
 				Capabilities.ItemHandler.BLOCK,
-				GLBlocks.KAPPA_BACKPACK_BE.get(),
+				GLBackpacks.KAPPA_BACKPACK_BE.get(),
 				(be, dir) -> be.getItemCap(dir));
 		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			UUID id = GLBackpacks.getUuid(stack);
 			return server == null || id == null ? null : new BackpackItemHandler(server, id);
-		}, GLBlocks.NITORI_BACKPACK.asItem());
+		}, GLBackpacks.NITORI_BACKPACK.asItem());
 		event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx) -> {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			UUID id = GLBackpacks.getUuid(stack);
 			return server == null || id == null ? null : new KappaBackpackItemHandler(server, id);
-		}, GLBlocks.KAPPA_BACKPACK.asItem());
+		}, GLBackpacks.KAPPA_BACKPACK.asItem());
 		event.registerBlockEntity(
 				Capabilities.FluidHandler.BLOCK,
 				GLBlocks.ALCHEMY_POT_BE.get(),
 				(be, dir) -> be.getTankCap(dir));
 		event.registerBlockEntity(
 				Capabilities.FluidHandler.BLOCK,
-				GLBlocks.NITORI_BACKPACK_BE.get(),
+				GLBackpacks.NITORI_BACKPACK_BE.get(),
 				(be, dir) -> be.getFluidCap(dir));
 		event.registerBlockEntity(
 				Capabilities.FluidHandler.BLOCK,
-				GLBlocks.KAPPA_BACKPACK_BE.get(),
+				GLBackpacks.KAPPA_BACKPACK_BE.get(),
 				(be, dir) -> be.getFluidCap(dir));
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new HexBrewWrapper(stack),
 				Items.GLASS_BOTTLE);
@@ -167,7 +166,7 @@ public class GensokyoLegacy {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			UUID id = GLBackpacks.getUuid(stack);
 			return server == null || id == null ? null : new BackpackFluidHandlerItem(stack, server, id);
-		}, GLBlocks.NITORI_BACKPACK.asItem(), GLBlocks.KAPPA_BACKPACK.asItem());
+		}, GLBackpacks.NITORI_BACKPACK.asItem(), GLBackpacks.KAPPA_BACKPACK.asItem());
 	}
 
 	@SubscribeEvent
