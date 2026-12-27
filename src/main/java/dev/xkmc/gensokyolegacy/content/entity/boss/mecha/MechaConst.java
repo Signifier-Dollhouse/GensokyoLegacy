@@ -83,7 +83,7 @@ public final class MechaConst {
 	public static final int COOLDOWN_P1 = 60, COOLDOWN_P2 = 40, COOLDOWN_P3 = 50;
 	public static final int STUN_COOLDOWN = 20;
 	public static final double DASH_SELECT_RANGE = 6, RANGED_SELECT_RANGE = 16;
-	public static final float DASH_IN_SWING_CHANCE = 0.3f, DASH_COOLDOWN_CHANCE = 0.01f;
+	public static final float MELEE_DASH_CHANCE = 0.3f, DASH_COOLDOWN_CHANCE = 0.01f;
 	public static final float DASH_MID_CHANCE = 0.25f, SLAM_CHANCE = 0.25f;
 	public static final float LANDMINE_P1_CHANCE = 0.5f;
 

@@ -190,9 +190,12 @@ public class MechaBotStateMachine {
 		Move choice;
 		if (dist <= MechaConst.MELEE_RANGE) {
 			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
-			choice = bot.phase() > 0
-					&& (bot.phase() == 2 || bot.getRandom().nextFloat() < MechaConst.DASH_IN_SWING_CHANCE)
-					? Move.DASH : Move.SWING;
+			var r = bot.getRandom().nextDouble();
+			if (bot.phase() == 0)
+				choice = Move.SWING;
+			else if (bot.phase() == 1)
+				choice = r < MechaConst.MELEE_DASH_CHANCE ? Move.DASH : Move.SWING;
+			else choice = Move.DASH;
 		} else if (dist <= MechaConst.DASH_SELECT_RANGE && bot.phase() > 0) {
 			choice = Move.DASH;
 		} else if (!allowAll) {
@@ -202,10 +205,10 @@ public class MechaBotStateMachine {
 			choice = Move.DASH;
 		} else if (dist <= MechaConst.RANGED_SELECT_RANGE) {
 			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < MechaConst.DASH_MID_CHANCE
-					? Move.DASH : randomMissile();
+					? Move.DASH : randomRangedAttack();
 		} else {
 			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < MechaConst.SLAM_CHANCE
-					? Move.SLAM : randomMissile();
+					? Move.SLAM : randomRangedAttack();
 		}
 		if (choice.isMissile() && bot.canThrowLandmine()) {
 			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < MechaConst.LANDMINE_P1_CHANCE;
@@ -213,11 +216,11 @@ public class MechaBotStateMachine {
 		start(choice, total(choice));
 	}
 
-	/** One missile form per phase; p1 alternates arms, p2 alternates rockets and sustained fire. */
-	private Move randomMissile() {
+	private Move randomRangedAttack() {
+		var r = bot.getRandom().nextDouble();
 		return switch (bot.phase()) {
-			case 0 -> bot.getRandom().nextBoolean() ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
-			case 1 -> bot.getRandom().nextBoolean() ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
+			case 0 -> r < 0.5 ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
+			case 1 -> r < 0.5 ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
 			default -> Move.MISSILE_CHEST;
 		};
 	}
