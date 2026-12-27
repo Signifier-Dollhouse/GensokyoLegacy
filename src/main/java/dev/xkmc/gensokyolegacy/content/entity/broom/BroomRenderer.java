@@ -22,6 +22,13 @@ public class BroomRenderer extends GeoEntityRenderer<BroomEntity> {
 	 */
 	private static final float PITCH_SCALE = 2.0F / 3.0F;
 
+	/**
+	 * The entity position is the rider's feet; the model is shifted down and back so the shaft
+	 * stays under the rider and the bristle bundle still trails behind.
+	 */
+	private static final float MODEL_BACK_OFFSET = 0.4F;
+	private static final float MODEL_DOWN_OFFSET = 0.1F;
+
 	public BroomRenderer(EntityRendererProvider.Context context) {
 		super(context, new BroomModel());
 	}
@@ -43,7 +50,9 @@ public class BroomRenderer extends GeoEntityRenderer<BroomEntity> {
 		}
 		// vanilla order: yaw first, then pitch about the already-yawed local X axis.
 		// the bristle end trails behind, so raising the pitch lifts the rider's end.
+		poseStack.translate(0, -MODEL_DOWN_OFFSET, 0);
 		poseStack.mulPose(Axis.YP.rotationDegrees(180f - yaw));
+		poseStack.translate(0, 0, MODEL_BACK_OFFSET);
 		poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
 	}
 

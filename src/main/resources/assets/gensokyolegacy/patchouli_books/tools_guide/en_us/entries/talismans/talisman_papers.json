@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Healing — 16 uses$()$(br)When you are below full health, this talisman restores 30% of your maximum health. It can activate once every 5 seconds."
+      "text": "$(bold)Healing — 16 uses$()$(br)When your health is at or below 70%, this talisman restores 30% of your maximum health. It can activate once every 5 seconds."
     },
     {
       "type": "patchouli:text",

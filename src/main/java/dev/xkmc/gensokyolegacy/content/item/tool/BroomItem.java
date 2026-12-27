@@ -14,7 +14,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -23,11 +22,6 @@ import java.util.List;
  * vehicle and the broom in hand only the token keeping it alive, discarded once neither hand holds one.
  */
 public class BroomItem extends Item {
-
-	/**
-	 * How far ahead of the player the broom is conjured, in blocks.
-	 */
-	private static final double MOUNT_DISTANCE = 1.2;
 
 	public BroomItem(Properties properties) {
 		super(properties.stacksTo(1));
@@ -52,9 +46,9 @@ public class BroomItem extends Item {
 		if (level.isClientSide) return InteractionResultHolder.success(stack);
 		BroomEntity broom = GLEntities.BROOM.get().create(level);
 		if (broom == null) return InteractionResultHolder.fail(stack);
-		Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()).scale(MOUNT_DISTANCE);
-		broom.moveTo(player.getX() + ahead.x, player.getY() + 0.6, player.getZ() + ahead.z,
-				player.getYRot(), player.getXRot());
+		// spawn at the rider's own position: placing it ahead would teleport the rider on mount,
+		// possibly through a wall
+		broom.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
 		level.addFreshEntity(broom);
 		player.getCooldowns().addCooldown(GLItems.BROOM.get(), 10);
 		// force: a previous ride's boarding cooldown must not swallow the summon

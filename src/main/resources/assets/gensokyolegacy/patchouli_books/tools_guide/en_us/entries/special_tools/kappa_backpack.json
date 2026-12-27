@@ -9,11 +9,11 @@
       "type": "patchouli:spotlight",
       "item": "gensokyolegacy:kappa_backpack",
       "title": "Kappa Storage",
-      "text": "The Kappa Backpack is a simple storage pack that lets you carry plenty of items with you.$(br2)To open it, right-click while holding it, click it in your inventory, or place it down and right-click the block."
+      "text": "The Kappa Backpack is a simple storage pack that lets you carry plenty of items with you. It can be worn in the chest slot or a Curios back slot like a Nitori's Backpack.$(br2)To open it, right-click while holding it, click it in your inventory, or place it down and right-click the block."
     },
     {
       "type": "patchouli:text",
-      "text": "A gap portal in the sewing machine sews a copy that shares the original's space. Items put in one can be taken from the other, so you can send items across the world or pass them to another player."
+      "text": "Its Open Storage page shares the same six shared upgrades as a Nitori's Backpack, accepts fluid tanks in its rightmost columns and the Doll Upgrade overlay, and has the same lock/delete mode buttons at the bottom of the right sidebar; the function button at the top is a placeholder and the storage button below it stays locked. These sections are shared between copies.$(br2)A gap portal in the sewing machine sews a copy that shares the original's space. Items put in one can be taken from the other, so you can send items across the world or pass them to another player."
     }
   ]
 }

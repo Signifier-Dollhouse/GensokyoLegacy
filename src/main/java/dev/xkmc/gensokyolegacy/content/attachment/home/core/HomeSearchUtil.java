@@ -248,14 +248,23 @@ public class HomeSearchUtil {
 	public static Vec3 getRandomPos(MultiStructureBound rooms, YoukaiEntity e, Predicate<BlockPos> pred) {
 		if (rooms.isEmpty()) return null;
 		var rand = e.getRandom();
+		var nav = e.getNavigation();
+		var union = rooms.union();
 		return RandomPos.generateRandomPos(e, () -> {
 			var pos = new BlockPos.MutableBlockPos();
 			rooms.randomPos(rand, pos);
-			var ans = new BlockPos(pos);
-			if (!e.getNavigation().isStableDestination(ans)) return null;
-			ans = LandRandomPos.movePosUpOutOfSolid(e, ans);
-			if (ans == null || !rooms.isInside(ans) || !pred.test(ans)) return null;
-			return ans;
+			int x = pos.getX(), z = pos.getZ();
+			int minY = union.minY();
+			int span = union.getYSpan();
+			int start = pos.getY() - minY;
+			for (int i = 0; i < span; i++) {
+				pos.set(x, minY + Math.floorMod(start - i, span), z);
+				if (!nav.isStableDestination(pos)) continue;
+				var ans = LandRandomPos.movePosUpOutOfSolid(e, pos);
+				if (ans == null || !rooms.isInside(ans) || !pred.test(ans)) continue;
+				return ans;
+			}
+			return null;
 		});
 	}
 

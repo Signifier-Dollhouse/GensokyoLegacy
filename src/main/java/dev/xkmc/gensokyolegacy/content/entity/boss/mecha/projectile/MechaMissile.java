@@ -2,17 +2,14 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,15 +23,16 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-/** A homing missile from the mecha's fan. It leaves an instant-damage cloud only in phase 3. */
+/** A missile from the mecha's fan, optionally homing at the target. */
 public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 
-	private static final int LIFE = 100;
+	public static final float HOMING_SPEED = 0.6f, STRAIGHT_SPEED = 1.2f;
+	private static final int LIFE = 100, SELF_HURT_DELAY = 40;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private @Nullable UUID targetId;
 	private int life = LIFE;
-	private boolean cloud;
+	private boolean exploding;
 
 	public MechaMissile(EntityType<? extends MechaMissile> type, Level level) {
 		super(type, level);
@@ -48,11 +46,9 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		super(type, shooter, level);
 	}
 
-	public void launch(LivingEntity shooter, @Nullable LivingEntity target, Vec3 origin, Vec3 dir,
-					   float speed, boolean cloud) {
+	public void launch(LivingEntity shooter, @Nullable LivingEntity target, Vec3 origin, Vec3 dir, float speed) {
 		setOwner(shooter);
 		targetId = target == null ? null : target.getUUID();
-		this.cloud = cloud;
 		setPos(origin);
 		setDeltaMovement(dir.normalize().scale(speed));
 	}
@@ -93,42 +89,49 @@ public class MechaMissile extends ThrowableProjectile implements GeoEntity {
 		}
 		super.tick();
 		if (level().isClientSide() || isRemoved()) return;
-		if (--life <= 0) explode();
+		if (--life <= 0) explode(null, false);
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult result) {
 		if (result.getEntity() == getOwner()) return;
-		explode();
+		explode(null, false);
 	}
 
 	@Override
 	protected void onHitBlock(BlockHitResult result) {
-		explode();
+		explode(null, false);
 	}
 
 	/** A missile can be shot or swatted out of the air; the hit detonates it like any impact. */
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
-		if (level().isClientSide() || isRemoved()) return false;
-		explode();
+		if (level().isClientSide() || isRemoved() || exploding) return false;
+		Entity attacker = source.getEntity();
+		// a chain blast carries the original player as its causing entity
+		explode(attacker, attacker instanceof Player);
 		return true;
 	}
 
-	private void explode() {
-		MechaExplosion.explodeSparingAllies(level(), position(), getOwner(), 2);
-		if (cloud) spawnCloud();
-		discard();
+	/** Pickable so player attacks and arrows can target it; projectiles still fly through each other. */
+	@Override
+	public boolean isPickable() {
+		return true;
 	}
 
-	private void spawnCloud() {
-		var effect = new AreaEffectCloud(level(), getX(), getY(), getZ());
-		effect.setOwner(getOwner() instanceof LivingEntity le ? le : null);
-		effect.setRadius(2.5f);
-		effect.setDuration(200);
-		effect.setParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF5555));
-		effect.addEffect(new MobEffectInstance(MobEffects.HARM, 1, 0));
-		level().addFreshEntity(effect);
+	@Override
+	protected boolean canHitEntity(Entity target) {
+		return super.canHitEntity(target) && !(target instanceof Projectile);
+	}
+
+	private void explode(@Nullable Entity attacker, boolean playerKill) {
+		if (exploding || isRemoved()) return;
+		exploding = true;
+		Entity owner = getOwner();
+		boolean mature = tickCount >= SELF_HURT_DELAY;
+		Vec3 pos = position();
+		discard();
+		MechaExplosion.explodeMissile(level(), pos, owner, attacker, 2, mature, playerKill);
 	}
 
 }

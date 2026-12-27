@@ -218,10 +218,10 @@ public class StructureConfigBuilder {
 				.house(List.of(
 						new BoundingBox(4, 2, 8, 32, 17, 36),
 						new BoundingBox(-14, 0, -19, -7, 10, -7),
-						new BoundingBox(42, 0, -19, 49, 9, -1),
-						new BoundingBox(-26, 0, 7, -13, 13, 34),
-						new BoundingBox(49, 0, 7, 62, 9, 22),
-						new BoundingBox(11, 0, 41, 36, 15, 51)
+						new BoundingBox(42, 0, -19, 49, 9, -7),
+						new BoundingBox(-26, 2, 7, -13, 13, 34),
+						new BoundingBox(49, 2, 7, 62, 13, 22),
+						new BoundingBox(11, 3, 41, 25, 15, 51)
 				))
 				.primary(GLStructureTagGen.MYOUREN_PRIMARY)
 				.wouldFix(GLStructureTagGen.MYOUREN_FIX);

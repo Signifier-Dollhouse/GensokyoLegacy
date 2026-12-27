@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,11 +18,17 @@ public class MechaBotStateMachine {
 
 	public enum Move {
 		IDLE(new IdleHandler()),
-		MISSILE_RIGHT(new MissileHandler(3, 14, 0.6f, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(3, 14, 0.6f, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
-		MISSILE_ROCKET(new MissileHandler(4, 8, 0.95f, false, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
+		// fire ticks come from the attack clips: Effect muzzle flares for arms/rockets,
+		// Light_01/02 flashes for sustained fire; chest's 7-tick clip streams over 0..6
+		MISSILE_RIGHT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaMissile.STRAIGHT_SPEED,
+				false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new MissileHandler(new int[]{14, 15, 16}, 10, MechaMissile.STRAIGHT_SPEED,
+				false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_ROCKET(new MissileHandler(new int[]{14, 15, 16, 17}, 15, MechaMissile.HOMING_SPEED,
+				true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
 		MISSILE_SUSTAIN(new SustainHandler()),
-		MISSILE_CHEST(new MissileHandler(7, 12, 0.6f, true, 0, MechaBotAnim.MISSILE_P3)),
+		MISSILE_CHEST(new MissileHandler(new int[]{2, 3, 4, 5, 6, 7, 8}, 15, MechaMissile.HOMING_SPEED,
+				true, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		SWING(new MeleeHandler()),
 		SLAM(new SlamHandler()),
@@ -111,7 +118,9 @@ public class MechaBotStateMachine {
 	}
 
 	public int charge() {
-		return chargeOf(move());
+		Move current = move();
+		if (current == Move.STUN) return 0;
+		return Math.max(0, duration - actOf(current) - current.handler.recover());
 	}
 
 	public int act() {
@@ -131,7 +140,7 @@ public class MechaBotStateMachine {
 	}
 
 	public void tick() {
-		if (bot.level().isClientSide()) return;
+		if (bot.level().isClientSide() || !bot.isAlive()) return;
 		Move current = move();
 		if (bot.isStunned()) {
 			if (current != Move.STUN) {
@@ -139,7 +148,7 @@ public class MechaBotStateMachine {
 				start(Move.STUN, bot.stunTicks());
 			}
 			if (timer > 0) timer--;
-			current.handler.onTick(this, bot);
+			Move.STUN.handler.onTick(this, bot);
 			return;
 		}
 		if (current == Move.STUN) {

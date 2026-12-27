@@ -3,7 +3,6 @@ package dev.xkmc.gensokyolegacy.compat.jei;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.AlchemyRecipe;
 import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.AbstractSewingRecipe;
 import dev.xkmc.gensokyolegacy.content.entity.behavior.module.EntityInteractions;
-import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackScreen;
 import dev.xkmc.gensokyolegacy.content.item.treasure.OreRecipe;
 import dev.xkmc.gensokyolegacy.content.item.treasure.TreasureTowerClient;
 import dev.xkmc.gensokyolegacy.content.rpg.core.CodecRegistry;
@@ -13,18 +12,14 @@ import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.data.GLTagGen;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.gensokyolegacy.init.registrate.GLMeta;
-import dev.xkmc.gensokyolegacy.init.registrate.GLMisc;
 import dev.xkmc.gensokyolegacy.init.registrate.GLRecipes;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLBlocks;
 import dev.xkmc.gensokyolegacy.init.registrate.block.GLFurniture;
 import dev.xkmc.l2serial.util.Wrappers;
-import dev.xkmc.l2tabs.compat.jei.SideTabProperties;
-import dev.xkmc.l2tabs.tabs.core.DelegateTabScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -131,13 +126,6 @@ public class GLJEIPlugin implements IModPlugin {
 	@Override
 	public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
 		registration.addRecipeTransferHandler(new SewingRecipeTransferInfo());
-	}
-
-	@Override
-	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-		// l2tabs draws the page tabs outside the panel, so the rect JEI avoids must include them
-		registration.addGuiScreenHandler(BackpackScreen.class,
-				screen -> new SideTabProperties(GLMisc.BACKPACK_TABS).create(new DelegateTabScreen(screen)));
 	}
 
 }

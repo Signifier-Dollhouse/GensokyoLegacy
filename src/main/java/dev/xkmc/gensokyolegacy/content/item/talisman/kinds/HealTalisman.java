@@ -21,12 +21,12 @@ public class HealTalisman extends TalismanPaperItem {
 	}
 
 	/**
-	 * What a heal talisman is for: an entity that is alive and missing health. Static and
+	 * What a heal talisman is for: an entity that is alive and at or below 70% health. Static and
 	 * paper-free on purpose — a doll host must answer "is anyone worth a talisman?" before it
 	 * holds one, and that question is about the target, not the paper.
 	 */
 	public static boolean needsHeal(LivingEntity le) {
-		return le.getHealth() < le.getMaxHealth() && le.isAlive();
+		return le.isAlive() && le.getHealth() <= le.getMaxHealth() * 0.7f;
 	}
 
 	@Override

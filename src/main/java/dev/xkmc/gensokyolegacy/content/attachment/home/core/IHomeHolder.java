@@ -16,6 +16,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 public interface IHomeHolder {
 
 	/**
@@ -103,6 +105,41 @@ public interface IHomeHolder {
 
 	@Nullable
 	BlockPos getBlockAround(HomeBlockKind kind, BlockPos pos);
+
+	/**
+	 * Roof bounds for random walk targets: positions outside all rooms, inside (or standing on)
+	 * the overall structure piece bounds and at least 4 blocks above the nearest house bound's
+	 * minY are roofs.
+	 */
+	record RoofBound(MultiStructureBound structure, Predicate<BlockPos> rooms, MultiStructureBound houses) {
+
+		public boolean isRoof(BlockPos pos) {
+			if (!structure.isInside(pos) && !structure.isInside(pos.below())) return false;
+			if (rooms.test(pos)) return false;
+			int groundY = nearestHouseMinY(pos);
+			return groundY != Integer.MAX_VALUE && pos.getY() >= groundY + 4;
+		}
+
+		private int nearestHouseMinY(BlockPos pos) {
+			long best = Long.MAX_VALUE;
+			int groundY = Integer.MAX_VALUE;
+			for (var box : houses.boxes()) {
+				long dx = Math.max(0, Math.max(box.minX() - pos.getX(), pos.getX() - box.maxX()));
+				long dy = Math.max(0, Math.max(box.minY() - pos.getY(), pos.getY() - box.maxY()));
+				long dz = Math.max(0, Math.max(box.minZ() - pos.getZ(), pos.getZ() - box.maxZ()));
+				long dist = dx * dx + dy * dy + dz * dz;
+				if (dist < best) {
+					best = dist;
+					groundY = box.minY();
+				}
+			}
+			return groundY;
+		}
+
+	}
+
+	@Nullable
+	RoofBound getRoofBound();
 
 	/**
 	 * World-mapped interior room graph, or empty when the structure has none.

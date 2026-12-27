@@ -2,7 +2,7 @@
   "base": {
     "parent": "minecraft:item/generated",
     "textures": {
-      "layer0": "gensokyolegacy:item/nitori_backpack"
+      "layer0": "gensokyolegacy:item/backpack/nitori_backpack"
     }
   },
   "gui_light": "front",

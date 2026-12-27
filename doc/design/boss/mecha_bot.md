@@ -26,9 +26,8 @@ A 3-phase boss with a GeckoLib model and animation, code and projectiles under
     all damage and makes knockback ineffective.
   - Moves 1–3 charge in half the time.
 - **Phase 3** — no armor, forcefield always on (HP 100–0).
-  - Walks on the ground unless the player is higher; no stun.
-  - Inherits moves 1, 3 and 4, throws no landmines, and missiles leave lingering clouds of instant
-    damage.
+  - Lands when the player is within 5 blocks and takes off beyond 7; no stun.
+  - Inherits moves 1, 3 and 4 and throws no landmines.
 
 Move 1 may take various forms and behave slightly differently per phase. The boss has a dynamic
 damage reduction of 10% per 2-second window. No summon method or loot.
@@ -36,7 +35,9 @@ damage reduction of 10% per 2-second window. No summon method or loot.
 Refinements agreed during implementation:
 
 - Explosion damage does not charge the stun while the forcefield is up.
-- Missiles explode on impact with r=2 and spare the boss and its allies.
+- Missiles explode on impact with r=2 and spare the boss and its allies, unless the missile has
+  flown for 2 seconds (40 ticks), after which its blast can hurt the boss as well. A missile shot
+  down by a player spares that player and destroys other missiles in its blast radius.
 - Landmines are owner-less explosions that hurt everyone, including the boss. They detonate on
   living-entity contact **or on damage** (arrows, explosions). The landmine item has `stacksTo(1)`
   so players cannot stockpile them.
@@ -51,7 +52,7 @@ content/entity/boss/mecha/
     MechaBotAnim.java          one-shot vocabulary / event ids
     MechaBotModel.java         DefaultedEntityGeoModel
     MechaBotRenderer.java      GeoEntityRenderer
-    MechaExplosion.java        shared radius damage / cloud helper
+    MechaExplosion.java        shared filtered explosion helper
     handler/                   one MechaMoveHandler per move (hexbrew-style)
     projectile/                missile and landmine entities, missile model/renderer
 ```
@@ -88,7 +89,7 @@ with a single id-keyed permanent modifier (idempotent; no stale modifiers from e
 |-------|---------|-------|-----------|------------|--------------|-------------|
 | 1     | 300–200 | 20    | 12        | y+3…y+5    | 5            | 1x          |
 | 2     | 200–100 | 16    | 8         | y+2…y+3    | 20           | 0.5x (moves 1–3) |
-| 3     | 100–0   | 0     | 0         | ground, or fly if player is higher | 0 | 1x (moves 1/3/4) |
+| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 0 | 1x (moves 1/3/4) |
 
 `forcefield = (phase == 2) || (move == DASH && phase == 1)`: 50% damage reduction and no knockback
 (`knockback()` early return). Damage halving writes `damageContainers.peek().setNewDamage(...)`
@@ -107,13 +108,18 @@ phase modifier. On entering phase 3, clear stun and sum. All fields are `@Serial
 Hover (phases 1–2): no gravity, downward `ClipContext` for the floor (same style as
 `StrayFlyingMob.hoverStep`). Height is measured from `max(groundBelow(), target.getY())` and follows a
 min/mid/max band with hysteresis: below min rise until mid, above max fall until mid, otherwise hold
-near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Phase 3 walks while the player is
-level or below, and flies when the player is higher; the walk→flight transition plays `fly_start`.
-Overrides `validateData()` speed cap via `grantOverspeed()` for dash/slam frames.
+near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Overrides `validateData()` speed cap
+via `grantOverspeed()` for dash/slam frames.
 
-While `IDLE` the boss keeps station rather than homing. Mode is melee when the player is within 6
-blocks and no retreat is active, otherwise ranged; each mode has its own min/mid/max band, with the
-same retreat-to-mid / advance-to-mid hysteresis:
+Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode, and only
+takes off again once the player is beyond 7. This applies to every phase; while landed it walks on
+the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
+otherwise the bot descends toward the player without committing to the ground. The takeoff transition
+plays `fly_start`.
+
+While `IDLE` the boss keeps station rather than homing. Mode is melee while landed and no retreat is
+active, otherwise ranged; each mode has its own min/mid/max band, with the same retreat-to-mid /
+advance-to-mid hysteresis:
 
 | Mode | Band (min-mid-max) | Behaviour |
 |------|--------------------|-----------|
@@ -126,7 +132,7 @@ feet.
 Melee and dash approach the same way during their charge, and the swing waits until the boss is low
 enough to connect. `fall_*` clips belong to SLAM; the dash tells with `fly_start`.
 
-Phase 3 on the ground uses `walk` for these modes instead of the flight loops. The boss has no look
+While landed, the boss uses `walk` in all phases instead of the flight loops. The boss has no look
 goal, so `aiStep` explicitly calls `lookAt(Anchor.EYES, target.getEyePosition())` each tick to face
 the current target; without it the rig keeps its default rotation.
 
@@ -136,17 +142,17 @@ the current target; without it the rig keeps its default rotation.
 `Move move`, `int timer`, `int cooldown`, `boolean fired`, `boolean actEnded`,
 `boolean pendingLandmine`, `int burst`.
 Every missile form is its **own** move with its own count, fan, speed and animation. Each move has
-`CHARGE → ACT → RECOVER` stages encoded in `timer`. Charge and recovery come from `MechaAnimTiming`,
-a hardcoded table mirroring the sheet's `animation_length` values (seconds → ticks, rounded up); a
-handler asks for the clips it actually plays. Phase differences come from the same clips:
-`attack_knockback_start` is the minimum charge and phase 1 adds one loop of
-`attack_knockback_starting`. Server-only, ticked from `aiStep`.
+`CHARGE → ACT → RECOVER` stages. The server ticks the FSM from `aiStep`. At selection, the handler
+uses the current phase and `MechaAnimTiming` to set the total duration. During the move the charge is
+`duration - act - recover`, so crossing an HP threshold cannot move a scheduled animation or shot.
+The missile charge uses the knockback timings as a budget; its firing clip can start during that charge.
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
-`MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by count/fan/speed/cloud/arm),
+`MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by fire ticks/fan/speed/homing/arm),
 `SustainHandler`, `LandmineHandler`, `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
 The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
-the entity directly through public methods (`fireFan`, `swing`, `throwLandmine`, `slamStep`, ...).
+the entity directly through public methods (`fireMissile`, `fireSustainShot`, `swing`, `throwLandmine`,
+`slamStep`, ...).
 The FSM owns only the countdown, move selection and the per-entity flags (`fired`, `actEnded`,
 `burst`) the handlers read through accessors — there is no per-move switch anywhere.
 
@@ -154,11 +160,11 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 / 10 | 20 | 7 | p1; 3 missiles from one arm, 14° fan, speed 0.6, alternating side |
-| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 tight rockets (8°), speed 0.95 |
-| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; opens `attack_sustainedfire` loop, fires 2 missiles every 7 act ticks with widening spread |
-| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 missiles in a 12° fan, speed 0.6, each leaves an instant-damage cloud |
-| LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight missiles from one arm, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip ticks 14/15/16 (elapsed 25/26/27; Effect flare 0.7083–0.8333 s) |
+| MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets, 15° fan, speed 0.6; clip starts at tick 0, fire at clip ticks 14–17 (elapsed 14–17; Effect flare 0.7083–0.875 s) |
+| MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight rockets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
+| LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine; throw at clip tick 4 (elapsed 19 in p1, 11 in p2); phase 2 plays the start clip at 15/7 speed |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
 | DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
@@ -170,10 +176,12 @@ and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's b
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
 within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
 the swing, dash and slam all knock back at strength 3 with
-a 0.4 upward pop. The swing hits within 4 blocks. Both the swing and the slam's landing start the 20-tick
-retreat that overrides the move's motion, so the boss backs off instead of standing over the player.
+a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all start the 20-tick
+retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
+the boss backs off instead of standing over the player.
 Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
-the target is within 3.5 blocks. SLAM and DASH bypass vanilla's
+the target is within 3.5 blocks. Every missile fan fires its projectiles one by one at animation-derived
+tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
 9% air friction per tick so their set velocities are the ones actually travelled.
 
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
@@ -300,29 +308,38 @@ stateDiagram-v2
     MISSILE_CHEST --> IDLE: cooldown
     SLAM --> IDLE: cooldown
     note right of IDLE
-        No stun and no landmine. On the ground
-        these modes use walk; if the player is
-        higher, fly_start then the flight loops.
+        No stun and no landmine. Lands within 5
+        blocks, takes off beyond 7 (fly_start).
     end note
 ```
 
 ## 7. Projectiles
 
-**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, target UUID and speed;
-gentle homing toward the target for its lifetime, dies on block/entity impact. On hit: radius-2
-explosion via `MechaExplosion`; in p3 also spawn an `AreaEffectCloud` with `MobEffects.HARM` (instant
-damage), duration 200, radius 2. A `hurt` override lets the missile be shot or swatted out of the air
-— any attack detonates it like an impact. Rendered by `MechaMissileRenderer` with its own rig and
-texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
+**MechaMissile** (`ThrowableProjectile`, `GeoEntity`): spawned with owner, optional target UUID and
+speed, dies on block/entity impact. Only the rocket and chest moves pass a target and home gently
+toward it for the projectile's lifetime at speed 0.6; all other missiles are straight-flying with no
+target at speed 1.2. On hit: radius-2 explosion via `MechaExplosion`. A `hurt` override
+lets the missile be shot or swatted out of the air — any attack detonates it like an impact. The
+attacker from the damage source is spared by that blast, which also destroys other `MechaMissile`s
+in range when a player did the shooting, and its damage source names that player as both direct
+and causing entity so the damage counts as player-caused; a chain blast inherits the original
+player, so missiles killed by it count as player-killed too and keep chaining while sparing the
+player. Once `tickCount` reaches
+40 (2 seconds in flight), the missile's blast may hurt the boss owner as well, while still sparing
+its other allies. It is made pickable so player attacks and arrows can target it, while its own
+collision filter ignores projectiles so fan missiles pass through each other. Rendered by
+`MechaMissileRenderer` with its own rig and texture; the projectile has no animations. The rig's nose is modelled along -Z, so the renderer aims
 it from the projectile's synced yaw/pitch (vanilla only rotates living entities for GeckoLib).
 
 **MechaLandmine** (`ThrowableProjectile`, `ItemSupplier`): rendered by `ThrownItemRenderer` from the
 item's `models/block/mecha_landmine` model — the supplied asset is a block model, not a GeckoLib rig.
 A mine thrown by a player hands the renderer a stack with `custom_model_data = 1`, which overrides it
-to `mecha_landmine_player`; the synced owner flag selects that variant. Right-clicking a landed mine
-gives one `MechaLandmineItem` (stacksTo(1)), and
-right-clicking that item throws a new mine. Only an upward-facing block impact counts as landing,
-and a settled mine is still polled for walk-ins because it has no motion left for the hit callback.
+to `mecha_landmine_player`; the synced owner flag selects that variant. The mine overrides
+`isPickable()` to true so client right-click rays reach `interact`: right-clicking a landed mine
+gives one `MechaLandmineItem` (stacksTo(1)), and right-clicking that item throws a new mine. Only an
+upward-facing block impact counts as landing,
+which zeroes motion and gravity and syncs the settled flag; a settled mine is still polled for
+walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
 throw trips the 32-block auto-blast almost instantly. Armed after 20 ticks; an armed mine detonates
 on contact with any living entity or any damage (arrows, explosions) in an owner-less radius-3 blast
@@ -331,10 +348,14 @@ it has landed**; enemies can trigger it in flight. Auto-explode when farther tha
 owner. The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID,
 arming, landed state and lifetime are saved to NBT.
 
-**MechaExplosion**: one helper around `ExplosionHandler.explode(new BaseExplosion(...))` with a
-`ModExplosionContext` that spares the owner and allied entities (copy of `ExplosiveHandler` in
-`content/item/hexbrew`, parameterised by radius and damage source). Missile and slam blasts also spare
-mines; only a landmine's own blast chains into other mines.
+**MechaExplosion**: a filtered blast helper (no block damage) that applies the vanilla exposure
+damage formula and knockback only to entities its predicate allows, then sends the vanilla
+`ClientboundExplodePacket` for particles and sound. Missile blasts spare the owner, its allies and
+mines, spare the player who destroyed the missile, chain into other missiles for player kills, and
+allow hurting the owner once the missile is 40 ticks old; slam blasts spare the boss, its allies and
+mines; only a landmine's own blast hurts everyone and chains into other mines. `MechaExplosion`
+implements this itself because l2library's `ModExplosionContext.hurtEntity` hook is not called by
+the vanilla `Explosion.explode()` path.
 
 ## 8. Animation rig
 
@@ -343,25 +364,57 @@ Provided assets are installed as `geo/mecha.geo.json`, `animations/mecha.animati
 from the synced phase). The rig has no `Head` bone, so `DefaultedEntityGeoModel` is built without
 head turning.
 
-**Keeping the timing table in sync:** clip lengths are hardcoded in `MechaAnimTiming` rather than
-read from the JSON at runtime. When a clip's `animation_length` in `mecha.animation.json` changes,
-update its entry there too (ceil of seconds × 20); the FSM's charge/act/recover and the held-pose
-release timer both come from that table.
+**Keeping the timing table in sync:** clip lengths and release frames are hardcoded in
+`MechaAnimTiming` rather than read from the JSON at runtime. When a clip's `animation_length` in
+`mecha.animation.json` changes, update its entry there too (ceil of seconds × 20); the FSM's
+charge/act/recover and the held-pose release timer both come from that table. Round the first
+visible `Effect.scale` frame to the nearest tick for single shots and throws. For sustained fire,
+add the intro, complete cycles and the current `Light_01` or `Light_02` flash in seconds before
+rounding once. `Light_01` is on the negative X side of the rig, matching `MISSILE_P1_RIGHT`.
+Both cycles explicitly use `PLAY_ONCE` because the sheet loops. Its last key switches back to
+`Light_01` for the next cycle. Start the outro at tick 47, just before that key at 47.502, to
+avoid a ninth flash on high frame rates. The move still reserves its full 66 ticks.
 
 Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
 `fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
 need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
-clips in `MechaBotAnim` and are registered as *start once, then loop* — a non-loop followed by a loop
-is itself a loop, ended by the matching finite end clip (`MISSILE_P2_SUSTAIN_END`, `MELEE_ATTACK`,
-`STUN_END`). The other one-shots are finite, except the held transitions `fly_start` (takeoff and
-dash tell), `wrong_end` and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the
-client calls `stopTriggeredAnim` and the loop takes its bones back.
+clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip once then two `PLAY_ONCE`
+cycles of `attack_sustainedfire`; `MELEE_START` and `STUN_START` play the start clip once then loop
+the second until the matching finite end clip (`MELEE_ATTACK`, `STUN_END`) replaces them. The other
+one-shots are finite, except the held transitions `fly_start` (takeoff and dash tell), `wrong_end`
+and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the client calls
+`stopTriggeredAnim` and the loop takes its bones back. A new trigger cancels the previous release
+timer, and takeoff cannot replace a missile or mine animation.
 
 Boss implements `GeoEntity` directly (not `GeoYoukaiAnim`, whose vocabulary is dialog/skill slots and
 which casts to `YoukaiEntity`). Two controllers: `main` (loop chosen from phase/move) and
 `one_shot` (one triggerable per enum entry, keyed by the enum name). Server broadcasts `100 + ordinal`
-as an entity event; client `handleEntityEvent` calls `triggerAnim`. Renderer is a plain
-`GeoEntityRenderer`.
+as an entity event; client `handleEntityEvent` sets the speed and transition on `one_shot` before
+triggering the clip. GeckoLib blends toward frame zero before advancing the clip, so missiles and
+mines use a zero-tick transition; other triggers keep the five-tick blend. GeckoLib 4.9.6 resets its
+clock when a transition starts and again on the first running frame. Even with zero blend time this
+costs a render frame per stage. For timed one-shots the controller keeps the initial offset on
+entering RUNNING. When advancing the queue it adds the previous clip's exact duration to the offset,
+preserving partial ticks across stages. Renderer is a plain `GeoEntityRenderer`.
+
+### 8.1 Projectile timing
+
+The server schedules all shots. Tick zero is `onStart`. For a single volley the firing clip starts
+at `max(0, charge - releaseTick)`. The rocket needs four ticks beyond its ten-tick charge to reach
+the flash. The full move still takes 41 ticks.
+
+| Move | Clip start | Projectile spawn | Move duration |
+|------|-----------:|------------------|--------------:|
+| Single arm | 11 | 25, 26, 27 | 52 |
+| Rocket | 0 | 14, 15, 16, 17 | 41 |
+| Chest | 23 | 25, 26, 27, 28, 29, 30, 31 | 39 |
+| Sustained fire, including intro | 0 | 21, 24, 28, 32, 34, 38, 42, 45 | 66 |
+| Throw, phase 1 | 15 | 19 | 37 |
+| Throw, phase 2 | 7 | 11 | 29 |
+
+For throws, clip start is the `attack_throwing` clip; the wind-up starts at tick zero. Phase 2 plays
+the wind-up at 15/7 speed. The throw and return both run at normal speed. The return starts at the
+end of ACT.
 
 ## 9. Registration and lang
 

@@ -15,16 +15,15 @@ import org.jetbrains.annotations.Nullable;
 public enum BackpackPage {
 
 	OPEN(BackpackSection.OPEN, null, "open", "open", null),
-	SECURED(BackpackSection.SECURED, null, "secured", "secured", null),
-	UPGRADE(BackpackSection.UPGRADE, null, "upgrade", "upgrade", null),
-	CONSUMABLE(BackpackSection.DOLL, BackpackSection.CONSUMABLE, "consumable", "doll", "consumable");
+	SECURED(BackpackSection.SECURED, null, "secured", "open", null);
 
 	private final BackpackSection first;
 	private final @Nullable BackpackSection second;
 	private final String id;
 	private final String comp1;
 	private final @Nullable String comp2;
-	private final SpriteManager sprite;
+	private final SpriteManager nitoriSprite;
+	private final SpriteManager kappaSprite;
 
 	BackpackPage(BackpackSection first, @Nullable BackpackSection second, String id,
 				 String comp1, @Nullable String comp2) {
@@ -33,7 +32,8 @@ public enum BackpackPage {
 		this.id = id;
 		this.comp1 = comp1;
 		this.comp2 = comp2;
-		this.sprite = new SpriteManager(GensokyoLegacy.MODID, "nitori_backpack_" + id);
+		this.nitoriSprite = new SpriteManager(GensokyoLegacy.MODID, "nitori_backpack");
+		this.kappaSprite = new SpriteManager(GensokyoLegacy.MODID, "kappa_backpack");
 	}
 
 	public BackpackSection first() {
@@ -49,8 +49,8 @@ public enum BackpackPage {
 		return section == first ? comp1 : comp2;
 	}
 
-	public SpriteManager sprite() {
-		return sprite;
+	public SpriteManager sprite(BackpackKind kind) {
+		return kind == BackpackKind.KAPPA ? kappaSprite : nitoriSprite;
 	}
 
 	public String id() {
@@ -61,9 +61,14 @@ public enum BackpackPage {
 		return switch (this) {
 			case OPEN -> GLLang.Backpack.PAGE_OPEN.get();
 			case SECURED -> GLLang.Backpack.PAGE_SECURED.get();
-			case UPGRADE -> GLLang.Backpack.PAGE_UPGRADE.get();
-			case CONSUMABLE -> GLLang.Backpack.PAGE_CONSUMABLE.get();
 		};
+	}
+
+	/**
+	 * Kappa has no secured page: only open storage.
+	 */
+	public boolean allowed(BackpackKind kind) {
+		return kind == BackpackKind.NITORI || this == OPEN;
 	}
 
 	public static BackpackPage byNetwork(int ordinal) {

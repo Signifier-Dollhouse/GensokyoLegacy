@@ -2,7 +2,9 @@ package dev.xkmc.gensokyolegacy.content.item.backpack;
 
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackAir;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
@@ -17,15 +19,19 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -43,12 +49,13 @@ import java.util.UUID;
 
 /**
  * Common backpack handle behavior: right-click opens the storage, sneak-right-click a block
- * places it, and a click in the inventory opens it. The subclass fixes the {@link BackpackKind}
- * and whether the item is wearable.
+ * places it, a click in the inventory opens it, and it equips in the chest slot or Curios back slot.
+ * The subclass fixes the {@link BackpackKind}.
  *
  * @see "doc/design/item/nitori_backpack.md"
  */
-public abstract class AbstractBackpackItem extends BlockItem implements InvClickItem, BackpackItem, ICurioItem {
+public abstract class AbstractBackpackItem extends BlockItem
+		implements InvClickItem, BackpackItem, ICurioItem, Equipable {
 
 	private static final AttributeModifier FLIGHT = new AttributeModifier(
 			GensokyoLegacy.loc("iron_dragonfly_flight"), 1, AttributeModifier.Operation.ADD_VALUE);
@@ -64,9 +71,19 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		return kind;
 	}
 
+	@Override
+	public EquipmentSlot getEquipmentSlot() {
+		return EquipmentSlot.CHEST;
+	}
+
+	@Override
+	public Holder<SoundEvent> getEquipSound() {
+		return SoundEvents.ARMOR_EQUIP_LEATHER;
+	}
+
 	/**
-	 * The upgrade component decides whether the worn stack grants flight. An equipment change reapplies the
-	 * modifier when the upgrade page is edited, without needing a tick on the item.
+	 * The flight marker and charge decide whether the worn stack grants flight. An equipment change
+	 * reapplies the modifier when the dragonfly is installed or removed, without needing a tick.
 	 */
 	@Override
 	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
@@ -116,6 +133,8 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (entity instanceof ServerPlayer sp && slotId == 38) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
+			BackpackAir.tickWorn(sp, stack);
+			BackpackFluids.tickWorn(sp, stack);
 		}
 	}
 
@@ -124,6 +143,8 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (slotContext.entity() instanceof ServerPlayer sp) {
 			BackpackMagnet.tickWorn(sp, stack);
 			BackpackFlight.tickWorn(sp, stack);
+			BackpackAir.tickWorn(sp, stack);
+			BackpackFluids.tickWorn(sp, stack);
 		}
 	}
 
@@ -140,8 +161,9 @@ public abstract class AbstractBackpackItem extends BlockItem implements InvClick
 		if (level.getBlockEntity(pos) instanceof BackpackBlockEntity be) {
 			Component name = stack.get(DataComponents.CUSTOM_NAME);
 			be.setIdentity(GLBackpacks.ensureUuid(stack), name == null ? "" : name.getString());
-			be.setUpgrades(GLBackpacks.getUpgrades(stack));
 			be.setPower(GLBackpacks.getPower(stack));
+			be.setFlightEnabled(GLBackpacks.hasFlightMarker(stack));
+			be.setAir(GLBackpacks.getAir(stack));
 		}
 		return ans;
 	}

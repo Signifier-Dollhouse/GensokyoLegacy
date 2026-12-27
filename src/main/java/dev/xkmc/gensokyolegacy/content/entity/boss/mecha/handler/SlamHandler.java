@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 /** Fly over the target on the flight loop, then drop for a radius-4 blast. */
 public class SlamHandler implements MechaMoveHandler {
 
-	private static final int TIMEOUT = 40;
+	private static final int TIMEOUT = 40, RETREAT_TICKS = 20;
 
 	@Override
 	public int charge(MechaBotEntity bot) {
@@ -38,6 +38,7 @@ public class SlamHandler implements MechaMoveHandler {
 	@Override
 	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.slamImpact();
+		bot.retreatAfterMelee(RETREAT_TICKS);
 	}
 
 	@Override

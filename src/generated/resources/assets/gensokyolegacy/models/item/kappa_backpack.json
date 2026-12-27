@@ -2,7 +2,7 @@
   "base": {
     "parent": "minecraft:item/generated",
     "textures": {
-      "layer0": "gensokyolegacy:item/kappa_backpack"
+      "layer0": "gensokyolegacy:item/backpack/kappa_backpack"
     }
   },
   "gui_light": "front",

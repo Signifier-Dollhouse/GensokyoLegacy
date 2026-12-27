@@ -7,9 +7,8 @@ public enum BackpackSection {
 
 	OPEN(54),
 	SECURED(54),
-	UPGRADE(9),
-	DOLL(9),
-	CONSUMABLE(27);
+	UPGRADE(6),
+	DOLL(8);
 
 	public final int size;
 
