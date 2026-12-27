@@ -16,7 +16,6 @@ import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackFluidHandlerItem;
 import dev.xkmc.gensokyolegacy.content.item.backpack.BackpackItemHandler;
 import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.item.backpack.KappaBackpackItemHandler;
-import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanItem;
 import dev.xkmc.gensokyolegacy.content.item.ghost.YuyukoFanSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.glove.DollGloveSelectionListener;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
@@ -30,7 +29,6 @@ import dev.xkmc.gensokyolegacy.init.data.*;
 import dev.xkmc.gensokyolegacy.init.data.biome.GLBiomeGen;
 import dev.xkmc.gensokyolegacy.init.data.biome.GLBiomeModifierGen;
 import dev.xkmc.gensokyolegacy.init.data.biome.GLOverworldRegion;
-import dev.xkmc.gensokyolegacy.init.data.biome.biomes.*;
 import dev.xkmc.gensokyolegacy.init.data.loot.GLGLMProvider;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftBoxLootGen;
 import dev.xkmc.gensokyolegacy.init.data.loot.GiftLootGen;
@@ -64,7 +62,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -165,7 +162,7 @@ public class GensokyoLegacy {
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new HexBrewWrapper(stack),
 				hexBottles);
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new WaterPistolFluidHandler(stack),
-				GLItems.WATER_PISTOL.get());
+				GLItems.NITORI_WATER_PISTOL.get());
 		event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			UUID id = GLBackpacks.getUuid(stack);
