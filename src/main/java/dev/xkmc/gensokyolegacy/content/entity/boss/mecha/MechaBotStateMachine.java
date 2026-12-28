@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotAnim;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.SerialClass.SerialField;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ public class MechaBotStateMachine {
 		MISSILE_CHEST(new MissileHandler(MechaConst.CHEST_FIRE_TICKS, MechaConst.CHEST_SPREAD,
 				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
+		LANDMINE_GROUP(new LandmineHandler(true)),
 		SWING(new MeleeHandler()),
 		SLAM(new SlamHandler()),
 		DASH(new DashHandler()),
@@ -177,8 +179,7 @@ public class MechaBotStateMachine {
 			}
 			return;
 		}
-		if (bot.isRetreating()) return;
-		if (cooldown > 0) cooldown--;
+		if (cooldown > 0 && !bot.isRetreating()) cooldown--;
 		// swing and dash bypass the cooldown; everything else waits for it
 		chooseMove(cooldown <= 0);
 	}
@@ -188,7 +189,11 @@ public class MechaBotStateMachine {
 		if (target == null || !target.isAlive() || bot.isRemoved()) return;
 		double dist = bot.distanceTo(target);
 		Move choice;
-		if (dist <= MechaConst.MELEE_RANGE) {
+		if (bot.isRetreating()) {
+			// melee may start halfway through the retreat; the remaining ticks decay during its charge
+			if (!bot.retreatHalfway() || bot.phase() >= 2 || dist > MechaConst.MELEE_RANGE) return;
+			choice = Move.SWING;
+		} else if (dist <= MechaConst.MELEE_RANGE) {
 			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
 			var r = bot.getRandom().nextDouble();
 			if (bot.phase() == 0)
@@ -210,18 +215,22 @@ public class MechaBotStateMachine {
 			choice = bot.targetOnGround() && bot.getRandom().nextFloat() < MechaConst.SLAM_CHANCE
 					? Move.SLAM : randomRangedAttack();
 		}
-		if (choice.isMissile() && bot.canThrowLandmine()) {
+		if (choice.isMissile() && bot.phase() < 2 && bot.canThrowLandmine()) {
 			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < MechaConst.LANDMINE_P1_CHANCE;
 		}
 		start(choice, total(choice));
 	}
 
 	private Move randomRangedAttack() {
-		var r = bot.getRandom().nextDouble();
+		var random = bot.getRandom();
+		if (bot.targetOnGround()
+				&& random.nextFloat() < MechaConst.SLAM_RANGED_CHANCE[Math.min(bot.phase(), 2)])
+			return Move.SLAM;
+		double r = random.nextDouble();
 		return switch (bot.phase()) {
 			case 0 -> r < 0.5 ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
 			case 1 -> r < 0.5 ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
-			default -> Move.MISSILE_CHEST;
+			default -> r < 0.5 && bot.canThrowLandmineGroup() ? Move.LANDMINE_GROUP : Move.MISSILE_CHEST;
 		};
 	}
 

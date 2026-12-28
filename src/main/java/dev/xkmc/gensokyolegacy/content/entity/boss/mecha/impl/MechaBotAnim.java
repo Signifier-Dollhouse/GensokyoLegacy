@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl;
 
 /**
  * Mecha one-shots sent as entity events, with a fixed number of cycles for sustained fire.

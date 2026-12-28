@@ -1,7 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaAnimTiming;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +9,16 @@ import org.jetbrains.annotations.Nullable;
 
 /** The throw animation in three beats: start, throw, return. */
 public class LandmineHandler implements MechaMoveHandler {
+
+	private final boolean group;
+
+	public LandmineHandler() {
+		this(false);
+	}
+
+	public LandmineHandler(boolean group) {
+		this.group = group;
+	}
 
 	@Override
 	public int charge(MechaBotEntity bot) {
@@ -41,7 +51,8 @@ public class LandmineHandler implements MechaMoveHandler {
 		if (clipTick == 0) bot.broadcastAnim(MechaBotAnim.LANDMINE);
 		if (fsm.fired() || clipTick != MechaAnimTiming.releaseTick(MechaBotAnim.LANDMINE)) return;
 		fsm.setFired(true);
-		bot.throwLandmine();
+		if (group) bot.throwLandmineGroup();
+		else bot.throwLandmine();
 	}
 
 	@Override

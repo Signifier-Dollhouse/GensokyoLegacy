@@ -17,17 +17,23 @@ A 3-phase boss with a GeckoLib model and animation, code and projectiles under
     thrown again by a player, explodes on contact with a living entity (r=3), and at most 5 exist at
     once. It detonates on its own when more than 32 blocks from the boss.
   - Move 2: swings its arms at a player within 4 blocks.
-  - Move 3: flies over the player and drops for area damage.
+  - Move 3: flies over the player and pauses for 1 s (20 ticks) before dropping for area damage;
+    it can also be picked as a ranged attack at 10%.
 - **Phase 2** — 16 armor, 8 toughness (HP 200–100).
   - Hovers lower, 2–3 blocks off the ground; keeps the stun rules.
   - Inherits all moves, raises the landmine cap to 20, and always throws one landmine with a missile
     when under the cap.
   - Move 4: dashes at the player for melee damage, with a forcefield during the dash that halves
-    all damage and makes knockback ineffective.
-  - Moves 1–3 charge in half the time.
+    all damage and makes knockback ineffective. The dash breaks blocks with explosion resistance
+    ≤ 4 along its path.
+  - Moves 1–3 charge in half the time; slam pauses 0.7 s (14 ticks) before dropping, and slam can
+    be picked by the ranged attack roll at 20%.
 - **Phase 3** — no armor, forcefield always on (HP 100–0).
   - Lands when the player is within 5 blocks and takes off beyond 7; no stun.
-  - Inherits moves 1, 3 and 4 and throws no landmines.
+  - Inherits moves 1, 3 and 4; slam pauses 0.5 s (10 ticks) before dropping and ranged selection
+    picks slam at 30%. Instead of a single landmine, it has a second ranged move that throws a
+    volley of 4–8 landmines scattered around the player (gaussian yaw/pitch/speed variation on the
+    base aim, cap 20); its dash also breaks blocks with explosion resistance ≤ 4.
 
 Move 1 may take various forms and behave slightly differently per phase. The boss has a dynamic
 damage reduction of 10% per 2-second window. No summon method or loot.
@@ -47,25 +53,42 @@ Refinements agreed during implementation:
 ```
 content/entity/boss/mecha/
     package-info.java
-    MechaBotEntity.java        boss: phases, hurt, movement, rig hooks
+    MechaBotEntity.java        boss: serialized state, synced accessors, vanilla overrides
     MechaBotStateMachine.java  move FSM (attack selection + stage timing)
-    MechaBotAnim.java          one-shot vocabulary / event ids
     MechaBotModel.java         DefaultedEntityGeoModel
     MechaBotRenderer.java      GeoEntityRenderer
     MechaExplosion.java        shared filtered explosion helper
+    impl/                      entity facets (default-method interfaces over the one entity)
+        MechaBotBaseImpl.java  typed asMecha() self
+        MechaBotHurt.java      phases, stun, forcefield, attributes
+        MechaBotMovement.java  hover, landing, distance keeping, attack motion; Loop enum
+        MechaBotCombat.java    targeting, missiles, landmines, melee, slam, dash hit
+        MechaBotRig.java       GeckoLib controllers, loops, one-shot events
+        MechaBotMoveState.java transient movement memory
+        MechaBotAnim.java      one-shot vocabulary / event ids
+        MechaAnimTiming.java   clip-length timing table
     handler/                   one MechaMoveHandler per move (hexbrew-style)
     projectile/                missile and landmine entities, missile model/renderer
 ```
 
-`boss/`, `boss/mecha/`, `handler/` and `projectile/` are packages; each gets a `package-info.java`
-with the two null annotations. No spawn placement, spawn egg or summon method; loot is `EntityLootGen::noLoot`.
+All packages here get a `package-info.java` with the two null annotations. No spawn placement,
+spawn egg or summon method; loot is `EntityLootGen::noLoot`.
 
 ## 2. Base class and features
 
-`MechaBotEntity extends DamageClampEntity implements GeoEntity` (not `YoukaiEntity`): it needs the
-damage clamp and boss bar, but none of the youkai dialog/diet/module machinery. Indirectly this is
-the `DamageRefactorEntity`/`PathfinderMob` stack, so `actuallyHurt` receives **raw** damage
+`MechaBotEntity extends DamageClampEntity` (not `YoukaiEntity`): it needs the damage clamp and
+boss bar, but none of the youkai dialog/diet/module machinery. Indirectly this is the
+`DamageRefactorEntity`/`PathfinderMob` stack, so `actuallyHurt` receives **raw** damage
 (NeoForge's `LivingEntity.hurt` calls it before armor) — exactly what the stun rule needs.
+
+There is a single concrete entity level, so the facets follow the youkai impl pattern rather than
+the doll's two-class split: `MechaBotEntity` implements `MechaBotHurt`, `MechaBotMovement`,
+`MechaBotCombat` and `MechaBotRig`, each extending `MechaBotBaseImpl` (`asMecha()`). Facets hold
+default methods and reach shared state through the entity's accessors; fields stay on the entity
+(serialized `phase`/`stunTicks`/`explosionSum`/`state`, synced `DATA_*`, hit sets, `GeoEntity`
+cache). `MechaBotRig` extends `GeoEntity`, so the entity implements it through that facet; the
+vanilla overrides (`tick`, `aiStep`, `actuallyHurt`, `die`, `knockback`, `handleEntityEvent`, ...)
+stay on the entity and delegate. Transient movement state lives in `MechaBotMoveState`.
 
 Attributes (base, phase 1): health 300, armor 20, toughness 12, attack damage 10, movement speed
 0.3, flying speed 0.4, follow range 64, knockback resistance 0.5.
@@ -89,7 +112,7 @@ with a single id-keyed permanent modifier (idempotent; no stale modifiers from e
 |-------|---------|-------|-----------|------------|--------------|-------------|
 | 1     | 300–200 | 20    | 12        | y+3…y+5    | 5            | 1x          |
 | 2     | 200–100 | 16    | 8         | y+2…y+3    | 20           | 0.5x (moves 1–3) |
-| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 0 | 1x (moves 1/3/4) |
+| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 20 (group volleys only) | 1x (moves 1/3/4) |
 
 `forcefield = (phase == 2) || (move == DASH && phase == 1)`: 50% damage reduction and no knockback
 (`knockback()` early return). Damage halving writes `damageContainers.peek().setNewDamage(...)`
@@ -150,7 +173,7 @@ The missile charge uses the knockback timings as a budget; its firing clip can s
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by fire ticks/fan/speed/homing/arm),
-`SustainHandler`, `LandmineHandler`, `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
+`SustainHandler`, `LandmineHandler` (single or volley), `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
 The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
 the entity directly through public methods (`fireMissile`, `fireSustainShot`, `swing`, `throwLandmine`,
 `slamStep`, ...).
@@ -166,9 +189,10 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight bullets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
 | MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine; throw at clip tick 4 (elapsed 19 in p1, 11 in p2); phase 2 plays the start clip at 15/7 speed |
+| LANDMINE_GROUP | 15 | 11 | 11 | p3; same throw clip as LANDMINE; throws 4–8 mines on the release tick, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
-| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
-| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target |
+| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range, then dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
+| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target; clears blocks with explosion resistance ≤ 4 in the swept lane |
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
@@ -187,10 +211,16 @@ tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLA
 9% air friction per tick so their set velocities are the ones actually travelled.
 
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
-(p2–3); dist ≤ 16 ⇒ one of the phase's missile moves, or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at
-25% when the player is grounded, otherwise a missile. The cooldown gates missiles and SLAM only:
+(p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest or landmine
+volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
+ranged move. Every `randomRangedAttack` roll first picks SLAM at 10% / 20% / 30% (p1/p2/p3) when
+the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
+`LANDMINE_GROUP` is a standalone ranged move and is skipped when fewer than 4 slots remain under
+the cap. The cooldown gates ranged moves and SLAM only:
 SWING and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
-roll repeats every tick), but no move is selected while the 20-tick post-melee retreat is active. A missile move sets
+roll repeats every tick). While the 20-tick post-melee retreat is active no move is selected normally,
+but a melee SWING may start once the retreat is halfway done (10 ticks remaining) in phases 1–2 when
+the target is still within 4 blocks; the remaining retreat ticks run as the swing's charge. A missile move sets
 `pendingLandmine` (always in p2, 50% in p1); after it finishes, a LANDMINE move follows immediately
 if the cap allows. Base cooldown 60 ticks (40 in p2, 50 in p3), applied after recovery. Movement
 during a move lives on the entity (`moveIdle`, `hover`, `slamStep`, `dashStep`) and reads
@@ -206,7 +236,7 @@ Move → animation:
 | MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyleftarm` / `attack_onlyrightarm` | 1 |
 | MISSILE_ROCKET / MISSILE_SUSTAIN | `attack_rocket` / `attack_sustainedfire` (+ start/end) | 2 |
 | MISSILE_CHEST | `attack_chest` | 3 |
-| LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
+| LANDMINE / LANDMINE_GROUP | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 / 3 |
 | SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
 | SLAM / DASH | flight loop `fly_front` — no dedicated attack clip | all / 2–3 |
 
@@ -303,15 +333,17 @@ stateDiagram-v2
     IDLE --> CLOSE_IN: dist <= 6
     CLOSE_IN --> IDLE: dist > 6
     IDLE --> DASH: ready & dist <= 4 (p3) or 4 < dist <= 6
-    IDLE --> MISSILE_CHEST: ready & 4 < dist <= 16
+    IDLE --> MISSILE_CHEST: ready & 4 < dist <= 16 (coin, or no mine room)
+    IDLE --> LANDMINE_GROUP: ready & 4 < dist <= 16 (coin, cap >= 4)
     IDLE --> DASH: ready & 4 < dist <= 16 (25%)
-    IDLE --> SLAM: ready & dist > 16 (25%, grounded)
+    IDLE --> SLAM: ready & dist > 16 (25%, grounded) or ranged roll (30%, grounded)
     DASH --> IDLE: cooldown
     MISSILE_CHEST --> IDLE: cooldown
+    LANDMINE_GROUP --> IDLE: cooldown
     SLAM --> IDLE: cooldown
     note right of IDLE
-        No stun and no landmine. Lands within 5
-        blocks, takes off beyond 7 (fly_start).
+        No stun. Lands within 5 blocks, takes
+        off beyond 7. Dash breaks soft blocks.
     end note
 ```
 
@@ -359,11 +391,12 @@ upward-facing block impact counts as landing,
 which zeroes motion and gravity and syncs the settled flag; a settled mine is still polled for
 walk-ins because it has no motion left for the hit callback.
 The boss throws it from in front of its hull on a shallow arc (1.1 horizontal, 0.25 up) — a steep
-throw trips the 32-block auto-blast almost instantly. Armed after 3 ticks when thrown by a player, 10 ticks when thrown by the boss; an armed mine detonates
+throw trips the 32-block auto-blast almost instantly. Phase 3's group throw aims at the player once
+and launches 4–8 mines with gaussian yaw/pitch/speed offsets on that base aim. Armed after 3 ticks when thrown by a player, 10 ticks when thrown by the boss; an armed mine detonates
 on contact with any living entity or any damage (arrows, explosions) in an owner-less radius-3 blast
 that hurts everyone including the boss, but **allies (including the owner) can only trigger it after
 it has landed**; enemies can trigger it in flight. Auto-explode when farther than 32 blocks from the
-owner. The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 0); owner UUID,
+owner. The boss counts live mines and refuses new ones at the phase cap (5 / 20 / 20); owner UUID,
 arming, landed state and lifetime are saved to NBT.
 
 **MechaExplosion**: a filtered blast helper (no block damage) that applies the vanilla exposure
