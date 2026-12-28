@@ -1,6 +1,8 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.init.data.DanmakuDamageTypes;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate;
 import dev.xkmc.l2damagetracker.init.data.DamageTypeAndTagsGen;
@@ -23,6 +25,8 @@ public class GLDamageTypes extends DamageTypeAndTagsGen {
 	public static final ResourceKey<DamageType> RUMIA = create("rumia_attack",
 			"%s is eaten by Rumia", "%s is eaten by %s");
 	public static final ResourceKey<DamageType> DROWNING = create("drowning");
+	public static final ResourceKey<DamageType> PHYSICAL_DANMAKU = create("physical_danmaku",
+			"%s lost the danmaku battle", "%s lost the danmaku battle to %s");
 
 	public static final TagKey<DamageType> IS_NATURE = TagKey.create(Registries.DAMAGE_TYPE, GensokyoLegacy.loc("is_nature"));
 
@@ -32,6 +36,8 @@ public class GLDamageTypes extends DamageTypeAndTagsGen {
 				.add(L2DamageTypes.BYPASS_MAGIC);
 		new DamageTypeHolder(RUMIA, new DamageType("rumia_attack", 0.1f))
 				.add(L2DamageTypes.BYPASS_MAGIC);
+		new DamageTypeHolder(PHYSICAL_DANMAKU, new DamageType("physical_danmaku", 0.1f))
+				.add(DamageTypeTags.BYPASSES_COOLDOWN, DanmakuDamageTypes.DANMAKU_TYPE);
 		new DamageTypeHolder(DROWNING, new DamageType("drown", 0.0F, DamageEffects.DROWNING))
 				.add(DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_WOLF_ARMOR,
 						DamageTypeTags.IS_DROWNING, DamageTypeTags.NO_IMPACT,
@@ -54,6 +60,12 @@ public class GLDamageTypes extends DamageTypeAndTagsGen {
 	public static DamageSource rumia(LivingEntity self) {
 		return new DamageSource(self.level().registryAccess()
 				.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(RUMIA), self);
+	}
+
+	public static DamageSource physicalDanmaku(IDanmakuEntity self) {
+		return new DamageSource(self.self().level().registryAccess()
+				.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(PHYSICAL_DANMAKU), self.self(),
+				self.self().getOwner());
 	}
 
 	public static DamageSource drowning(LivingEntity target) {

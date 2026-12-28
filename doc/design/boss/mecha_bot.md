@@ -358,9 +358,9 @@ the hidden `MECHA_BULLET` `DanmakuItem` stack, whose `MechaBulletItem` uses the 
 UVs/rotations adjusted so it lies along the flight line. The entity is rendered by the existing
 `NoFadeBulletRenderer`, so the bullet never fades with distance. It is neither explosive nor
 attackable: the plain base entity is unpickable and its `hurt` returns false, so players and arrows
-cannot destroy it. `MiscEventHandlers.onMechaBulletDamage` recognizes the `MECHA_BULLET` bullet in
-`DanmakuDamageEvent` and replaces its source with the shooter's `mobAttack`, making the 6 damage
-physical (armor applies, no danmaku magic/armor bypass). The entity has no custom class and no
+cannot destroy it. `MiscEventHandlers.onPhysicalDanmakuDamage` recognizes the `MECHA_BULLET` bullet in
+`DanmakuDamageEvent` and replaces its source with `physical_danmaku`: the danmaku damage type without
+the magic tag (still bypassing armor and cooldown). The entity has no custom class and no
 animations.
 
 **MechaMissile** (`ThrowableProjectile`, `GeoEntity`): fired only by the homing moves

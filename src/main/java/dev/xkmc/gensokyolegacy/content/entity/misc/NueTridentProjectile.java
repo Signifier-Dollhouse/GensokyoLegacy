@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.entity.misc;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.fastprojectileapi.entity.ProjectileMovement;
 import dev.xkmc.gensokyolegacy.content.item.nue.UfoItem;
+import dev.xkmc.gensokyolegacy.init.data.GLDamageTypes;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.sounds.SoundEvents;
@@ -74,8 +75,7 @@ public class NueTridentProjectile extends ItemBulletEntity {
 		Entity target = result.getEntity();
 		while (target instanceof PartEntity<?> part) target = part.getParent();
 		if (target instanceof LivingEntity living) {
-			Entity owner = getOwner();
-			living.hurt(damageSources().thrown(this, owner), damage);
+			living.hurt(GLDamageTypes.physicalDanmaku(this), damage);
 			level().playSound(null, this, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1F, 1F);
 			convert(living);
 		}
