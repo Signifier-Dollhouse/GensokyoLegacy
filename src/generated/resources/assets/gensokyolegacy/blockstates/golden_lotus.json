@@ -7,6 +7,21 @@
       "model": "gensokyolegacy:block/golden_lotus_1"
     },
     "part=lower,size=2": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=lower,size=3": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=lower,size=4": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=lower,size=5": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=lower,size=6": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=lower,size=7": {
       "model": "gensokyolegacy:block/golden_lotus_2_lower"
     },
     "part=single,size=0": {
@@ -16,6 +31,21 @@
       "model": "gensokyolegacy:block/golden_lotus_1"
     },
     "part=single,size=2": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=single,size=3": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=single,size=4": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=single,size=5": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=single,size=6": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=single,size=7": {
       "model": "gensokyolegacy:block/golden_lotus_2_lower"
     },
     "part=upper,size=0": {
@@ -25,6 +55,21 @@
       "model": "gensokyolegacy:block/golden_lotus_1"
     },
     "part=upper,size=2": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=upper,size=3": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=upper,size=4": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=upper,size=5": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=upper,size=6": {
+      "model": "gensokyolegacy:block/golden_lotus_1"
+    },
+    "part=upper,size=7": {
       "model": "gensokyolegacy:block/golden_lotus_2_upper"
     }
   }
