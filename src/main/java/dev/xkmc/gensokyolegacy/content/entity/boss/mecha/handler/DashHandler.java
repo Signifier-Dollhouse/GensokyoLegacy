@@ -1,7 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler;
 
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaAnimTiming;
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotAnim;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaAnimTiming;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotAnim;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;

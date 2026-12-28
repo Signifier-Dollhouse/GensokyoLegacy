@@ -3,6 +3,7 @@ package dev.xkmc.gensokyolegacy.content.client.debug;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Move;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine.Stage;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotRig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -26,8 +27,8 @@ public class MechaBossDebugInfo {
 		lines.add(line("cooldown", bot.getEntityData().get(MechaBotEntity.DATA_COOLDOWN)));
 		lines.add(line("retreat", bot.getEntityData().get(MechaBotEntity.DATA_RETREAT)));
 		lines.add(line("actEnded", bot.getEntityData().get(MechaBotEntity.DATA_ACT_ENDED)));
-		lines.add(line("anim main", animation(bot, MechaBotEntity.MAIN_CONTROLLER)));
-		lines.add(line("anim one-shot", animation(bot, MechaBotEntity.ONE_SHOT_CONTROLLER)));
+		lines.add(line("anim main", animation(bot, MechaBotRig.MAIN_CONTROLLER)));
+		lines.add(line("anim one-shot", animation(bot, MechaBotRig.ONE_SHOT_CONTROLLER)));
 	}
 
 	private static String animation(MechaBotEntity bot, String controller) {

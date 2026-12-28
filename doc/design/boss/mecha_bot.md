@@ -53,25 +53,42 @@ Refinements agreed during implementation:
 ```
 content/entity/boss/mecha/
     package-info.java
-    MechaBotEntity.java        boss: phases, hurt, movement, rig hooks
+    MechaBotEntity.java        boss: serialized state, synced accessors, vanilla overrides
     MechaBotStateMachine.java  move FSM (attack selection + stage timing)
-    MechaBotAnim.java          one-shot vocabulary / event ids
     MechaBotModel.java         DefaultedEntityGeoModel
     MechaBotRenderer.java      GeoEntityRenderer
     MechaExplosion.java        shared filtered explosion helper
+    impl/                      entity facets (default-method interfaces over the one entity)
+        MechaBotBaseImpl.java  typed asMecha() self
+        MechaBotHurt.java      phases, stun, forcefield, attributes
+        MechaBotMovement.java  hover, landing, distance keeping, attack motion; Loop enum
+        MechaBotCombat.java    targeting, missiles, landmines, melee, slam, dash hit
+        MechaBotRig.java       GeckoLib controllers, loops, one-shot events
+        MechaBotMoveState.java transient movement memory
+        MechaBotAnim.java      one-shot vocabulary / event ids
+        MechaAnimTiming.java   clip-length timing table
     handler/                   one MechaMoveHandler per move (hexbrew-style)
     projectile/                missile and landmine entities, missile model/renderer
 ```
 
-`boss/`, `boss/mecha/`, `handler/` and `projectile/` are packages; each gets a `package-info.java`
-with the two null annotations. No spawn placement, spawn egg or summon method; loot is `EntityLootGen::noLoot`.
+All packages here get a `package-info.java` with the two null annotations. No spawn placement,
+spawn egg or summon method; loot is `EntityLootGen::noLoot`.
 
 ## 2. Base class and features
 
-`MechaBotEntity extends DamageClampEntity implements GeoEntity` (not `YoukaiEntity`): it needs the
-damage clamp and boss bar, but none of the youkai dialog/diet/module machinery. Indirectly this is
-the `DamageRefactorEntity`/`PathfinderMob` stack, so `actuallyHurt` receives **raw** damage
+`MechaBotEntity extends DamageClampEntity` (not `YoukaiEntity`): it needs the damage clamp and
+boss bar, but none of the youkai dialog/diet/module machinery. Indirectly this is the
+`DamageRefactorEntity`/`PathfinderMob` stack, so `actuallyHurt` receives **raw** damage
 (NeoForge's `LivingEntity.hurt` calls it before armor) — exactly what the stun rule needs.
+
+There is a single concrete entity level, so the facets follow the youkai impl pattern rather than
+the doll's two-class split: `MechaBotEntity` implements `MechaBotHurt`, `MechaBotMovement`,
+`MechaBotCombat` and `MechaBotRig`, each extending `MechaBotBaseImpl` (`asMecha()`). Facets hold
+default methods and reach shared state through the entity's accessors; fields stay on the entity
+(serialized `phase`/`stunTicks`/`explosionSum`/`state`, synced `DATA_*`, hit sets, `GeoEntity`
+cache). `MechaBotRig` extends `GeoEntity`, so the entity implements it through that facet; the
+vanilla overrides (`tick`, `aiStep`, `actuallyHurt`, `die`, `knockback`, `handleEntityEvent`, ...)
+stay on the entity and delegate. Transient movement state lives in `MechaBotMoveState`.
 
 Attributes (base, phase 1): health 300, armor 20, toughness 12, attack damage 10, movement speed
 0.3, flying speed 0.4, follow range 64, knockback resistance 0.5.

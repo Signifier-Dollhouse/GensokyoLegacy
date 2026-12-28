@@ -1,4 +1,4 @@
-package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
+package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl;
 
 import java.util.Map;
 

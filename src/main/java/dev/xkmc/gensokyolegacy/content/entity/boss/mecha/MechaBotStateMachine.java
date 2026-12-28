@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha;
 
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.handler.*;
+import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotAnim;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.world.entity.LivingEntity;
