@@ -17,6 +17,7 @@ public class BackpackUpgrades {
 
 	public static final int SIZE = BackpackSection.UPGRADE.size;
 	public static final int MAX_TANKS = BackpackStorage.TANK_SLOTS;
+	public static final int MAX_ARMS = 4;
 
 	/**
 	 * Read-only state needed to validate one upgrade slot transition on either side of the menu.
@@ -94,8 +95,10 @@ public class BackpackUpgrades {
 	 * Open slot appointed by the upgrade in index {@code upgradeIndex}, or -1 if it appoints none.
 	 */
 	public static int appointedSlot(int upgradeIndex, @Nullable ItemStack upgrade) {
-		if (upgrade == null || !upgrade.is(GLBackpacks.IRON_DRAGONFLY.get())) return -1;
-		return reservedSlot(upgradeIndex);
+		if (upgrade == null) return -1;
+		if (upgrade.is(GLBackpacks.IRON_DRAGONFLY.get()) || upgrade.is(GLBackpacks.MECHANICAL_ARM.get()))
+			return reservedSlot(upgradeIndex);
+		return -1;
 	}
 
 	public static boolean hasStacking(BackpackStorage storage) {
@@ -178,6 +181,7 @@ public class BackpackUpgrades {
 		int tanks = 0;
 		int fluidStacking = 0;
 		int itemStacking = 0;
+		int arms = 0;
 		boolean newDoll = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = i == index ? normalized : view.get(i);
@@ -185,9 +189,10 @@ public class BackpackUpgrades {
 			if (stack.is(GLBackpacks.FLUID_TANK.get())) tanks += stack.getCount();
 			if (stack.is(GLBackpacks.FLUID_STACKING_UPGRADE.get())) fluidStacking += stack.getCount();
 			if (stack.is(GLBackpacks.STACKING_UPGRADE.get())) itemStacking += stack.getCount();
+			if (stack.is(GLBackpacks.MECHANICAL_ARM.get())) arms += stack.getCount();
 			if (stack.is(GLBackpacks.DOLL_UPGRADE.get())) newDoll = true;
 		}
-		if (tanks > MAX_TANKS) return false;
+		if (tanks > MAX_TANKS || arms > MAX_ARMS) return false;
 		int newCount = Math.min(tanks, MAX_TANKS);
 		int oldCount = Math.min(oldTanks, MAX_TANKS);
 		for (int i = newCount; i < oldCount; i++) {

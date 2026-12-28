@@ -1,8 +1,9 @@
 # Backpack gadgets, shared upgrades and fluid tanks
 
 More items join the backpack. Upgrades and gadgets (`stacking_upgrade`, `fluid_tank`,
-`fluid_stacking_upgrade`, `doll_upgrade`, `iron_dragonfly`, `kappa_magnet`, `air_tank`) all live in
-`BackpackStorage.upgrades` and are accepted by `#gensokyolegacy:backpack_upgrade`. There is one
+`fluid_stacking_upgrade`, `doll_upgrade`, `iron_dragonfly`, `kappa_magnet`, `air_tank`,
+`mechanical_arm`) all live in `BackpackStorage.upgrades` and are accepted by
+`#gensokyolegacy:backpack_upgrade`. There is one
 upgrade column on the open page and no gadget page or item component. `backpack_hose` moves fluid
 between the world and the tanks of a worn backpack. Backpack and upgrade textures live under
 `textures/item/backpack/`; every upgrade has its own 16×16 icon except `air_tank`, which borrows
@@ -39,6 +40,7 @@ non-empty stack whose count is not one, and the handler moves one unit at a time
 The `BackpackUpgrades` facade validates every transition:
 
 - at most four `fluid_tank` upgrades may be installed (`BackpackStorage.TANK_SLOTS = 4`);
+- at most four `mechanical_arm` upgrades may be installed (`BackpackUpgrades.MAX_ARMS = 4`);
 - removing tanks requires every dropped rightmost tank to be empty;
 - removing the last stacking upgrade requires no oversized stack in open or secured storage;
 - removing the last `doll_upgrade` moves stored dolls into the open cells the overlay covered, then
@@ -65,10 +67,10 @@ An upgrade at upgrade index `i` that uses a reserved slot designates the adjacen
 as that slot directly: open row `i`, column 0, i.e. `BackpackUpgrades.reservedSlot(i) =
 i * BackpackOpenStorage.COLUMNS`. There is no separate reserved-slot storage and no reserved row in
 the GUI. `BackpackUpgrades.appointedSlot(i, stack)` maps the upgrading item to that slot and is shared
-by the fuel logic and screen. `BackpackScreen` blits the supplied 18×18 `bp_fuel` slot art over
-every active appointed open cell, behind the lock ghost/frame and item, skipping disabled or
-doll-covered cells. The open slot follows the normal open-storage rules; the upgrade reads and
-consumes it only while `BackpackOpenStorage.enabled(slot)` is true. Installing `doll_upgrade`
+by the fuel logic, mechanical arms and screen. `BackpackScreen` blits the supplied 18×18 `bp_fuel`
+slot art over every active appointed open cell, behind the lock ghost/frame and item, skipping
+disabled or doll-covered cells. The open slot follows the normal open-storage rules; the upgrade
+reads and consumes it only while `BackpackOpenStorage.enabled(slot)` is true. Installing `doll_upgrade`
 disables rows 4–5 of columns 0–3, so upgrades in slots 4 and 5 lose access to their reserved slot as
 if it were empty. The reserved slot itself is never hidden or locked by the upgrade.
 
@@ -157,6 +159,48 @@ gadgets.
   handle, so multiple flyers each spend their own per-handle power. Removing the dragonfly clears the
   marker but keeps leftover power, so re-installing it does not consume fuel again; the placed block
   carries both the power value and the enable marker across placement and breaking.
+
+## Mechanical arm
+
+`mechanical_arm` is a plain upgrade item accepted by `#gensokyolegacy:backpack_upgrade`, capped at
+four per backpack in `BackpackUpgrades.canSet`. Like the dragonfly, upgrade index `i` appoints open
+slot `i * 9` through `BackpackUpgrades.appointedSlot`; for an arm that slot is its reference weapon
+slot. A doll overlay that disables the cell loses access as if the slot were empty.
+
+Worn ticking runs through `BackpackMechanicalArm.tickWorn`, called from `AbstractBackpackItem` for
+the chest slot and Curios. Shared storage is resolved per worn handle, and only the primary worn
+handle for a UUID attacks (chest slot first, then first matching Curios stack), so two aliases do not
+swing twice. A living `Mob` whose target is the wearer, within three blocks and in line of sight, is
+the target; the nearest one is chosen, and all installed arms report active while one exists. Each
+arm's attack interval is the reference weapon's vanilla attack cooldown
+(`ceil(1 / ATTACK_SPEED * 20)` with that weapon's mainhand modifiers applied, bare-handed if empty),
+clamped to a minimum of 20 ticks. Installed arms are staggered by a 5-tick phase shift according to
+their ordinal among installed arms: arm `k` strikes when `gameTime + k * 5` is a multiple of its
+interval.
+
+An empty or disabled reference slot means the arm strikes bare-handed. For both the interval
+lookup and the strike, the arm temporarily swaps the wearer's mainhand attribute modifiers to the
+reference weapon's mainhand modifiers, then restores the original ones. On a strike the reference
+weapon stack is read in place through `BackpackOpenStorage.liveStack` (so durability writes save),
+placed into the wearer's mainhand with `setItemSlot`, and the attack strength ticker is saved, set
+to full for the weapon's attack speed, and restored after `player.attack(target)` so the arm swing
+does not consume the wearer's own cooldown. `player.attack` runs the vanilla player attack path:
+mainhand damage/enchantments, `hurtEnemy`, `postHurtEnemy` (so a sword costs 1 durability and a
+digger 2), `EventHooks.onPlayerDestroyItem` when the stack breaks, and clearing the empty slot after
+restoring the original mainhand. The original mainhand item and its modifiers are restored in a
+`finally` block even if the target interaction is cancelled or the weapon breaks.
+
+The client-visible state is the packed `gensokyolegacy:arm_state` int component on the worn handle:
+six bits installed, six bits holding (reference slot non-empty), and six bits active, each keyed by
+upgrade slot index. The server writes it only on change and removes the component when no arm is
+installed, so server-side storage never reaches the client. `MechanicalArmLayer` reads the visible
+worn backpack and draws every installed bit with geckolib's `GeoRenderer` pipeline:
+`textures/geo/mechanical_arm_hold.png` when the holding bit is set, otherwise
+`textures/geo/mechanical_arm_empty.png`. Up to four arms mount two per side around the backpack at
+local x ±0.49, y 0.23 / 0.53, z 0.50, rotated ±90° around Y with `scale(1, -1, -1)`; installed arms
+are ordered by upgrade slot and alternate side before moving up. Each arm has its own animation key
+(`wearer UUID hash * 31 + upgrade slot`) and plays the supplied `stickout` clip while active or
+`takeback` while idle, holding the last frame.
 
 ## Doll upgrade
 

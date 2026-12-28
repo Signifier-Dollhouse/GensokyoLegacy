@@ -120,6 +120,21 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 		return ItemStack.EMPTY;
 	}
 
+	public boolean hasItem(int index) {
+		return accessible(index) && !raw(index).isEmpty();
+	}
+
+	/**
+	 * The live stack in an enabled open slot for in-place weapon use; dirtied first so damage saves.
+	 */
+	public ItemStack liveStack(int index) {
+		if (!accessible(index)) return ItemStack.EMPTY;
+		ItemStack cur = raw(index);
+		if (cur.isEmpty()) return ItemStack.EMPTY;
+		markDirty();
+		return cur;
+	}
+
 	/**
 	 * The live stack a projectile search may use. It is handed over uncopied because the weapon
 	 * splits it in place when it draws; the slot is dirtied first so the shrink saves.

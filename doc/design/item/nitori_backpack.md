@@ -1,8 +1,8 @@
 # Nitori Backpack (`nitori_backpack`) — UUID-backed shared storage, one menu per page
 
 Status: implemented (v1 + doll/ammo supply + kappa variant + kappa magnet + iron dragonfly +
-shared upgrades including gadgets + doll upgrade and overlay layout). §11 lists the in-game
-verification pass.
+mechanical arm + shared upgrades including gadgets + doll upgrade and overlay layout). §11 lists the
+in-game verification pass.
 
 `nitori_backpack` is a Nitori-made backpack that keeps its contents **in world saved data, not in the
 item stack**. The item only carries a UUID (`gensokyolegacy:backpack_id`), and the storage behind that
@@ -58,9 +58,10 @@ Only `OPEN` is exposed to automation. Locked open slots accept only their target
 insertion-only to automation (§3.3, §4).
 
 Upgrade slots accept `#gensokyolegacy:backpack_upgrade` (`stacking_upgrade`, `fluid_tank`,
-`fluid_stacking_upgrade`, `doll_upgrade`, `kappa_magnet`, `iron_dragonfly`, `air_tank`) and are
-shared through `BackpackStorage.upgrades` (§2.2–2.3). Gadgets are ordinary one-per-slot upgrades; an
-upgrade that needs a reserved slot uses the adjacent open slot in the same row, column 0 (§16).
+`fluid_stacking_upgrade`, `doll_upgrade`, `kappa_magnet`, `iron_dragonfly`, `air_tank`,
+`mechanical_arm`) and are shared through `BackpackStorage.upgrades` (§2.2–2.3). Gadgets are ordinary
+one-per-slot upgrades; an upgrade that needs a reserved slot uses the adjacent open slot in the same
+row, column 0 (§16–17).
 Doll slots are the worn doll source and destination for the glove, and open storage is the doll's
 ammo and the player's projectile reserve (§3.5); neither is part of the doll *loadout*, which stays in
 `DollData`. Doll storage is unavailable unless a `doll_upgrade` is installed. The open grid
@@ -76,12 +77,14 @@ UUID — item, copy, placed block — sees the same upgrades and gadgets. The op
 edits them through the `BackpackUpgrades` facade; the secured page shows the same column read-only.
 Tank fluid and lock state live in the same storage.
 
-- Gadgets (`kappa_magnet`, `iron_dragonfly`, `air_tank`) occupy upgrade slots like any other
-  upgrade; each slot holds one item and `BackpackUpgrades.canSet` rejects stacks of more than one.
-- Upgrade items that provide a reserved slot, currently the iron dragonfly, designate the adjacent
-  open slot directly instead of keeping reserved-slot storage: upgrade index `i` maps to open row
-  `i`, column 0 (`i * 9`). When the doll overlay disables that open cell (rows 4–5 for upgrade slots
-  4–5), the upgrade loses access as if the slot were empty. There is no reserved row in the GUI.
+- Gadgets (`kappa_magnet`, `iron_dragonfly`, `air_tank`, `mechanical_arm`) occupy upgrade slots like
+  any other upgrade; each slot holds one item and `BackpackUpgrades.canSet` rejects stacks of more
+  than one.
+- Upgrade items that provide a reserved slot, currently the iron dragonfly and mechanical arm,
+  designate the adjacent open slot directly instead of keeping reserved-slot storage: upgrade index
+  `i` maps to open row `i`, column 0 (`i * 9`). When the doll overlay disables that open cell (rows
+  4–5 for upgrade slots 4–5), the upgrade loses access as if the slot were empty. There is no
+  reserved row in the GUI.
 - The placed block keeps only its UUID, display name, flight power and air charge as `@SerialField`s;
   shared upgrades stay in saved data, so placing or breaking never copies gadget rows (§7).
 - Section facades reject `BackpackSection.UPGRADE`; shared upgrades are reached only through
@@ -121,10 +124,11 @@ tanks with lock targets, 54 open-slot lock targets and the owner (`TANK_SLOTS = 
   helper throws because shared upgrades are not a `BackpackSectionStorage`; `BackpackUpgrades` uses
   the package-private `rawUpgrade`/`rawUpgradeSet` accessors instead.
 - Shared upgrades live in `upgrades` (`BackpackSection.UPGRADE` = six slots). `BackpackUpgrades`
-  validates every transition: only upgrade-tag items fit; tank count is capped at four; removing the
-  last `doll_upgrade` moves stored dolls into open storage; removing a tank requires the
-  dropped rightmost tanks to be empty; removing the last stacking upgrade requires no oversized
-  stack; adding a tank or installing `doll_upgrade` relocates items out of newly disabled open slots.
+  validates every transition: only upgrade-tag items fit; tank and mechanical arm counts are capped
+  at four; removing the last `doll_upgrade` moves stored dolls into open storage; removing a tank
+  requires the dropped rightmost tanks to be empty; removing the last stacking upgrade requires no
+  oversized stack; adding a tank or installing `doll_upgrade` relocates items out of newly disabled
+  open slots.
 - Fluid tank state lives in `tanks` and `tankLocks` (four slots each). Tank arrays are addressed by
   tank index; `BackpackUpgrades` trims fluid and lock state for dropped rightmost tanks and
   relocates open items when columns become unavailable.
@@ -677,7 +681,9 @@ The provided assets are the block's own:
 | `content/attachment/backpack/BackpackOpenStorage` | open-storage facade: tank columns, doll overlay, enabled-slot relocation, locks, delete and supply lookups |
 | `content/attachment/backpack/BackpackMagnet` | upgrade count, range and item-entity pickup for worn/placed backpacks |
 | `content/attachment/backpack/BackpackFlight` | iron dragonfly shared-upgrade read, per-handle power drain and fuel refill from the reserved open slot, locked fallback and lava |
+| `content/attachment/backpack/BackpackMechanicalArm` | mechanical arm target search, staggered attacks, reference-slot weapon durability, packed client state |
 | `content/client/model/IronDragonflyLayer` / `IronDragonflyModel` / `IronDragonflyAnimatable` | geckolib rig on the player's back, spun while flying |
+| `content/client/model/MechanicalArmLayer` / `MechanicalArmModel` / `MechanicalArmAnimatable` | up to four geckolib arms around a worn backpack, empty/holding textures and stickout/takeback clips |
 | `content/attachment/backpack/BackpackSection` | sizes, menu/handler mapping |
 | `content/item/backpack/AbstractBackpackItem` | shared BlockItem use/open/place/tick, kind-parameterised, flight attribute modifiers |
 | `content/item/backpack/BackpackSectionHandler` | menu adapter over a section facade |
@@ -697,7 +703,7 @@ The provided assets are the block's own:
 | `init/data/GLDataMapGen` | tab order + icon data maps (quest tab only) |
 | `init/GensokyoLegacy.registerCapabilities` | item + block entity capabilities |
 | `init/data/GLTagGen` | `backpack_upgrade` (shared upgrades and gadgets) |
-| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, generic `DC_FLIGHT_POWER`, `DC_FLIGHT_ENABLED` Unit marker, `DC_AIR_UNITS`, `DC_HOSE_TANK`, item entry, shared helpers |
+| `content/item/backpack/GLBackpacks` | `DC_BACKPACK_ID`, generic `DC_FLIGHT_POWER`, `DC_FLIGHT_ENABLED` Unit marker, `DC_AIR_UNITS`, `DC_HOSE_TANK`, `DC_ARM_STATE`, item entry, shared helpers |
 | `init/data/GLModConfig` | `dragonflyPowerFactor` server config |
 | `init/registrate/GLItems` | creative tab, item model/lang, gadgets, upgrades and `doll_upgrade` |
 | `init/data/GLLang` + `src/test/.../lang/zh_cn/` | en/zh keys |
@@ -835,6 +841,16 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     last doll upgrade moves stored dolls into the open cells they covered, falling back to any open
     slot or the player, and frees the cells. Open-page shift-click routes dolls to the overlay,
     upgrades to the left column and other valid items to open storage.
+21. Mechanical arm: up to four fit in the shared upgrades and the fifth is refused on client and
+    server; each arm's reserved open slot (`i * 9`, highlighted by `bp_fuel`) is the weapon it uses,
+    and a doll-covered cell makes it bare-handed. With a hostile mob targeting the wearer within three
+    blocks, all installed arms show the extended `stickout` pose and swing on 5-tick offsets, using
+    the reference weapon's vanilla attack interval with a 20-tick minimum, damage, and durability
+    (breaking clears the slot and fires the destroy-item hook); the wearer's own mainhand item and
+    attack cooldown are restored after each swing. With no target they play `takeback` and fold. The
+    arm texture switches between empty and hold with the reference slot. Worn in chest or Curios, the
+    arms follow the backpack body transform, hide with an invisible wearer, and two aliases of one
+    UUID do not double attack. The placed block has no arm attack.
 
 ## 12. Decisions and open questions
 
@@ -842,9 +858,9 @@ Settled:
 
 - Shared upgrade slots are fixed at six and only accept `#gensokyolegacy:backpack_upgrade`
   (`stacking_upgrade`, `fluid_tank`, `fluid_stacking_upgrade`, `doll_upgrade`, `kappa_magnet`,
-  `iron_dragonfly`, `air_tank`). They live in `BackpackStorage.upgrades`, so every handle of the UUID
-  shares them, gadgets included; the open page's left column edits that list. Upgrades never resize a
-  section.
+  `iron_dragonfly`, `air_tank`, `mechanical_arm`). They live in `BackpackStorage.upgrades`, so every
+  handle of the UUID shares them, gadgets included; the open page's left column edits that list.
+  Upgrades never resize a section.
 - There is no gadget page, gadget item component or reserved-slot storage. An upgrade that needs a
   reserved slot uses the adjacent open slot (upgrade index `i` → open row `i`, column 0); a doll
   overlay disabling that cell removes the upgrade's access as if the slot were empty.
@@ -1021,3 +1037,27 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/kappa_magn
   `IceWingsLayer`, and runs the supplied `spin` clip only while flying — holding the upgrade does not
   spin the rotor. Only the owner gets the abilities packet, so remote flyers are read from their synced
   flight attribute plus being off the ground.
+
+## 17. Mechanical arm
+
+`mechanical_arm` is a plain item accepted by the shared upgrade slots through
+`#gensokyolegacy:backpack_upgrade`, capped at four by `BackpackUpgrades.canSet`. It ships the
+provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/mechanical_arm.png`, the
+supplied geo/animations as `geo/mechanical_arm.geo.json` and
+`animations/mechanical_arm.animation.json`, and both arm textures as
+`textures/geo/mechanical_arm_empty.png` and `textures/geo/mechanical_arm_hold.png`. `mechanical_arm`
+shows its name in en_us/zh_cn and sits in the creative tab. Its full rules, state bits and render
+mounts live in `doc/design/item/backpack_upgrades.md`; server logic is `BackpackMechanicalArm` and the
+worn tick is called from `AbstractBackpackItem` alongside the other gadgets.
+
+- Each installed arm at upgrade index `i` uses open slot `i * 9` as its reference weapon slot and
+  highlights it like the dragonfly's reserved slot. The item is used in place, so damage writes back;
+  an empty or doll-covered slot means a bare-handed strike.
+- Hostile `Mob`s targeting the wearer within three blocks and in line of sight are attacked. Only the
+  primary worn handle of a UUID attacks; all installed arms switch `stickout`/`takeback` together,
+  and their strikes are staggered by 5 ticks over the 20-tick interval.
+- Damage and durability follow the player attack path, using the reference weapon's modifiers,
+  enchantments and attack-damage bonus; a breaking weapon fires `onPlayerDestroyItem` and empties the
+  slot. The worn stack carries the packed `arm_state` component (installed, holding, active bits) for
+  `MechanicalArmLayer`, which mounts up to four arms around the backpack two per side from the chest
+  slot or visible Curios slot.

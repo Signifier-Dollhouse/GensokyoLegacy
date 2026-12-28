@@ -39,7 +39,8 @@ import java.util.UUID;
 public class GLBackpacks {
 
 	public static final ItemEntry<Item> KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
-			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE;
+			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE,
+			MECHANICAL_ARM;
 	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
 	public static final BlockEntry<DelegateBlock> NITORI_BACKPACK;
@@ -54,6 +55,7 @@ public class GLBackpacks {
 	public static final DCVal<Unit> DC_FLIGHT_ENABLED = DC.unit("flight_enabled");
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
+	public static final DCVal<Integer> DC_ARM_STATE = DC.intVal("arm_state");
 
 	static {
 		var reg = GensokyoLegacy.REGISTRATE;
@@ -92,6 +94,11 @@ public class GLBackpacks {
 		DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 				.lang("Doll Upgrade").tab(GLItems.TAB.key())
+				.register();
+
+		MECHANICAL_ARM = reg.item("mechanical_arm", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Mechanical Arm").tab(GLItems.TAB.key())
 				.register();
 
 		BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)
@@ -240,6 +247,25 @@ public class GLBackpacks {
 	public static void setHoseTank(ItemStack stack, int val) {
 		if (val < 0) stack.remove(DC_HOSE_TANK.get());
 		else DC_HOSE_TANK.set(stack, val);
+	}
+
+	/**
+	 * Packed mechanical arm masks: installed, holding and active bits per upgrade slot. Server-written,
+	 * client-read for the render layer; no arm state means the component is absent.
+	 */
+	public static int getArmState(ItemStack stack) {
+		Integer val = DC_ARM_STATE.get(stack);
+		return val == null ? 0 : val;
+	}
+
+	public static void setArmState(ItemStack stack, int val) {
+		if (val == getArmState(stack)) return;
+		if (val == 0) stack.remove(DC_ARM_STATE.get());
+		else DC_ARM_STATE.set(stack, val);
+	}
+
+	public static void clearArmState(ItemStack stack) {
+		if (DC_ARM_STATE.get(stack) != null) stack.remove(DC_ARM_STATE.get());
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {
