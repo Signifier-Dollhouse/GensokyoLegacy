@@ -13,6 +13,7 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -133,8 +135,9 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	private KeepMode keepMode = KeepMode.NONE;
 	private HeightMode heightMode = HeightMode.HOLD;
 	private boolean landMode;
-	private int retreatTicks;
+	private int retreatTicks, retreatTotal;
 	private double hoverBase, slamFallSpeed;
+	private int slamPause;
 	private long holdUntil;
 	private boolean tookOff;
 
@@ -379,10 +382,16 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 	/** Called after a swing: back off to restore the range the melee closed. */
 	public void retreatAfterMelee(int ticks) {
 		retreatTicks = ticks;
+		retreatTotal = ticks;
 	}
 
 	public boolean isRetreating() {
 		return retreatTicks > 0;
+	}
+
+	/** True once at least half of the current retreat has elapsed. */
+	public boolean retreatHalfway() {
+		return retreatTicks > 0 && retreatTicks * 2 <= retreatTotal;
 	}
 
 	public void retreatFrom(@Nullable LivingEntity target) {
@@ -552,6 +561,7 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 
 	public void resetSlamDive() {
 		slamFallSpeed = 0;
+		slamPause = 0;
 	}
 
 	public void slamStep(@Nullable LivingEntity target) {
@@ -562,6 +572,17 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			resetSlamDive();
 			hover(target == null ? null : target.position(), HOVER_SPEED, 0.12);
 			return;
+		}
+		// pause over the target before dropping, longer in earlier phases
+		if (slamDiveRange(target)) {
+			int pause = MechaConst.SLAM_PAUSE_TICKS[Math.min(phase, 2)];
+			if (slamPause < pause) {
+				slamPause++;
+				setDeltaMovement(Vec3.ZERO);
+				return;
+			}
+		} else {
+			slamPause = 0;
 		}
 		Vec3 aim = target.position().add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(position());
 		double len = Math.max(aim.length(), 0.001);
@@ -591,7 +612,26 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 			double len = Math.max(aim.length(), 0.001);
 			dashDir = aim.scale(MechaConst.DASH_SPEED / len);
 		}
+		breakDashBlocks(dashDir);
 		setDeltaMovement(dashDir);
+	}
+
+	/** Clear the swept lane ahead of the dash; block explosion resistance above the cap survives. */
+	private void breakDashBlocks(Vec3 dir) {
+		AABB box = getBoundingBox().expandTowards(dir.scale(1)).inflate(0.05, 0, 0.05);
+		int minX = Mth.floor(box.minX), minY = Mth.floor(box.minY), minZ = Mth.floor(box.minZ);
+		int maxX = Mth.floor(box.maxX), maxY = Mth.floor(box.maxY), maxZ = Mth.floor(box.maxZ);
+		for (int x = minX; x <= maxX; x++) {
+			for (int y = minY; y <= maxY; y++) {
+				for (int z = minZ; z <= maxZ; z++) {
+					BlockPos pos = new BlockPos(x, y, z);
+					BlockState state = level().getBlockState(pos);
+					if (state.isAir()) continue;
+					if (state.getBlock().getExplosionResistance() > MechaConst.DASH_BREAK_RESISTANCE) continue;
+					level().destroyBlock(pos, true, this);
+				}
+			}
+		}
 	}
 
 	// attacks
@@ -646,9 +686,23 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		level().addFreshEntity(bullet);
 	}
 
+	private int landmineCap() {
+		return switch (phase) {
+			case 0 -> MechaConst.LANDMINE_CAP_P1;
+			case 1 -> MechaConst.LANDMINE_CAP_P2;
+			case 2 -> MechaConst.LANDMINE_CAP_P3;
+			default -> 0;
+		};
+	}
+
 	public boolean canThrowLandmine() {
-		int cap = phase == 0 ? MechaConst.LANDMINE_CAP_P1 : phase == 1 ? MechaConst.LANDMINE_CAP_P2 : 0;
+		int cap = landmineCap();
 		return cap > 0 && countLandmines() < cap;
+	}
+
+	public boolean canThrowLandmineGroup() {
+		int cap = landmineCap();
+		return cap > 0 && countLandmines() + MechaConst.LANDMINE_GROUP_MIN <= cap;
 	}
 
 	public void throwLandmine() {
@@ -661,6 +715,34 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 		mine.launch(this, getEyePosition().add(dir.scale(MechaConst.LANDMINE_BOSS_OFFSET)), dir,
 				MechaConst.LANDMINE_BOSS_SPEED, MechaConst.LANDMINE_BOSS_UP);
 		level().addFreshEntity(mine);
+	}
+
+	/** Scatters a volley around the player: gaussian yaw/pitch and speed variation on the base aim. */
+	public void throwLandmineGroup() {
+		if (!canThrowLandmineGroup()) return;
+		LivingEntity target = getTarget();
+		if (target == null) return;
+		int room = landmineCap() - countLandmines();
+		int count = Math.min(Mth.nextInt(getRandom(),
+				MechaConst.LANDMINE_GROUP_MIN, MechaConst.LANDMINE_GROUP_MAX), room);
+		Vec3 origin = getEyePosition();
+		Vec3 aim = target.getEyePosition().subtract(origin).normalize();
+		for (int i = 0; i < count; i++) {
+			Vec3 dir = aim
+					.yRot((float) (gaussian() * MechaConst.LANDMINE_GROUP_YAW_STD * Mth.DEG_TO_RAD))
+					.xRot((float) (gaussian() * MechaConst.LANDMINE_GROUP_PITCH_STD * Mth.DEG_TO_RAD));
+			float speed = (float) (MechaConst.LANDMINE_BOSS_SPEED
+					* (1 + gaussian() * MechaConst.LANDMINE_GROUP_SPEED_STD));
+			MechaLandmine mine = new MechaLandmine(level(), this);
+			mine.launch(this, origin.add(dir.scale(MechaConst.LANDMINE_BOSS_OFFSET)), dir,
+					Math.max(0.4f, speed), MechaConst.LANDMINE_BOSS_UP);
+			level().addFreshEntity(mine);
+		}
+	}
+
+	private double gaussian() {
+		return Mth.clamp(getRandom().nextGaussian(),
+				-MechaConst.LANDMINE_GROUP_GAUSS_CLAMP, MechaConst.LANDMINE_GROUP_GAUSS_CLAMP);
 	}
 
 	private int countLandmines() {
@@ -732,7 +814,8 @@ public class MechaBotEntity extends DamageClampEntity implements GeoEntity {
 
 	/** Plays a held clip and releases it after its pose, so the loop can take its bones back. */
 	public void broadcastHeld(MechaBotAnim anim) {
-		if (anim == MechaBotAnim.TAKEOFF && (state.move().isMissile() || state.move() == Move.LANDMINE)) return;
+		if (anim == MechaBotAnim.TAKEOFF && (state.move().isMissile()
+				|| state.move() == Move.LANDMINE || state.move() == Move.LANDMINE_GROUP)) return;
 		broadcastAnim(anim);
 		if (anim.heldTicks() > 0) holdUntil = level().getGameTime() + anim.heldTicks();
 	}

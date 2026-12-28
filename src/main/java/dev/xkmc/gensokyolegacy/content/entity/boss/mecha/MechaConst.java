@@ -51,6 +51,7 @@ public final class MechaConst {
 	public static final double SLAM_DIVE_HORIZONTAL = 0.25;
 	public static final float SLAM_RADIUS = 4;
 	public static final int SLAM_TIMEOUT = 40, SLAM_RETREAT_TICKS = 20;
+	public static final int[] SLAM_PAUSE_TICKS = {20, 14, 10};
 
 	// --- Dash ---
 
@@ -58,6 +59,7 @@ public final class MechaConst {
 	public static final double DASH_DONE_DIST = 1.5;
 	public static final double DASH_HIT_RANGE = 3;
 	public static final int DASH_TIMEOUT = 40, DASH_RETREAT_TICKS = 20;
+	public static final float DASH_BREAK_RESISTANCE = 4f;
 
 	// --- Landmine ---
 
@@ -70,7 +72,10 @@ public final class MechaConst {
 	public static final double LANDMINE_BOSS_OFFSET = 1.5;
 	public static final float LANDMINE_PLAYER_SPEED = 1f, LANDMINE_PLAYER_UP = 0.25f;
 	public static final double LANDMINE_PLAYER_OFFSET = 0.7, LANDMINE_PLAYER_DROP = 0.3;
-	public static final int LANDMINE_CAP_P1 = 5, LANDMINE_CAP_P2 = 20;
+	public static final int LANDMINE_CAP_P1 = 5, LANDMINE_CAP_P2 = 20, LANDMINE_CAP_P3 = 20;
+	public static final int LANDMINE_GROUP_MIN = 4, LANDMINE_GROUP_MAX = 8;
+	public static final float LANDMINE_GROUP_YAW_STD = 10f, LANDMINE_GROUP_PITCH_STD = 5f;
+	public static final double LANDMINE_GROUP_SPEED_STD = 0.15, LANDMINE_GROUP_GAUSS_CLAMP = 2;
 
 	// --- Stun ---
 
@@ -85,6 +90,7 @@ public final class MechaConst {
 	public static final double DASH_SELECT_RANGE = 6, RANGED_SELECT_RANGE = 16;
 	public static final float MELEE_DASH_CHANCE = 0.3f, DASH_COOLDOWN_CHANCE = 0.01f;
 	public static final float DASH_MID_CHANCE = 0.25f, SLAM_CHANCE = 0.25f;
+	public static final float[] SLAM_RANGED_CHANCE = {0.1f, 0.2f, 0.3f};
 	public static final float LANDMINE_P1_CHANCE = 0.5f;
 
 	// --- Explosion ---

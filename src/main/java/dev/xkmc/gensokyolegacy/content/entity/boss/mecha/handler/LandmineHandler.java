@@ -10,6 +10,16 @@ import org.jetbrains.annotations.Nullable;
 /** The throw animation in three beats: start, throw, return. */
 public class LandmineHandler implements MechaMoveHandler {
 
+	private final boolean group;
+
+	public LandmineHandler() {
+		this(false);
+	}
+
+	public LandmineHandler(boolean group) {
+		this.group = group;
+	}
+
 	@Override
 	public int charge(MechaBotEntity bot) {
 		return MechaAnimTiming.mineCharge(bot.phase() == 1);
@@ -41,7 +51,8 @@ public class LandmineHandler implements MechaMoveHandler {
 		if (clipTick == 0) bot.broadcastAnim(MechaBotAnim.LANDMINE);
 		if (fsm.fired() || clipTick != MechaAnimTiming.releaseTick(MechaBotAnim.LANDMINE)) return;
 		fsm.setFired(true);
-		bot.throwLandmine();
+		if (group) bot.throwLandmineGroup();
+		else bot.throwLandmine();
 	}
 
 	@Override
