@@ -126,6 +126,11 @@ public class NitoriQDGen extends QuestDialogData {
 		trade("sell_nitori_wrench", GLEntities.KAWASHIRO_NITORI.get(), new ItemStack(GLItems.NITORI_WRENCH.get()),
 				new TradeRecurrence(1, 24000), item(GLItems.COIN.get(), 16));
 
+		// Upgrade shell restocked daily: one coin each, eight a day.
+		trade("buy_empty_upgrade", GLEntities.KAWASHIRO_NITORI.get(),
+				new ItemStack(GLBackpacks.EMPTY_UPGRADE.get()),
+				new TradeRecurrence(8, 24000), item(GLItems.COIN.get(), 1));
+
 		// One a day: the simpler kappa pack, open storage only.
 		trade("buy_kappa_backpack", GLEntities.KAWASHIRO_NITORI.get(),
 				new ItemStack(GLBackpacks.KAPPA_BACKPACK.asItem()),

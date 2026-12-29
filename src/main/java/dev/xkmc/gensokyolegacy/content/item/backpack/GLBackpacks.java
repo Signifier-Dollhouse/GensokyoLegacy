@@ -38,7 +38,7 @@ import java.util.UUID;
  */
 public class GLBackpacks {
 
-	public static final ItemEntry<Item> KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
+	public static final ItemEntry<Item> EMPTY_UPGRADE, KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
 			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE;
 	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
@@ -58,6 +58,11 @@ public class GLBackpacks {
 	static {
 		var reg = GensokyoLegacy.REGISTRATE;
 
+		EMPTY_UPGRADE = reg.item("empty_upgrade", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Empty Upgrade").tab(GLItems.TAB.key())
+				.register();
+
 		KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 				.lang("Kappa Magnet").tab(GLItems.TAB.key())
@@ -71,7 +76,7 @@ public class GLBackpacks {
 		// air tank and hose still borrow textures
 		AIR_TANK = reg.item("air_tank", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
-				.lang("Air Tank").tab(GLItems.TAB.key())
+				.lang("Air Tank").removeTab(GLItems.TAB.key())//TODO
 				.register();
 
 		FLUID_TANK = reg.item("fluid_tank", Item::new)

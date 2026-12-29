@@ -810,8 +810,8 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     valid item entities within 8/12/16/20/24 blocks every tick into enabled open storage; items
     beyond the range, invalid contents (such as backpacks) and a full open storage are left in place,
     and a partial stack leaves the remainder on the ground with a 20-tick retry delay. Six or more
-    magnets cap at 24 blocks. The item has no recipe, joins `#gensokyolegacy:backpack_upgrade` and
-    shows its provided 16×16 icon.
+    magnets cap at 24 blocks. The item is crafted from an empty upgrade, iron ingot and redstone,
+    joins `#gensokyolegacy:backpack_upgrade` and shows its provided 16×16 icon.
 18. Gadgets as shared upgrades: place a magnet/dragonfly/air tank in the open page's upgrade column
     and confirm a copied item and the placed block see the same gadget; change it on one handle and
     every handle sees the change. No `backpack_upgrades` component or `backpack_gadget` tag exists.
@@ -914,7 +914,9 @@ byte), so a Kappa menu is never rebuilt into a two-page one. `KappaBackpackBlock
 are the base fields.
 
 There is intentionally no recipe and no creative-tab entry. Nitori sells it for 8 coins under
-`nitori/buy_kappa_backpack`, with `maxStock` 1 and a 24000-tick restock, so one per day. The block is
+`nitori/buy_kappa_backpack`, with `maxStock` 1 and a 24000-tick restock, so one per day. She also
+sells the `empty_upgrade` crafting base for 1 coin under `nitori/buy_empty_upgrade`, with `maxStock`
+8 and the same daily restock. The block is
 the same shape and uses `temp/kappa_backpack.png` (64×64) plus `temp/kappa_backpack_icon.png` (16×16).
 Its GUI uses the `kappa_backpack` layout/texture, recolored from the Nitori panel and side sprites
 with the Kappa block palette.
@@ -955,8 +957,9 @@ both slots.
 ## 15. Kappa magnet
 
 `kappa_magnet` is a plain item accepted by the shared upgrade slots through
-`#gensokyolegacy:backpack_upgrade`. It has no recipe yet, appears in the creative tab, and ships the
-provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/kappa_magnet.png`.
+`#gensokyolegacy:backpack_upgrade`. It is crafted from an empty upgrade, an iron ingot and redstone,
+appears in the creative tab, and ships the provided 16×16 icon as
+`assets/gensokyolegacy/textures/item/backpack/kappa_magnet.png`.
 
 - Each magnet in the shared upgrade slots adds range; the total item count is capped at five:
   1/2/3/4/5 magnets give 8/12/16/20/24 blocks. More than five stays at 24. Stacks count by total.
@@ -978,9 +981,9 @@ provided 16×16 icon as `assets/gensokyolegacy/textures/item/backpack/kappa_magn
 
 ## 16. Iron dragonfly
 
-`iron_dragonfly` is a plain item with no recipe yet, accepted by the shared upgrade slots through
-`#gensokyolegacy:backpack_upgrade`. The supplied 16×16 icon is shipped as
-`assets/gensokyolegacy/textures/item/backpack/iron_dragonfly.png`.
+`iron_dragonfly` is a plain item crafted from an empty upgrade, an iron ingot and a phantom membrane,
+accepted by the shared upgrade slots through `#gensokyolegacy:backpack_upgrade`. The supplied 16×16
+icon is shipped as `assets/gensokyolegacy/textures/item/backpack/iron_dragonfly.png`.
 
 - One in a shared upgrade slot of a worn backpack grants creative flight while it has power. Its
   reserved slot is the adjacent open slot: upgrade index `i` maps to open row `i`, column 0
