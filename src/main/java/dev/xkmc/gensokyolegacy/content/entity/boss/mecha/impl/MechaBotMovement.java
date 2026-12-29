@@ -286,6 +286,11 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		MechaBotMoveState move = asMecha().moveState();
 		move.slamFallSpeed = 0;
 		move.slamPause = 0;
+		move.slamAim = null;
+	}
+
+	default boolean slamLocked() {
+		return asMecha().moveState().slamAim != null;
 	}
 
 	default void slamStep(@Nullable LivingEntity target) {
@@ -299,26 +304,32 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			hover(target == null ? null : target.position(), HOVER_SPEED, 0.12);
 			return;
 		}
-		// pause over the target before dropping, longer in earlier phases
-		if (slamDiveRange(target)) {
-			int pause = MechaConst.SLAM_PAUSE_TICKS[Math.min(self.phase(), 2)];
-			if (move.slamPause < pause) {
-				move.slamPause++;
-				self.setDeltaMovement(Vec3.ZERO);
+		if (move.slamAim == null) {
+			if (!slamDiveRange(target)) {
+				move.slamPause = 0;
+				Vec3 aim = target.position().add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
+				double len = Math.max(aim.length(), 0.001);
+				self.setDeltaMovement(aim.scale(Math.min(MechaConst.SLAM_SPEED, len) / len));
 				return;
 			}
-		} else {
+			// lock the aim point so the hover delay cannot track the player
+			move.slamAim = target.position();
 			move.slamPause = 0;
 		}
-		Vec3 aim = target.position().add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
+		// pause over the locked point before dropping, longer in earlier phases
+		int pause = MechaConst.SLAM_PAUSE_TICKS[Math.min(self.phase(), 2)];
+		if (move.slamPause < pause) {
+			move.slamPause++;
+			self.setDeltaMovement(Vec3.ZERO);
+			return;
+		}
+		Vec3 aim = move.slamAim.add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
 		double len = Math.max(aim.length(), 0.001);
 		Vec3 v = aim.scale(Math.min(MechaConst.SLAM_SPEED, len) / len);
-		if (slamDiveRange(target)) {
-			move.slamFallSpeed = move.slamFallSpeed <= 0 ? MechaConst.SLAM_DIVE_START
-					: Math.min(MechaConst.SLAM_DIVE_MAX, move.slamFallSpeed + MechaConst.SLAM_DIVE_ACCEL);
-			v = new Vec3(v.x * MechaConst.SLAM_DIVE_HORIZONTAL, -move.slamFallSpeed,
-					v.z * MechaConst.SLAM_DIVE_HORIZONTAL);
-		}
+		move.slamFallSpeed = move.slamFallSpeed <= 0 ? MechaConst.SLAM_DIVE_START
+				: Math.min(MechaConst.SLAM_DIVE_MAX, move.slamFallSpeed + MechaConst.SLAM_DIVE_ACCEL);
+		v = new Vec3(v.x * MechaConst.SLAM_DIVE_HORIZONTAL, -move.slamFallSpeed,
+				v.z * MechaConst.SLAM_DIVE_HORIZONTAL);
 		self.setDeltaMovement(v);
 	}
 
@@ -346,12 +357,14 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 
 	/**
 	 * Clear the swept lane ahead of the dash; block explosion resistance above the cap survives.
+	 * The sweep is horizontal: y stays within the bot's current bounding box.
 	 */
 	private void breakDashBlocks(Vec3 dir) {
 		MechaBotEntity self = asMecha();
-		AABB box = self.getBoundingBox().expandTowards(dir.scale(1)).inflate(0.05, 0, 0.05);
-		int minX = Mth.floor(box.minX), minY = Mth.floor(box.minY), minZ = Mth.floor(box.minZ);
-		int maxX = Mth.floor(box.maxX), maxY = Mth.floor(box.maxY), maxZ = Mth.floor(box.maxZ);
+		AABB bb = self.getBoundingBox();
+		AABB box = bb.expandTowards(dir.scale(1)).inflate(0.05, 0, 0.05);
+		int minX = Mth.floor(box.minX), minY = Mth.floor(bb.minY), minZ = Mth.floor(box.minZ);
+		int maxX = Mth.floor(box.maxX), maxY = Mth.floor(bb.maxY), maxZ = Mth.floor(box.maxZ);
 		for (int x = minX; x <= maxX; x++) {
 			for (int y = minY; y <= maxY; y++) {
 				for (int z = minZ; z <= maxZ; z++) {

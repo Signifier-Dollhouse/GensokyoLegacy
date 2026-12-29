@@ -26,7 +26,7 @@ public class SlamHandler implements MechaMoveHandler {
 		if (fsm.elapsed() < fsm.charge()) return false;
 		LivingEntity target = bot.getTarget();
 		// the blast belongs to the landing, not to a mid-air pass over the player
-		return target == null || bot.onGround() && bot.slamDiveRange(target);
+		return target == null || bot.onGround() && bot.slamLocked();
 	}
 
 	@Override
