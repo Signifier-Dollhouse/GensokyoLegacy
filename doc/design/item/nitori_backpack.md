@@ -1053,11 +1053,17 @@ worn tick is called from `AbstractBackpackItem` alongside the other gadgets.
 - Each installed arm at upgrade index `i` uses open slot `i * 9` as its reference weapon slot and
   highlights it like the dragonfly's reserved slot. The item is used in place, so damage writes back;
   an empty or doll-covered slot means a bare-handed strike.
-- Hostile `Mob`s targeting the wearer within three blocks and in line of sight are attacked. Only the
-  primary worn handle of a UUID attacks; all installed arms switch `stickout`/`takeback` together,
-  and their strikes are staggered by 5 ticks over the 20-tick interval.
+- Hostile `Mob`s targeting the wearer within three blocks and in line of sight are attacked. Arms
+  pick distinct mobs round-robin from the nearest-first candidate list, so with several targets they
+  spread out instead of all hitting the nearest one. Only the primary worn handle of a UUID attacks;
+  strikes are staggered by 5 ticks, and each arm's active bit marks only a 5-tick leading pulse so
+  its `stickout` clip extends into the hit and `takeback` retracts right after instead of holding
+  the extended frame.
 - Damage and durability follow the player attack path, using the reference weapon's modifiers,
   enchantments and attack-damage bonus; a breaking weapon fires `onPlayerDestroyItem` and empties the
-  slot. The worn stack carries the packed `arm_state` component (installed, holding, active bits) for
+  slot. The worn stack carries the packed `arm_state` component (installed, holding, active bits),
+  the synced `arm_items` reference copies and the synced `arm_targets` entity ids for
   `MechanicalArmLayer`, which mounts up to four arms around the backpack two per side from the chest
-  slot or visible Curios slot.
+  slot or visible Curios slot. Each arm has its own geckolib manager keyed by wearer and upgrade
+  slot, rotates its mount to aim at its live target in the wearer's body frame, and a held-item
+  layer draws the upright reference stack on the `Hand_02` palm bone.

@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,6 +31,7 @@ public final class BackpackMechanicalArm {
 	public static final double RANGE = 3.0;
 	public static final int MIN_INTERVAL = 20;
 	public static final int PHASE_STEP = 5;
+	public static final int ACTIVE_TICKS = 5;
 	private static final int SHIFT_HOLD = BackpackUpgrades.SIZE;
 	private static final int SHIFT_ACTIVE = SHIFT_HOLD * 2;
 	private static final int BIT_MASK = (1 << BackpackUpgrades.SIZE) - 1;
@@ -64,6 +67,8 @@ public final class BackpackMechanicalArm {
 		UUID id = GLBackpacks.getUuid(backpack);
 		if (id == null || player.server == null) {
 			GLBackpacks.clearArmState(backpack);
+			GLBackpacks.clearArmItems(backpack);
+			GLBackpacks.clearArmTargets(backpack);
 			return;
 		}
 		BackpackStorage storage = BackpackStorage.resolve(player.server, id);
@@ -77,27 +82,45 @@ public final class BackpackMechanicalArm {
 		}
 		if (installed == 0) {
 			GLBackpacks.clearArmState(backpack);
+			GLBackpacks.clearArmItems(backpack);
+			GLBackpacks.clearArmTargets(backpack);
 			return;
 		}
-		LivingEntity target = player.isAlive() ? findTarget(player) : null;
-		int active = target == null ? 0 : installed;
-		if (target != null && isPrimaryWorn(player, backpack, id)) {
+		List<LivingEntity> candidates = player.isAlive() ? findTargets(player) : List.of();
+		int active = 0;
+		LivingEntity[] assigned = new LivingEntity[BackpackUpgrades.SIZE];
+		List<Integer> targets = new ArrayList<>(Collections.nCopies(BackpackUpgrades.SIZE, -1));
+		if (!candidates.isEmpty()) {
 			long time = player.level().getGameTime();
+			List<Integer> ready = new ArrayList<>();
 			for (int ordinal = 0; ordinal < arms.size(); ordinal++) {
 				int i = arms.get(ordinal);
+				LivingEntity target = candidates.get(ordinal % candidates.size());
+				assigned[i] = target;
+				targets.set(i, target.getId());
 				int slot = referenceSlot(storage, open, i);
 				ItemStack weapon = slot >= 0 ? open.get(slot) : ItemStack.EMPTY;
 				int interval = attackInterval(player, weapon);
-				if ((time + (long) ordinal * PHASE_STEP) % interval != 0) continue;
-				strike(player, storage, open, i, target);
+				long phase = (time + (long) ordinal * PHASE_STEP) % interval;
+				// leading window: the arm extends for ACTIVE_TICKS and strikes at the last tick
+				if (phase >= interval - ACTIVE_TICKS) active |= 1 << i;
+				if (phase == 0) ready.add(i);
+			}
+			if (!ready.isEmpty() && isPrimaryWorn(player, backpack, id)) {
+				for (int i : ready) strike(player, storage, open, i, assigned[i]);
 			}
 		}
 		int holding = 0;
+		List<ItemStack> items = new ArrayList<>(Collections.nCopies(BackpackUpgrades.SIZE, ItemStack.EMPTY));
 		for (int i : arms) {
 			int slot = referenceSlot(storage, open, i);
-			if (slot >= 0 && open.hasItem(slot)) holding |= 1 << i;
+			if (slot < 0 || !open.hasItem(slot)) continue;
+			holding |= 1 << i;
+			items.set(i, open.get(slot).copyWithCount(1));
 		}
 		GLBackpacks.setArmState(backpack, pack(installed, holding, active));
+		GLBackpacks.setArmItems(backpack, items);
+		GLBackpacks.setArmTargets(backpack, targets);
 	}
 
 	private static boolean isPrimaryWorn(ServerPlayer player, ItemStack backpack, UUID id) {
@@ -111,19 +134,18 @@ public final class BackpackMechanicalArm {
 		return true;
 	}
 
-	private static LivingEntity findTarget(ServerPlayer player) {
+	private static List<LivingEntity> findTargets(ServerPlayer player) {
 		double rangeSq = RANGE * RANGE;
 		AABB box = player.getBoundingBox().inflate(RANGE);
-		LivingEntity best = null;
-		double bestDist = rangeSq;
+		List<LivingEntity> list = new ArrayList<>();
 		for (Mob mob : player.level().getEntitiesOfClass(Mob.class, box,
 				m -> m.isAlive() && !m.isRemoved() && m.getTarget() == player)) {
-			double dist = mob.distanceToSqr(player);
-			if (dist > bestDist || !player.hasLineOfSight(mob)) continue;
-			best = mob;
-			bestDist = dist;
+			if (mob.distanceToSqr(player) > rangeSq || !player.hasLineOfSight(mob)) continue;
+			list.add(mob);
 		}
-		return best;
+		list.sort(Comparator.<LivingEntity>comparingDouble(m -> m.distanceToSqr(player))
+				.thenComparingInt(LivingEntity::getId));
+		return list;
 	}
 
 	private static int referenceSlot(BackpackStorage storage, BackpackOpenStorage open, int upgradeIndex) {

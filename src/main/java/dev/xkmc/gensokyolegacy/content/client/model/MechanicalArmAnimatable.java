@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.client.model;
 
 import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -11,8 +12,8 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * Runs the supplied arm clips against one mechanical arm: {@code stickout} while a target is in
- * range and {@code takeback} otherwise. Each arm gets its own manager via the layer's instance id.
+ * Runs the supplied arm clips against one mechanical arm: {@code stickout} during an active pulse
+ * and {@code takeback} otherwise. Each arm gets its own manager via the layer's instance id.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */
@@ -21,7 +22,8 @@ public class MechanicalArmAnimatable implements GeoAnimatable {
 	private static final RawAnimation STICKOUT = RawAnimation.begin().thenPlayAndHold("stickout");
 	private static final RawAnimation TAKEBACK = RawAnimation.begin().thenPlayAndHold("takeback");
 
-	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, false);
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, true);
+	private ItemStack heldItem = ItemStack.EMPTY;
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
@@ -35,6 +37,14 @@ public class MechanicalArmAnimatable implements GeoAnimatable {
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return cache;
+	}
+
+	public ItemStack getHeldItem() {
+		return heldItem;
+	}
+
+	public void setHeldItem(ItemStack heldItem) {
+		this.heldItem = heldItem;
 	}
 
 	/**

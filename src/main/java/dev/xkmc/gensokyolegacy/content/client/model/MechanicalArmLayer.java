@@ -5,20 +5,30 @@ import com.mojang.math.Axis;
 import dev.xkmc.gensokyolegacy.compat.curios.CuriosManager;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMechanicalArm;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackUpgrades;
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+
+import java.util.List;
 
 /**
  * Draws up to four mechanical arms around a worn backpack from the packed arm-state component,
@@ -31,6 +41,8 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 
 	private final MechanicalArmModel model = new MechanicalArmModel();
 	private final MechanicalArmAnimatable animatable = new MechanicalArmAnimatable();
+	private final List<GeoRenderLayer<MechanicalArmAnimatable>> layers =
+			List.of(new MechanicalArmHeldItemLayer(this));
 
 	public MechanicalArmLayer(RenderLayerParent<T, M> parent) {
 		super(parent);
@@ -63,16 +75,51 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 			model.handleAnimations(animatable, key, state, partialTick);
 			ResourceLocation texture = GensokyoLegacy.loc((holding & (1 << i)) != 0
 					? "textures/geo/mechanical_arm_hold.png" : "textures/geo/mechanical_arm_empty.png");
+			animatable.setHeldItem(GLBackpacks.getArmItem(backpack, i));
 			RenderType renderType = getRenderType(animatable, texture, buffer, partialTick);
 			pose.pushPose();
 			pose.translate(side * 0.49F, y, 0.50F);
-			pose.mulPose(Axis.YP.rotationDegrees(side * 90F));
+			aim(pose, entity, GLBackpacks.getArmTarget(backpack, i), side, partialTick);
 			pose.scale(1, -1, -1);
 			this.actuallyRender(pose, animatable, baked, renderType, buffer, buffer.getBuffer(renderType),
 					false, partialTick, light, LivingEntityRenderer.getOverlayCoords(entity, 0), 0xFFFFFFFF);
 			pose.popPose();
 		}
+		animatable.setHeldItem(ItemStack.EMPTY);
 		pose.popPose();
+	}
+
+	/**
+	 * Rotates the arm mount so its local extension (+Z after the model's y/z flip) points at the
+	 * target in the wearer's body frame; idle arms keep the side mount yaw.
+	 */
+	private void aim(PoseStack pose, T entity, int targetId, int side, float partialTick) {
+		float yaw = side * Mth.HALF_PI;
+		float pitch = 0F;
+		Entity target = targetId < 0 ? null : entity.level().getEntity(targetId);
+		if (target != null) {
+			Vec3 from = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
+			Vec3 to = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.5, 0);
+			Vector3f dir = new Vector3f((float) (to.x - from.x), (float) (to.y - from.y),
+					(float) (to.z - from.z));
+			if (dir.lengthSquared() > 1.0E-6F) {
+				dir.normalize();
+				float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+				dir.rotateY((float) Math.toRadians(bodyYaw - 180F));
+				dir.x = -dir.x;
+				dir.y = -dir.y;
+				ModelPart body = getParentModel().body;
+				if (body.xRot != 0F || body.yRot != 0F || body.zRot != 0F) {
+					Quaternionf inv = new Quaternionf()
+							.rotationZYX(body.zRot, body.yRot, body.xRot).conjugate();
+					dir.rotate(inv);
+				}
+				yaw = (float) Math.atan2(dir.x, dir.z);
+				pitch = -(float) Math.asin(Mth.clamp(dir.y, -1F, 1F));
+			}
+		}
+		pose.mulPose(Axis.YP.rotation(yaw));
+		pose.mulPose(Axis.XP.rotation(pitch));
 	}
 
 	@Override
@@ -83,6 +130,11 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 	@Override
 	public MechanicalArmAnimatable getAnimatable() {
 		return animatable;
+	}
+
+	@Override
+	public List<GeoRenderLayer<MechanicalArmAnimatable>> getRenderLayers() {
+		return layers;
 	}
 
 	@Override

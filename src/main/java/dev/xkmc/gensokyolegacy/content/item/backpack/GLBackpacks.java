@@ -11,11 +11,13 @@ import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
 import dev.xkmc.l2core.init.reg.simple.DCReg;
 import dev.xkmc.l2core.init.reg.simple.DCVal;
 import dev.xkmc.l2menustacker.screen.source.PlayerSlot;
+import com.mojang.serialization.Codec;
 import dev.xkmc.l2modularblock.core.BlockTemplates;
 import dev.xkmc.l2modularblock.core.DelegateBlock;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -31,6 +33,7 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -56,6 +59,10 @@ public class GLBackpacks {
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
 	public static final DCVal<Integer> DC_ARM_STATE = DC.intVal("arm_state");
+	public static final DCVal<List<ItemStack>> DC_ARM_ITEMS =
+			DC.list("arm_items", ItemStack.OPTIONAL_CODEC, ItemStack.OPTIONAL_STREAM_CODEC, false);
+	public static final DCVal<List<Integer>> DC_ARM_TARGETS =
+			DC.list("arm_targets", Codec.INT, ByteBufCodecs.VAR_INT, false);
 
 	static {
 		var reg = GensokyoLegacy.REGISTRATE;
@@ -266,6 +273,78 @@ public class GLBackpacks {
 
 	public static void clearArmState(ItemStack stack) {
 		if (DC_ARM_STATE.get(stack) != null) stack.remove(DC_ARM_STATE.get());
+	}
+
+	/**
+	 * Reference weapon shown on one arm, keyed by upgrade slot index like the state bits. Synced
+	 * copies keep the client render independent of server-side storage.
+	 */
+	public static ItemStack getArmItem(ItemStack stack, int index) {
+		List<ItemStack> list = DC_ARM_ITEMS.get(stack);
+		if (list == null || index < 0 || index >= list.size()) return ItemStack.EMPTY;
+		return list.get(index);
+	}
+
+	public static void setArmItems(ItemStack stack, List<ItemStack> items) {
+		boolean empty = true;
+		for (ItemStack item : items) {
+			if (!item.isEmpty()) {
+				empty = false;
+				break;
+			}
+		}
+		if (empty) {
+			clearArmItems(stack);
+			return;
+		}
+		List<ItemStack> cur = DC_ARM_ITEMS.get(stack);
+		if (cur != null && cur.size() == items.size()) {
+			boolean same = true;
+			for (int i = 0; i < items.size(); i++) {
+				if (!ItemStack.matches(cur.get(i), items.get(i))) {
+					same = false;
+					break;
+				}
+			}
+			if (same) return;
+		}
+		DC_ARM_ITEMS.set(stack, List.copyOf(items));
+	}
+
+	public static void clearArmItems(ItemStack stack) {
+		if (DC_ARM_ITEMS.get(stack) != null) stack.remove(DC_ARM_ITEMS.get());
+	}
+
+	/**
+	 * Client-visible target entity id for one arm, or -1 when idle. The layer aims the arm at the
+	 * live entity each frame so rotation follows movement without resending angles.
+	 */
+	public static int getArmTarget(ItemStack stack, int index) {
+		List<Integer> list = DC_ARM_TARGETS.get(stack);
+		if (list == null || index < 0 || index >= list.size()) return -1;
+		Integer val = list.get(index);
+		return val == null ? -1 : val;
+	}
+
+	public static void setArmTargets(ItemStack stack, List<Integer> targets) {
+		boolean empty = true;
+		for (int target : targets) {
+			if (target >= 0) {
+				empty = false;
+				break;
+			}
+		}
+		if (empty) {
+			clearArmTargets(stack);
+			return;
+		}
+		List<Integer> cur = DC_ARM_TARGETS.get(stack);
+		if (cur != null && cur.equals(targets)) return;
+		DC_ARM_TARGETS.set(stack, List.copyOf(targets));
+	}
+
+	public static void clearArmTargets(ItemStack stack) {
+		if (DC_ARM_TARGETS.get(stack) != null) stack.remove(DC_ARM_TARGETS.get());
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {
