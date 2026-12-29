@@ -24,7 +24,8 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 
 	double HOVER_SPEED = 0.12, WALK_SPEED = 0.18, STOP_APPROACH = 3.5;
 	double HOVER_SCAN = 16;
-	double LAND_RANGE = 5, FLY_RANGE = 7;
+	double LAND_RANGE_P12 = 5, FLY_RANGE_P12 = 7;
+	double LAND_RANGE_P3 = 9, FLY_RANGE_P3 = 12;
 	double MELEE_MIN = 3.5, MELEE_MID = 3.7, MELEE_MAX = 4;
 	double RANGED_MIN = 11, RANGED_MID = 12, RANGED_MAX = 13;
 	double HOVER_MIN_P1 = 3, HOVER_MID_P1 = 4, HOVER_MAX_P1 = 5;
@@ -58,7 +59,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 	}
 
 	/**
-	 * Hysteresis: close in to land at 5 blocks, take off again once the player is past 7.
+	 * Hysteresis: close in to land at 5/9 blocks, take off again once the player is past 7/12 (phases 1-2 / 3).
 	 */
 	private void updateLandMode(@Nullable LivingEntity target) {
 		MechaBotMoveState move = asMecha().moveState();
@@ -66,9 +67,12 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			move.landMode = false;
 			return;
 		}
+		boolean p3 = asMecha().phase() == 2;
+		double landRange = p3 ? LAND_RANGE_P3 : LAND_RANGE_P12;
+		double flyRange = p3 ? FLY_RANGE_P3 : FLY_RANGE_P12;
 		double dist = asMecha().distanceTo(target);
-		if (move.landMode && dist > FLY_RANGE) move.landMode = false;
-		else if (!move.landMode && dist <= LAND_RANGE) move.landMode = true;
+		if (move.landMode && dist > flyRange) move.landMode = false;
+		else if (!move.landMode && dist <= landRange) move.landMode = true;
 	}
 
 	/**

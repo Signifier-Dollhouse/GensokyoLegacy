@@ -209,6 +209,8 @@ public class MechaBotStateMachine {
 			if (dist > MechaConst.RANGED_SELECT_RANGE || bot.phase() == 0
 					|| bot.getRandom().nextFloat() >= MechaConst.DASH_COOLDOWN_CHANCE) return;
 			choice = Move.DASH;
+		} else if (dist > MechaConst.SLAM_FORCE_RANGE) {
+			choice = Move.SLAM;
 		} else if (dist <= MechaConst.RANGED_SELECT_RANGE) {
 			choice = bot.phase() > 0 && bot.getRandom().nextFloat() < MechaConst.DASH_MID_CHANCE
 					? Move.DASH : randomRangedAttack();

@@ -113,7 +113,7 @@ with a single id-keyed permanent modifier (idempotent; no stale modifiers from e
 |-------|---------|-------|-----------|------------|--------------|-------------|
 | 1     | 300–200 | 20    | 12        | y+3…y+5    | 5            | 1x          |
 | 2     | 200–100 | 16    | 8         | y+2…y+3    | 20           | 0.5x (moves 1–3) |
-| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 20 (group volleys only) | 1x (moves 1/3/4) |
+| 3     | 100–0   | 0     | 0         | lands within 9, flies beyond 12 | 20 (group volleys only) | 1x (moves 1/3/4) |
 
 `forcefield = (phase == 2) || (move == DASH && phase == 1)`: 50% damage reduction and no knockback
 (`knockback()` early return). Damage halving writes `damageContainers.peek().setNewDamage(...)`
@@ -126,7 +126,8 @@ armor and before forcefield halving. At 100: reset sum, `stunTicks = 100` (5 s),
 While stunned no attack is chosen, incoming damage never adds to `explosionSum`, the bot free-falls
 to the ground under gravity instead of hovering, and the armor/toughness modifier is replaced with
 half the current phase's values. On expiry, restore the
-phase modifier. On entering phase 3, clear stun and sum. All fields are `@SerialField`.
+phase modifier, and retreats from the target for 2 seconds (40 ticks). On entering phase 3, clear
+stun and sum. All fields are `@SerialField`.
 
 ## 5. Movement and distance keeping
 
@@ -136,9 +137,9 @@ min/mid/max band with hysteresis: below min rise until mid, above max fall until
 near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Overrides `validateData()` speed cap
 via `grantOverspeed()` for dash/slam frames.
 
-Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode, and only
-takes off again once the player is beyond 7. This applies to every phase; while landed it walks on
-the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
+Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode and only
+takes off again once the player is beyond 7 in phases 1–2, or within 9 / beyond 12 in phase 3.
+While landed it walks on the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
 otherwise the bot descends toward the player without committing to the ground. The takeoff transition
 plays `fly_start`.
 
@@ -193,12 +194,15 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | LANDMINE_GROUP | 0 | 9 | 0 | p3; `attack_landmine`; throws 4–8 mines at clip tick 6, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | HEADBUTT | 15 | 7 | 20 | p3; `attack_headbutt_start` → `attack_headbutt` → `attack_headbutt_end`; hit once landed, then 20 ticks of retreat |
-| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range with the aim point locked, then dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
+| SLAM | 23 / 8 | landing over target (cap 40) | 23 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range with the aim point locked, then dive from 1 with 0.3 acceleration, 1.5x attack damage to entities in radius 4, mace-smash particles + strength-3 knockback on landing |
 | DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target; clears blocks with explosion resistance ≤ 4 in the swept lane |
-| STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
+| STUN | – | – | 40 | 100 from `MechaBotEntity.stunTicks`, no attack; then 2 s retreat |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
-the target, and `actTimeout` caps the chase at 40 ticks for both. DASH locks its direction at the
+the target, and `actTimeout` caps the chase at 40 ticks for both. For SLAM the 40-tick cap only
+applies until the aim point is locked; after locking the pause and dive always finish (the FSM's
+hard cap adds the longest pause plus a 20-tick dive margin so the FSM never cuts a locked dive short).
+DASH locks its direction at the
 start of ACT, so a moving player can dodge it instead of pulling the dash along. SLAM likewise locks
 its aim point when the hover delay starts, so the player can leave the landing spot during the delay.
 Either way the FSM fires `onActEnd`
@@ -217,8 +221,9 @@ tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLA
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30% in p2) / HEADBUTT (p3); 4 < dist ≤ 6 ⇒ DASH
 (p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest or landmine
 volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
-ranged move. Every `randomRangedAttack` roll first picks SLAM at 10% / 20% / 30% (p1/p2/p3) when
-the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
+ranged move. When the player is more than 24 blocks away, SLAM is chosen unconditionally (ignoring
+cooldown, retreat and grounding). Every `randomRangedAttack` roll first picks SLAM at
+10% / 20% / 30% (p1/p2/p3) when the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
 `LANDMINE_GROUP` is a standalone ranged move and is skipped when fewer than 4 slots remain under
 the cap. The cooldown gates ranged moves and SLAM only:
 SWING, HEADBUTT and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
@@ -243,7 +248,7 @@ Move → animation:
 | LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
 | LANDMINE_GROUP | `attack_landmine` | 3 |
 | SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
-| HEADBUTT | `attack_headbutt_start` → `attack_headbutt` → `attack_headbutt_end` | 3 |
+| HEADBUTT | `attack_headbutt_start` → looped `attack_headbutt` → `attack_headbutt_end` | 3 |
 | SLAM / DASH | flight loop `fly_front` — no dedicated attack clip | all / 2–3 |
 
 ### 6.1 State machine per phase
@@ -411,8 +416,9 @@ arming, landed state and lifetime are saved to NBT.
 damage formula and knockback only to entities its predicate allows, then sends the vanilla
 `ClientboundExplodePacket` for particles and sound. Missile blasts spare the owner, its allies and
 mines, spare the player who destroyed the missile, chain into other missiles for player kills, and
-allow hurting the owner once the missile is 40 ticks old; slam blasts spare the boss, its allies and
-mines; only a landmine's own blast hurts everyone and chains into other mines. `MechaExplosion`
+allow hurting the owner once the missile is 40 ticks old; the slam does not use an explosion at all
+(1.5x attack damage in radius 4 with a mace-smash particle burst); only a landmine's own blast hurts
+everyone and chains into other mines. `MechaExplosion`
 implements this itself because l2library's `ModExplosionContext.hurtEntity` hook is not called by
 the vanilla `Explosion.explode()` path.
 
@@ -436,12 +442,12 @@ avoid a ninth flash on high frame rates. The move still reserves its full 66 tic
 
 Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
 `fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
-need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
-clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip once then two `PLAY_ONCE`
-cycles of `attack_sustainedfire`; `MELEE_START` and `STUN_START` play the start clip once then loop
-the second until the matching finite end clip (`MELEE_ATTACK`, `STUN_END`) replaces them. The
-headbutt trio (`HEADBUTT_START`, `HEADBUTT_ATTACK`, `HEADBUTT_END`) and the single-clip group
-landmine (`LANDMINE_GROUP`, `attack_landmine`) are ordinary finite one-shots. The other
+need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START`, `HEADBUTT_START` and
+`STUN_START` each hold two clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip
+once then two `PLAY_ONCE` cycles of `attack_sustainedfire`; `MELEE_START`, `HEADBUTT_START` and
+`STUN_START` play the start clip once then loop the second until the matching finite end clip
+(`MELEE_ATTACK`, `HEADBUTT_END`, `STUN_END`) replaces them. The single-clip group landmine
+(`LANDMINE_GROUP`, `attack_landmine`) is an ordinary finite one-shot. The other
 one-shots are finite, except the held transitions `fly_start` (takeoff and dash tell), `wrong_end`
 and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (122) so the client calls
 `stopTriggeredAnim` and the loop takes its bones back. A new trigger cancels the previous release

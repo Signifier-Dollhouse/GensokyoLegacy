@@ -7,7 +7,7 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
-/** Fly over the target on the flight loop, then drop for a radius-4 blast. */
+/** Fly over the target on the flight loop, pause, then drop onto the locked point. */
 public class SlamHandler implements MechaMoveHandler {
 
 	@Override
@@ -18,15 +18,18 @@ public class SlamHandler implements MechaMoveHandler {
 
 	@Override
 	public int actTimeout() {
-		return MechaConst.SLAM_TIMEOUT;
+		// the chase timeout plus the longest pause and a safety margin for the dive
+		return MechaConst.SLAM_TIMEOUT + MechaConst.SLAM_PAUSE_TICKS[0] + MechaConst.SLAM_MAX_FALL_TICKS;
 	}
 
 	@Override
 	public boolean actDone(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		if (fsm.elapsed() < fsm.charge()) return false;
 		LivingEntity target = bot.getTarget();
-		// the blast belongs to the landing, not to a mid-air pass over the player
-		return target == null || bot.onGround() && bot.slamLocked();
+		if (target == null) return true;
+		// once locked the dive must finish; the timeout only caps the chase
+		if (bot.slamLocked()) return bot.onGround();
+		return fsm.elapsed() - fsm.charge() >= MechaConst.SLAM_TIMEOUT;
 	}
 
 	@Override
@@ -42,7 +45,7 @@ public class SlamHandler implements MechaMoveHandler {
 
 	@Override
 	public int recover() {
-		return MechaAnimTiming.ticksOr("fall_end", 16);
+		return MechaAnimTiming.ticksOr("fall_end", 23);
 	}
 
 	@Override

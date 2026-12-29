@@ -15,6 +15,7 @@ public final class MechaConst {
 	public static final float BULLET_DAMAGE = 6;
 	public static final double ATTACK_DAMAGE = 10;
 	public static final float DASH_DAMAGE_MULT = 1f;
+	public static final float SLAM_DAMAGE_MULT = 1.5f;
 	public static final double EXPLOSION_DAMAGE_SCALE = 7.0;
 	public static final double EXPLOSION_DAMAGE_BASE = 1.0;
 	public static final float FORCEFIELD_DAMAGE_MULT = 0.5f;
@@ -51,6 +52,8 @@ public final class MechaConst {
 	public static final double SLAM_DIVE_HORIZONTAL = 0.25;
 	public static final float SLAM_RADIUS = 4;
 	public static final int SLAM_TIMEOUT = 40, SLAM_RETREAT_TICKS = 20;
+	public static final double SLAM_FORCE_RANGE = 24;
+	public static final int SLAM_MAX_FALL_TICKS = 20;
 	public static final int[] SLAM_PAUSE_TICKS = {20, 14, 10};
 
 	// --- Dash ---
@@ -70,7 +73,7 @@ public final class MechaConst {
 	public static final float LANDMINE_RADIUS = 3;
 	public static final float LANDMINE_BOSS_SPEED = 1.1f, LANDMINE_BOSS_UP = 0.25f;
 	public static final double LANDMINE_BOSS_OFFSET = 1.5;
-	public static final float LANDMINE_PLAYER_SPEED = 1f, LANDMINE_PLAYER_UP = 0.25f;
+	public static final float LANDMINE_PLAYER_SPEED = 1f, LANDMINE_PLAYER_UP = 0f;
 	public static final double LANDMINE_PLAYER_OFFSET = 0.7, LANDMINE_PLAYER_DROP = 0.3;
 	public static final int LANDMINE_CAP_P1 = 5, LANDMINE_CAP_P2 = 20, LANDMINE_CAP_P3 = 20;
 	public static final int LANDMINE_GROUP_MIN = 4, LANDMINE_GROUP_MAX = 8;
@@ -80,6 +83,7 @@ public final class MechaConst {
 	// --- Stun ---
 
 	public static final int STUN_TICKS = 100;
+	public static final int STUN_RETREAT_TICKS = 40;
 	public static final float STUN_TRIGGER = 50;
 	public static final float STUN_ARMOR_MULT = 0.2f;
 

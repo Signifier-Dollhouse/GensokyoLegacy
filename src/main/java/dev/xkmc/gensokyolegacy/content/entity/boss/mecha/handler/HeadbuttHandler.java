@@ -44,10 +44,7 @@ public class HeadbuttHandler implements MechaMoveHandler {
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		int e = fsm.elapsed(), charge = fsm.charge();
-		if (e == charge) {
-			bot.setLoop(Loop.HOVER);
-			bot.broadcastAnim(MechaBotAnim.HEADBUTT_ATTACK);
-		}
+		if (e == charge) bot.setLoop(Loop.HOVER);
 		if (e >= charge && !fsm.fired()) {
 			LivingEntity target = bot.getTarget();
 			if (target == null || bot.meleeReady(target)) {

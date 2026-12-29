@@ -27,7 +27,7 @@ public final class MechaAnimTiming {
 			entry("fly_right", 15),
 			entry("fly_back", 15),
 			entry("fall_start", 17),
-			entry("fall_end", 16),
+			entry("fall_end", 23),
 			entry("wrong_start", 10),
 			entry("wrong_end", 9),
 			entry("attack_knockback_start", 10),

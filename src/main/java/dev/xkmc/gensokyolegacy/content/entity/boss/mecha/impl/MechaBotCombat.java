@@ -3,11 +3,11 @@ package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl;
 import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotEntity;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaExplosion;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmine;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.util.MaceSmash;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -205,13 +205,14 @@ public interface MechaBotCombat extends MechaBotBaseImpl {
 	default void slamImpact() {
 		MechaBotEntity self = asMecha();
 		if (!self.onGround()) return;
-		MechaExplosion.explode(self.level(), self.position(), self, MechaConst.SLAM_RADIUS,
-				self.damageSources().mobAttack(self), false);
+		MaceSmash.at(self.level(), self.position());
+		float damage = (float) self.getAttributeValue(Attributes.ATTACK_DAMAGE) * MechaConst.SLAM_DAMAGE_MULT;
 		for (LivingEntity e : self.level().getEntities(EntityTypeTest.forClass(LivingEntity.class),
 				self.getBoundingBox().inflate(MechaConst.SLAM_RADIUS),
 				t -> t != self && t.isAlive() && !self.isAlliedTo(t))) {
 			Vec3 to = e.position().subtract(self.position());
 			if (to.length() > MechaConst.SLAM_RADIUS) continue;
+			e.hurt(self.damageSources().mobAttack(self), damage);
 			Vec3 push = new Vec3(-to.x, 0, -to.z).normalize();
 			knockback(e, push.x, push.z);
 		}
