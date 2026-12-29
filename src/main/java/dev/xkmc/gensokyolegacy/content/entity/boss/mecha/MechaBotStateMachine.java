@@ -32,6 +32,7 @@ public class MechaBotStateMachine {
 		LANDMINE(new LandmineHandler()),
 		LANDMINE_GROUP(new LandmineHandler(true)),
 		SWING(new MeleeHandler()),
+		HEADBUTT(new HeadbuttHandler()),
 		SLAM(new SlamHandler()),
 		DASH(new DashHandler()),
 		STUN(new StunHandler());
@@ -191,16 +192,16 @@ public class MechaBotStateMachine {
 		Move choice;
 		if (bot.isRetreating()) {
 			// melee may start halfway through the retreat; the remaining ticks decay during its charge
-			if (!bot.retreatHalfway() || bot.phase() >= 2 || dist > MechaConst.MELEE_RANGE) return;
-			choice = Move.SWING;
+			if (!bot.retreatHalfway() || dist > MechaConst.MELEE_RANGE) return;
+			choice = meleeMove();
 		} else if (dist <= MechaConst.MELEE_RANGE) {
-			// phase 3 has no swing; phases 1-2 dash occasionally from inside swing range
+			// phases 1-2 dash occasionally from inside swing range; phase 3 uses the headbutt
 			var r = bot.getRandom().nextDouble();
 			if (bot.phase() == 0)
 				choice = Move.SWING;
 			else if (bot.phase() == 1)
 				choice = r < MechaConst.MELEE_DASH_CHANCE ? Move.DASH : Move.SWING;
-			else choice = Move.DASH;
+			else choice = Move.HEADBUTT;
 		} else if (dist <= MechaConst.DASH_SELECT_RANGE && bot.phase() > 0) {
 			choice = Move.DASH;
 		} else if (!allowAll) {
@@ -219,6 +220,10 @@ public class MechaBotStateMachine {
 			pendingLandmine = bot.phase() == 1 || bot.getRandom().nextFloat() < MechaConst.LANDMINE_P1_CHANCE;
 		}
 		start(choice, total(choice));
+	}
+
+	private Move meleeMove() {
+		return bot.phase() >= 2 ? Move.HEADBUTT : Move.SWING;
 	}
 
 	private Move randomRangedAttack() {

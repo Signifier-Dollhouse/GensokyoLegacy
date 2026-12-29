@@ -26,9 +26,9 @@ public final class MechaAnimTiming {
 			entry("fly_left", 15),
 			entry("fly_right", 15),
 			entry("fly_back", 15),
-			entry("fall_start", 6),
+			entry("fall_start", 17),
 			entry("fall_end", 16),
-			entry("wrong_start", 8),
+			entry("wrong_start", 10),
 			entry("wrong_end", 9),
 			entry("attack_knockback_start", 10),
 			entry("attack_knockback_starting", 15),
@@ -43,7 +43,11 @@ public final class MechaAnimTiming {
 			entry("attack_throwing_start", 15),
 			entry("attack_throwing", 11),
 			entry("attack_throwing_end", 11),
-			entry("attack_chest", 7)
+			entry("attack_chest", 7),
+			entry("attack_headbutt_start", 15),
+			entry("attack_headbutt", 7),
+			entry("attack_headbutt_end", 20),
+			entry("attack_landmine", 9)
 	);
 
 	private MechaAnimTiming() {
@@ -54,6 +58,7 @@ public final class MechaAnimTiming {
 			case MISSILE_P1_RIGHT, MISSILE_P1_LEFT, MISSILE_P2_ROCKET -> 14;
 			case MISSILE_P3 -> 2;
 			case LANDMINE -> 4;
+			case LANDMINE_GROUP -> 6;
 			default -> throw new IllegalArgumentException("No release frame for " + anim);
 		};
 	}

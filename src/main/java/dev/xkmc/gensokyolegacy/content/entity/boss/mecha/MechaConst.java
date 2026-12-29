@@ -80,8 +80,8 @@ public final class MechaConst {
 	// --- Stun ---
 
 	public static final int STUN_TICKS = 100;
-	public static final float STUN_TRIGGER = 100;
-	public static final float STUN_ARMOR_MULT = 0.5f;
+	public static final float STUN_TRIGGER = 50;
+	public static final float STUN_ARMOR_MULT = 0.2f;
 
 	// --- Move selection and pacing ---
 
