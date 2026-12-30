@@ -196,7 +196,7 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | LANDMINE_GROUP | 15 | 11 | 11 | p3; same throw clip as LANDMINE; throws 4–8 mines on the release tick, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range, then dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
-| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target; clears blocks with explosion resistance ≤ 4 in the swept lane |
+| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per contact; clears blocks with explosion resistance ≤ 4 in the swept lane |
 | STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
@@ -204,8 +204,9 @@ the target, and `actTimeout` caps the chase at 40 ticks for both. DASH locks its
 start of ACT, so a moving player can dodge it instead of pulling the dash along. Either way the FSM fires `onActEnd`
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
-within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
-the swing, dash and slam all knock back at strength 3 with
+within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught.
+Each successful dash hit flashes the scroll's white `DEVIL_SCROLL_PUNCH` ring once at the center
+of the target's bounding box before knockback. The swing, dash and slam all knock back at strength 3 with
 a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all start the 20-tick
 retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
 the boss backs off instead of standing over the player.
