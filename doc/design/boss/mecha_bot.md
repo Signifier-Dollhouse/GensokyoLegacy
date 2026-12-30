@@ -482,6 +482,19 @@ For throws, clip start is the `attack_throwing` clip; the wind-up starts at tick
 the wind-up at 15/7 speed. The throw and return both run at normal speed. The return starts at the
 end of ACT.
 
+### 8.2 Thruster particles
+
+`MechaBotRenderer` checks the Y scale of `ChestAmor_Fire`, `LeftFootArmor_Fire` and
+`RightFootArmor_Fire` separately. At the start of each fire bone's render call the pose stack
+still describes its parent housing. The bottom face of the housing's first cube gives the nozzle
+center and direction, including the cube's own tilt. Preserve this layout when editing the model.
+The three alternating flame meshes share the same nozzle.
+
+Each lit nozzle emits one vanilla `FLAME` per rendered game tick and one `CAMPFIRE_COSY_SMOKE`
+every 12 ticks. The smoke schedules are four ticks apart because smoke lasts 80–129 ticks.
+Check low hover from the side for at least seven seconds, then strafe and land. The jets should
+turn with the housings, and old particles should drift away after the nozzles shut off.
+
 ## 9. Registration and lang
 
 Four entries in `GLEntities`: `MECHA_BOT` (MobCategory.CREATURE,
