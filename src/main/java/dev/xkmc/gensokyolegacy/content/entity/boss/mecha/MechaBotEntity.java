@@ -71,6 +71,7 @@ public class MechaBotEntity extends DamageClampEntity
 	private boolean needsAttributeSync = true;
 	private boolean tookOff;
 	private long holdUntil;
+	private byte stopEvent;
 
 	public MechaBotEntity(EntityType<? extends MechaBotEntity> type, Level level) {
 		super(type, level);
@@ -160,8 +161,13 @@ public class MechaBotEntity extends DamageClampEntity
 		return holdUntil;
 	}
 
-	public void setHoldUntil(long holdUntil) {
-		this.holdUntil = holdUntil;
+	public byte stopEvent() {
+		return stopEvent;
+	}
+
+	public void setHold(long until, byte event) {
+		holdUntil = until;
+		stopEvent = event;
 	}
 
 	public MechaBotMoveState moveState() {

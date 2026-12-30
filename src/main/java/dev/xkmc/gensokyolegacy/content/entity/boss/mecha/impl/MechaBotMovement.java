@@ -159,13 +159,10 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		if (melee) {
 			// land when the ground matches the player's level, else just descend toward it
 			if (canLandAt(target)) {
-				self.setNoGravity(false);
 				double speed = self.onGround() ? WALK_SPEED : HOVER_SPEED;
-				double dy = self.onGround() ? 0 : Math.min(self.getDeltaMovement().y, -0.25);
-				self.setDeltaMovement(dirX * speed, dy, dirZ * speed);
-				self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+				landWith(dirX * speed, dirZ * speed);
 			} else {
-				if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+				if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 				self.setNoGravity(true);
 				double dy = Mth.clamp((target.getY() + 1.5 - self.getY()) * 0.2, -0.25, 0.25);
 				self.setDeltaMovement(dirX * HOVER_SPEED, dy, dirZ * HOVER_SPEED);
@@ -173,7 +170,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			}
 			return;
 		}
-		if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+		if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 		hoverWith(dirX * HOVER_SPEED, dirZ * HOVER_SPEED, 0.12);
 		self.setLoop(move.keepMode == MechaBotMoveState.KeepMode.RETREAT ? Loop.RETREAT : Loop.HOVER);
 	}
@@ -229,6 +226,14 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		return Math.abs(groundBelow() - target.getY()) <= 2;
 	}
 
+	private void landWith(double dx, double dz) {
+		MechaBotEntity self = asMecha();
+		self.setNoGravity(false);
+		double dy = self.getDeltaMovement().y;
+		self.setDeltaMovement(dx, self.onGround() ? dy : Math.min(dy, -0.25), dz);
+		self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+	}
+
 	/**
 	 * Approach the target: land when its ground level matches, otherwise only descend toward it.
 	 */
@@ -244,12 +249,9 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		double dx = flat > STOP_APPROACH ? diff.x / flat * HOVER_SPEED : 0;
 		double dz = flat > STOP_APPROACH ? diff.z / flat * HOVER_SPEED : 0;
 		if (self.moveState().landMode && canLandAt(target)) {
-			self.setNoGravity(false);
-			double dy = self.onGround() ? 0 : Math.min(self.getDeltaMovement().y, -0.25);
-			self.setDeltaMovement(dx, dy, dz);
-			self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+			landWith(dx, dz);
 		} else {
-			if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+			if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 			self.setNoGravity(true);
 			double dy = Mth.clamp((target.getY() + 1.5 - self.getY()) * 0.2, -0.25, 0.25);
 			self.setDeltaMovement(dx, dy, dz);
@@ -268,7 +270,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		MechaBotEntity self = asMecha();
 		if (self.state.stage() == Stage.ACT) {
 			if (self.isNoGravity()) self.setNoGravity(false);
-			self.setDeltaMovement(0, 0, 0);
+			self.setDeltaMovement(0, self.onGround() ? self.getDeltaMovement().y : 0, 0);
 			return;
 		}
 		approachStep(target);

@@ -46,7 +46,7 @@ public class DashHandler implements MechaMoveHandler {
 	@Override
 	public void onStart(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		bot.clearDashDirection();
-		bot.broadcastHeld(MechaBotAnim.DASH_START);
+		bot.broadcastAnim(MechaBotAnim.DASH_START);
 	}
 
 	@Override

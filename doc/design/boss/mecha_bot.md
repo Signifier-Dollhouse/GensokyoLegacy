@@ -64,6 +64,8 @@ content/entity/boss/mecha/
         MechaBotMovement.java  hover, landing, distance keeping, attack motion; Loop enum
         MechaBotCombat.java    targeting, missiles, landmines, melee, slam, dash hit
         MechaBotRig.java       GeckoLib controllers, loops, one-shot events
+        MechaActionController.java  per-entity action queue and playback clock
+        MechaPoseBlender.java  per-channel transitions after GeckoLib samples both controllers
         MechaBotMoveState.java transient movement memory
         MechaBotAnim.java      one-shot vocabulary / event ids
         MechaAnimTiming.java   clip-length timing table
@@ -139,7 +141,9 @@ Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to land
 takes off again once the player is beyond 7. This applies to every phase; while landed it walks on
 the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
 otherwise the bot descends toward the player without committing to the ground. The takeoff transition
-plays `fly_start`.
+plays `fly_start` while idle. On level ground, `landWith` keeps vanilla's downward velocity. A zero
+vertical velocity prevents the next collision from establishing `onGround`, alternating `walk` and
+`fly_front` every tick and restarting the main controller's five-tick transition.
 
 While `IDLE` the boss keeps station rather than homing. Mode is melee while landed and no retreat is
 active, otherwise ranged; each mode has its own min/mid/max band, with the same retreat-to-mid /
@@ -426,27 +430,38 @@ Both cycles explicitly use `PLAY_ONCE` because the sheet loops. Its last key swi
 `Light_01` for the next cycle. Start the outro at tick 47, just before that key at 47.502, to
 avoid a ninth flash on high frame rates. The move still reserves its full 66 ticks.
 
-Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
-`fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
-need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
-clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip once then two `PLAY_ONCE`
-cycles of `attack_sustainedfire`; `MELEE_START` and `STUN_START` play the start clip once then loop
-the second until the matching finite end clip (`MELEE_ATTACK`, `STUN_END`) replaces them. The other
-one-shots are finite, except the held transitions `fly_start` (takeoff and dash tell), `wrong_end`
-and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the client calls
-`stopTriggeredAnim` and the loop takes its bones back. A new trigger cancels the previous release
-timer, and takeoff cannot replace a missile or mine animation.
+The boss implements `GeoEntity` directly. Its `main` controller keeps playing the movement loop
+(`idle`, `walk`, `fly_front`, `fly_left`, `fly_right`, `fly_back`) or the stunned pose. It blends
+over five ticks. The server sends `100 + ordinal` to trigger a `MechaBotAnim` on `one_shot`.
+GeckoLib's built-in transition waits at frame zero, so `MechaActionController` uses zero transition
+ticks and starts the action immediately. GeckoLib 4.9.6 resets its clock again on the first running
+frame. The controller skips that second reset and advances the offset by the exact previous clip
+length between queued stages, preserving fractional ticks. A real loop can still restart.
 
-Boss implements `GeoEntity` directly (not `GeoYoukaiAnim`, whose vocabulary is dialog/skill slots and
-which casts to `YoukaiEntity`). Two controllers: `main` (loop chosen from phase/move) and
-`one_shot` (one triggerable per enum entry, keyed by the enum name). Server broadcasts `100 + ordinal`
-as an entity event; client `handleEntityEvent` sets the speed and transition on `one_shot` before
-triggering the clip. GeckoLib blends toward frame zero before advancing the clip, so missiles and
-mines use a zero-tick transition; other triggers keep the five-tick blend. GeckoLib 4.9.6 resets its
-clock when a transition starts and again on the first running frame. Even with zero blend time this
-costs a render frame per stage. For timed one-shots the controller keeps the initial offset on
-entering RUNNING. When advancing the queue it adds the previous clip's exact duration to the offset,
-preserving partial ticks across stages. Renderer is a plain `GeoEntityRenderer`.
+The throw wind-up, throw and melee strike hold their last frame until the next action event.
+For example, the 10.834-tick throw must keep the arm raised until tick 11. Otherwise a render frame
+can show the flight loop in that gap. The melee hit still depends on height. Only `onActEnd`
+triggers the return, at tick 33 in phase 1 or 18 in phase 2. The swing begins at tick 25 or 10.
+Stun explicitly plays `wrong_start` once, overriding its hold flag so the queue can advance to
+`wrong`. Entering phase 3 also releases a stun. If this interrupts `wrong_start`, recovery blends
+from the partial pose. Only the full `wrong` pose matches `wrong_end`. Death holds `fall_end` until removal.
+
+The server replaces any pending release when it starts an action. Takeoff can only start while
+idle with no timed hold. Releases identify their trigger by name, even for the two actions sharing
+`fly_start`. Takeoff uses event 121 after 8 ticks, dash uses 122 after 8, and stun recovery uses 123
+after 9. A stale release for a different action cannot stop the current one.
+
+After GeckoLib evaluates both controllers, `MechaBotModel.setCustomAnimations` runs the action
+controller's own `MechaPoseBlender`. A shared model may render several entities, so each controller
+retains its own last displayed rotation, position and scale per body bone. On a change of ownership
+each affected channel blends from that fixed pose to the moving target using smoothstep. This takes
+two ticks on entry, one for a strike or stun, and three on release. Matching stages join directly.
+Unrelated channels keep playing. Fire, lights, muzzle effects and chest guns use the authored keys.
+The blender clears transform flags after writing so the next render can reset unused channels.
+
+Run `./gradlew checkMechaAnimations` from the project root.
+It samples the sheet at 20, 30, 60, 120 and 144 FPS, checking takeoff, the throw handoff, a stale
+release, interrupted stun recovery and sustained-fire flashes against the server schedule.
 
 ### 8.1 Projectile timing
 
