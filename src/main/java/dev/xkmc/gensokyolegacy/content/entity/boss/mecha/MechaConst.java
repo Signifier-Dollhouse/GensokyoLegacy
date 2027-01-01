@@ -31,11 +31,13 @@ public final class MechaConst {
 	public static final float MISSILE_HOMING_TURN = 0.08f;
 	public static final float MISSILE_RADIUS = 2;
 	public static final int[] P1_MISSILE_TICKS = {14, 15, 16};
+	public static final int P1_BULLET_COUNT = 3;
 	public static final float P1_MISSILE_SPREAD = 10;
 	public static final int[] ROCKET_FIRE_TICKS = {14, 15, 16, 17};
 	public static final float ROCKET_SPREAD = 15;
 	public static final int[] CHEST_FIRE_TICKS = {2, 3, 4, 5, 6, 7, 8};
-	public static final float CHEST_SPREAD = 15;
+	public static final int CHEST_BULLET_COUNT = 3;
+	public static final float CHEST_SPREAD = 10;
 
 	// --- Melee ---
 

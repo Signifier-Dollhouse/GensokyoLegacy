@@ -175,7 +175,8 @@ The missile charge uses the knockback timings as a budget; its firing clip can s
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by fire ticks/fan/speed/homing/arm),
-`SustainHandler`, `LandmineHandler` (single or volley), `MeleeHandler`, `HeadbuttHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
+`BulletHandler` (fire ticks, bullets per tick, fan, arm), `SustainHandler`, `LandmineHandler`
+(single or volley), `MeleeHandler`, `HeadbuttHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
 The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
 the entity directly through public methods (`fireMissile`, `fireSustainShot`, `swing`, `throwLandmine`,
 `slamStep`, ...).
@@ -186,10 +187,11 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight bullets from one arm, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip ticks 14/15/16 (elapsed 25/26/27; Effect flare 0.7083–0.8333 s) |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight bullets from one arm fired together, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip tick 14 (elapsed 25; Effect flare 0.7083–0.8333 s) |
 | MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets, 15° fan, speed 0.6; clip starts at tick 0, fire at clip ticks 14–17 (elapsed 14–17; Effect flare 0.7083–0.875 s) |
 | MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight bullets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
-| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 10° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
+| BULLET_CHEST | 25 | 7 | 7 | p3; same `attack_chest` clip and fire ticks as MISSILE_CHEST, but fires 3 straight bullets per tick at 10° fan around the player, speed 1.2; the middle bullet re-aims at the player every tick |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine; throw at clip tick 4 (elapsed 19 in p1, 11 in p2); phase 2 plays the start clip at 15/7 speed |
 | LANDMINE_GROUP | 0 | 9 | 0 | p3; `attack_landmine`; throws 4–8 mines at clip tick 6, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
@@ -214,18 +216,19 @@ a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all s
 retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
 the boss backs off instead of standing over the player.
 Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
-the target is within 3.5 blocks. Every missile fan fires its projectiles one by one at animation-derived
-tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
+the target is within 3.5 blocks. Rockets and chest missiles fire one projectile per tick along
+animation-derived offsets; the arm shots and each chest bullet tick fire their whole fan at once.
+SLAM and DASH bypass vanilla's
 9% air friction per tick so their set velocities are the ones actually travelled.
 
 Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30% in p2) / HEADBUTT (p3); 4 < dist ≤ 6 ⇒ DASH
-(p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest or landmine
-volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
+(p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest bullet/missile
+or landmine volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
 ranged move. When the player is more than 24 blocks away, SLAM is chosen unconditionally (ignoring
 cooldown, retreat and grounding). Every `randomRangedAttack` roll first picks SLAM at
 10% / 20% / 30% (p1/p2/p3) when the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
 `LANDMINE_GROUP` is a standalone ranged move and is skipped when fewer than 4 slots remain under
-the cap. The cooldown gates ranged moves and SLAM only:
+the cap; when chest is rolled it picks `MISSILE_CHEST` or `BULLET_CHEST` by coin. The cooldown gates ranged moves and SLAM only:
 SWING, HEADBUTT and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
 roll repeats every tick). While the 20-tick post-melee retreat is active no move is selected normally,
 but a melee SWING or HEADBUTT may start once the retreat is halfway done (10 ticks remaining) when
@@ -244,7 +247,7 @@ Move → animation:
 |------|-----------|--------|
 | MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyleftarm` / `attack_onlyrightarm` | 1 |
 | MISSILE_ROCKET / MISSILE_SUSTAIN | `attack_rocket` / `attack_sustainedfire` (+ start/end) | 2 |
-| MISSILE_CHEST | `attack_chest` | 3 |
+| MISSILE_CHEST / BULLET_CHEST | `attack_chest` | 3 |
 | LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
 | LANDMINE_GROUP | `attack_landmine` | 3 |
 | SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
@@ -346,12 +349,14 @@ stateDiagram-v2
     IDLE --> HEADBUTT: ready & dist <= 4
     IDLE --> DASH: ready & 4 < dist <= 6
     IDLE --> MISSILE_CHEST: ready & 4 < dist <= 16 (coin, or no mine room)
+    IDLE --> BULLET_CHEST: ready & 4 < dist <= 16 (coin, or no mine room)
     IDLE --> LANDMINE_GROUP: ready & 4 < dist <= 16 (coin, cap >= 4)
     IDLE --> DASH: ready & 4 < dist <= 16 (25%)
     IDLE --> SLAM: ready & dist > 16 (25%, grounded) or ranged roll (30%, grounded)
     HEADBUTT --> IDLE: cooldown
     DASH --> IDLE: cooldown
     MISSILE_CHEST --> IDLE: cooldown
+    BULLET_CHEST --> IDLE: cooldown
     LANDMINE_GROUP --> IDLE: cooldown
     SLAM --> IDLE: cooldown
     note right of IDLE
@@ -363,7 +368,7 @@ stateDiagram-v2
 ## 7. Projectiles
 
 **MechaBulletEntity** (plain `ItemBulletEntity`, danmaku): the straight shots of `MISSILE_RIGHT`,
-`MISSILE_LEFT` and `MISSILE_SUSTAIN`, fired at speed 1.2 with lifetime 100 and 6 damage. It carries
+`MISSILE_LEFT`, `MISSILE_SUSTAIN` and `BULLET_CHEST`, fired at speed 1.2 with lifetime 100 and 6 damage. It carries
 the hidden `MECHA_BULLET` `DanmakuItem` stack, whose `MechaBulletItem` uses the existing
 `ItemModelProjectileType` (spin 0) to draw `models/custom/mecha_bullet.json` from
 `textures/item/boss/mecha_bullet.png`. The model is authored in the item renderer's layout: bounds
@@ -472,9 +477,10 @@ the flash. The full move still takes 41 ticks.
 
 | Move | Clip start | Projectile spawn | Move duration |
 |------|-----------:|------------------|--------------:|
-| Single arm | 11 | 25, 26, 27 | 52 |
+| Single arm | 11 | 25 (3 bullets) | 52 |
 | Rocket | 0 | 14, 15, 16, 17 | 41 |
-| Chest | 23 | 25, 26, 27, 28, 29, 30, 31 | 39 |
+| Chest missile | 23 | 25, 26, 27, 28, 29, 30, 31 | 39 |
+| Chest bullet | 23 | 25, 26, 27, 28, 29, 30, 31 (3 bullets each) | 39 |
 | Sustained fire, including intro | 0 | 21, 24, 28, 32, 34, 38, 42, 45 | 66 |
 | Throw, phase 1 | 15 | 19 | 37 |
 | Throw, phase 2 | 7 | 11 | 29 |

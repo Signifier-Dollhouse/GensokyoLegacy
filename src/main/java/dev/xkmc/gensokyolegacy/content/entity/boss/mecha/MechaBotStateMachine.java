@@ -20,15 +20,17 @@ public class MechaBotStateMachine {
 		IDLE(new IdleHandler()),
 		// fire ticks come from the attack clips: Effect muzzle flares for arms/rockets,
 		// Light_01/02 flashes for sustained fire; chest's 7-tick clip streams over 0..6
-		MISSILE_RIGHT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
-				MechaConst.BULLET_SPEED, false, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
-		MISSILE_LEFT(new MissileHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_MISSILE_SPREAD,
-				MechaConst.BULLET_SPEED, false, -1, MechaBotAnim.MISSILE_P1_LEFT)),
+		MISSILE_RIGHT(new BulletHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_BULLET_COUNT,
+				MechaConst.P1_MISSILE_SPREAD, 1, MechaBotAnim.MISSILE_P1_RIGHT)),
+		MISSILE_LEFT(new BulletHandler(MechaConst.P1_MISSILE_TICKS, MechaConst.P1_BULLET_COUNT,
+				MechaConst.P1_MISSILE_SPREAD, -1, MechaBotAnim.MISSILE_P1_LEFT)),
 		MISSILE_ROCKET(new MissileHandler(MechaConst.ROCKET_FIRE_TICKS, MechaConst.ROCKET_SPREAD,
 				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P2_ROCKET)),
 		MISSILE_SUSTAIN(new SustainHandler()),
 		MISSILE_CHEST(new MissileHandler(MechaConst.CHEST_FIRE_TICKS, MechaConst.CHEST_SPREAD,
 				MechaConst.MISSILE_SPEED, true, 0, MechaBotAnim.MISSILE_P3)),
+		BULLET_CHEST(new BulletHandler(MechaConst.CHEST_FIRE_TICKS, MechaConst.CHEST_BULLET_COUNT,
+				MechaConst.CHEST_SPREAD, 0, MechaBotAnim.MISSILE_P3)),
 		LANDMINE(new LandmineHandler()),
 		LANDMINE_GROUP(new LandmineHandler(true)),
 		SWING(new MeleeHandler()),
@@ -237,7 +239,10 @@ public class MechaBotStateMachine {
 		return switch (bot.phase()) {
 			case 0 -> r < 0.5 ? Move.MISSILE_RIGHT : Move.MISSILE_LEFT;
 			case 1 -> r < 0.5 ? Move.MISSILE_ROCKET : Move.MISSILE_SUSTAIN;
-			default -> r < 0.5 && bot.canThrowLandmineGroup() ? Move.LANDMINE_GROUP : Move.MISSILE_CHEST;
+			default -> {
+				if (r < 0.5 && bot.canThrowLandmineGroup()) yield Move.LANDMINE_GROUP;
+				yield random.nextBoolean() ? Move.MISSILE_CHEST : Move.BULLET_CHEST;
+			}
 		};
 	}
 
