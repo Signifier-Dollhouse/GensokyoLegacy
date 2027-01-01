@@ -6,6 +6,7 @@ import dev.xkmc.gensokyolegacy.content.block.functional.portal.GapSkyRenderer;
 import dev.xkmc.gensokyolegacy.content.client.deco.DowserRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.InteriorWandOutlineRenderer;
 import dev.xkmc.gensokyolegacy.content.client.debug.StructureMirrorOutlineRenderer;
+import dev.xkmc.gensokyolegacy.content.client.model.MechanicalArmFirstPersonRenderer;
 import dev.xkmc.gensokyolegacy.content.client.party.PartyAreaRenderer;
 import dev.xkmc.gensokyolegacy.content.client.party.PartyBossBarRenderer;
 import dev.xkmc.gensokyolegacy.content.client.structure.StructureOutlineRenderer;
@@ -60,6 +61,8 @@ public class GLClientEventHandlers {
 	@SubscribeEvent
 	public static void onRenderHand(RenderHandEvent event) {
 		HeadPossession.onRenderHand(event);
+		if (event.isCanceled()) return;
+		MechanicalArmFirstPersonRenderer.onRenderHand(event);
 	}
 
 	@SubscribeEvent

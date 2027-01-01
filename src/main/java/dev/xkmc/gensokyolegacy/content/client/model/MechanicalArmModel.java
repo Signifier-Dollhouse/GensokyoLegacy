@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
- * The mechanical arm rig, drawn around a worn backpack by {@link MechanicalArmLayer}. The layer
- * passes the empty or holding texture explicitly per arm.
+ * The mechanical arm rig, drawn around a worn backpack by {@link MechanicalArmRenderer}. The
+ * renderer passes the empty or holding texture explicitly per arm.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */

@@ -14,7 +14,7 @@ import static dev.xkmc.gensokyolegacy.content.entity.youkai.renderer.YoukaiHeldI
 
 /**
  * Draws the reference item on the palm bone of the currently rendered mechanical arm. The layer
- * reads the stack the outer layer sets on the shared animatable before each arm's render pass.
+ * reads the stack the outer renderer sets on the shared animatable before each arm's render pass.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */

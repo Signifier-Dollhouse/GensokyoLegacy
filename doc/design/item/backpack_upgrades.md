@@ -222,17 +222,27 @@ that live entity each frame using interpolated positions. Per-arm mount yaw/pitc
 the desired aim, including back to the side mount yaw when no target remains, so losing or changing
 a target never snaps. The mount rotation is locked while the arm's animation clip is advancing
 (`stickout` or `takeback`) and only updates once the clip holds its last frame.
-`MechanicalArmLayer` reads the visible worn backpack and draws every installed bit with geckolib's
+`MechanicalArmRenderer` reads the visible worn backpack and draws every installed bit with geckolib's
 `GeoRenderer` pipeline: `textures/geo/mechanical_arm_hold.png` when the holding bit is set, otherwise
-`textures/geo/mechanical_arm_empty.png`. Up to four arms mount two per side around the backpack at
-local x ±0.49, y 0.23 / 0.53, z 0.50, with `scale(1, -1, -1)`; aimed arms replace the ±90° side yaw
-with a yaw/pitch derived from the target direction in the wearer's body frame. Installed arms are
-ordered by upgrade slot and alternate side before moving up. Each arm has its own animation key
-(`wearer UUID hash * 31 + upgrade slot`) on a keyed `SingletonAnimatableInstanceCache`, so the
-timelines stay independent; it plays the supplied `stickout` clip while its active bit is set and
-`takeback` otherwise, holding the last frame between pulses. `MechanicalArmHeldItemLayer` is a
-`BlockAndItemGeoLayer` on the `Hand_02` palm bone that draws the arm's `arm_items` stack with the
-third-person right-hand display context, leaving the item upright in the palm plane.
+`textures/geo/mechanical_arm_empty.png`. `MechanicalArmLayer` delegates the third-person pass to it.
+Up to four arms mount two per side around the backpack at local x ±0.49, y 0.23 / 0.53, z 0.50, with
+`scale(1, -1, -1)`; aimed arms replace the ±90° side yaw with a yaw/pitch derived from the target
+direction in the wearer's body frame. Installed arms are ordered by upgrade slot and alternate side
+before moving up. Each arm has its own animation key (`wearer UUID hash * 31 + upgrade slot`) on a
+keyed `SingletonAnimatableInstanceCache`, so the timelines stay independent; it plays the supplied
+`stickout` clip while its active bit is set and `takeback` otherwise, holding the last frame between
+pulses. `MechanicalArmHeldItemLayer` is a `BlockAndItemGeoLayer` on the `Hand_02` palm bone that
+draws the arm's `arm_items` stack with the third-person right-hand display context, leaving the item
+upright in the palm plane.
+
+Every frame first person draws the same rig through `MechanicalArmFirstPersonRenderer` on the first
+`RenderHandEvent` (the frame guard is reset on `RenderFrameEvent.Pre`). It skips when the camera is
+not the player, the player is invisible, or the player is scoping. Mounts sit in view space at
+x ±0.49, y -0.35 / -0.65, z +0.50 behind the camera, so the folded `takeback` clip stays out of
+view and the extended `stickout` arm reaches forward into the frame. Aim direction is the target
+center minus the interpolated camera position, rotated into view space by the camera rotation's
+conjugate and then offset by the mount position; the same lerp, clip lock, texture, held item and
+animation keying apply as in third person.
 
 ## Doll upgrade
 

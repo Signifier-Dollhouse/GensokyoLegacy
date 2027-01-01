@@ -155,6 +155,7 @@ public class GLClient {
 		// with the frame's partial tick so the camera follows the target as it is drawn, not
 		// as it stood on the last tick
 		DevilScrollAim.lock(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+		MechanicalArmFirstPersonRenderer.beginFrame();
 	}
 
 	@SubscribeEvent

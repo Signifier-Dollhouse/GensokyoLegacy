@@ -13,7 +13,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * Runs the supplied arm clips against one mechanical arm: {@code stickout} during an active pulse
- * and {@code takeback} otherwise. Each arm gets its own manager via the layer's instance id.
+ * and {@code takeback} otherwise. Each arm gets its own manager via the renderer's instance key.
  *
  * @see "doc/design/item/backpack_upgrades.md"
  */

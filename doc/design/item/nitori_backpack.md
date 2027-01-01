@@ -1069,8 +1069,11 @@ worn tick is called from `AbstractBackpackItem` alongside the other gadgets.
   enchantments and attack-damage bonus; a breaking weapon fires `onPlayerDestroyItem` and empties the
   slot. The worn stack carries the packed `arm_state` component (installed, holding, active bits),
   the synced `arm_items` reference copies and the synced `arm_targets` entity ids for
-  `MechanicalArmLayer`, which mounts up to four arms around the backpack two per side from the chest
-  slot or visible Curios slot. Each arm has its own geckolib manager keyed by wearer and upgrade
-  slot, lerps its mount rotation toward its live target in the wearer's body frame (or back to the
-  side mount when the target is lost), locks that rotation while the arm clip is advancing, and a
-  held-item layer draws the upright reference stack on the `Hand_02` palm bone.
+  `MechanicalArmRenderer` via `MechanicalArmLayer`, which mounts up to four arms around the
+  backpack two per side from the chest slot or visible Curios slot. Each arm has its own geckolib
+  manager keyed by wearer and upgrade slot, lerps its mount rotation toward its live target in the
+  wearer's body frame (or back to the side mount when the target is lost), locks that rotation while
+  the arm clip is advancing, and a held-item layer draws the upright reference stack on the
+  `Hand_02` palm bone. `MechanicalArmFirstPersonRenderer` draws the same rig in first person on the
+  first `RenderHandEvent` of each frame, mounting arms in view space behind the camera and aiming
+  with the camera-relative target direction.
