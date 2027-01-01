@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "gensokyolegacy:empty_upgrade"
+    },
+    "X": {
+      "item": "gensokyolegacy:mystical_thread"
+    },
+    "Y": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "XEX",
+    "XYX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:doll_upgrade"
+  }
+}

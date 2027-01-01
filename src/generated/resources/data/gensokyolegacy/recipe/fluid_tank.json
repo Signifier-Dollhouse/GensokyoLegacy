@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "E": {
+      "item": "gensokyolegacy:empty_upgrade"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "X": {
+      "item": "minecraft:copper_block"
+    }
+  },
+  "pattern": [
+    "RBR",
+    "GEG",
+    "RXR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "gensokyolegacy:fluid_tank"
+  }
+}

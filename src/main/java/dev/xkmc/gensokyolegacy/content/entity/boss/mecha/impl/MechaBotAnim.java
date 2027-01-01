@@ -19,9 +19,12 @@ public enum MechaBotAnim {
 	LANDMINE_START("attack_throwing_start"),
 	LANDMINE("attack_throwing"),
 	LANDMINE_END("attack_throwing_end"),
+	LANDMINE_GROUP("attack_landmine"),
 	MELEE_START("attack_knockback_start", "attack_knockback_starting"),
 	MELEE_ATTACK("attack_knockback"),
 	MELEE_END("attack_knockback_end"),
+	HEADBUTT_START("attack_headbutt_start", "attack_headbutt"),
+	HEADBUTT_END("attack_headbutt_end"),
 	DASH_START("fly_start", true),
 	TAKEOFF("fly_start", true),
 	STUN_START("wrong_start", "wrong"),
@@ -30,7 +33,7 @@ public enum MechaBotAnim {
 	LANDMINE_START_FAST("attack_throwing_start");
 
 	public static final byte EVENT_BASE = 100;
-	public static final byte STOP_EVENT = 121;
+	public static final byte STOP_EVENT = 122;
 
 	private final String[] clips;
 	private final boolean held;
@@ -61,7 +64,8 @@ public enum MechaBotAnim {
 	public int transitionTicks() {
 		return switch (this) {
 			case MISSILE_P1_RIGHT, MISSILE_P1_LEFT, MISSILE_P2_ROCKET, MISSILE_P2_SUSTAIN_START,
-					MISSILE_P2_SUSTAIN_END, MISSILE_P3, LANDMINE_START, LANDMINE_START_FAST, LANDMINE, LANDMINE_END -> 0;
+					MISSILE_P2_SUSTAIN_END, MISSILE_P3, LANDMINE_START, LANDMINE_START_FAST, LANDMINE,
+					LANDMINE_END, LANDMINE_GROUP -> 0;
 			default -> 5;
 		};
 	}

@@ -35,6 +35,9 @@ public class EvergreenVineBodyBlock extends Block {
 	@Override
 	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		BlockState above = level.getBlockState(pos.above());
-		return above.isFaceSturdy(level, pos.above(), Direction.DOWN) || above.getBlock() instanceof LeavesBlock;
+		return above.isFaceSturdy(level, pos.above(), Direction.DOWN)
+				|| above.getBlock() instanceof LeavesBlock
+				|| above.getBlock() instanceof EvergreenVineHeadBlock
+				|| above.getBlock() instanceof EvergreenVineBodyBlock;
 	}
 }

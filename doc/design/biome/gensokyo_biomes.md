@@ -555,10 +555,11 @@ grave, its lanterns and the offerings left on it; the plot needs flat dirt (`max
 stands on rather than being refused by them. Like the pools and the groves, the plots keep their clearance from both
 structures in the biome: the temple and its graveyard fallback.
 
-`barrens_golden_lotus` is drawn by a feature of its own, `gensokyolegacy:golden_lotus`. The lotus grows through three
-sizes as one block and only the large size is a double plant, with halves named `part` rather than `half`, so
-`double_block` cannot place it. The patch weights the sizes 40 / 40 / 20 and the feature writes both halves when the
-drawn size is large.
+`barrens_golden_lotus` is drawn by a feature of its own, `gensokyolegacy:golden_lotus`. The lotus grows through a small
+size, six middle sizes that share one model, and a large size. Every transition up to the middle stages uses the
+small-to-middle growth chance; only the last step to large is rarer. Only the large size is a double plant, with halves
+named `part` rather than `half`, so `double_block` cannot place it. The patch weights the sizes 40 / 40 / 20 and the
+feature writes both halves when the drawn size is large.
 
 The muenzuka gravestone and stone lantern, and the barrens tomb, are the only features in the tail placed by
 `Registrar.floor(...)` rather than `cover(...)`, and that one word is the whole of why they work. Everything else

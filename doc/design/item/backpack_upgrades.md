@@ -9,6 +9,21 @@ between the world and the tanks of a worn backpack. Backpack and upgrade texture
 `textures/item/backpack/`; every upgrade has its own 16×16 icon except `air_tank`, which borrows
 `item/backpack/kappa_magnet.png`, and the hose borrows `item/debug/debug_wand.png`.
 
+`empty_upgrade` is the crafting base for every other upgrade, not an installable upgrade itself and
+not in `#gensokyolegacy:backpack_upgrade`. Nitori sells it for 1 coin under `nitori/buy_empty_upgrade`
+with `maxStock` 8 and a 24000-tick restock, so eight a day. The crafting table recipes consume one
+`empty_upgrade` each:
+
+| upgrade | added ingredients |
+|---|---|
+| `stacking_upgrade` | chest |
+| `fluid_tank` | bucket, copper ingot |
+| `fluid_stacking_upgrade` | fluid tank |
+| `doll_upgrade` | white wool, mystical straw |
+| `kappa_magnet` | iron ingot, redstone |
+| `iron_dragonfly` | iron ingot, phantom membrane |
+| `air_tank` | glass bottle, pufferfish |
+
 ## Shared upgrade column
 
 The six shared upgrade slots sit along the left edge of the open page, bound to

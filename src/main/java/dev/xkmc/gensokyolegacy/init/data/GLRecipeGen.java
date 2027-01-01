@@ -1,18 +1,13 @@
 package dev.xkmc.gensokyolegacy.init.data;
 
-import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.UnorderedAlchemyRecipeBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchEnhanceBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.recipe.WitchMergeBuilder;
 import dev.xkmc.gensokyolegacy.content.block.functional.alchemypot.stage.PotionStageBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.BackpackCopyRecipeBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollRepairRecipeBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.DollSewingRecipeBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapedSewingRecipeBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ShapelessSewingRecipeBuilder;
-import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.ComponentUpgradeRecipeBuilder;
+import dev.xkmc.gensokyolegacy.content.block.functional.sewing.recipe.*;
+import dev.xkmc.gensokyolegacy.content.item.backpack.GLBackpacks;
 import dev.xkmc.gensokyolegacy.content.item.hexbrew.HexBrew;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
@@ -27,11 +22,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -51,6 +42,7 @@ public class GLRecipeGen {
 		fairyStuff(pvd);
 		myouren(pvd);
 		sewing(pvd);
+		backpackUpgrades(pvd);
 
 		// a coin stack is eight coins, packed and unpacked as a shapeless pile rather than a 3×3 block
 		unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, GLItems.COIN_STACK.get())::unlockedBy,
@@ -571,13 +563,13 @@ public class GLRecipeGen {
 
 		// umbrella upgrades: add one unlock component to the umbrella with the mode's item, one thread
 		unlock(pvd, new ComponentUpgradeRecipeBuilder(GLItems.BORDER_UMBRELLA.get(),
-				DataComponentPatch.builder().set(GLItems.UMBRELLA_TRAVEL_UNLOCK.get(), true).build())::unlockedBy,
+						DataComponentPatch.builder().set(GLItems.UMBRELLA_TRAVEL_UNLOCK.get(), true).build())::unlockedBy,
 				GLItems.BORDER_UMBRELLA.get())
 				.requires(Items.CHORUS_FRUIT)
 				.thread(GLItems.MYSTICAL_THREAD.get(), 1)
 				.save(pvd, GensokyoLegacy.loc("umbrella_travel"));
 		unlock(pvd, new ComponentUpgradeRecipeBuilder(GLItems.BORDER_UMBRELLA.get(),
-				DataComponentPatch.builder().set(GLItems.UMBRELLA_CAPTURE_UNLOCK.get(), true).build())::unlockedBy,
+						DataComponentPatch.builder().set(GLItems.UMBRELLA_CAPTURE_UNLOCK.get(), true).build())::unlockedBy,
 				GLItems.BORDER_UMBRELLA.get())
 				.requires(Items.ECHO_SHARD)
 				.thread(GLItems.MYSTICAL_THREAD.get(), 1)
@@ -619,6 +611,46 @@ public class GLRecipeGen {
 				.save(pvd, GensokyoLegacy.loc("leather_armor_boots"));
 	}
 
+	private static void backpackUpgrades(RegistrateRecipeProvider pvd) {
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.MISC, GLBackpacks.STACKING_UPGRADE.get())::unlockedBy,
+				GLBackpacks.EMPTY_UPGRADE.get())
+				.pattern("XYX").pattern("XEX").pattern("XYX")
+				.define('E', GLBackpacks.EMPTY_UPGRADE.get())
+				.define('X', Items.IRON_INGOT)
+				.define('Y', Items.ENDER_PEARL)
+				.save(pvd, GensokyoLegacy.loc("stacking_upgrade"));
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.MISC, GLBackpacks.FLUID_TANK.get())::unlockedBy,
+				GLBackpacks.EMPTY_UPGRADE.get())
+				.pattern("RBR").pattern("GEG").pattern("RXR")
+				.define('E', GLBackpacks.EMPTY_UPGRADE.get())
+				.define('B', Items.BUCKET)
+				.define('G', Items.GLASS)
+				.define('X', Items.COPPER_BLOCK)
+				.define('R', Items.REDSTONE)
+				.save(pvd, GensokyoLegacy.loc("fluid_tank"));
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.MISC, GLBackpacks.FLUID_STACKING_UPGRADE.get())::unlockedBy,
+				GLBackpacks.EMPTY_UPGRADE.get())
+				.pattern("XYX").pattern("XEX").pattern("XYX")
+				.define('E', GLBackpacks.EMPTY_UPGRADE.get())
+				.define('X', Items.COPPER_INGOT)
+				.define('Y', Items.ENDER_PEARL)
+				.save(pvd, GensokyoLegacy.loc("fluid_stacking_upgrade"));
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.MISC, GLBackpacks.DOLL_UPGRADE.get())::unlockedBy,
+				GLBackpacks.EMPTY_UPGRADE.get())
+				.pattern("XYX").pattern("XEX").pattern("XYX")
+				.define('E', GLBackpacks.EMPTY_UPGRADE.get())
+				.define('X', GLItems.MYSTICAL_THREAD)
+				.define('Y', Items.ENDER_PEARL)
+				.save(pvd, GensokyoLegacy.loc("doll_upgrade"));
+		unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.MISC, GLBackpacks.KAPPA_MAGNET.get())::unlockedBy,
+				GLBackpacks.EMPTY_UPGRADE.get())
+				.pattern("R R").pattern("XEX").pattern(" X ")
+				.define('E', GLBackpacks.EMPTY_UPGRADE.get())
+				.define('R', Items.REDSTONE)
+				.define('X', Items.IRON_INGOT)
+				.save(pvd, GensokyoLegacy.loc("kappa_magnet"));
+	}
+
 	private static void myouren(RegistrateRecipeProvider pvd) {
 		GLRecipeGen.unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, GLFurniture.GRAVESTONE)::unlockedBy, Items.STONE)
 				.pattern(" A ").pattern(" A ").pattern("BCB")
@@ -647,7 +679,7 @@ public class GLRecipeGen {
 				.save(pvd);
 
 		GLRecipeGen.unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, GLFurniture.MYOUREN_FLAG.get())::unlockedBy,
-				GLFurniture.FLAGPOLE.get().asItem())
+						GLFurniture.FLAGPOLE.get().asItem())
 				.requires(Blocks.RED_WOOL)
 				.requires(GLFurniture.FLAGPOLE.get())
 				.save(pvd);

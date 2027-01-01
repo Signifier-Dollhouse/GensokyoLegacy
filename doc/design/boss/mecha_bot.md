@@ -30,10 +30,11 @@ A 3-phase boss with a GeckoLib model and animation, code and projectiles under
     be picked by the ranged attack roll at 20%.
 - **Phase 3** — no armor, forcefield always on (HP 100–0).
   - Lands when the player is within 5 blocks and takes off beyond 7; no stun.
-  - Inherits moves 1, 3 and 4; slam pauses 0.5 s (10 ticks) before dropping and ranged selection
-    picks slam at 30%. Instead of a single landmine, it has a second ranged move that throws a
-    volley of 4–8 landmines scattered around the player (gaussian yaw/pitch/speed variation on the
-    base aim, cap 20); its dash also breaks blocks with explosion resistance ≤ 4.
+  - Inherits moves 1, 3 and 4; its melee is a headbutt instead of the swing, slam pauses 0.5 s
+    (10 ticks) before dropping and ranged selection picks slam at 30%. Instead of a single landmine,
+    it has a second ranged move that throws a volley of 4–8 landmines scattered around the player
+    (gaussian yaw/pitch/speed variation on the base aim, cap 20); its dash also breaks blocks with
+    explosion resistance ≤ 4.
 
 Move 1 may take various forms and behave slightly differently per phase. The boss has a dynamic
 damage reduction of 10% per 2-second window. No summon method or loot.
@@ -112,7 +113,7 @@ with a single id-keyed permanent modifier (idempotent; no stale modifiers from e
 |-------|---------|-------|-----------|------------|--------------|-------------|
 | 1     | 300–200 | 20    | 12        | y+3…y+5    | 5            | 1x          |
 | 2     | 200–100 | 16    | 8         | y+2…y+3    | 20           | 0.5x (moves 1–3) |
-| 3     | 100–0   | 0     | 0         | lands within 5, flies beyond 7 | 20 (group volleys only) | 1x (moves 1/3/4) |
+| 3     | 100–0   | 0     | 0         | lands within 9, flies beyond 12 | 20 (group volleys only) | 1x (moves 1/3/4) |
 
 `forcefield = (phase == 2) || (move == DASH && phase == 1)`: 50% damage reduction and no knockback
 (`knockback()` early return). Damage halving writes `damageContainers.peek().setNewDamage(...)`
@@ -125,7 +126,8 @@ armor and before forcefield halving. At 100: reset sum, `stunTicks = 100` (5 s),
 While stunned no attack is chosen, incoming damage never adds to `explosionSum`, the bot free-falls
 to the ground under gravity instead of hovering, and the armor/toughness modifier is replaced with
 half the current phase's values. On expiry, restore the
-phase modifier. On entering phase 3, clear stun and sum. All fields are `@SerialField`.
+phase modifier, and retreats from the target for 2 seconds (40 ticks). On entering phase 3, clear
+stun and sum. All fields are `@SerialField`.
 
 ## 5. Movement and distance keeping
 
@@ -135,9 +137,9 @@ min/mid/max band with hysteresis: below min rise until mid, above max fall until
 near mid. The bands are 3-4-5 in phase 1 and 2-2.5-3 in phase 2. Overrides `validateData()` speed cap
 via `grantOverspeed()` for dash/slam frames.
 
-Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode, and only
-takes off again once the player is beyond 7. This applies to every phase; while landed it walks on
-the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
+Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to landed mode and only
+takes off again once the player is beyond 7 in phases 1–2, or within 9 / beyond 12 in phase 3.
+While landed it walks on the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
 otherwise the bot descends toward the player without committing to the ground. The takeoff transition
 plays `fly_start`.
 
@@ -173,7 +175,8 @@ The missile charge uses the knockback timings as a budget; its firing clip can s
 
 Like `HexBrew` holding a `HexBrewHandler`, each `Move` constant holds a stateless
 `MechaMoveHandler`: `IdleHandler`, `MissileHandler` (parameterised by fire ticks/fan/speed/homing/arm),
-`SustainHandler`, `LandmineHandler` (single or volley), `MeleeHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
+`BulletHandler` (fire ticks, bullets per tick, fan, arm), `SustainHandler`, `LandmineHandler`
+(single or volley), `MeleeHandler`, `HeadbuttHandler`, `SlamHandler`, `DashHandler`, `StunHandler`.
 The handler supplies `charge/act/recover`, `onStart/onTick/onActEnd/onEnd` and `motion`, and controls
 the entity directly through public methods (`fireMissile`, `fireSustainShot`, `swing`, `throwLandmine`,
 `slamStep`, ...).
@@ -184,20 +187,27 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 
 | Move | Charge | Act | Recovery | Effect |
 |------|--------|-----|----------|--------|
-| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight bullets from one arm, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip ticks 14/15/16 (elapsed 25/26/27; Effect flare 0.7083–0.8333 s) |
+| MISSILE_RIGHT / MISSILE_LEFT | 25 | 20 | 7 | p1; 3 straight bullets from one arm fired together, 10° fan, speed 1.2, alternating side; clip starts at tick 11, fire at clip tick 14 (elapsed 25; Effect flare 0.7083–0.8333 s) |
 | MISSILE_ROCKET | 10 | 24 | 7 | p2; 4 homing rockets, 15° fan, speed 0.6; clip starts at tick 0, fire at clip ticks 14–17 (elapsed 14–17; Effect flare 0.7083–0.875 s) |
 | MISSILE_SUSTAIN | 21 | 28 | 17 | p2; start clip then two `attack_sustainedfire` cycles, streams 8 straight bullets always aimed at the player, speed 1.2; fire at elapsed 21/24/28/32/34/38/42/45 (the 4 Light_01/02 flashes per 0.6667 s loop, twice); outro starts at tick 47 |
-| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 15° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
+| MISSILE_CHEST | 25 | 7 | 7 | p3; 7 homing missiles, 10° fan, speed 0.6; clip starts at tick 23, fires one per tick at clip ticks 2–8 (elapsed 25–31; guns fully extended at 0.0833 s, retract from 0.2083 s) |
+| BULLET_CHEST | 25 | 7 | 7 | p3; same `attack_chest` clip and fire ticks as MISSILE_CHEST, but fires 3 straight bullets per tick at 10° fan around the player, speed 1.2; the middle bullet re-aims at the player every tick |
 | LANDMINE | 15 / 7 | 11 | 11 | p1–2; start → throw → return animation; one mine; throw at clip tick 4 (elapsed 19 in p1, 11 in p2); phase 2 plays the start clip at 15/7 speed |
-| LANDMINE_GROUP | 15 | 11 | 11 | p3; same throw clip as LANDMINE; throws 4–8 mines on the release tick, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
+| LANDMINE_GROUP | 0 | 9 | 0 | p3; `attack_landmine`; throws 4–8 mines at clip tick 6, each with gaussian yaw (±10°) / pitch (±5°) / speed (±15%, clamped to 2σ) around the aim at the player |
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
-| SLAM | 23 / 8 | landing over target (cap 40) | 16 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range, then dive from 1 with 0.3 acceleration, radius-4 blast + strength-3 knockback on landing |
+| HEADBUTT | 15 | 7 | 20 | p3; `attack_headbutt_start` → `attack_headbutt` → `attack_headbutt_end`; hit once landed, then 20 ticks of retreat |
+| SLAM | 23 / 8 | landing over target (cap 40) | 23 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range with the aim point locked, then dive from 1 with 0.3 acceleration, 1.5x attack damage to entities in radius 4, mace-smash particles + strength-3 knockback on landing |
 | DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target; clears blocks with explosion resistance ≤ 4 in the swept lane |
-| STUN | – | – | – | 100 from `MechaBotEntity.stunTicks`, no attack |
+| STUN | – | – | 40 | 100 from `MechaBotEntity.stunTicks`, no attack; then 2 s retreat |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
-the target, and `actTimeout` caps the chase at 40 ticks for both. DASH locks its direction at the
-start of ACT, so a moving player can dodge it instead of pulling the dash along. Either way the FSM fires `onActEnd`
+the target, and `actTimeout` caps the chase at 40 ticks for both. For SLAM the 40-tick cap only
+applies until the aim point is locked; after locking the pause and dive always finish (the FSM's
+hard cap adds the longest pause plus a 20-tick dive margin so the FSM never cuts a locked dive short).
+DASH locks its direction at the
+start of ACT, so a moving player can dodge it instead of pulling the dash along. SLAM likewise locks
+its aim point when the hover delay starts, so the player can leave the landing spot during the delay.
+Either way the FSM fires `onActEnd`
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
 within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
@@ -206,26 +216,28 @@ a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all s
 retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
 the boss backs off instead of standing over the player.
 Both `approachStep` and the default `hoverToward` used by the missile moves stop closing in when
-the target is within 3.5 blocks. Every missile fan fires its projectiles one by one at animation-derived
-tick offsets hardcoded in the handlers rather than as a simultaneous volley. SLAM and DASH bypass vanilla's
+the target is within 3.5 blocks. Rockets and chest missiles fire one projectile per tick along
+animation-derived offsets; the arm shots and each chest bullet tick fire their whole fan at once.
+SLAM and DASH bypass vanilla's
 9% air friction per tick so their set velocities are the ones actually travelled.
 
-Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30%) / DASH (p3); 4 < dist ≤ 6 ⇒ DASH
-(p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest or landmine
-volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
-ranged move. Every `randomRangedAttack` roll first picks SLAM at 10% / 20% / 30% (p1/p2/p3) when
-the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
+Selection when `IDLE`: dist ≤ 4 ⇒ SWING (p1–2, or DASH at 30% in p2) / HEADBUTT (p3); 4 < dist ≤ 6 ⇒ DASH
+(p2–3); dist ≤ 16 ⇒ one of the phase's ranged moves (p1/2 missile moves, p3 chest bullet/missile
+or landmine volley), or DASH at 25% in p2–3; dist > 16 ⇒ SLAM at 25% when the player is grounded, otherwise a
+ranged move. When the player is more than 24 blocks away, SLAM is chosen unconditionally (ignoring
+cooldown, retreat and grounding). Every `randomRangedAttack` roll first picks SLAM at
+10% / 20% / 30% (p1/p2/p3) when the player is grounded. Pending single landmine follow-ups are phases 1–2 only; phase 3's
 `LANDMINE_GROUP` is a standalone ranged move and is skipped when fewer than 4 slots remain under
-the cap. The cooldown gates ranged moves and SLAM only:
-SWING and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
+the cap; when chest is rolled it picks `MISSILE_CHEST` or `BULLET_CHEST` by coin. The cooldown gates ranged moves and SLAM only:
+SWING, HEADBUTT and DASH can start at any time, including mid-range (1% per tick during cooldown, since the
 roll repeats every tick). While the 20-tick post-melee retreat is active no move is selected normally,
-but a melee SWING may start once the retreat is halfway done (10 ticks remaining) in phases 1–2 when
+but a melee SWING or HEADBUTT may start once the retreat is halfway done (10 ticks remaining) when
 the target is still within 4 blocks; the remaining retreat ticks run as the swing's charge. A missile move sets
 `pendingLandmine` (always in p2, 50% in p1); after it finishes, a LANDMINE move follows immediately
 if the cap allows. Base cooldown 60 ticks (40 in p2, 50 in p3), applied after recovery. Movement
 during a move lives on the entity (`moveIdle`, `hover`, `slamStep`, `dashStep`) and reads
 `state.move()` / `state.timer()`. Missile moves use `moveIdle` to hold the ranged band while firing;
-DASH and SWING use `approachStep`, which suspends the hover band near the player so the charge and
+DASH, SWING and HEADBUTT use `approachStep`, which suspends the hover band near the player so the charge and
 the sweep can connect instead of skimming overhead. The debug glasses show the synced FSM state
 (move, stage, timer, cooldown, retreat, act-end flag) and the two GeckoLib controller animations.
 
@@ -235,9 +247,11 @@ Move → animation:
 |------|-----------|--------|
 | MISSILE_RIGHT / MISSILE_LEFT | `attack_onlyleftarm` / `attack_onlyrightarm` | 1 |
 | MISSILE_ROCKET / MISSILE_SUSTAIN | `attack_rocket` / `attack_sustainedfire` (+ start/end) | 2 |
-| MISSILE_CHEST | `attack_chest` | 3 |
-| LANDMINE / LANDMINE_GROUP | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 / 3 |
+| MISSILE_CHEST / BULLET_CHEST | `attack_chest` | 3 |
+| LANDMINE | `attack_throwing_start` → `attack_throwing` → `attack_throwing_end` | 1–2 |
+| LANDMINE_GROUP | `attack_landmine` | 3 |
 | SWING | `attack_knockback_start` (+ looped `attack_knockback_starting` in p1) → `attack_knockback` → `attack_knockback_end` | 1–2 |
+| HEADBUTT | `attack_headbutt_start` → looped `attack_headbutt` → `attack_headbutt_end` | 3 |
 | SLAM / DASH | flight loop `fly_front` — no dedicated attack clip | all / 2–3 |
 
 ### 6.1 State machine per phase
@@ -318,7 +332,7 @@ stateDiagram-v2
     end note
 ```
 
-**Phase 3** (HP 100–0, no armor, permanent forcefield, no landmines, cooldown 50):
+**Phase 3** (HP 100–0, no armor, permanent forcefield, no single landmines, cooldown 50):
 
 ```mermaid
 stateDiagram-v2
@@ -332,13 +346,17 @@ stateDiagram-v2
     STRAFE --> IDLE: distance changed
     IDLE --> CLOSE_IN: dist <= 6
     CLOSE_IN --> IDLE: dist > 6
-    IDLE --> DASH: ready & dist <= 4 (p3) or 4 < dist <= 6
+    IDLE --> HEADBUTT: ready & dist <= 4
+    IDLE --> DASH: ready & 4 < dist <= 6
     IDLE --> MISSILE_CHEST: ready & 4 < dist <= 16 (coin, or no mine room)
+    IDLE --> BULLET_CHEST: ready & 4 < dist <= 16 (coin, or no mine room)
     IDLE --> LANDMINE_GROUP: ready & 4 < dist <= 16 (coin, cap >= 4)
     IDLE --> DASH: ready & 4 < dist <= 16 (25%)
     IDLE --> SLAM: ready & dist > 16 (25%, grounded) or ranged roll (30%, grounded)
+    HEADBUTT --> IDLE: cooldown
     DASH --> IDLE: cooldown
     MISSILE_CHEST --> IDLE: cooldown
+    BULLET_CHEST --> IDLE: cooldown
     LANDMINE_GROUP --> IDLE: cooldown
     SLAM --> IDLE: cooldown
     note right of IDLE
@@ -350,7 +368,7 @@ stateDiagram-v2
 ## 7. Projectiles
 
 **MechaBulletEntity** (plain `ItemBulletEntity`, danmaku): the straight shots of `MISSILE_RIGHT`,
-`MISSILE_LEFT` and `MISSILE_SUSTAIN`, fired at speed 1.2 with lifetime 100 and 6 damage. It carries
+`MISSILE_LEFT`, `MISSILE_SUSTAIN` and `BULLET_CHEST`, fired at speed 1.2 with lifetime 100 and 6 damage. It carries
 the hidden `MECHA_BULLET` `DanmakuItem` stack, whose `MechaBulletItem` uses the existing
 `ItemModelProjectileType` (spin 0) to draw `models/custom/mecha_bullet.json` from
 `textures/item/boss/mecha_bullet.png`. The model is authored in the item renderer's layout: bounds
@@ -403,8 +421,9 @@ arming, landed state and lifetime are saved to NBT.
 damage formula and knockback only to entities its predicate allows, then sends the vanilla
 `ClientboundExplodePacket` for particles and sound. Missile blasts spare the owner, its allies and
 mines, spare the player who destroyed the missile, chain into other missiles for player kills, and
-allow hurting the owner once the missile is 40 ticks old; slam blasts spare the boss, its allies and
-mines; only a landmine's own blast hurts everyone and chains into other mines. `MechaExplosion`
+allow hurting the owner once the missile is 40 ticks old; the slam does not use an explosion at all
+(1.5x attack damage in radius 4 with a mace-smash particle burst); only a landmine's own blast hurts
+everyone and chains into other mines. `MechaExplosion`
 implements this itself because l2library's `ModExplosionContext.hurtEntity` hook is not called by
 the vanilla `Explosion.explode()` path.
 
@@ -428,12 +447,14 @@ avoid a ninth flash on high frame rates. The move still reserves its full 66 tic
 
 Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
 `fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
-need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START` and `STUN_START` each hold two
-clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip once then two `PLAY_ONCE`
-cycles of `attack_sustainedfire`; `MELEE_START` and `STUN_START` play the start clip once then loop
-the second until the matching finite end clip (`MELEE_ATTACK`, `STUN_END`) replaces them. The other
+need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START`, `HEADBUTT_START` and
+`STUN_START` each hold two clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip
+once then two `PLAY_ONCE` cycles of `attack_sustainedfire`; `MELEE_START`, `HEADBUTT_START` and
+`STUN_START` play the start clip once then loop the second until the matching finite end clip
+(`MELEE_ATTACK`, `HEADBUTT_END`, `STUN_END`) replaces them. The single-clip group landmine
+(`LANDMINE_GROUP`, `attack_landmine`) is an ordinary finite one-shot. The other
 one-shots are finite, except the held transitions `fly_start` (takeoff and dash tell), `wrong_end`
-and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (121) so the client calls
+and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (122) so the client calls
 `stopTriggeredAnim` and the loop takes its bones back. A new trigger cancels the previous release
 timer, and takeoff cannot replace a missile or mine animation.
 
@@ -456,16 +477,19 @@ the flash. The full move still takes 41 ticks.
 
 | Move | Clip start | Projectile spawn | Move duration |
 |------|-----------:|------------------|--------------:|
-| Single arm | 11 | 25, 26, 27 | 52 |
+| Single arm | 11 | 25 (3 bullets) | 52 |
 | Rocket | 0 | 14, 15, 16, 17 | 41 |
-| Chest | 23 | 25, 26, 27, 28, 29, 30, 31 | 39 |
+| Chest missile | 23 | 25, 26, 27, 28, 29, 30, 31 | 39 |
+| Chest bullet | 23 | 25, 26, 27, 28, 29, 30, 31 (3 bullets each) | 39 |
 | Sustained fire, including intro | 0 | 21, 24, 28, 32, 34, 38, 42, 45 | 66 |
 | Throw, phase 1 | 15 | 19 | 37 |
 | Throw, phase 2 | 7 | 11 | 29 |
+| Group throw, phase 3 | 0 | 6 | 9 |
 
 For throws, clip start is the `attack_throwing` clip; the wind-up starts at tick zero. Phase 2 plays
 the wind-up at 15/7 speed. The throw and return both run at normal speed. The return starts at the
-end of ACT.
+end of ACT. The group throw plays the whole `attack_landmine` clip from tick zero and releases at
+clip tick 6.
 
 ## 9. Registration and lang
 
