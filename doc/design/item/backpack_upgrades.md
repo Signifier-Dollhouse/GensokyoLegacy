@@ -170,10 +170,12 @@ slot. A doll overlay that disables the cell loses access as if the slot were emp
 Worn ticking runs through `BackpackMechanicalArm.tickWorn`, called from `AbstractBackpackItem` for
 the chest slot and Curios. Shared storage is resolved per worn handle, and only the primary worn
 handle for a UUID attacks (chest slot first, then first matching Curios stack), so two aliases do not
-swing twice. Living `Mob`s whose target is the wearer, within three blocks and in line of sight, are
-sorted nearest first; installed arms take turns picking from that list by ordinal, so arms spread
-over different mobs when several are present and reuse them once all are assigned. Each
-arm's attack interval is the reference weapon's vanilla attack cooldown
+swing twice. Living `Mob`s whose target is the wearer, within 4.5 blocks (1.5× attack range) and in line of
+sight, are sorted nearest first; installed arms take turns picking from that list by ordinal, so
+arms spread over different mobs when several are present and reuse them once all are assigned.
+Only assigned targets within the 3-block attack range trigger pulses and strikes, so approaching
+mobs are aimed at before they enter attack range. Each arm's attack interval is the reference
+weapon's vanilla attack cooldown
 (`ceil(1 / ATTACK_SPEED * 20)` with that weapon's mainhand modifiers applied, bare-handed if empty),
 clamped to a minimum of 20 ticks. Installed arms are staggered by a 5-tick phase shift according to
 their ordinal among installed arms: arm `k` strikes when `gameTime + k * 5` is a multiple of its
@@ -201,7 +203,10 @@ installed, so server-side storage never reaches the client. A second component,
 synced only when an item changes, so the client can draw the held weapon without reading storage.
 A third, `gensokyolegacy:arm_targets`, carries the target entity ids keyed by upgrade slot. The
 server updates the target ids only when assignments change, and `MechanicalArmLayer` aims each arm at
-that live entity each frame using interpolated positions; idle arms keep the side mount yaw.
+that live entity each frame using interpolated positions. Per-arm mount yaw/pitch is lerped toward
+the desired aim, including back to the side mount yaw when no target remains, so losing or changing
+a target never snaps. The mount rotation is locked while the arm's animation clip is advancing
+(`stickout` or `takeback`) and only updates once the clip holds its last frame.
 `MechanicalArmLayer` reads the visible worn backpack and draws every installed bit with geckolib's
 `GeoRenderer` pipeline: `textures/geo/mechanical_arm_hold.png` when the holding bit is set, otherwise
 `textures/geo/mechanical_arm_empty.png`. Up to four arms mount two per side around the backpack at

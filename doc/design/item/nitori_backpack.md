@@ -844,10 +844,12 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
 21. Mechanical arm: up to four fit in the shared upgrades and the fifth is refused on client and
     server; each arm's reserved open slot (`i * 9`, highlighted by `bp_fuel`) is the weapon it uses,
     and a doll-covered cell makes it bare-handed. With a hostile mob targeting the wearer within three
-    blocks, all installed arms show the extended `stickout` pose and swing on 5-tick offsets, using
-    the reference weapon's vanilla attack interval with a 20-tick minimum, damage, and durability
-    (breaking clears the slot and fires the destroy-item hook); the wearer's own mainhand item and
-    attack cooldown are restored after each swing. With no target they play `takeback` and fold. The
+    blocks, arms aim at candidates within 1.5× attack range (4.5 blocks), and targets within 3 blocks
+    trigger the `stickout` pose on 5-tick offsets using the reference weapon's vanilla attack
+    interval with a 20-tick minimum, damage, and durability (breaking clears the slot and fires the
+    destroy-item hook); the wearer's own mainhand item and attack cooldown are restored after each
+    swing. With no target they play `takeback` and fold. Aim rotation lerps on target loss/change and
+    locks while the clip plays. The
     arm texture switches between empty and hold with the reference slot. Worn in chest or Curios, the
     arms follow the backpack body transform, hide with an invisible wearer, and two aliases of one
     UUID do not double attack. The placed block has no arm attack.
@@ -1053,7 +1055,8 @@ worn tick is called from `AbstractBackpackItem` alongside the other gadgets.
 - Each installed arm at upgrade index `i` uses open slot `i * 9` as its reference weapon slot and
   highlights it like the dragonfly's reserved slot. The item is used in place, so damage writes back;
   an empty or doll-covered slot means a bare-handed strike.
-- Hostile `Mob`s targeting the wearer within three blocks and in line of sight are attacked. Arms
+- Hostile `Mob`s targeting the wearer within 4.5 blocks (1.5× the 3-block attack range) and in line
+  of sight orient the arms; only assigned targets within 3 blocks trigger pulses and attacks. Arms
   pick distinct mobs round-robin from the nearest-first candidate list, so with several targets they
   spread out instead of all hitting the nearest one. Only the primary worn handle of a UUID attacks;
   strikes are staggered by 5 ticks, and each arm's active bit marks only a 5-tick leading pulse so
@@ -1065,5 +1068,6 @@ worn tick is called from `AbstractBackpackItem` alongside the other gadgets.
   the synced `arm_items` reference copies and the synced `arm_targets` entity ids for
   `MechanicalArmLayer`, which mounts up to four arms around the backpack two per side from the chest
   slot or visible Curios slot. Each arm has its own geckolib manager keyed by wearer and upgrade
-  slot, rotates its mount to aim at its live target in the wearer's body frame, and a held-item
-  layer draws the upright reference stack on the `Hand_02` palm bone.
+  slot, lerps its mount rotation toward its live target in the wearer's body frame (or back to the
+  side mount when the target is lost), locks that rotation while the arm clip is advancing, and a
+  held-item layer draws the upright reference stack on the `Hand_02` palm bone.

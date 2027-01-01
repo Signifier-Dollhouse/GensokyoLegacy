@@ -28,7 +28,9 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws up to four mechanical arms around a worn backpack from the packed arm-state component,
@@ -39,10 +41,22 @@ import java.util.List;
 public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M>
 		implements GeoRenderer<MechanicalArmAnimatable> {
 
+	private static final float AIM_LERP_RATE = 0.35F;
+
 	private final MechanicalArmModel model = new MechanicalArmModel();
 	private final MechanicalArmAnimatable animatable = new MechanicalArmAnimatable();
 	private final List<GeoRenderLayer<MechanicalArmAnimatable>> layers =
 			List.of(new MechanicalArmHeldItemLayer(this));
+	private final Map<Long, ArmAim> aims = new HashMap<>();
+
+	private static final class ArmAim {
+		private float yaw;
+		private float pitch;
+
+		private ArmAim(float yaw) {
+			this.yaw = yaw;
+		}
+	}
 
 	public MechanicalArmLayer(RenderLayerParent<T, M> parent) {
 		super(parent);
@@ -79,7 +93,8 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 			RenderType renderType = getRenderType(animatable, texture, buffer, partialTick);
 			pose.pushPose();
 			pose.translate(side * 0.49F, y, 0.50F);
-			aim(pose, entity, GLBackpacks.getArmTarget(backpack, i), side, partialTick);
+			aim(pose, entity, GLBackpacks.getArmTarget(backpack, i), side, partialTick, key,
+					activeArm || animatable.isAnimating(key));
 			pose.scale(1, -1, -1);
 			this.actuallyRender(pose, animatable, baked, renderType, buffer, buffer.getBuffer(renderType),
 					false, partialTick, light, LivingEntityRenderer.getOverlayCoords(entity, 0), 0xFFFFFFFF);
@@ -91,11 +106,13 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 
 	/**
 	 * Rotates the arm mount so its local extension (+Z after the model's y/z flip) points at the
-	 * target in the wearer's body frame; idle arms keep the side mount yaw.
+	 * target in the wearer's body frame; idle arms drift back to the side mount yaw. The mount
+	 * rotation is held while the arm clip is advancing and lerped toward the desired aim otherwise.
 	 */
-	private void aim(PoseStack pose, T entity, int targetId, int side, float partialTick) {
-		float yaw = side * Mth.HALF_PI;
-		float pitch = 0F;
+	private void aim(PoseStack pose, T entity, int targetId, int side, float partialTick, long key,
+					 boolean locked) {
+		float desiredYaw = side * 90F;
+		float desiredPitch = 0F;
 		Entity target = targetId < 0 ? null : entity.level().getEntity(targetId);
 		if (target != null) {
 			Vec3 from = entity.getPosition(partialTick).add(0, entity.getBbHeight() * 0.5, 0);
@@ -114,12 +131,19 @@ public class MechanicalArmLayer<T extends LivingEntity, M extends HumanoidModel<
 							.rotationZYX(body.zRot, body.yRot, body.xRot).conjugate();
 					dir.rotate(inv);
 				}
-				yaw = (float) Math.atan2(dir.x, dir.z);
-				pitch = -(float) Math.asin(Mth.clamp(dir.y, -1F, 1F));
+				desiredYaw = (float) Math.toDegrees(Math.atan2(dir.x, dir.z));
+				desiredPitch = (float) Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1F, 1F)));
 			}
 		}
-		pose.mulPose(Axis.YP.rotation(yaw));
-		pose.mulPose(Axis.XP.rotation(pitch));
+		ArmAim aim = aims.computeIfAbsent(key, k -> new ArmAim(side * 90F));
+		if (!locked) {
+			float delta = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+			float factor = 1F - (float) Math.exp(-delta * AIM_LERP_RATE);
+			aim.yaw = Mth.wrapDegrees(Mth.rotLerp(factor, aim.yaw, desiredYaw));
+			aim.pitch = Mth.lerp(factor, aim.pitch, desiredPitch);
+		}
+		pose.mulPose(Axis.YP.rotationDegrees(aim.yaw));
+		pose.mulPose(Axis.XP.rotationDegrees(aim.pitch));
 	}
 
 	@Override

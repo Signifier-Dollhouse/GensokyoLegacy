@@ -48,6 +48,19 @@ public class MechanicalArmAnimatable implements GeoAnimatable {
 	}
 
 	/**
+	 * Whether this arm's clip is still advancing, so its mount rotation can stay locked while the
+	 * arm is moving.
+	 */
+	public boolean isAnimating(long key) {
+		AnimationController<?> controller =
+				cache.getManagerForId(key).getAnimationControllers().get("arm");
+		if (controller == null) return false;
+		// hold_on_last_frame pauses the controller, which is the resting pose, not an active clip
+		AnimationController.State state = controller.getAnimationState();
+		return state == AnimationController.State.RUNNING || state == AnimationController.State.TRANSITIONING;
+	}
+
+	/**
 	 * The geckolib clock, as there is no entity to tick this animatable.
 	 */
 	@Override

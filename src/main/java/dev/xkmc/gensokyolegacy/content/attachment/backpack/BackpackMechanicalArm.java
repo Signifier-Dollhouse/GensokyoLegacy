@@ -29,6 +29,7 @@ import java.util.UUID;
 public final class BackpackMechanicalArm {
 
 	public static final double RANGE = 3.0;
+	public static final double AIM_RANGE = RANGE * 1.5;
 	public static final int MIN_INTERVAL = 20;
 	public static final int PHASE_STEP = 5;
 	public static final int ACTIVE_TICKS = 5;
@@ -98,6 +99,7 @@ public final class BackpackMechanicalArm {
 				LivingEntity target = candidates.get(ordinal % candidates.size());
 				assigned[i] = target;
 				targets.set(i, target.getId());
+				if (target.distanceToSqr(player) > RANGE * RANGE) continue;
 				int slot = referenceSlot(storage, open, i);
 				ItemStack weapon = slot >= 0 ? open.get(slot) : ItemStack.EMPTY;
 				int interval = attackInterval(player, weapon);
@@ -135,8 +137,8 @@ public final class BackpackMechanicalArm {
 	}
 
 	private static List<LivingEntity> findTargets(ServerPlayer player) {
-		double rangeSq = RANGE * RANGE;
-		AABB box = player.getBoundingBox().inflate(RANGE);
+		double rangeSq = AIM_RANGE * AIM_RANGE;
+		AABB box = player.getBoundingBox().inflate(AIM_RANGE);
 		List<LivingEntity> list = new ArrayList<>();
 		for (Mob mob : player.level().getEntitiesOfClass(Mob.class, box,
 				m -> m.isAlive() && !m.isRemoved() && m.getTarget() == player)) {
