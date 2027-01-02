@@ -30,7 +30,7 @@ public class EvergreenVineHeadBlock extends Block {
 		if (random.nextInt(10) == 0) {
 			BlockPos belowPos = pos.below();
 			if (level.isEmptyBlock(belowPos) && defaultBlockState().canSurvive(level, belowPos)) {
-				level.setBlockAndUpdate(belowPos, EVERGREEN_VINE_PLANT.getDefaultState());
+				level.setBlockAndUpdate(belowPos, defaultBlockState());
 			}
 		}
 	}

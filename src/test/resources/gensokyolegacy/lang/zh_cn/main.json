@@ -126,6 +126,9 @@
 		"koishi_attack.item": "%2$s从背后捅死了%1$s",
 		"rumia_attack": "%s被露米娅吃掉了",
 		"rumia_attack.player": "%s被%s吃掉了",
-		"rumia_attack.item": "%s被%s吃掉了"
+		"rumia_attack.item": "%s被%s吃掉了",
+		"physical_danmaku": "%s在弹幕战中满身疮痍",
+		"physical_danmaku.player": "%s在与%s的弹幕战中满身疮痍",
+		"physical_danmaku.item": "%s在与%s的弹幕战中满身疮痍"
 	}
 }

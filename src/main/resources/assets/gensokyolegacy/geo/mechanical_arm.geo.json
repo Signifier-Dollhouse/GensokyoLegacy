@@ -1,0 +1,70 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "Root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "Arm",
+					"parent": "Root",
+					"pivot": [0, 1, 6],
+					"cubes": [
+						{"origin": [-0.8, 0, -8], "size": [1.6, 1.6, 16], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "Arm_01",
+					"parent": "Arm",
+					"pivot": [0, 1, -8],
+					"cubes": [
+						{"origin": [-0.8, 0, -24], "size": [1.6, 1.6, 16], "uv": [0, 17]}
+					]
+				},
+				{
+					"name": "Hand",
+					"parent": "Arm_01",
+					"pivot": [0, 1, -24],
+					"cubes": [
+						{"origin": [-2, -1, -25], "size": [4, 4, 1], "uv": [34, 16]}
+					]
+				},
+				{
+					"name": "Hand_02",
+					"parent": "Hand",
+					"pivot": [0, 0.5, -25],
+					"cubes": [
+						{"origin": [-3, -2, -31], "size": [5, 7, 6], "uv": [0, 34]}
+					]
+				},
+				{
+					"name": "Hand_01",
+					"parent": "Hand",
+					"pivot": [0, 0, -25],
+					"cubes": [
+						{"origin": [-3, -1, -26], "size": [6, 8, 1], "uv": [34, 0]}
+					]
+				},
+				{
+					"name": "Hand_01a",
+					"parent": "Hand_01",
+					"pivot": [-3, 1, -27],
+					"rotation": [-22.5, 27.5, 0],
+					"cubes": [
+						{"origin": [-4, 0, -31], "size": [1, 2, 5], "uv": [34, 9]}
+					]
+				}
+			]
+		}
+	]
+}

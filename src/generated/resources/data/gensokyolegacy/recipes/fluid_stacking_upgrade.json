@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "gensokyolegacy:empty_upgrade"
+    },
+    "X": {
+      "item": "minecraft:copper_ingot"
+    },
+    "Y": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "XEX",
+    "XYX"
+  ],
+  "result": {
+    "item": "gensokyolegacy:fluid_stacking_upgrade"
+  },
+  "show_notification": true
+}

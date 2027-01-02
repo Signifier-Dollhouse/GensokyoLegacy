@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "gensokyolegacy:empty_upgrade"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "X": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "R R",
+    "XEX",
+    " X "
+  ],
+  "result": {
+    "item": "gensokyolegacy:kappa_magnet"
+  },
+  "show_notification": true
+}

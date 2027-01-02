@@ -24,7 +24,8 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 
 	double HOVER_SPEED = 0.12, WALK_SPEED = 0.18, STOP_APPROACH = 3.5;
 	double HOVER_SCAN = 16;
-	double LAND_RANGE = 5, FLY_RANGE = 7;
+	double LAND_RANGE_P12 = 5, FLY_RANGE_P12 = 7;
+	double LAND_RANGE_P3 = 9, FLY_RANGE_P3 = 12;
 	double MELEE_MIN = 3.5, MELEE_MID = 3.7, MELEE_MAX = 4;
 	double RANGED_MIN = 11, RANGED_MID = 12, RANGED_MAX = 13;
 	double HOVER_MIN_P1 = 3, HOVER_MID_P1 = 4, HOVER_MAX_P1 = 5;
@@ -58,7 +59,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 	}
 
 	/**
-	 * Hysteresis: close in to land at 5 blocks, take off again once the player is past 7.
+	 * Hysteresis: close in to land at 5/9 blocks, take off again once the player is past 7/12 (phases 1-2 / 3).
 	 */
 	private void updateLandMode(@Nullable LivingEntity target) {
 		MechaBotMoveState move = asMecha().moveState();
@@ -66,9 +67,12 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			move.landMode = false;
 			return;
 		}
+		boolean p3 = asMecha().phase() == 2;
+		double landRange = p3 ? LAND_RANGE_P3 : LAND_RANGE_P12;
+		double flyRange = p3 ? FLY_RANGE_P3 : FLY_RANGE_P12;
 		double dist = asMecha().distanceTo(target);
-		if (move.landMode && dist > FLY_RANGE) move.landMode = false;
-		else if (!move.landMode && dist <= LAND_RANGE) move.landMode = true;
+		if (move.landMode && dist > flyRange) move.landMode = false;
+		else if (!move.landMode && dist <= landRange) move.landMode = true;
 	}
 
 	/**
@@ -159,13 +163,10 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		if (melee) {
 			// land when the ground matches the player's level, else just descend toward it
 			if (canLandAt(target)) {
-				self.setNoGravity(false);
 				double speed = self.onGround() ? WALK_SPEED : HOVER_SPEED;
-				double dy = self.onGround() ? 0 : Math.min(self.getDeltaMovement().y, -0.25);
-				self.setDeltaMovement(dirX * speed, dy, dirZ * speed);
-				self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+				landWith(dirX * speed, dirZ * speed);
 			} else {
-				if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+				if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 				self.setNoGravity(true);
 				double dy = Mth.clamp((target.getY() + 1.5 - self.getY()) * 0.2, -0.25, 0.25);
 				self.setDeltaMovement(dirX * HOVER_SPEED, dy, dirZ * HOVER_SPEED);
@@ -173,7 +174,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			}
 			return;
 		}
-		if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+		if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 		hoverWith(dirX * HOVER_SPEED, dirZ * HOVER_SPEED, 0.12);
 		self.setLoop(move.keepMode == MechaBotMoveState.KeepMode.RETREAT ? Loop.RETREAT : Loop.HOVER);
 	}
@@ -229,6 +230,14 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		return Math.abs(groundBelow() - target.getY()) <= 2;
 	}
 
+	private void landWith(double dx, double dz) {
+		MechaBotEntity self = asMecha();
+		self.setNoGravity(false);
+		double dy = self.getDeltaMovement().y;
+		self.setDeltaMovement(dx, self.onGround() ? dy : Math.min(dy, -0.25), dz);
+		self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+	}
+
 	/**
 	 * Approach the target: land when its ground level matches, otherwise only descend toward it.
 	 */
@@ -244,12 +253,9 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		double dx = flat > STOP_APPROACH ? diff.x / flat * HOVER_SPEED : 0;
 		double dz = flat > STOP_APPROACH ? diff.z / flat * HOVER_SPEED : 0;
 		if (self.moveState().landMode && canLandAt(target)) {
-			self.setNoGravity(false);
-			double dy = self.onGround() ? 0 : Math.min(self.getDeltaMovement().y, -0.25);
-			self.setDeltaMovement(dx, dy, dz);
-			self.setLoop(self.onGround() ? Loop.WALK : Loop.HOVER);
+			landWith(dx, dz);
 		} else {
-			if (!self.isNoGravity()) self.broadcastHeld(MechaBotAnim.TAKEOFF);
+			if (!self.isNoGravity()) self.broadcastAnim(MechaBotAnim.TAKEOFF);
 			self.setNoGravity(true);
 			double dy = Mth.clamp((target.getY() + 1.5 - self.getY()) * 0.2, -0.25, 0.25);
 			self.setDeltaMovement(dx, dy, dz);
@@ -268,7 +274,7 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		MechaBotEntity self = asMecha();
 		if (self.state.stage() == Stage.ACT) {
 			if (self.isNoGravity()) self.setNoGravity(false);
-			self.setDeltaMovement(0, 0, 0);
+			self.setDeltaMovement(0, self.onGround() ? self.getDeltaMovement().y : 0, 0);
 			return;
 		}
 		approachStep(target);
@@ -286,6 +292,11 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 		MechaBotMoveState move = asMecha().moveState();
 		move.slamFallSpeed = 0;
 		move.slamPause = 0;
+		move.slamAim = null;
+	}
+
+	default boolean slamLocked() {
+		return asMecha().moveState().slamAim != null;
 	}
 
 	default void slamStep(@Nullable LivingEntity target) {
@@ -299,26 +310,32 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 			hover(target == null ? null : target.position(), HOVER_SPEED, 0.12);
 			return;
 		}
-		// pause over the target before dropping, longer in earlier phases
-		if (slamDiveRange(target)) {
-			int pause = MechaConst.SLAM_PAUSE_TICKS[Math.min(self.phase(), 2)];
-			if (move.slamPause < pause) {
-				move.slamPause++;
-				self.setDeltaMovement(Vec3.ZERO);
+		if (move.slamAim == null) {
+			if (!slamDiveRange(target)) {
+				move.slamPause = 0;
+				Vec3 aim = target.position().add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
+				double len = Math.max(aim.length(), 0.001);
+				self.setDeltaMovement(aim.scale(Math.min(MechaConst.SLAM_SPEED, len) / len));
 				return;
 			}
-		} else {
+			// lock the aim point so the hover delay cannot track the player
+			move.slamAim = target.position();
 			move.slamPause = 0;
 		}
-		Vec3 aim = target.position().add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
+		// pause over the locked point before dropping, longer in earlier phases
+		int pause = MechaConst.SLAM_PAUSE_TICKS[Math.min(self.phase(), 2)];
+		if (move.slamPause < pause) {
+			move.slamPause++;
+			self.setDeltaMovement(Vec3.ZERO);
+			return;
+		}
+		Vec3 aim = move.slamAim.add(0, MechaConst.SLAM_AIM_HEIGHT, 0).subtract(self.position());
 		double len = Math.max(aim.length(), 0.001);
 		Vec3 v = aim.scale(Math.min(MechaConst.SLAM_SPEED, len) / len);
-		if (slamDiveRange(target)) {
-			move.slamFallSpeed = move.slamFallSpeed <= 0 ? MechaConst.SLAM_DIVE_START
-					: Math.min(MechaConst.SLAM_DIVE_MAX, move.slamFallSpeed + MechaConst.SLAM_DIVE_ACCEL);
-			v = new Vec3(v.x * MechaConst.SLAM_DIVE_HORIZONTAL, -move.slamFallSpeed,
-					v.z * MechaConst.SLAM_DIVE_HORIZONTAL);
-		}
+		move.slamFallSpeed = move.slamFallSpeed <= 0 ? MechaConst.SLAM_DIVE_START
+				: Math.min(MechaConst.SLAM_DIVE_MAX, move.slamFallSpeed + MechaConst.SLAM_DIVE_ACCEL);
+		v = new Vec3(v.x * MechaConst.SLAM_DIVE_HORIZONTAL, -move.slamFallSpeed,
+				v.z * MechaConst.SLAM_DIVE_HORIZONTAL);
 		self.setDeltaMovement(v);
 	}
 
@@ -346,12 +363,14 @@ public interface MechaBotMovement extends MechaBotBaseImpl {
 
 	/**
 	 * Clear the swept lane ahead of the dash; block explosion resistance above the cap survives.
+	 * The sweep is horizontal: y stays within the bot's current bounding box.
 	 */
 	private void breakDashBlocks(Vec3 dir) {
 		MechaBotEntity self = asMecha();
-		AABB box = self.getBoundingBox().expandTowards(dir.scale(1)).inflate(0.05, 0, 0.05);
-		int minX = Mth.floor(box.minX), minY = Mth.floor(box.minY), minZ = Mth.floor(box.minZ);
-		int maxX = Mth.floor(box.maxX), maxY = Mth.floor(box.maxY), maxZ = Mth.floor(box.maxZ);
+		AABB bb = self.getBoundingBox();
+		AABB box = bb.expandTowards(dir.scale(1)).inflate(0.05, 0, 0.05);
+		int minX = Mth.floor(box.minX), minY = Mth.floor(bb.minY), minZ = Mth.floor(box.minZ);
+		int maxX = Mth.floor(box.maxX), maxY = Mth.floor(bb.maxY), maxZ = Mth.floor(box.maxZ);
 		for (int x = minX; x <= maxX; x++) {
 			for (int y = minY; y <= maxY; y++) {
 				for (int z = minZ; z <= maxZ; z++) {

@@ -30,17 +30,17 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraftforge.client.model.generators.ModelFile;
 
 /**
- * Golden lotus growing through three sizes as one block; only the largest size is a double plant.
+ * Golden lotus growing through a small size, six middle sizes sharing one model, and a large double plant.
  */
 public class GoldenLotusBlock extends BushBlock implements BonemealableBlock {
 
 
-	public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 2);
+	private static final int MIDDLE_STAGES = 6;
+	public static final int LARGE = MIDDLE_STAGES + 1;
+	public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, LARGE);
 	public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-
-	public static final int LARGE = 2;
-	private static final int GROW_CHANCE = 7;
-	private static final int LARGE_GROW_CHANCE = 100;
+	private static final int GROW_CHANCE = 10;
+	private static final int LARGE_GROW_CHANCE = 200;
 	private static final float BONEMEAL_CHANCE = 0.2F;
 	private static final float LARGE_BONEMEAL_CHANCE = 0.03F;
 
@@ -158,7 +158,7 @@ public class GoldenLotusBlock extends BushBlock implements BonemealableBlock {
 		var builder = pvd.getVariantBuilder(ctx.get());
 		for (int size = 0; size <= GoldenLotusBlock.LARGE; size++) {
 			for (GoldenLotusBlock.Part part : GoldenLotusBlock.Part.values()) {
-				var model = size == 0 ? small : size == 1 ? medium :
+				var model = size == 0 ? small : size < GoldenLotusBlock.LARGE ? medium :
 						part == GoldenLotusBlock.Part.UPPER ? upper : lower;
 				builder.partialState().with(GoldenLotusBlock.SIZE, size).with(GoldenLotusBlock.PART, part)
 						.modelForState().modelFile(model).addModel();

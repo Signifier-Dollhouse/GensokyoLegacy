@@ -1,5 +1,6 @@
 package dev.xkmc.gensokyolegacy.init;
 
+import dev.xkmc.gensokyolegacy.content.client.model.MechanicalArmFirstPersonRenderer;
 import dev.xkmc.gensokyolegacy.content.entity.dolls.client.HeadPossession;
 import dev.xkmc.gensokyolegacy.content.item.common.client.GloveTargetCache;
 import dev.xkmc.gensokyolegacy.content.item.devil.client.DevilScrollAim;
@@ -29,6 +30,12 @@ public class GLClientTick {
 		if (event.phase != TickEvent.Phase.START) return;
 		// before the level tick, so the head flies on this frame's keys rather than last frame's
 		HeadPossession.readInput();
+	}
+
+	@SubscribeEvent
+	public static void renderTick(TickEvent.RenderTickEvent event) {
+		if (event.phase != TickEvent.Phase.START) return;
+		MechanicalArmFirstPersonRenderer.beginFrame();
 	}
 
 }

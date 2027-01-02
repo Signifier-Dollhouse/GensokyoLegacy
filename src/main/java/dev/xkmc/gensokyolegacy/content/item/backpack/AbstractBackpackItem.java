@@ -4,6 +4,7 @@ import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackAir;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFlight;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMagnet;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackMechanicalArm;
 import dev.xkmc.gensokyolegacy.content.block.functional.backpack.BackpackBlockEntity;
 import dev.xkmc.gensokyolegacy.content.item.common.InvClickItem;
 import dev.xkmc.gensokyolegacy.init.GensokyoLegacy;
@@ -99,6 +100,7 @@ public abstract class AbstractBackpackItem extends BlockItem
 			BackpackFlight.tickWorn(sp, stack);
 			BackpackAir.tickWorn(sp, stack);
 			BackpackFluids.tickWorn(sp, stack);
+			BackpackMechanicalArm.tickWorn(sp, stack);
 		}
 	}
 
@@ -109,6 +111,7 @@ public abstract class AbstractBackpackItem extends BlockItem
 			BackpackFlight.tickWorn(sp, stack);
 			BackpackAir.tickWorn(sp, stack);
 			BackpackFluids.tickWorn(sp, stack);
+			BackpackMechanicalArm.tickWorn(sp, stack);
 		}
 	}
 

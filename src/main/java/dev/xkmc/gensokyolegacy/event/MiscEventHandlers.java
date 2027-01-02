@@ -6,6 +6,8 @@ import dev.xkmc.gensokyolegacy.content.attachment.misc.FrogGodCapability;
 import dev.xkmc.gensokyolegacy.content.attachment.storage.PendingItemStorage;
 import dev.xkmc.gensokyolegacy.content.entity.characters.rumia.RumiaEntity;
 import dev.xkmc.gensokyolegacy.content.entity.foundation.IDimensionBoundEntity;
+import dev.xkmc.gensokyolegacy.content.entity.misc.CoinDanmakuBulletEntity;
+import dev.xkmc.gensokyolegacy.content.entity.misc.IronDaggerBulletEntity;
 import dev.xkmc.gensokyolegacy.content.item.character.TouhouHatItem;
 import dev.xkmc.gensokyolegacy.content.item.hakkero.HakkeroMenu;
 import dev.xkmc.gensokyolegacy.content.item.tool.CatBell;
@@ -153,13 +155,14 @@ public class MiscEventHandlers {
 		}
 	}
 
-	/** Mecha bullets deal physical damage, so armor applies. */
-	@SubscribeEvent
-	public static void onMechaBulletDamage(DanmakuDamageEvent event) {
-		if (event.getBullet() instanceof ItemBulletEntity bullet &&
-				bullet.getItem().is(GLItems.MECHA_BULLET.get())) {
-			event.setSource(event.getUser().damageSources().mobAttack(event.getUser()));
-		}
+	/** Physical danmaku: same as danmaku, but without the magic tag. */
+	@SubscribeEvent(priority = EventPriority.HIGH)
+	public static void onPhysicalDanmakuDamage(DanmakuDamageEvent event) {
+		var bullet = event.getBullet();
+		boolean physical = bullet instanceof IronDaggerBulletEntity
+				|| bullet instanceof CoinDanmakuBulletEntity
+				|| (bullet instanceof ItemBulletEntity item && item.getItem().is(GLItems.MECHA_BULLET.get()));
+		if (physical) event.setSource(GLDamageTypes.physicalDanmaku(bullet));
 	}
 
 	/** Cat bell */

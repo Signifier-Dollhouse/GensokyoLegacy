@@ -2,6 +2,7 @@ package dev.xkmc.gensokyolegacy.content.item.backpack;
 
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackFluids;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackOpenStorage;
+import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSecuredStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSection;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackSectionStorage;
 import dev.xkmc.gensokyolegacy.content.attachment.backpack.BackpackStacking;
@@ -56,7 +57,9 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	public static final int UPGRADE_SIZE = BackpackUpgrades.SIZE;
 	public static final int DOLL_SIZE = BackpackSection.DOLL.size;
 	public static final int OPEN_SIZE = BackpackSection.OPEN.size;
+	public static final int SECURED_SIZE = BackpackSection.SECURED.size;
 	public static final int OPEN_STORAGE_START = CONTENT_START + UPGRADE_SIZE;
+	public static final int SECURED_STORAGE_START = CONTENT_START + UPGRADE_SIZE;
 	public static final int OPEN_DOLL_START = OPEN_STORAGE_START + OPEN_SIZE;
 	public static final int OPEN_END = OPEN_DOLL_START + DOLL_SIZE;
 	public static final int OPEN_MIRROR_START = OPEN_END;
@@ -387,7 +390,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 		if (clientOversizeFlag) return true;
 		boolean open = page == BackpackPage.OPEN;
 		int start = CONTENT_START + UPGRADE_SIZE;
-		int end = open ? OPEN_DOLL_START : CONTENT_START + UPGRADE_SIZE + BackpackSection.SECURED.size;
+		int end = open ? OPEN_DOLL_START : SECURED_STORAGE_START + SECURED_SIZE;
 		for (int i = start; i < end; i++) {
 			ItemStack stack = slots.get(i).getItem();
 			if (!stack.isEmpty() && stack.getCount() > BackpackStacking.slotLimit(stack, false)) return true;
@@ -430,7 +433,7 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 	private int contentEnd() {
 		return switch (page) {
 			case OPEN -> OPEN_END;
-			case SECURED -> CONTENT_START + UPGRADE_SIZE + BackpackSection.SECURED.size;
+			case SECURED -> SECURED_STORAGE_START + SECURED_SIZE;
 		};
 	}
 
@@ -510,18 +513,27 @@ public class BackpackMenu extends BaseContainerMenu<BackpackMenu> {
 			return true;
 		}
 		if (button >= OPEN_CONFIG && button < OPEN_CONFIG + OPEN_SIZE * OPEN_ACTIONS) {
-			if (page != BackpackPage.OPEN) return false;
-			if (player.level().isClientSide()) return true;
-			if (storage == null) return false;
 			int index = (button - OPEN_CONFIG) / OPEN_ACTIONS;
 			int action = (button - OPEN_CONFIG) % OPEN_ACTIONS;
-			BackpackOpenStorage open = new BackpackOpenStorage(storage);
-			if (!open.enabled(index)) return false;
-			if (action == LOCK_ACTION) open.toggleLock(index);
-			else if (action == DELETE_ACTION) open.clearSlot(index);
-			else return false;
-			broadcastChanges();
-			return true;
+			if (page == BackpackPage.OPEN) {
+				if (player.level().isClientSide()) return true;
+				if (storage == null) return false;
+				BackpackOpenStorage open = new BackpackOpenStorage(storage);
+				if (!open.enabled(index)) return false;
+				if (action == LOCK_ACTION) open.toggleLock(index);
+				else if (action == DELETE_ACTION) open.clearSlot(index);
+				else return false;
+				broadcastChanges();
+				return true;
+			}
+			if (page == BackpackPage.SECURED && action == DELETE_ACTION) {
+				if (player.level().isClientSide()) return true;
+				if (storage == null || index >= SECURED_SIZE) return false;
+				new BackpackSecuredStorage(storage).clearSlot(index);
+				broadcastChanges();
+				return true;
+			}
+			return false;
 		}
 		if (button >= TANK_CONFIG && button < TANK_CONFIG + TANK_SLOTS * TANK_ACTIONS) {
 			if (page != BackpackPage.OPEN) return false;

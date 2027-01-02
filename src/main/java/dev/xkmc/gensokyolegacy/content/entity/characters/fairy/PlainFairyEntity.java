@@ -465,6 +465,15 @@ public class PlainFairyEntity extends FairyEntity implements GeoYoukaiAnim {
 		return false;
 	}
 
+	/**
+	 * Stays in the world when the player leaves, without {@code setPersistenceRequired},
+	 * so she is still counted toward the mob cap.
+	 */
+	@Override
+	public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+		return false;
+	}
+
 	public static boolean checkFairySpawnRules(
 			EntityType<? extends FairyEntity> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
 	) {

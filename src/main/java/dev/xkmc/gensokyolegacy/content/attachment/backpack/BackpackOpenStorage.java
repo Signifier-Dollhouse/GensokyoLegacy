@@ -83,13 +83,6 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 	}
 
 	/**
-	 * Clears one slot without touching its lock.
-	 */
-	public void clearSlot(int index) {
-		if (index >= 0 && index < size() && !raw(index).isEmpty()) rawSet(index, ItemStack.EMPTY);
-	}
-
-	/**
 	 * Takes one unit from one open slot, ignoring its lock target. Used by a dragonfly's reserved slot.
 	 */
 	public ItemStack takeOne(int index) {
@@ -118,6 +111,21 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 			return ans;
 		}
 		return ItemStack.EMPTY;
+	}
+
+	public boolean hasItem(int index) {
+		return accessible(index) && !raw(index).isEmpty();
+	}
+
+	/**
+	 * The live stack in an enabled open slot for in-place weapon use; dirtied first so damage saves.
+	 */
+	public ItemStack liveStack(int index) {
+		if (!accessible(index)) return ItemStack.EMPTY;
+		ItemStack cur = raw(index);
+		if (cur.isEmpty()) return ItemStack.EMPTY;
+		markDirty();
+		return cur;
 	}
 
 	/**

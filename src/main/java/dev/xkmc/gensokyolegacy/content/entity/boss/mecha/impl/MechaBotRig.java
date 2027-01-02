@@ -6,12 +6,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.Animation;
+import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 
 /**
  * The mecha's GeckoLib rig: two controllers, the loop set, the one-shot vocabulary and the entity
@@ -45,12 +44,12 @@ public interface MechaBotRig extends MechaBotBaseImpl, GeoEntity {
 	default void tickRig() {
 		MechaBotEntity self = asMecha();
 		if (self.holdUntil() > 0 && self.level().getGameTime() >= self.holdUntil()) {
-			self.setHoldUntil(0);
-			self.level().broadcastEntityEvent(self, MechaBotAnim.STOP_EVENT);
+			self.level().broadcastEntityEvent(self, self.stopEvent());
+			self.setHold(0, (byte) 0);
 		}
 		if (!self.tookOff() && self.phase() < 2) {
 			self.setTookOff(true);
-			self.broadcastHeld(MechaBotAnim.TAKEOFF);
+			self.broadcastAnim(MechaBotAnim.TAKEOFF);
 		}
 	}
 
@@ -76,22 +75,18 @@ public interface MechaBotRig extends MechaBotBaseImpl, GeoEntity {
 		entityData().set(MechaBotEntity.DATA_LOOP, (byte) loop.ordinal());
 	}
 
+	/**
+	 * Plays an action and schedules only its own held pose for release.
+	 */
 	default void broadcastAnim(@Nullable MechaBotAnim anim) {
 		MechaBotEntity self = asMecha();
 		if (anim == null || self.level().isClientSide()) return;
-		self.setHoldUntil(0);
+		if (anim != MechaBotAnim.DEATH && !self.isAlive()) return;
+		if (anim == MechaBotAnim.TAKEOFF && (self.state.move() != Move.IDLE
+				|| self.holdUntil() > 0 || self.isStunned())) return;
+		int ticks = anim.heldTicks();
+		self.setHold(ticks > 0 ? self.level().getGameTime() + ticks : 0, anim.stopEvent());
 		self.level().broadcastEntityEvent(self, anim.event());
-	}
-
-	/**
-	 * Plays a held clip and releases it after its pose, so the loop can take its bones back.
-	 */
-	default void broadcastHeld(MechaBotAnim anim) {
-		MechaBotEntity self = asMecha();
-		if (anim == MechaBotAnim.TAKEOFF && (self.state.move().isMissile()
-				|| self.state.move() == Move.LANDMINE || self.state.move() == Move.LANDMINE_GROUP)) return;
-		broadcastAnim(anim);
-		if (anim.heldTicks() > 0) self.setHoldUntil(self.level().getGameTime() + anim.heldTicks());
 	}
 
 	/**
@@ -100,21 +95,19 @@ public interface MechaBotRig extends MechaBotBaseImpl, GeoEntity {
 	default boolean handleRigEvent(byte id) {
 		MechaBotEntity self = asMecha();
 		if (!self.level().isClientSide()) return false;
-		if (id == MechaBotAnim.STOP_EVENT) {
-			// 1.20.1 GeckoLib has no stopTriggeredAnim: stop the controller and let it clear the trigger
+		MechaBotAnim stop = MechaBotAnim.byStopEvent(id);
+		if (stop != null) {
+			// 1.20.1 GeckoLib has no stopTriggeredAnim: the action controller clears the matching hold
 			var controller = self.animCache().getManagerForId(self.getId())
 					.getAnimationControllers().get(ONE_SHOT_CONTROLLER);
-			if (controller != null) controller.stop();
+			if (controller instanceof MechaActionController<?> action) action.stop(stop);
 			return true;
 		}
 		MechaBotAnim anim = MechaBotAnim.byEvent(id);
 		if (anim == null) return false;
 		var controller = self.animCache().getManagerForId(self.getId())
 				.getAnimationControllers().get(ONE_SHOT_CONTROLLER);
-		if (controller != null) {
-			controller.transitionLength(anim.transitionTicks()).setAnimationSpeed(anim.speed());
-			controller.tryTriggerAnimation(anim.name());
-		}
+		if (controller instanceof MechaActionController<?> action) action.play(anim);
 		return true;
 	}
 
@@ -122,33 +115,7 @@ public interface MechaBotRig extends MechaBotBaseImpl, GeoEntity {
 	default void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		MechaBotEntity self = asMecha();
 		controllers.add(new AnimationController<>(self, MAIN_CONTROLLER, 5, this::mainController));
-		var oneShot = new AnimationController<>(self, ONE_SHOT_CONTROLLER, 5,
-				e -> e.getController().isPlayingTriggeredAnimation() ? PlayState.CONTINUE : PlayState.STOP) {
-			@Override
-			protected double adjustTick(double time) {
-				if (transitionLength != 0 || !shouldResetTick) return super.adjustTick(time);
-				if (animationState == State.RUNNING) {
-					shouldResetTick = false;
-				} else if (animationState == State.TRANSITIONING && !justStartedTransition && currentAnimation != null) {
-					tickOffset += currentAnimation.animation().length() / getAnimationSpeed();
-					shouldResetTick = false;
-				}
-				return super.adjustTick(time);
-			}
-		};
-		for (var anim : MechaBotAnim.values()) {
-			String[] clips = anim.clips();
-			// GeckoLib would loop the last stage forever if it kept the sheet's loop flag.
-			RawAnimation raw = RawAnimation.begin().thenPlay(clips[0]);
-			if (anim == MechaBotAnim.MISSILE_P2_SUSTAIN_START) {
-				for (int i = 0; i < MechaAnimTiming.SUSTAIN_CYCLES; i++)
-					raw.then(clips[1], Animation.LoopType.PLAY_ONCE);
-			} else if (clips.length == 2) {
-				raw.thenLoop(clips[1]);
-			}
-			oneShot.triggerableAnim(anim.name(), raw);
-		}
-		controllers.add(oneShot.receiveTriggeredAnimations());
+		controllers.add(new MechaActionController<>(self, ONE_SHOT_CONTROLLER));
 	}
 
 	default PlayState mainController(AnimationState<MechaBotEntity> event) {

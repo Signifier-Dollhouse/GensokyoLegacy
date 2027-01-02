@@ -14,6 +14,10 @@ import dev.xkmc.l2modularblock.BlockTemplates;
 import dev.xkmc.l2modularblock.DelegateBlock;
 import dev.xkmc.l2screentracker.screen.source.PlayerSlot;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +34,8 @@ import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -37,8 +43,9 @@ import java.util.UUID;
  */
 public class GLBackpacks {
 
-	public static final ItemEntry<Item> KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
-			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE;
+	public static final ItemEntry<Item> EMPTY_UPGRADE, KAPPA_MAGNET, IRON_DRAGONFLY, AIR_TANK,
+			FLUID_TANK, STACKING_UPGRADE, FLUID_STACKING_UPGRADE, DOLL_UPGRADE,
+			MECHANICAL_ARM;
 	public static final ItemEntry<BackpackHose> BACKPACK_HOSE;
 
 	public static final BlockEntry<DelegateBlock> NITORI_BACKPACK;
@@ -53,9 +60,48 @@ public class GLBackpacks {
 	public static final DCVal<Unit> DC_FLIGHT_ENABLED = DC.unit("flight_enabled");
 	public static final DCVal<Long> DC_AIR_UNITS = DC.longVal("air_units");
 	public static final DCVal<Integer> DC_HOSE_TANK = DC.intVal("hose_tank");
+	public static final DCVal<Integer> DC_ARM_STATE = DC.intVal("arm_state");
+	public static final DCVal<List<ItemStack>> DC_ARM_ITEMS = new DCVal<>("arm_items", new DCVal.Ser<>() {
+		@Override
+		public List<ItemStack> read(Tag tag) {
+			if (!(tag instanceof ListTag list)) return List.of();
+			List<ItemStack> ans = new ArrayList<>(list.size());
+			for (int i = 0; i < list.size(); i++) ans.add(ItemStack.of(list.getCompound(i)));
+			return ans;
+		}
+
+		@Override
+		public Tag write(List<ItemStack> val) {
+			ListTag list = new ListTag();
+			for (ItemStack stack : val)
+				list.add(stack.isEmpty() ? new CompoundTag() : stack.save(new CompoundTag()));
+			return list;
+		}
+	});
+	public static final DCVal<List<Integer>> DC_ARM_TARGETS = new DCVal<>("arm_targets", new DCVal.Ser<>() {
+		@Override
+		public List<Integer> read(Tag tag) {
+			if (!(tag instanceof ListTag list)) return List.of();
+			List<Integer> ans = new ArrayList<>(list.size());
+			for (int i = 0; i < list.size(); i++) ans.add(list.getInt(i));
+			return ans;
+		}
+
+		@Override
+		public Tag write(List<Integer> val) {
+			ListTag list = new ListTag();
+			for (int target : val) list.add(IntTag.valueOf(target));
+			return list;
+		}
+	});
 
 	static {
 		var reg = GensokyoLegacy.REGISTRATE;
+
+		EMPTY_UPGRADE = reg.item("empty_upgrade", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Empty Upgrade").tab(GLItems.TAB.key())
+				.register();
 
 		KAPPA_MAGNET = reg.item("kappa_magnet", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
@@ -70,7 +116,7 @@ public class GLBackpacks {
 		// air tank and hose still borrow textures
 		AIR_TANK = reg.item("air_tank", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/kappa_magnet")))
-				.lang("Air Tank").tab(GLItems.TAB.key())
+				.lang("Air Tank").removeTab(GLItems.TAB.key())//TODO
 				.register();
 
 		FLUID_TANK = reg.item("fluid_tank", Item::new)
@@ -91,6 +137,11 @@ public class GLBackpacks {
 		DOLL_UPGRADE = reg.item("doll_upgrade", Item::new)
 				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
 				.lang("Doll Upgrade").tab(GLItems.TAB.key())
+				.register();
+
+		MECHANICAL_ARM = reg.item("mechanical_arm", Item::new)
+				.model((ctx, pvd) -> pvd.generated(ctx, pvd.modLoc("item/backpack/" + ctx.getName())))
+				.lang("Mechanical Arm").tab(GLItems.TAB.key())
 				.register();
 
 		BACKPACK_HOSE = reg.item("backpack_hose", BackpackHose::new)
@@ -239,6 +290,97 @@ public class GLBackpacks {
 	public static void setHoseTank(ItemStack stack, int val) {
 		if (val < 0) DC_HOSE_TANK.remove(stack);
 		else DC_HOSE_TANK.set(stack, val);
+	}
+
+	/**
+	 * Packed mechanical arm masks: installed, holding and active bits per upgrade slot. Server-written,
+	 * client-read for the render layer; no arm state means the component is absent.
+	 */
+	public static int getArmState(ItemStack stack) {
+		Integer val = DC_ARM_STATE.get(stack);
+		return val == null ? 0 : val;
+	}
+
+	public static void setArmState(ItemStack stack, int val) {
+		if (val == getArmState(stack)) return;
+		if (val == 0) DC_ARM_STATE.remove(stack);
+		else DC_ARM_STATE.set(stack, val);
+	}
+
+	public static void clearArmState(ItemStack stack) {
+		DC_ARM_STATE.remove(stack);
+	}
+
+	/**
+	 * Reference weapon shown on one arm, keyed by upgrade slot index like the state bits. Synced
+	 * copies keep the client render independent of server-side storage.
+	 */
+	public static ItemStack getArmItem(ItemStack stack, int index) {
+		List<ItemStack> list = DC_ARM_ITEMS.get(stack);
+		if (list == null || index < 0 || index >= list.size()) return ItemStack.EMPTY;
+		return list.get(index);
+	}
+
+	public static void setArmItems(ItemStack stack, List<ItemStack> items) {
+		boolean empty = true;
+		for (ItemStack item : items) {
+			if (!item.isEmpty()) {
+				empty = false;
+				break;
+			}
+		}
+		if (empty) {
+			clearArmItems(stack);
+			return;
+		}
+		List<ItemStack> cur = DC_ARM_ITEMS.get(stack);
+		if (cur != null && cur.size() == items.size()) {
+			boolean same = true;
+			for (int i = 0; i < items.size(); i++) {
+				if (!ItemStack.matches(cur.get(i), items.get(i))) {
+					same = false;
+					break;
+				}
+			}
+			if (same) return;
+		}
+		DC_ARM_ITEMS.set(stack, List.copyOf(items));
+	}
+
+	public static void clearArmItems(ItemStack stack) {
+		DC_ARM_ITEMS.remove(stack);
+	}
+
+	/**
+	 * Client-visible target entity id for one arm, or -1 when idle. The layer aims the arm at the
+	 * live entity each frame so rotation follows movement without resending angles.
+	 */
+	public static int getArmTarget(ItemStack stack, int index) {
+		List<Integer> list = DC_ARM_TARGETS.get(stack);
+		if (list == null || index < 0 || index >= list.size()) return -1;
+		Integer val = list.get(index);
+		return val == null ? -1 : val;
+	}
+
+	public static void setArmTargets(ItemStack stack, List<Integer> targets) {
+		boolean empty = true;
+		for (int target : targets) {
+			if (target >= 0) {
+				empty = false;
+				break;
+			}
+		}
+		if (empty) {
+			clearArmTargets(stack);
+			return;
+		}
+		List<Integer> cur = DC_ARM_TARGETS.get(stack);
+		if (cur != null && cur.equals(targets)) return;
+		DC_ARM_TARGETS.set(stack, List.copyOf(targets));
+	}
+
+	public static void clearArmTargets(ItemStack stack) {
+		DC_ARM_TARGETS.remove(stack);
 	}
 
 	public static ItemStack copyIdentity(ItemStack stack, @Nullable UUID id, String name) {

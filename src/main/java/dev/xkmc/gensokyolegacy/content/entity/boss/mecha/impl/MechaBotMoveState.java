@@ -24,6 +24,8 @@ public final class MechaBotMoveState {
 	double hoverBase, slamFallSpeed;
 	int slamPause;
 	@Nullable
+	Vec3 slamAim;
+	@Nullable
 	Vec3 dashDir;
 
 }
