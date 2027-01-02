@@ -63,7 +63,7 @@ public interface MechaBotHurt extends MechaBotBaseImpl {
 			if (self.stunTicks() == 0) {
 				self.setExplosionSum(0);
 				applyPhaseAttributes();
-				self.broadcastHeld(MechaBotAnim.STUN_END);
+				self.broadcastAnim(MechaBotAnim.STUN_END);
 			}
 		}
 	}
@@ -83,7 +83,11 @@ public interface MechaBotHurt extends MechaBotBaseImpl {
 		self.updatePhase(next);
 		entityData().set(MechaBotEntity.DATA_PHASE, (byte) next);
 		if (next == 2) {
-			self.setStunTicks(0);
+			if (isStunned()) {
+				self.setStunTicks(0);
+				// the start+loop stun chain has to be ended or it keeps owning the bones
+				self.broadcastAnim(MechaBotAnim.STUN_END);
+			}
 			self.setExplosionSum(0);
 		}
 		applyPhaseAttributes();
@@ -123,11 +127,6 @@ public interface MechaBotHurt extends MechaBotBaseImpl {
 				applyPhaseAttributes();
 				self.broadcastAnim(MechaBotAnim.STUN_START);
 			}
-		} else if (self.phase() >= 2 && isStunned()) {
-			self.setStunTicks(0);
-			applyPhaseAttributes();
-			// the start+loop stun chain has to be ended or it keeps owning the bones
-			self.broadcastHeld(MechaBotAnim.STUN_END);
 		}
 		if (forcefieldActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			self.setNewDamage(amount * MechaConst.FORCEFIELD_DAMAGE_MULT);

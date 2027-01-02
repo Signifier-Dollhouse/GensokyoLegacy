@@ -65,6 +65,8 @@ content/entity/boss/mecha/
         MechaBotMovement.java  hover, landing, distance keeping, attack motion; Loop enum
         MechaBotCombat.java    targeting, missiles, landmines, melee, slam, dash hit
         MechaBotRig.java       GeckoLib controllers, loops, one-shot events
+        MechaActionController.java  per-entity action queue and playback clock
+        MechaPoseBlender.java  per-channel transitions after GeckoLib samples both controllers
         MechaBotMoveState.java transient movement memory
         MechaBotAnim.java      one-shot vocabulary / event ids
         MechaAnimTiming.java   clip-length timing table
@@ -141,7 +143,9 @@ Fly/land mode uses distance hysteresis: within 5 blocks the bot switches to land
 takes off again once the player is beyond 7 in phases 1–2, or within 9 / beyond 12 in phase 3.
 While landed it walks on the ground, and landing still requires the ground below to match the player's level (`canLandAt`),
 otherwise the bot descends toward the player without committing to the ground. The takeoff transition
-plays `fly_start`.
+plays `fly_start` while idle. On level ground, `landWith` keeps vanilla's downward velocity. A zero
+vertical velocity prevents the next collision from establishing `onGround`, alternating `walk` and
+`fly_front` every tick and restarting the main controller's five-tick transition.
 
 While `IDLE` the boss keeps station rather than homing. Mode is melee while landed and no retreat is
 active, otherwise ranged; each mode has its own min/mid/max band, with the same retreat-to-mid /
@@ -197,7 +201,7 @@ Fixed ACT durations in ticks, derived from the sheet's clip lengths (p2 uses the
 | SWING | 25 / 10 | 8 | 7 | p1–2; `attack_knockback_start` → looped wind-up in p1 → attack → return; hit once landed, then 20 ticks of retreat |
 | HEADBUTT | 15 | 7 | 20 | p3; `attack_headbutt_start` → `attack_headbutt` → `attack_headbutt_end`; hit once landed, then 20 ticks of retreat |
 | SLAM | 23 / 8 | landing over target (cap 40) | 23 | fly over target at speed 2, hover in place for 1 / 0.7 / 0.5 s (20 / 14 / 10 ticks) once within the dive range with the aim point locked, then dive from 1 with 0.3 acceleration, 1.5x attack damage to entities in radius 4, mace-smash particles + strength-3 knockback on landing |
-| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per target; clears blocks with explosion resistance ≤ 4 in the swept lane |
+| DASH | 8 | eye-to-eye within 1.5 blocks in 3D (cap 40) | 7 | p2–3; forcefield charge on `fly_front`, one hit per contact; clears blocks with explosion resistance ≤ 4 in the swept lane |
 | STUN | – | – | 40 | 100 from `MechaBotEntity.stunTicks`, no attack; then 2 s retreat |
 
 SLAM and DASH have no fixed ACT length: the handler's `actDone` ends it once the boss has reached
@@ -210,8 +214,9 @@ its aim point when the hover delay starts, so the player can leave the landing s
 Either way the FSM fires `onActEnd`
 and plays the clip-derived recovery; a missing target ends ACT at once. SLAM's blast only happens
 when the boss actually lands (`onGround()`), so a timed-out airborne pass deals no damage. DASH hits
-within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught;
-the swing, dash and slam all knock back at strength 3 with
+within 3 blocks in 3D on each new contact, so a knocked-away target can be hit again when caught.
+Each successful dash hit flashes the scroll's white `DEVIL_SCROLL_PUNCH` ring once at the center
+of the target's bounding box before knockback. The swing, dash and slam all knock back at strength 3 with
 a 0.4 upward pop. The swing hits within 4 blocks. The swing, dash and slam all start the 20-tick
 retreat when their ACT ends (including a timed-out airborne slam), overriding the move's motion so
 the boss backs off instead of standing over the player.
@@ -445,29 +450,48 @@ Both cycles explicitly use `PLAY_ONCE` because the sheet loops. Its last key swi
 `Light_01` for the next cycle. Start the outro at tick 47, just before that key at 47.502, to
 avoid a ninth flash on high frame rates. The move still reserves its full 66 ticks.
 
-Loops (`EntityDataAccessor<Byte> DATA_LOOP`): `idle`, `walk`, `fly_front` (hover, drop and dash),
-`fly_left` / `fly_right` (strafe), `fly_back` (retreat). The start + loop + end clip sets no longer
-need their own loop entries: `MISSILE_P2_SUSTAIN_START`, `MELEE_START`, `HEADBUTT_START` and
-`STUN_START` each hold two clips in `MechaBotAnim`. `MISSILE_P2_SUSTAIN_START` plays the start clip
-once then two `PLAY_ONCE` cycles of `attack_sustainedfire`; `MELEE_START`, `HEADBUTT_START` and
-`STUN_START` play the start clip once then loop the second until the matching finite end clip
-(`MELEE_ATTACK`, `HEADBUTT_END`, `STUN_END`) replaces them. The single-clip group landmine
-(`LANDMINE_GROUP`, `attack_landmine`) is an ordinary finite one-shot. The other
-one-shots are finite, except the held transitions `fly_start` (takeoff and dash tell), `wrong_end`
-and `fall_end`: a server-side timer broadcasts `STOP_EVENT` (122) so the client calls
-`stopTriggeredAnim` and the loop takes its bones back. A new trigger cancels the previous release
-timer, and takeoff cannot replace a missile or mine animation.
+The boss implements `GeoEntity` directly. Its `main` controller keeps playing the movement loop
+(`idle`, `walk`, `fly_front`, `fly_left`, `fly_right`, `fly_back`) or the stunned pose. It blends
+over five ticks; `DATA_LOOP` selects the movement loop, and `SLAM` / `DASH` both ride `fly_front`.
+The start + loop clip sets no longer need their own loop entries: `MISSILE_P2_SUSTAIN_START`,
+`MELEE_START`, `HEADBUTT_START` and `STUN_START` each hold two clips in `MechaBotAnim`.
+`MISSILE_P2_SUSTAIN_START` plays the start clip once then two `PLAY_ONCE` cycles of
+`attack_sustainedfire`; `MELEE_START`, `HEADBUTT_START` and `STUN_START` play the start clip once
+then loop the second until the next event replaces them (`MELEE_ATTACK` then `MELEE_END`,
+`HEADBUTT_END`, `STUN_END`). The single-clip group landmine (`LANDMINE_GROUP`, `attack_landmine`)
+is an ordinary finite one-shot.
 
-Boss implements `GeoEntity` directly (not `GeoYoukaiAnim`, whose vocabulary is dialog/skill slots and
-which casts to `YoukaiEntity`). Two controllers: `main` (loop chosen from phase/move) and
-`one_shot` (one triggerable per enum entry, keyed by the enum name). Server broadcasts `100 + ordinal`
-as an entity event; client `handleEntityEvent` sets the speed and transition on `one_shot` before
-triggering the clip. GeckoLib blends toward frame zero before advancing the clip, so missiles and
-mines use a zero-tick transition; other triggers keep the five-tick blend. GeckoLib 4.9.6 resets its
-clock when a transition starts and again on the first running frame. Even with zero blend time this
-costs a render frame per stage. For timed one-shots the controller keeps the initial offset on
-entering RUNNING. When advancing the queue it adds the previous clip's exact duration to the offset,
-preserving partial ticks across stages. Renderer is a plain `GeoEntityRenderer`.
+The server sends `100 + ordinal` to trigger a `MechaBotAnim` on `one_shot`.
+GeckoLib's built-in transition waits at frame zero, so `MechaActionController` uses zero transition
+ticks and starts the action immediately. GeckoLib 4.9.6 resets its clock again on the first running
+frame. The controller skips that second reset and advances the offset by the exact previous clip
+length between queued stages, preserving fractional ticks. A real loop can still restart.
+
+The throw wind-up, throw and melee strike hold their last frame until the next action event.
+For example, the 10.834-tick throw must keep the arm raised until tick 11. Otherwise a render frame
+can show the flight loop in that gap. The melee hit still depends on height. Only `onActEnd`
+triggers the return, at tick 33 in phase 1 or 18 in phase 2. The swing begins at tick 25 or 10.
+The headbutt follows the same split: `attack_headbutt` plays through ACT and `attack_headbutt_end`
+starts on `onActEnd` at tick 22. Stun explicitly plays `wrong_start` once, overriding its hold flag so the queue can advance to
+`wrong`. Entering phase 3 also releases a stun. If this interrupts `wrong_start`, recovery blends
+from the partial pose. Only the full `wrong` pose matches `wrong_end`. Death holds `fall_end` until removal.
+
+The server replaces any pending release when it starts an action. Takeoff can only start while
+idle with no timed hold. Releases identify their trigger by name, even for the two actions sharing
+`fly_start`. Takeoff uses event 121 after 8 ticks, dash uses 122 after 8, and stun recovery uses 123
+after 9. A stale release for a different action cannot stop the current one.
+
+After GeckoLib evaluates both controllers, `MechaBotModel.setCustomAnimations` runs the action
+controller's own `MechaPoseBlender`. A shared model may render several entities, so each controller
+retains its own last displayed rotation, position and scale per body bone. On a change of ownership
+each affected channel blends from that fixed pose to the moving target using smoothstep. This takes
+two ticks on entry, one for a strike or stun, and three on release. Matching stages join directly.
+Unrelated channels keep playing. Fire, lights, muzzle effects and chest guns use the authored keys.
+The blender clears transform flags after writing so the next render can reset unused channels.
+
+Run `./gradlew checkMechaAnimations` from the project root.
+It samples the sheet at 20, 30, 60, 120 and 144 FPS, checking takeoff, the throw handoff, a stale
+release, interrupted stun recovery and sustained-fire flashes against the server schedule.
 
 ### 8.1 Projectile timing
 
@@ -490,6 +514,19 @@ For throws, clip start is the `attack_throwing` clip; the wind-up starts at tick
 the wind-up at 15/7 speed. The throw and return both run at normal speed. The return starts at the
 end of ACT. The group throw plays the whole `attack_landmine` clip from tick zero and releases at
 clip tick 6.
+
+### 8.2 Thruster particles
+
+`MechaBotRenderer` checks the Y scale of `ChestAmor_Fire`, `LeftFootArmor_Fire` and
+`RightFootArmor_Fire` separately. At the start of each fire bone's render call the pose stack
+still describes its parent housing. The bottom face of the housing's first cube gives the nozzle
+center and direction, including the cube's own tilt. Preserve this layout when editing the model.
+The three alternating flame meshes share the same nozzle.
+
+Each lit nozzle emits one vanilla `FLAME` per rendered game tick and one `CAMPFIRE_COSY_SMOKE`
+every 12 ticks. The smoke schedules are four ticks apart because smoke lasts 80–129 ticks.
+Check low hover from the side for at least seven seconds, then strafe and land. The jets should
+turn with the housings, and old particles should drift away after the nozzles shut off.
 
 ## 9. Registration and lang
 

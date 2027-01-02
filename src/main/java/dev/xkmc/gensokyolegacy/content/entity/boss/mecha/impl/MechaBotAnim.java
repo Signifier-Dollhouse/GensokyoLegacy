@@ -1,10 +1,10 @@
 package dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
- * Mecha one-shots sent as entity events, with a fixed number of cycles for sustained fire.
- * The offset clears the youkai (71-120) and doll (66-70) ranges, so the same event id can never
- * be claimed by two rigs on one entity. Held clips need {@link #STOP_EVENT} after their duration
- * from {@link MechaAnimTiming}.
+ * Mecha one-shots and their release events, timed by {@link MechaAnimTiming}.
+ * Each timed hold has a distinct {@link #stopEvent()} so a late release cannot cancel another action.
  *
  * @see "doc/design/boss/mecha_bot.md"
  */
@@ -25,32 +25,31 @@ public enum MechaBotAnim {
 	MELEE_END("attack_knockback_end"),
 	HEADBUTT_START("attack_headbutt_start", "attack_headbutt"),
 	HEADBUTT_END("attack_headbutt_end"),
-	DASH_START("fly_start", true),
-	TAKEOFF("fly_start", true),
+	DASH_START("fly_start", 122),
+	TAKEOFF("fly_start", 121),
 	STUN_START("wrong_start", "wrong"),
-	STUN_END("wrong_end", true),
-	DEATH("fall_end", true),
+	STUN_END("wrong_end", 123),
+	DEATH("fall_end"),
 	LANDMINE_START_FAST("attack_throwing_start");
 
 	public static final byte EVENT_BASE = 100;
-	public static final byte STOP_EVENT = 122;
 
 	private final String[] clips;
-	private final boolean held;
+	private final byte stopEvent;
 
 	MechaBotAnim(String clip) {
-		this(clip, false);
+		this(clip, 0);
 	}
 
-	MechaBotAnim(String clip, boolean held) {
+	MechaBotAnim(String clip, int stopEvent) {
 		this.clips = new String[]{clip};
-		this.held = held;
+		this.stopEvent = (byte) stopEvent;
 	}
 
 	/** Play the start clip once, then loop the second clip until another event replaces it. */
 	MechaBotAnim(String start, String loop) {
 		this.clips = new String[]{start, loop};
-		this.held = false;
+		this.stopEvent = 0;
 	}
 
 	public String[] clips() {
@@ -61,12 +60,20 @@ public enum MechaBotAnim {
 		return clips[0];
 	}
 
-	public int transitionTicks() {
+	public byte stopEvent() {
+		return stopEvent;
+	}
+
+	int blendFrom(@Nullable MechaBotAnim previous, @Nullable String previousClip) {
+		if (previous == this) return 0;
 		return switch (this) {
-			case MISSILE_P1_RIGHT, MISSILE_P1_LEFT, MISSILE_P2_ROCKET, MISSILE_P2_SUSTAIN_START,
-					MISSILE_P2_SUSTAIN_END, MISSILE_P3, LANDMINE_START, LANDMINE_START_FAST, LANDMINE,
-					LANDMINE_END, LANDMINE_GROUP -> 0;
-			default -> 5;
+			case LANDMINE -> previous == LANDMINE_START || previous == LANDMINE_START_FAST ? 0 : 2;
+			case LANDMINE_END -> previous == LANDMINE ? 0 : 2;
+			case MELEE_END -> previous == MELEE_ATTACK ? 0 : 2;
+			case HEADBUTT_END -> previous == HEADBUTT_START ? 0 : 2;
+			case STUN_END -> STUN_START.clips[1].equals(previousClip) ? 0 : 2;
+			case MELEE_ATTACK, STUN_START -> 1;
+			default -> 2;
 		};
 	}
 
@@ -77,17 +84,24 @@ public enum MechaBotAnim {
 
 	/** Ticks after which a held pose must be released, or 0 for finite clips and pairs. */
 	public int heldTicks() {
-		return held ? MechaAnimTiming.ticks(clip()) : 0;
+		return stopEvent == 0 ? 0 : MechaAnimTiming.ticks(clip());
 	}
 
 	public byte event() {
 		return (byte) (EVENT_BASE + ordinal());
 	}
 
-	public static MechaBotAnim byEvent(byte id) {
+	public static @Nullable MechaBotAnim byEvent(byte id) {
 		int ord = id - EVENT_BASE;
 		var values = values();
 		return ord >= 0 && ord < values.length ? values[ord] : null;
+	}
+
+	public static @Nullable MechaBotAnim byStopEvent(byte id) {
+		if (id != 0) {
+			for (var anim : values()) if (anim.stopEvent == id) return anim;
+		}
+		return null;
 	}
 
 }

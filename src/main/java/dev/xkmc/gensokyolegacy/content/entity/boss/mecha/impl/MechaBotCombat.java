@@ -7,8 +7,10 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaLandmin
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.projectile.MechaMissile;
 import dev.xkmc.gensokyolegacy.init.registrate.GLEntities;
 import dev.xkmc.gensokyolegacy.init.registrate.GLItems;
+import dev.xkmc.gensokyolegacy.init.registrate.GLParticles;
 import dev.xkmc.gensokyolegacy.util.MaceSmash;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -220,12 +222,13 @@ public interface MechaBotCombat extends MechaBotBaseImpl {
 
 	default void dashHit() {
 		MechaBotEntity self = asMecha();
+		if (!(self.level() instanceof ServerLevel level)) return;
 		float damage = (float) self.getAttributeValue(Attributes.ATTACK_DAMAGE) * MechaConst.DASH_DAMAGE_MULT;
 		Vec3 eye = self.getEyePosition();
 		AABB box = self.getBoundingBox().inflate(MechaConst.DASH_HIT_RANGE);
 		Set<UUID> global = self.dashTouches();
 		Set<UUID> touching = new HashSet<>();
-		for (LivingEntity e : self.level().getEntities(EntityTypeTest.forClass(LivingEntity.class), box,
+		for (LivingEntity e : level.getEntities(EntityTypeTest.forClass(LivingEntity.class), box,
 				e -> e != self && e.isAlive() && !self.isAlliedTo(e))) {
 			Vec3 to = e.getEyePosition().subtract(eye);
 			if (to.length() > MechaConst.DASH_HIT_RANGE) continue;
@@ -233,7 +236,10 @@ public interface MechaBotCombat extends MechaBotBaseImpl {
 			touching.add(id);
 			// re-hit only after the target has left the hit zone; a held overlap is one contact
 			if (!global.add(id)) continue;
-			e.hurt(self.damageSources().mobAttack(self), damage);
+			if (e.hurt(self.damageSources().mobAttack(self), damage)) {
+				Vec3 center = e.getBoundingBox().getCenter();
+				level.sendParticles(GLParticles.DEVIL_SCROLL_PUNCH.get(), center.x, center.y, center.z, 1, 0, 0, 0, 0);
+			}
 			Vec3 push = new Vec3(-to.x, 0, -to.z).normalize();
 			knockback(e, push.x, push.z);
 		}

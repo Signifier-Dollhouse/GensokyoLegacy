@@ -39,6 +39,7 @@ neoForge {
     // We currently only support NeoForge versions later than 21.0.x
     // See https://projects.neoforged.net/neoforged/neoforge for the latest updates
     version = "${neo_version}"
+    addModdingDependenciesTo(sourceSets.test)
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -71,6 +72,13 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
+}
+
+tasks.register('checkMechaAnimations', JavaExec) {
+    group = 'verification'
+    description = 'Check mecha animation transitions and firing cues at five frame rates.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'mecha.MechaAnimationCheck'
 }
 
 sourceSets.main.resources {

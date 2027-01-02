@@ -5,7 +5,6 @@ import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaBotStateMachine;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.MechaConst;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaAnimTiming;
 import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotAnim;
-import dev.xkmc.gensokyolegacy.content.entity.boss.mecha.impl.MechaBotMovement.Loop;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,22 +43,19 @@ public class HeadbuttHandler implements MechaMoveHandler {
 	@Override
 	public void onTick(MechaBotStateMachine fsm, MechaBotEntity bot) {
 		int e = fsm.elapsed(), charge = fsm.charge();
-		if (e == charge) bot.setLoop(Loop.HOVER);
 		if (e >= charge && !fsm.fired()) {
 			LivingEntity target = bot.getTarget();
 			if (target == null || bot.meleeReady(target)) {
 				fsm.setFired(true);
-				fsm.setBurst(1);
 				bot.swing();
 				bot.retreatAfterMelee(MechaConst.MELEE_RETREAT_TICKS);
-				bot.broadcastAnim(MechaBotAnim.HEADBUTT_END);
 			}
 		}
 	}
 
 	@Override
-	public void onEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
-		if (fsm.burst() == 0) bot.broadcastAnim(MechaBotAnim.HEADBUTT_END);
+	public void onActEnd(MechaBotStateMachine fsm, MechaBotEntity bot) {
+		bot.broadcastAnim(MechaBotAnim.HEADBUTT_END);
 	}
 
 }
