@@ -1,3 +1,13 @@
+1.0.9.3
+- add kappa backpack and upgrades
+- add sewing recipes
+- fix plain fairies despawn when player is far away
+- fix characters often go to roof or sit for a long time
+- make broom easier to control
+- rework water pistol: now holding 2 in hand can shoot multiple drops at once
+- dagger/coin are now not magic damage
+- fix evergreen growth and make golden lotus growth more reasonable
+
 1.0.9.2
 - Fix anchor storm mode having no damage
 - buff devil's scroll
