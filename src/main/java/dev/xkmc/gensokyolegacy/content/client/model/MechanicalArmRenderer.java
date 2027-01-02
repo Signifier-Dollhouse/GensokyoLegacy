@@ -70,7 +70,7 @@ public class MechanicalArmRenderer implements GeoRenderer<MechanicalArmAnimatabl
 			float y = ordinal < 2 ? 0.23F : 0.53F;
 			Vector3f dir = thirdPersonDirection(wearer, backpack, i, partialTick, body);
 			renderArm(pose, buffer, light, wearer, backpack, overlay, i, side, side * 0.49F, y,
-					0.50F, limbSwing, limbSwingAmount, partialTick, baked, dir);
+					0.50F, limbSwing, limbSwingAmount, partialTick, baked, dir, false);
 		}
 		animatable.setHeldItem(ItemStack.EMPTY);
 		pose.popPose();
@@ -91,7 +91,7 @@ public class MechanicalArmRenderer implements GeoRenderer<MechanicalArmAnimatabl
 			float z = 0.50F;
 			Vector3f dir = firstPersonDirection(wearer, backpack, i, partialTick, camera, x, y, z);
 			renderArm(pose, buffer, light, wearer, backpack, overlay, i, side, x, y, z, 0F, 0F,
-					partialTick, baked, dir);
+					partialTick, baked, dir, true);
 		}
 		animatable.setHeldItem(ItemStack.EMPTY);
 		pose.popPose();
@@ -100,7 +100,7 @@ public class MechanicalArmRenderer implements GeoRenderer<MechanicalArmAnimatabl
 	private void renderArm(PoseStack pose, MultiBufferSource buffer, int light, LivingEntity wearer,
 						   ItemStack backpack, int overlay, int i, int side, float x, float y, float z,
 						   float limbSwing, float limbSwingAmount, float partialTick,
-						   BakedGeoModel baked, @Nullable Vector3f dir) {
+						   BakedGeoModel baked, @Nullable Vector3f dir, boolean firstPerson) {
 		int holding = BackpackMechanicalArm.holdingMask(backpack);
 		int active = BackpackMechanicalArm.activeMask(backpack);
 		boolean activeArm = (active & (1 << i)) != 0;
@@ -112,6 +112,7 @@ public class MechanicalArmRenderer implements GeoRenderer<MechanicalArmAnimatabl
 		ResourceLocation texture = GensokyoLegacy.loc((holding & (1 << i)) != 0
 				? "textures/geo/mechanical_arm_hold.png" : "textures/geo/mechanical_arm_empty.png");
 		animatable.setHeldItem(GLBackpacks.getArmItem(backpack, i));
+		animatable.setFirstPerson(firstPerson);
 		RenderType renderType = getRenderType(animatable, texture, buffer, partialTick);
 		pose.pushPose();
 		pose.translate(x, y, z);

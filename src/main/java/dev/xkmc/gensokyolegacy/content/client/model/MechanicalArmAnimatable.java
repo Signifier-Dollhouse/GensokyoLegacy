@@ -24,6 +24,7 @@ public class MechanicalArmAnimatable implements GeoAnimatable {
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, true);
 	private ItemStack heldItem = ItemStack.EMPTY;
+	private boolean firstPerson;
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
@@ -45,6 +46,14 @@ public class MechanicalArmAnimatable implements GeoAnimatable {
 
 	public void setHeldItem(ItemStack heldItem) {
 		this.heldItem = heldItem;
+	}
+
+	public boolean isFirstPerson() {
+		return firstPerson;
+	}
+
+	public void setFirstPerson(boolean firstPerson) {
+		this.firstPerson = firstPerson;
 	}
 
 	/**

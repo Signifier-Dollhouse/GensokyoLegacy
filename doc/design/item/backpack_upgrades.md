@@ -233,7 +233,8 @@ keyed `SingletonAnimatableInstanceCache`, so the timelines stay independent; it 
 `stickout` clip while its active bit is set and `takeback` otherwise, holding the last frame between
 pulses. `MechanicalArmHeldItemLayer` is a `BlockAndItemGeoLayer` on the `Hand_02` palm bone that
 draws the arm's `arm_items` stack with the third-person right-hand display context, leaving the item
-upright in the palm plane.
+upright in the palm plane; the first-person pass adds a 180° Z rotation so the weapon is not held
+upside down in view space.
 
 Every frame first person draws the same rig through `MechanicalArmFirstPersonRenderer` on the first
 `RenderHandEvent` (the frame guard is reset on `RenderFrameEvent.Pre`). It skips when the camera is

@@ -1,6 +1,7 @@
 package dev.xkmc.gensokyolegacy.content.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -47,6 +48,7 @@ public class MechanicalArmHeldItemLayer extends BlockAndItemGeoLayer<MechanicalA
 		poseStack.pushPose();
 		poseStack.translate(0F, 0.0625F, -0.125F);
 		poseStack.scale(0.8F, 0.8F, 0.8F);
+		if (animatable.isFirstPerson()) poseStack.mulPose(Axis.ZP.rotationDegrees(180));
 		Minecraft.getInstance().getItemRenderer().renderStatic(stack,
 				getTransformTypeForStack(bone, stack, animatable), packedLight, packedOverlay, poseStack,
 				itemBuffer(bufferSource), Minecraft.getInstance().level, 0);
