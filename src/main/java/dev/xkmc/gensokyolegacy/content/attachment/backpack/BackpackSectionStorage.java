@@ -97,6 +97,10 @@ public abstract class BackpackSectionStorage {
 		return ans;
 	}
 
+	public void clearSlot(int index) {
+		if (accessible(index) && !raw(index).isEmpty()) rawSet(index, ItemStack.EMPTY);
+	}
+
 	public void clear() {
 		for (int i = 0; i < size(); i++) {
 			if (accessible(i) && !raw(i).isEmpty()) rawSet(i, ItemStack.EMPTY);

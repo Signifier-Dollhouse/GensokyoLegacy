@@ -75,7 +75,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float partial) {
 		super.render(g, mx, my, partial);
-		if (menu.getPage() == BackpackPage.OPEN && mode != ToggleMode.NONE) {
+		if (mode != ToggleMode.NONE) {
 			ResourceLocation texture = texture();
 			String sprite = mode == ToggleMode.LOCK ? "bp_lock_icon" : "bp_delete_icon";
 			MenuLayoutConfig.Rect rect = menu.getLayout().getSide(sprite);
@@ -96,13 +96,14 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	private void drawSidebar(GuiGraphics g, int mx, int my) {
 		ResourceLocation texture = texture();
 		boolean open = menu.getPage() == BackpackPage.OPEN;
+		boolean canDelete = open || menu.getPage() == BackpackPage.SECURED;
 		boolean canSecure = BackpackPage.SECURED.allowed(menu.getKind());
 		drawSideButton(g, texture, ROW_FUNCTION, "bp_function", true, open, mx, my);
 		drawSideButton(g, texture, ROW_STORAGE, "bp_storage", canSecure, !open, mx, my);
 		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + ROW_LOCKED * SIDEBAR_PITCH);
 		drawSideSprite(g, texture, "bp_locked", SIDEBAR_X, SIDEBAR_Y + (ROW_LOCKED + 1) * SIDEBAR_PITCH);
 		drawSideButton(g, texture, ROW_LOCK, "bp_lock", open, open && mode == ToggleMode.LOCK, mx, my);
-		drawSideButton(g, texture, ROW_DELETE, "bp_delete", open, open && mode == ToggleMode.DELETE, mx, my);
+		drawSideButton(g, texture, ROW_DELETE, "bp_delete", canDelete, canDelete && mode == ToggleMode.DELETE, mx, my);
 	}
 
 	private void drawSideButton(GuiGraphics g, ResourceLocation texture, int row, String key,
@@ -269,10 +270,24 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 		return slot.index - BackpackMenu.OPEN_STORAGE_START;
 	}
 
-	private int hoveredOpenSlot(double mx, double my) {
-		if (menu.getPage() != BackpackPage.OPEN) return -1;
-		for (int i = 0; i < BackpackMenu.OPEN_SIZE; i++) {
-			Slot slot = menu.getSlot(BackpackMenu.OPEN_STORAGE_START + i);
+	private int hoveredStorageSlot(double mx, double my) {
+		int start;
+		int count;
+		switch (menu.getPage()) {
+			case OPEN -> {
+				start = BackpackMenu.OPEN_STORAGE_START;
+				count = BackpackMenu.OPEN_SIZE;
+			}
+			case SECURED -> {
+				start = BackpackMenu.SECURED_STORAGE_START;
+				count = BackpackMenu.SECURED_SIZE;
+			}
+			default -> {
+				return -1;
+			}
+		}
+		for (int i = 0; i < count; i++) {
+			Slot slot = menu.getSlot(start + i);
 			if (!slot.isActive()) continue;
 			if (isHovering(slot.x, slot.y, 16, 16, mx, my)) return i;
 		}
@@ -345,7 +360,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			return true;
 		}
 		if (hoveringSidebarRow(ROW_DELETE, mx, my)) {
-			if (open) toggleMode(ToggleMode.DELETE);
+			if (open || menu.getPage() == BackpackPage.SECURED) toggleMode(ToggleMode.DELETE);
 			return true;
 		}
 		return false;
@@ -372,7 +387,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 					}
 					return true;
 				}
-				int open = hoveredOpenSlot(mx, my);
+				int open = hoveredStorageSlot(mx, my);
 				if (open >= 0 && mode != ToggleMode.NONE) {
 					if (mode == ToggleMode.LOCK) {
 						if (isLocked(open) || !menu.getSlot(BackpackMenu.OPEN_STORAGE_START + open).getItem().isEmpty()) {
@@ -380,6 +395,14 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 						}
 					} else if (!menu.getSlot(BackpackMenu.OPEN_STORAGE_START + open).getItem().isEmpty()) {
 						click(BackpackMenu.OPEN_CONFIG + open * BackpackMenu.OPEN_ACTIONS + BackpackMenu.DELETE_ACTION);
+					}
+					return true;
+				}
+			} else if (menu.getPage() == BackpackPage.SECURED && mode == ToggleMode.DELETE) {
+				int secured = hoveredStorageSlot(mx, my);
+				if (secured >= 0) {
+					if (!menu.getSlot(BackpackMenu.SECURED_STORAGE_START + secured).getItem().isEmpty()) {
+						click(BackpackMenu.OPEN_CONFIG + secured * BackpackMenu.OPEN_ACTIONS + BackpackMenu.DELETE_ACTION);
 					}
 					return true;
 				}
@@ -392,8 +415,7 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 	protected void renderTooltip(GuiGraphics g, int mx, int my) {
 		boolean open = menu.getPage() == BackpackPage.OPEN;
 		if (hoveringSidebarRow(ROW_FUNCTION, mx, my)) {
-			if (open) g.renderTooltip(font, GLLang.Backpack.FUNCTION_AREA.get(), mx, my);
-			else g.renderTooltip(font, GLLang.Backpack.PAGE_OPEN.get(), mx, my);
+			if (!open) g.renderTooltip(font, GLLang.Backpack.PAGE_OPEN.get(), mx, my);
 			return;
 		}
 		if (hoveringSidebarRow(ROW_STORAGE, mx, my)) {
@@ -407,11 +429,12 @@ public class BackpackScreen extends BaseContainerScreen<BackpackMenu> {
 			return;
 		}
 		if (hoveringSidebarRow(ROW_DELETE, mx, my)) {
-			if (open) g.renderTooltip(font, GLLang.Backpack.DELETE_MODE.get(), mx, my);
+			if (open || menu.getPage() == BackpackPage.SECURED)
+				g.renderTooltip(font, GLLang.Backpack.DELETE_MODE.get(), mx, my);
 			return;
 		}
 		if (open) {
-			int openIdx = hoveredOpenSlot(mx, my);
+			int openIdx = hoveredStorageSlot(mx, my);
 			if (openIdx >= 0) {
 				if (mode == ToggleMode.LOCK) {
 					Component key = isLocked(openIdx) ? GLLang.Backpack.UNLOCK.get() : GLLang.Backpack.LOCK.get();

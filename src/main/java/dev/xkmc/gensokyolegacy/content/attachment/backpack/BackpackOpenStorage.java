@@ -83,13 +83,6 @@ public class BackpackOpenStorage extends BackpackSectionStorage {
 	}
 
 	/**
-	 * Clears one slot without touching its lock.
-	 */
-	public void clearSlot(int index) {
-		if (index >= 0 && index < size() && !raw(index).isEmpty()) rawSet(index, ItemStack.EMPTY);
-	}
-
-	/**
 	 * Takes one unit from one open slot, ignoring its lock target. Used by a dragonfly's reserved slot.
 	 */
 	public ItemStack takeOne(int index) {

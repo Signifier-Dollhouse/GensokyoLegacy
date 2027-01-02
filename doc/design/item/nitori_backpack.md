@@ -352,7 +352,8 @@ so a normal click never changes a lock or deletes an item by accident:
 - In **lock** mode, clicking an open slot sends a lock toggle (locked → unlocked, unlocked and
   holding an item → locked, unlocked and empty → nothing); clicking a tank toggles that tank's lock.
   A locked empty slot therefore reads as "click to remove the lock".
-- In **delete** mode, clicking an open slot clears it and clicking a tank empties its fluid.
+- In **delete** mode, clicking an open slot clears it, clicking a tank empties its fluid, and on
+  the secured page clicking a secured slot clears it.
 - Clicks on the tank swap arrows are handled before the tank mode interception, so swapping still
   works in every mode. The rest of the page also remains usable; only the open slots and tanks are
   intercepted.
@@ -362,15 +363,16 @@ so a normal click never changes a lock or deletes an item by accident:
   slot shows the target in a `LOCKED` tooltip line. Delete mode adds no extra tooltip.
 - `mode` is a screen field, not a menu field, and is off whenever a menu opens, including after a
   page switch. The server does not track it: button ids carry the action and are validated on the
-  server. The lock/delete rows are available only on the open page; the secured page draws them as
-  locked.
+  server. The lock row is available only on the open page; the secured page draws it as locked. The
+  delete row is available on both pages.
 
 ### 4.3 Menu buttons and lock mirrors
 
 `BackpackMenu.clickMenuButton(player, id)` uses the vanilla button packet:
 
-- Open slot actions: `OPEN_CONFIG + index * 2 + action` for index 0–53 (`200`–`307`), action `0` lock
-  toggle, `1` delete. The server checks that the slot is enabled.
+- Storage slot actions: `OPEN_CONFIG + index * 2 + action` for index 0–53 (`200`–`307`), action `0`
+  lock toggle (open page only), `1` delete (both pages; the secured page indexes its own 54 slots).
+  The server checks that an open slot is enabled and a secured index is in range.
 - Tank actions: `TANK_CONFIG + index * 2 + action` for index 0–3 (`310`–`317`), action `0` swap left,
   `1` swap right. Tank mode actions: `TANK_MODE + index * 2 + action` (`320`–`327`), action `0` lock
   toggle, `1` clear. Tank clicks with no mode use `TANK_CLICK + index` (`400`–`403`).
@@ -534,14 +536,14 @@ tab through `TAB_REG`.
 - Button states are `_1` normal, `_2` hovered and `_3` active/selected. The function button is
   selected while the open page is open, the storage button is selected while the secured page is
   open; lock/delete are selected while their mode is active.
-- On the open page, row 0 is an available placeholder with the `FUNCTION_AREA` tooltip and no
-  action, and row 1 switches to `SECURED` when the kind allows it (the storage row is locked on Kappa
-  because `SECURED` is not allowed). On the secured page, row 0 switches back to `OPEN` with the
-  `PAGE_OPEN` tooltip, row 1 is selected and a no-op, and rows 4–5 are locked. Rows 2–3 ignore
-  clicks on every page and show no tooltip.
-- Lock/delete buttons toggle the modes (§4.2) only on the open page. The function row switches to
-  `OPEN` from the secured page, the storage row switches to `SECURED` from the open page, and both
-  use `switchPage` (§5.5).
+- On the open page, row 0 is an available placeholder with no tooltip and no action, and row 1
+  switches to `SECURED` when the kind allows it (the storage row is locked on Kappa because
+  `SECURED` is not allowed). On the secured page, row 0 switches back to `OPEN` with the
+  `PAGE_OPEN` tooltip, row 1 is selected and a no-op, row 4 is locked, and rows 2–3 ignore clicks on
+  every page and show no tooltip.
+- Lock/delete buttons toggle the modes (§4.2): lock only on the open page, delete on both pages.
+  The function row switches to `OPEN` from the secured page, the storage row switches to `SECURED`
+  from the open page, and both use `switchPage` (§5.5).
 - The title is drawn centered on every page (`openLabel()` on open, `page.title()` on secured),
   and the Kappa title replaces the open title for `KAPPA`.
 - `BackpackScreen` does not override `init()`; JEI uses the default panel rect, which needs no
@@ -733,8 +735,8 @@ The provided assets are the block's own:
 - Blockstate/model/lang from `runData`; zh_cn stays hand-authored in the split files and is merged
   with `organize.ResourceOrganizer`.
 - New lang group `GLLang.Backpack`: item name, page names (`page.open`, `page.secured`, also the menu
-  titles), lock/delete mode and function-area tooltips, click-to-lock/unlock and locked-target
-  tooltips, fluid controls.
+  titles), lock/delete mode tooltips, click-to-lock/unlock and locked-target tooltips, fluid
+  controls.
 - Bump `mod_version` when the feature lands.
 
 ## 11. Verification
@@ -779,13 +781,14 @@ No JUnit tests exist for this layer; use `runData`, `runClient` and hopper scena
     draw `bp_lock_icon` / `bp_delete_icon` on the cursor while active. Clicking a filled open slot
     locks it, clicking a locked empty slot unlocks it, clicking a tank toggles its lock, delete mode
     empties the clicked slot or tank, and clicks elsewhere still move items; the 7×8 swap arrows
-    still work in every mode. Row 0 is a no-op placeholder with the `FUNCTION_AREA` tooltip, row 1
-    switches to the secured page, and rows 2–3 show `bp_locked` and ignore clicks with no tooltip.
-    On the secured page row 0 returns to the open page with the `PAGE_OPEN` tooltip, row 1 shows the
-    selected state, and rows 2–5 show `bp_locked` and ignore clicks. Taking items out of a locked
-    slot by hand works; inserting a non-matching item is refused, and automation cannot extract
-    from it. A lock survives emptying and deleting; a tank lock survives clearing and moves with a
-    swap, and a locked tank refuses another fluid.
+    still work in every mode. Row 0 is a no-op placeholder with no tooltip, row 1 switches to the
+    secured page, and rows 2–3 show `bp_locked` and ignore clicks with no tooltip. On the secured
+    page row 0 returns to the open page with the `PAGE_OPEN` tooltip, row 1 shows the selected
+    state, row 4 shows `bp_locked` and ignores clicks, and row 5 toggles delete mode; clicking a
+    filled secured slot with delete mode active clears it. Taking items out of a locked slot by
+    hand works; inserting a non-matching item is refused, and automation cannot extract from it. A
+    lock survives emptying and deleting; a tank lock survives clearing and moves with a swap, and a
+    locked tank refuses another fluid.
 11. `./gradlew runData` and `./gradlew build`; commit generated resources and the merged zh_cn.
 12. Dolls: the glove summons worn-backpack doll-section items before inventory dolls only while
     `doll_upgrade` is installed; recall fills free doll slots, and a full inventory with a free doll
